@@ -1,0 +1,1236 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2b2140">
+<title>Štih!</title>
+<style>
+:root{
+  --ink:#231a2e; --cream:#fff6e6; --bg:#2b2140; --bg2:#3a2b55;
+  --table:#d9653b; --table2:#c4532c; --rim:#8f3a20;
+  --sun:#ffc53d; --mint:#35c48a; --red:#ef4b5a; --teal:#2bb3a3; --plum:#7a5af0;
+  --sS:#1d1b22; --sH:#e0263b; --sD:#f07c12; --sC:#1f9a4a;
+  --cw:66px; --ch:94px;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);
+  font-family:ui-rounded,"SF Pro Rounded","Nunito","Varela Round",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+body{background:radial-gradient(120% 80% at 50% 0%,var(--bg2),var(--bg))}
+button{font:inherit;color:inherit;cursor:pointer}
+#app{max-width:480px;margin:0 auto;height:100%;height:100dvh;position:relative;overflow:hidden}
+.screen{position:absolute;inset:0;display:none;flex-direction:column}
+.screen.on{display:flex}
+svg.suit{width:1em;height:1em;display:inline-block;vertical-align:-0.12em}
+.cS{color:var(--sS)}.cH{color:var(--sH)}.cD{color:var(--sD)}.cC{color:var(--sC)}
+
+/* ---------- buttons ---------- */
+.btn{display:block;width:100%;color:var(--ink);border:3px solid var(--ink);border-radius:20px;background:var(--cream);
+  box-shadow:0 5px 0 var(--ink);font-weight:900;font-size:20px;padding:14px 16px;min-height:56px;
+  transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(4px) scale(1.02,.96);box-shadow:0 1px 0 var(--ink)}
+.btn.primary{background:var(--sun)}
+.btn.mint{background:var(--mint)}
+.btn small{display:block;font-size:14px;font-weight:800;opacity:.85;margin-top:2px}
+.btn:disabled{opacity:.5}
+.iconbtn{width:46px;height:46px;border-radius:50%;border:3px solid var(--ink);background:var(--cream);
+  box-shadow:0 3px 0 var(--ink);display:grid;place-items:center;font-size:20px;font-weight:900;padding:0;flex:none}
+.iconbtn:active{transform:translateY(2px) scale(1.05,.92);box-shadow:0 1px 0 var(--ink)}
+.pill{display:inline-flex;align-items:center;gap:6px;border:3px solid var(--ink);border-radius:999px;
+  background:var(--cream);font-weight:900;padding:4px 12px;font-size:16px;box-shadow:0 3px 0 var(--ink)}
+
+/* ---------- home ---------- */
+#home{padding:14px 18px 18px;color:var(--cream)}
+.topbar{display:flex;justify-content:space-between;align-items:center}
+.streak{color:var(--ink)}
+.logo{margin:auto auto 6px;position:relative;width:260px;height:190px}
+.logo .fan{position:absolute;left:50%;top:6px;width:0;height:0}
+.logo .fan .card{position:absolute;left:-33px;top:0;transform-origin:50% 130%}
+.logo h1{position:absolute;left:0;right:0;bottom:0;margin:0;text-align:center;font-size:76px;line-height:1;font-weight:900;
+  color:var(--sun);-webkit-text-stroke:8px var(--ink);paint-order:stroke fill;letter-spacing:1px;
+  text-shadow:0 7px 0 var(--ink);transform:rotate(-4deg)}
+.tagline{text-align:center;font-weight:800;font-size:16px;opacity:.9;margin:6px 0 18px}
+.crew{display:flex;justify-content:center;gap:10px;margin:0 0 16px}
+.crew .ava{width:52px;height:52px}
+.homebtns{display:flex;flex-direction:column;gap:14px;margin-top:auto}
+.countdown{text-align:center;font-weight:800;font-size:15px;color:var(--cream);opacity:.9;margin-top:-4px}
+.seg{display:flex;border:3px solid var(--ink);border-radius:16px;overflow:hidden;background:var(--cream);box-shadow:0 3px 0 var(--ink)}
+.seg button{flex:1;border:0;background:transparent;font-weight:900;font-size:15px;padding:10px 6px;min-height:44px;color:var(--ink)}
+.seg button.on{background:var(--teal);color:#fff}
+.seg button+button{border-left:3px solid var(--ink)}
+.practice{display:flex;flex-direction:column;gap:10px}
+.howto{background:none;border:0;color:var(--cream);font-weight:800;text-decoration:underline;text-underline-offset:3px;
+  font-size:15px;padding:10px;margin:2px auto 0;min-height:44px}
+
+/* ---------- table ---------- */
+#table{background:radial-gradient(130% 70% at 50% 40%,var(--table),var(--table2) 70%,var(--rim));}
+#table::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:radial-gradient(rgba(255,255,255,.07) 1.5px,transparent 1.6px);background-size:18px 18px}
+.bar{display:flex;align-items:center;gap:8px;padding:8px 10px;position:relative;z-index:5}
+.bar .mid{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+.bar .title{font-weight:900;color:var(--cream);font-size:15px;-webkit-text-stroke:0;text-shadow:0 2px 0 rgba(0,0,0,.35);white-space:nowrap}
+.minisq{display:flex;gap:3px}
+.minisq i{width:11px;height:11px;border-radius:3px;border:2px solid var(--ink);background:rgba(255,246,230,.35)}
+.minisq i.w{background:var(--mint)}.minisq i.l{background:var(--red)}
+.score{display:flex;align-items:stretch;border:3px solid var(--ink);border-radius:14px;overflow:hidden;box-shadow:0 3px 0 var(--ink);font-weight:900;flex:none}
+.score span{padding:4px 8px;font-size:16px;display:flex;align-items:center}
+.score .mi{background:var(--mint)}.score .oni{background:var(--red);color:#fff}
+.score .n{background:var(--cream);min-width:52px;justify-content:center}
+.bump{animation:bump .35s}
+@keyframes bump{40%{transform:scale(1.25)}}
+.felt{flex:1;position:relative;min-height:0}
+.trumpchip{position:absolute;left:10px;top:4px;z-index:3;font-size:14px;padding:3px 10px}
+.seat{position:absolute;display:flex;flex-direction:column;align-items:center;z-index:4}
+.seat.N{left:50%;top:2px;transform:translateX(-50%)}
+.seat.W{left:6px;top:24%}
+.seat.E{right:6px;top:24%}
+.ava{width:60px;height:60px;border-radius:50%;background:var(--cream);border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);overflow:hidden;display:block}
+.ava svg{width:100%;height:100%;display:block}
+.seat.turn .ava{animation:turnring 1s infinite}
+@keyframes turnring{0%,100%{box-shadow:0 4px 0 var(--ink),0 0 0 0 rgba(255,197,61,.9)}50%{box-shadow:0 4px 0 var(--ink),0 0 0 8px rgba(255,197,61,0)}}
+.seat .nm{font-weight:900;background:var(--ink);color:var(--cream);border-radius:10px;padding:1px 9px;font-size:13px;margin-top:-7px;position:relative}
+.seat .nm em{font-style:normal;opacity:.7;font-weight:800}
+.backs{display:flex;margin-top:3px;height:14px}
+.backs i{width:10px;height:14px;border-radius:2px;border:1.5px solid var(--ink);margin-left:-4px;
+  background:repeating-linear-gradient(45deg,var(--sun) 0 2px,var(--plum) 2px 4px)}
+.backs i:first-child{margin-left:0}
+.trickzone{position:absolute;left:50%;top:52%;width:184px;height:196px;transform:translate(-50%,-50%);z-index:2}
+.trickzone::before{content:"";position:absolute;inset:18px 26px;border-radius:50%;border:3px dashed rgba(35,26,46,.25)}
+.tc{position:absolute;width:58px;height:82px;transform:rotate(var(--r,0deg))}
+.tc.slot-N{left:63px;top:0;--r:-4deg}
+.tc.slot-S{left:63px;top:112px;--r:3deg}
+.tc.slot-W{left:2px;top:56px;--r:-8deg}
+.tc.slot-E{left:124px;top:56px;--r:7deg}
+.tc.best{z-index:3}
+.tc.best .face{box-shadow:0 0 0 4px var(--sun),0 3px 0 var(--ink)}
+
+.bubble{position:absolute;z-index:20;background:#fff;border:3px solid var(--ink);border-radius:16px;
+  padding:6px 11px;font-weight:900;font-size:15px;line-height:1.2;box-shadow:0 3px 0 var(--ink);
+  white-space:nowrap;animation:pop .25s cubic-bezier(.2,.9,.3,1.4)}
+.bubble.tut{white-space:normal;width:max-content;max-width:min(230px,calc(100vw - 150px));background:var(--sun);font-size:16px;padding:8px 30px 8px 12px;cursor:pointer}
+.bubble.tut::after{content:"✕";position:absolute;right:9px;top:6px;font-size:13px;opacity:.6}
+.seat.N .bubble{top:calc(100% + 8px);left:50%;transform:translateX(-50%)}
+.seat.W .bubble{top:calc(100% + 6px);left:0}
+.seat.E .bubble{top:calc(100% + 6px);right:0}
+.bubble::before{content:"";position:absolute;top:-9px;width:12px;height:12px;background:inherit;border-left:3px solid var(--ink);border-top:3px solid var(--ink);transform:rotate(45deg)}
+.seat.N .bubble::before{left:calc(50% - 6px)}
+.seat.W .bubble::before{left:22px}
+.seat.E .bubble::before{right:22px}
+@keyframes pop{from{opacity:0;scale:.6}to{opacity:1;scale:1}}
+
+.handbar{display:flex;align-items:center;justify-content:space-between;padding:0 12px;height:46px;position:relative;z-index:6}
+.yourturn{background:var(--sun);visibility:hidden}
+.yourturn.show{visibility:visible;animation:pop .25s}
+.hintbtn{min-height:44px;font-size:15px}
+.hintbtn:disabled{opacity:.45}
+.hand{position:relative;margin:0 0 calc(10px + env(safe-area-inset-bottom));z-index:7}
+
+/* ---------- cards ---------- */
+.card{position:absolute;width:var(--cw);height:var(--ch);padding:0;border:0;background:none;
+  transform:rotate(var(--r,0deg)) translateY(var(--ly,0px));transition:transform .15s,left .25s,top .25s,filter .15s}
+.face{position:absolute;inset:0;background:#fffdf7;border:3px solid var(--ink);border-radius:11px;box-shadow:0 3px 0 var(--ink);overflow:hidden}
+.face .ix{position:absolute;left:5px;top:3px;display:flex;flex-direction:column;align-items:center;line-height:.95}
+.face .ix b{font-size:27px;font-weight:900;letter-spacing:-1px}
+.face .ix svg{width:19px;height:19px}
+.face .pip{position:absolute;right:4px;bottom:3px;width:42%;height:auto}
+.face .pip svg{width:100%;height:auto;display:block}
+.tc .face .ix b{font-size:23px}.tc .face .ix svg{width:16px;height:16px}
+.hand .card.ok{--ly:-7px}
+.hand .card.ok .face{box-shadow:0 0 0 3px var(--sun),0 3px 0 var(--ink)}
+.hand.tut .card.ok .face{animation:glow 1.2s infinite}
+@keyframes glow{50%{box-shadow:0 0 0 6px rgba(255,197,61,.85),0 3px 0 var(--ink)}}
+.hand .card.no .face{filter:brightness(.62) saturate(.5)}
+.hand .card:active{transform:rotate(var(--r,0deg)) translateY(var(--ly,0px)) scale(1.06,.94)}
+.hand .card.hint{--ly:-16px}
+.hand .card.hint .face{animation:hintpulse .8s infinite}
+@keyframes hintpulse{50%{box-shadow:0 0 0 7px var(--teal),0 3px 0 var(--ink)}}
+.shake{animation:shake .38s}
+@keyframes shake{20%{translate:-7px 0}40%{translate:6px 0}60%{translate:-4px 0}80%{translate:3px 0}}
+
+/* ---------- result ---------- */
+#result{padding:14px 18px 18px;overflow-y:auto}
+.rcard{background:var(--cream);border:3px solid var(--ink);border-radius:24px;box-shadow:0 6px 0 var(--ink);
+  padding:16px 16px 14px;text-align:center;margin-top:4px;position:relative}
+.rcard .rhead{font-weight:900;font-size:17px;display:flex;justify-content:center;align-items:center;gap:6px}
+.rcard .big{font-size:64px;font-weight:900;line-height:1;margin:10px 0 0;letter-spacing:-1px}
+.rcard .big span{font-size:30px;opacity:.6}
+.rcard .unit{font-weight:900;font-size:18px;opacity:.75}
+.sqrow{display:flex;justify-content:center;gap:6px;margin:14px 0 10px}
+.sqrow i{width:30px;height:30px;border-radius:7px;border:3px solid var(--ink)}
+.sqrow i.w{background:var(--mint)}.sqrow i.l{background:var(--red)}
+.verdict{font-size:24px;font-weight:900;margin:6px 0 0}
+.pct{font-size:18px;font-weight:800;margin:4px 0 10px}
+.hist{display:flex;align-items:flex-end;gap:5px;height:64px;margin:4px 6px 0}
+.hist div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.hist b{display:block;width:100%;background:#d8cbb6;border:2px solid var(--ink);border-bottom:0;border-radius:5px 5px 0 0;min-height:3px}
+.hist .me b{background:var(--sun)}
+.hist span{font-size:12px;font-weight:900;margin-top:2px}
+.histcap{font-size:13px;font-weight:800;opacity:.65;margin-top:4px}
+.rstreak{margin-top:10px;font-weight:900;font-size:17px}
+.rbtns{display:flex;flex-direction:column;gap:12px;margin-top:18px}
+.rrow{display:flex;gap:12px}
+.rrow .btn{font-size:17px}
+#result .countdown{margin-top:12px}
+
+/* ---------- settings ---------- */
+#settings{position:absolute;inset:0;z-index:50;background:rgba(20,14,30,.6);display:none;align-items:flex-end}
+#settings.on{display:flex}
+.sheet{width:100%;background:var(--cream);border:3px solid var(--ink);border-bottom:0;border-radius:26px 26px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));
+  animation:slideup .25s ease-out}
+@keyframes slideup{from{transform:translateY(100%)}}
+.sheet h2{margin:0 0 12px;font-size:24px;font-weight:900}
+.field{display:flex;flex-direction:column;gap:4px;margin-bottom:12px;font-weight:900;font-size:15px}
+.field input{font:inherit;font-size:18px;font-weight:800;border:3px solid var(--ink);border-radius:14px;padding:10px 12px;min-height:48px;background:#fff;-webkit-user-select:text;user-select:text}
+.field input:focus{outline:3px solid var(--sun);outline-offset:1px}
+.switchrow{display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:17px;margin:4px 0 14px;min-height:44px}
+.switch{width:64px;height:38px;border-radius:999px;border:3px solid var(--ink);background:#d8cbb6;position:relative;padding:0}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid var(--ink);transition:left .15s}
+.switch[aria-checked="true"]{background:var(--mint)}
+.switch[aria-checked="true"]::after{left:27px}
+.note{font-size:14px;font-weight:700;opacity:.75;margin:10px 0 14px;text-align:center}
+.sheet .btn{margin-top:10px}
+
+#toast{position:absolute;left:50%;bottom:90px;transform:translateX(-50%);z-index:60;background:var(--ink);color:var(--cream);
+  font-weight:900;padding:10px 18px;border-radius:999px;display:none;font-size:17px}
+#toast.on{display:block;animation:pop .2s}
+#fatal{display:none;color:var(--cream);text-align:center;padding:40px 24px;font-weight:800;font-size:18px}
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+  .hand .card.no.shake .face{outline:4px solid var(--red)}
+}
+@media (min-width:481px){#app{border-left:3px solid var(--ink);border-right:3px solid var(--ink)}}
+@media (min-height:760px){.trickzone{transform:translate(-50%,-50%) scale(1.18)}.seat.W,.seat.E{top:28%}}
+@media (max-height:600px){.logo{height:150px;width:220px}.logo h1{font-size:60px}.crew{display:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="su-S" viewBox="0 0 100 100"><path fill="currentColor" d="M50 5C38 26 8 40 8 62c0 16 18 25 33 15-2 8-6 13-13 17h44c-7-4-11-9-13-17 15 10 33 1 33-15C92 40 62 26 50 5z"/></symbol>
+    <symbol id="su-H" viewBox="0 0 100 100"><path fill="currentColor" d="M50 93C20 70 5 53 5 34 5 18 17 8 30 8c9 0 16 5 20 14 4-9 11-14 20-14 13 0 25 10 25 26 0 19-15 36-45 59z"/></symbol>
+    <symbol id="su-D" viewBox="0 0 100 100"><path fill="currentColor" d="M50 3Q68 28 90 50 68 72 50 97 32 72 10 50 32 28 50 3z"/></symbol>
+    <symbol id="su-C" viewBox="0 0 100 100"><g fill="currentColor"><circle cx="50" cy="28" r="20"/><circle cx="27" cy="58" r="20"/><circle cx="73" cy="58" r="20"/><circle cx="50" cy="52" r="12"/><path d="M45 52Q45 80 30 94h40C55 80 55 52 55 52z"/></g></symbol>
+  </defs>
+</svg>
+
+<div id="app">
+  <!-- HOME -->
+  <section id="home" class="screen" aria-label="Domov">
+    <div class="topbar">
+      <span class="pill streak" id="homeStreak">🔥 0</span>
+      <button class="iconbtn" id="gearBtn" aria-label="Nastavitve">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="var(--ink)" d="M10.3 2h3.4l.5 2.6c.6.2 1.2.5 1.7.9l2.5-.9 1.7 3-2 1.7c.1.6.1 1.2 0 1.8l2 1.7-1.7 3-2.5-.9c-.5.4-1.1.7-1.7.9l-.5 2.6h-3.4l-.5-2.6c-.6-.2-1.2-.5-1.7-.9l-2.5.9-1.7-3 2-1.7a6 6 0 0 1 0-1.8l-2-1.7 1.7-3 2.5.9c.5-.4 1.1-.7 1.7-.9zM12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8z" transform="translate(0 1)"/></svg>
+      </button>
+    </div>
+    <div class="logo" aria-hidden="true"><div class="fan" id="logoFan"></div><h1>Štih!</h1></div>
+    <div class="tagline">Ti in Lili proti Binetu in Zali.</div>
+    <div class="crew" id="crew"></div>
+    <div class="homebtns">
+      <button class="btn primary" id="dailyBtn"></button>
+      <div class="countdown" id="homeCountdown" hidden></div>
+      <div class="practice">
+        <button class="btn mint" id="practiceBtn">Vaja<small>igraj, kolikor hočeš</small></button>
+        <div class="seg" role="group" aria-label="Adut pri vaji">
+          <button id="segNo" class="on" aria-pressed="true">brez aduta</button>
+          <button id="segYes" aria-pressed="false">z adutom</button>
+        </div>
+      </div>
+      <button class="howto" id="howtoBtn">Kako se igra?</button>
+    </div>
+  </section>
+
+  <!-- TABLE -->
+  <section id="table" class="screen" aria-label="Miza">
+    <div class="bar">
+      <button class="iconbtn" id="quitBtn" aria-label="Nazaj domov">✕</button>
+      <div class="mid"><div class="title" id="tblTitle">Vaja</div><div class="minisq" id="miniSq"></div></div>
+      <div class="score" id="score" aria-live="polite"><span class="mi">Mi</span><span class="n" id="scoreN">0 : 0</span><span class="oni">Oni</span></div>
+    </div>
+    <div class="felt" id="felt">
+      <span class="pill trumpchip" id="trumpChip" hidden></span>
+      <div class="seat N" id="seatN"></div>
+      <div class="seat W" id="seatW"></div>
+      <div class="seat E" id="seatE"></div>
+      <div class="trickzone" id="trick"></div>
+    </div>
+    <div class="handbar">
+      <span class="pill yourturn" id="yourTurn">Ti si na vrsti!</span>
+      <button class="pill hintbtn" id="hintBtn" disabled>💡 Namig</button>
+    </div>
+    <div class="hand" id="hand"></div>
+  </section>
+
+  <!-- RESULT -->
+  <section id="result" class="screen" aria-label="Rezultat">
+    <div class="topbar" style="margin-bottom:6px"><span class="pill" id="resStreak">🔥 0</span></div>
+    <div class="rcard">
+      <div class="rhead" id="resHead"></div>
+      <div class="big" id="resBig"></div>
+      <div class="unit">štihov</div>
+      <div class="sqrow" id="resSq"></div>
+      <div class="verdict" id="resVerdict"></div>
+      <div class="pct" id="resPct"></div>
+      <div class="hist" id="resHist" aria-hidden="true"></div>
+      <div class="histcap">Koliko štihov so dobili drugi</div>
+      <div class="rstreak" id="resStreakLine"></div>
+    </div>
+    <div class="countdown" id="resCountdown" hidden></div>
+    <div class="rbtns">
+      <button class="btn primary" id="shareBtn">Deli</button>
+      <div class="rrow">
+        <button class="btn mint" id="resPractice">Igraj vajo</button>
+        <button class="btn" id="resHome">Domov</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SETTINGS -->
+  <div id="settings" role="dialog" aria-modal="true" aria-label="Nastavitve">
+    <div class="sheet">
+      <h2>Nastavitve</h2>
+      <label class="field">Vzdevek<input id="setNick" maxlength="12" autocomplete="off" placeholder="npr. Maja"></label>
+      <label class="field">Koda razreda<input id="setClass" maxlength="8" autocomplete="off" autocapitalize="characters" placeholder="npr. 1B-VEL"></label>
+      <div class="switchrow">Zvok<button class="switch" id="setSound" role="switch" aria-checked="true" aria-label="Zvok"></button></div>
+      <button class="btn" id="setTut">Pokaži navodila znova</button>
+      <p class="note">Vse ostane na tvoji napravi — nič se ne pošilja nikamor.</p>
+      <button class="btn primary" id="setDone">Končano</button>
+    </div>
+  </div>
+
+  <div id="toast" role="status"></div>
+  <div id="fatal">Igra se ni naložila. Osveži stran.</div>
+</div>
+
+<script>
+/* Štih engine — pure logic, no DOM, no dependencies.
+ * Browser: global `Stih`. Node: module.exports. */
+(function (root, factory) {
+  var api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.Stih = api;
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  var SEATS = ['N', 'E', 'S', 'W'];
+  var SUITS = ['S', 'H', 'D', 'C'];
+  var RANKS = '789TJQKA';
+
+  // ---------- PRNG ----------
+  function xmur3(str) {
+    var h = 1779033703 ^ str.length;
+    for (var i = 0; i < str.length; i++) {
+      h = Math.imul(h ^ str.charCodeAt(i), 3432918353);
+      h = (h << 13) | (h >>> 19);
+    }
+    return function () {
+      h = Math.imul(h ^ (h >>> 16), 2246822507);
+      h = Math.imul(h ^ (h >>> 13), 3266489909);
+      return (h ^= h >>> 16) >>> 0;
+    };
+  }
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function rngFromSeed(seed) { return mulberry32(xmur3(String(seed))()); }
+  function randInt(rng, n) { return Math.floor(rng() * n); }
+
+  // ---------- card helpers ----------
+  function cardSuit(card) { return card.charAt(0); }
+  function cardRank(card) { return card.charAt(1); }
+  function rankVal(card) { return RANKS.indexOf(card.charAt(1)); }
+  function partnerOf(seat) { return SEATS[(SEATS.indexOf(seat) + 2) % 4]; }
+  function nextSeat(seat) { return SEATS[(SEATS.indexOf(seat) + 1) % 4]; }
+  function sideOf(seat) { return seat === 'N' || seat === 'S' ? 'NS' : 'EW'; }
+
+  function sortHand(hand) {
+    return hand.slice().sort(function (a, b) {
+      var s = SUITS.indexOf(cardSuit(a)) - SUITS.indexOf(cardSuit(b));
+      return s !== 0 ? s : rankVal(b) - rankVal(a);
+    });
+  }
+
+  function fullDeck() {
+    var d = [];
+    for (var s = 0; s < 4; s++) for (var r = 0; r < 8; r++) d.push(SUITS[s] + RANKS[r]);
+    return d;
+  }
+
+  // ---------- deals ----------
+  function makeDeal(seedString, opts) {
+    opts = opts || {};
+    var seed = String(seedString);
+    var rng = rngFromSeed(seed);
+    var deck = fullDeck();
+    for (var i = deck.length - 1; i > 0; i--) {
+      var j = randInt(rng, i + 1);
+      var t = deck[i]; deck[i] = deck[j]; deck[j] = t;
+    }
+    var hands = {};
+    for (var k = 0; k < 4; k++) hands[SEATS[k]] = sortHand(deck.slice(k * 8, k * 8 + 8));
+    var trump = opts.trump ? SUITS[randInt(rng, 4)] : null;
+    var leader = SEATS[randInt(rng, 4)];
+    return { seed: seed, trump: trump, leader: leader, hands: hands };
+  }
+
+  var DAY0 = Date.UTC(2026, 10, 15); // 2026-11-15
+  function dailyDeal(yyyymmdd) {
+    var s = String(yyyymmdd).replace(/-/g, '');
+    if (!/^\d{8}$/.test(s)) throw new Error('dailyDeal: expected yyyymmdd, got ' + yyyymmdd);
+    var y = +s.slice(0, 4), m = +s.slice(4, 6), d = +s.slice(6, 8);
+    var date = s.slice(0, 4) + '-' + s.slice(4, 6) + '-' + s.slice(6, 8);
+    var days = Math.round((Date.UTC(y, m - 1, d) - DAY0) / 86400000);
+    var deal = makeDeal('stih-daily-' + s, { trump: d % 2 === 0 });
+    deal.number = Math.max(1, days + 1);
+    deal.date = date;
+    return deal;
+  }
+
+  // ---------- play ----------
+  function newState(deal) {
+    var hands = {};
+    SEATS.forEach(function (s) { hands[s] = deal.hands[s].slice(); });
+    return {
+      deal: deal, hands: hands, trick: [], turn: deal.leader,
+      tricksNS: 0, tricksEW: 0, history: [], done: false
+    };
+  }
+
+  function trickWinner(cards, trump) {
+    if (!cards || !cards.length) return null;
+    var led = cardSuit(cards[0].card);
+    var best = cards[0];
+    for (var i = 1; i < cards.length; i++) {
+      var c = cards[i], bs = cardSuit(best.card), cs = cardSuit(c.card);
+      if (trump && cs === trump) {
+        if (bs !== trump || rankVal(c.card) > rankVal(best.card)) best = c;
+      } else if (cs === led && bs === led && rankVal(c.card) > rankVal(best.card)) {
+        best = c;
+      }
+    }
+    return best.seat;
+  }
+
+  function legalCards(state) {
+    if (state.done) return [];
+    var hand = state.hands[state.turn];
+    if (!state.trick.length) return hand.slice();
+    var led = cardSuit(state.trick[0].card);
+    var follow = hand.filter(function (c) { return cardSuit(c) === led; });
+    return follow.length ? follow : hand.slice();
+  }
+
+  function playCard(state, card) {
+    if (state.done) throw new Error('Game is over');
+    if (legalCards(state).indexOf(card) < 0) throw new Error('Illegal card ' + card + ' for ' + state.turn);
+    var seat = state.turn, hand = state.hands[seat];
+    hand.splice(hand.indexOf(card), 1);
+    state.trick.push({ seat: seat, card: card });
+    if (state.trick.length < 4) {
+      state.turn = nextSeat(seat);
+      return { trickDone: false, trick: state.trick.slice(), winner: null, gameDone: false };
+    }
+    var cards = state.trick;
+    var winner = trickWinner(cards, state.deal.trump);
+    state.history.push({ cards: cards, winner: winner });
+    if (sideOf(winner) === 'NS') state.tricksNS++; else state.tricksEW++;
+    state.trick = [];
+    state.turn = winner;
+    if (state.history.length === 8) state.done = true;
+    return { trickDone: true, trick: cards.slice(), winner: winner, gameDone: state.done };
+  }
+
+  // ---------- bot ----------
+  // Cards the bot cannot see: not in own hand, not played (history + current trick).
+  function unseenSet(state, seat) {
+    var seen = {};
+    state.hands[seat].forEach(function (c) { seen[c] = 1; });
+    state.history.forEach(function (t) { t.cards.forEach(function (p) { seen[p.card] = 1; }); });
+    state.trick.forEach(function (p) { seen[p.card] = 1; });
+    var out = {};
+    fullDeck().forEach(function (c) { if (!seen[c]) out[c] = 1; });
+    return out;
+  }
+  // true if no unseen card of the same suit outranks `card`
+  function isTop(card, unseen) {
+    var s = cardSuit(card);
+    for (var r = rankVal(card) + 1; r < 8; r++) if (unseen[s + RANKS[r]]) return false;
+    return true;
+  }
+  function lowest(cards, trump) {
+    return cards.slice().sort(function (a, b) {
+      var d = rankVal(a) - rankVal(b);
+      if (d) return d;
+      return (cardSuit(a) === trump ? 1 : 0) - (cardSuit(b) === trump ? 1 : 0);
+    })[0];
+  }
+  function bySuit(cards) {
+    var g = {};
+    cards.forEach(function (c) { (g[cardSuit(c)] = g[cardSuit(c)] || []).push(c); });
+    return g;
+  }
+  // lowest card of the weakest side suit (weakest = lowest top card, then shortest)
+  function discard(cards, trump) {
+    var g = bySuit(cards);
+    var suits = Object.keys(g).filter(function (s) { return s !== trump; });
+    if (!suits.length) return lowest(cards, trump);
+    suits.sort(function (a, b) {
+      var ta = Math.max.apply(null, g[a].map(rankVal)), tb = Math.max.apply(null, g[b].map(rankVal));
+      return ta - tb || g[a].length - g[b].length || SUITS.indexOf(a) - SUITS.indexOf(b);
+    });
+    return lowest(g[suits[0]], trump);
+  }
+
+  function heuristic(state) {
+    var seat = state.turn, trump = state.deal.trump;
+    var legal = legalCards(state);
+    if (legal.length === 1) return legal[0];
+    var unseen = unseenSet(state, seat);
+
+    if (!state.trick.length) {
+      // Leading.
+      var trumpsOut = trump ? Object.keys(unseen).some(function (c) { return cardSuit(c) === trump; }) : false;
+      var winners = legal.filter(function (c) {
+        if (!isTop(c, unseen)) return false;
+        if (trump && cardSuit(c) === trump) return true;
+        return true;
+      });
+      // Prefer top trumps first (drawing trumps) when we hold the top trump, then side winners.
+      var topTrumps = winners.filter(function (c) { return cardSuit(c) === trump; });
+      if (topTrumps.length && trumpsOut) return topTrumps.sort(function (a, b) { return rankVal(b) - rankVal(a); })[0];
+      var sideWinners = winners.filter(function (c) { return cardSuit(c) !== trump; });
+      if (sideWinners.length) return sideWinners.sort(function (a, b) { return rankVal(b) - rankVal(a); })[0];
+      var g = bySuit(legal);
+      var suits = Object.keys(g).filter(function (s) { return s !== trump; });
+      if (!suits.length) return lowest(legal, trump); // only trumps left
+      suits.sort(function (a, b) { return g[b].length - g[a].length || SUITS.indexOf(a) - SUITS.indexOf(b); });
+      return lowest(g[suits[0]], trump);
+    }
+
+    var curWinner = trickWinner(state.trick, trump);
+    var partnerWinning = curWinner === partnerOf(seat);
+    var led = cardSuit(state.trick[0].card);
+    var following = cardSuit(legal[0]) === led && legal.every(function (c) { return cardSuit(c) === led; });
+
+    if (following) {
+      if (partnerWinning) return lowest(legal, trump);
+      var beaters = legal.filter(function (c) {
+        return trickWinner(state.trick.concat([{ seat: seat, card: c }]), trump) === seat;
+      });
+      return beaters.length ? lowest(beaters, trump) : lowest(legal, trump);
+    }
+
+    // Void in led suit.
+    if (trump && !partnerWinning) {
+      var ruffs = legal.filter(function (c) {
+        return cardSuit(c) === trump &&
+          trickWinner(state.trick.concat([{ seat: seat, card: c }]), trump) === seat;
+      });
+      if (ruffs.length) return lowest(ruffs, trump);
+    }
+    return discard(legal, trump);
+  }
+
+  function botCard(state, opts) {
+    opts = opts || {};
+    var rng = opts.rng || Math.random;
+    var noise = opts.noise || 0;
+    var legal = legalCards(state);
+    if (!legal.length) throw new Error('No legal cards');
+    if (noise > 0 && rng() < noise) return legal[randInt(rng, legal.length)];
+    return heuristic(state);
+  }
+
+  function hint(state) { return botCard(state, { noise: 0 }); }
+
+  // ---------- field / percentile ----------
+  function field(deal, n) {
+    n = n || 200;
+    var rng = rngFromSeed(deal.seed + '|field|' + (deal.trump || '-') + '|' + deal.leader);
+    var counts = [0, 0, 0, 0, 0, 0, 0, 0, 0];
+    var optsS = { noise: 0.35, rng: rng }, optsO = { noise: 0.1, rng: rng };
+    for (var i = 0; i < n; i++) {
+      var st = newState(deal);
+      while (!st.done) playCard(st, botCard(st, st.turn === 'S' ? optsS : optsO));
+      counts[st.tricksNS]++;
+    }
+    return counts;
+  }
+
+  function percentile(counts, tricks) {
+    var total = 0, below = 0, ties = 0;
+    for (var t = 0; t < counts.length; t++) {
+      total += counts[t];
+      if (t < tricks) below += counts[t];
+      else if (t === tricks) ties += counts[t];
+    }
+    if (!total) return 50;
+    return Math.round(100 * (below + ties / 2) / total);
+  }
+
+  return {
+    SEATS: SEATS, SUITS: SUITS, RANKS: RANKS,
+    makeDeal: makeDeal, dailyDeal: dailyDeal, newState: newState,
+    legalCards: legalCards, playCard: playCard, botCard: botCard, hint: hint,
+    field: field, percentile: percentile,
+    cardSuit: cardSuit, cardRank: cardRank, trickWinner: trickWinner
+  };
+});
+
+</script>
+<script>
+(function () {
+'use strict';
+var $ = function (id) { return document.getElementById(id); };
+var RM = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+function D(ms) { return RM ? 1 : ms; }
+function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+if (typeof window.Stih !== 'object' || !window.Stih) {
+  $('fatal').style.display = 'block';
+  return;
+}
+var Stih = window.Stih;
+
+/* ---------------- storage ---------------- */
+var KEY = 'stih.v1';
+function defaults() { return { nick: '', classCode: '', sound: true, seenTutorial: false, streak: 0, lastDailyDate: null, daily: {} }; }
+function loadStore() {
+  var d = defaults();
+  try {
+    var raw = window.localStorage.getItem(KEY);
+    if (raw) {
+      var o = JSON.parse(raw);
+      if (o && typeof o === 'object') for (var k in o) d[k] = o[k];
+    }
+  } catch (e) { /* in-memory fallback */ }
+  if (!d.daily || typeof d.daily !== 'object') d.daily = {};
+  return d;
+}
+var S = loadStore();
+function save() { try { window.localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* keep in memory */ } }
+
+/* ---------------- dates (Europe/Ljubljana) ---------------- */
+var fmt;
+try {
+  fmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Ljubljana', year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });
+} catch (e) { fmt = null; }
+function ljParts() {
+  var now = new Date(), p = {};
+  if (fmt) fmt.formatToParts(now).forEach(function (x) { p[x.type] = x.value; });
+  else { p.year = now.getFullYear(); p.month = ('0' + (now.getMonth() + 1)).slice(-2); p.day = ('0' + now.getDate()).slice(-2); p.hour = now.getHours(); p.minute = now.getMinutes(); p.second = now.getSeconds(); }
+  return p;
+}
+function todayKey() { var p = ljParts(); return '' + p.year + p.month + p.day; }
+function shiftKey(key, days) {
+  var t = Date.UTC(+key.slice(0, 4), +key.slice(4, 6) - 1, +key.slice(6, 8) + days);
+  var d = new Date(t);
+  return '' + d.getUTCFullYear() + ('0' + (d.getUTCMonth() + 1)).slice(-2) + ('0' + d.getUTCDate()).slice(-2);
+}
+function countdownText() {
+  var p = ljParts();
+  var left = 86400 - ((+p.hour % 24) * 3600 + (+p.minute) * 60 + (+p.second));
+  if (left < 0) left = 0;
+  var h = Math.floor(left / 3600), m = Math.floor(left % 3600 / 60), s = left % 60;
+  return 'Nov štih čez ' + h + ':' + ('0' + m).slice(-2) + ':' + ('0' + s).slice(-2);
+}
+function currentStreak() {
+  var t = todayKey();
+  if (S.lastDailyDate === t || S.lastDailyDate === shiftKey(t, -1)) return S.streak || 0;
+  return 0;
+}
+function plural(n, one, two, few, many) {
+  var m = n % 100;
+  if (m === 1) return one; if (m === 2) return two; if (m === 3 || m === 4) return few; return many;
+}
+
+/* ---------------- sound ---------------- */
+var actx = null, gestured = false;
+document.addEventListener('pointerdown', function () { gestured = true; }, { capture: true });
+document.addEventListener('keydown', function () { gestured = true; }, { capture: true });
+var SEQ = {
+  play: [[620, .05]], win: [[660, .07], [990, .12]], lose: [[420, .08], [300, .14]],
+  result: [[523, .08], [659, .08], [784, .08], [1047, .2]], bad: [[150, .09]], tap: [[880, .03]]
+};
+function snd(kind) {
+  if (!S.sound || !gestured) return;
+  try {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    actx = actx || new AC();
+    if (actx.state === 'suspended') actx.resume();
+    var t = actx.currentTime + 0.01;
+    SEQ[kind].forEach(function (n) {
+      var o = actx.createOscillator(), g = actx.createGain();
+      o.type = kind === 'bad' ? 'square' : 'triangle';
+      o.frequency.value = n[0];
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(kind === 'bad' ? 0.06 : 0.16, t + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + n[1]);
+      o.connect(g); g.connect(actx.destination);
+      o.start(t); o.stop(t + n[1] + 0.03);
+      t += n[1] * 0.85;
+    });
+  } catch (e) { /* no audio */ }
+}
+
+/* ---------------- art ---------------- */
+var SUIT_NAME = { S: 'pik', H: 'srce', D: 'karo', C: 'križ' };
+var SUIT_GLYPH = { S: '♠', H: '♥', D: '♦', C: '♣' };
+var RANK_TXT = { T: '10' };
+function suitSvg(s, cls) { return '<svg class="suit c' + s + (cls ? ' ' + cls : '') + '" aria-hidden="true"><use href="#su-' + s + '"/></svg>'; }
+function faceHtml(card) {
+  var s = Stih.cardSuit(card), r = Stih.cardRank(card);
+  return '<div class="face c' + s + '"><span class="ix"><b>' + (RANK_TXT[r] || r) + '</b>' + suitSvg(s) + '</span><span class="pip">' + suitSvg(s) + '</span></div>';
+}
+function cardLabel(card) { return SUIT_NAME[Stih.cardSuit(card)] + ' ' + (RANK_TXT[Stih.cardRank(card)] || Stih.cardRank(card)); }
+var OUT = 'stroke="#231a2e" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"';
+var AVA = {
+  N: '<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="#ffe0a8"/><g ' + OUT + '>' +
+     '<path d="M20 48 L15 8 L46 27 Z" fill="#f2843a"/><path d="M80 48 L85 8 L54 27 Z" fill="#f2843a"/>' +
+     '<path d="M12 52 Q13 25 50 23 Q87 25 88 52 Q85 74 50 93 Q15 74 12 52Z" fill="#f2843a"/>' +
+     '<path d="M12 52 Q30 56 40 67 Q46 80 50 93 Q22 80 12 52Z" fill="#fff6e6"/><path d="M88 52 Q70 56 60 67 Q54 80 50 93 Q78 80 88 52Z" fill="#fff6e6"/>' +
+     '<rect x="57" y="22" width="17" height="8" rx="4" fill="#2bb3a3" transform="rotate(-18 65 26)" stroke-width="3"/></g>' +
+     '<path d="M20 14 L22 30 L34 22Z" fill="#231a2e"/><path d="M80 14 L78 30 L66 22Z" fill="#231a2e"/>' +
+     '<ellipse cx="36" cy="51" rx="5" ry="6.5" fill="#231a2e"/><ellipse cx="64" cy="51" rx="5" ry="6.5" fill="#231a2e"/>' +
+     '<circle cx="37.6" cy="48.6" r="1.8" fill="#fff"/><circle cx="65.6" cy="48.6" r="1.8" fill="#fff"/>' +
+     '<path d="M44 74 Q50 70 56 74 Q53 80 50 80 Q47 80 44 74Z" fill="#231a2e"/></svg>',
+  W: '<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="#cdeee8"/><g ' + OUT + '>' +
+     '<circle cx="23" cy="27" r="13" fill="#a0623a"/><circle cx="77" cy="27" r="13" fill="#a0623a"/>' +
+     '<circle cx="50" cy="58" r="35" fill="#a0623a"/>' +
+     '<path d="M16 46 Q50 30 84 46 L83 37 Q50 21 17 37Z" fill="#ffc53d" stroke-width="3"/>' +
+     '<ellipse cx="50" cy="72" rx="17" ry="13" fill="#e8c591" stroke-width="3"/>' +
+     '<path d="M44 77 Q50 81 56 77" fill="none" stroke-width="3"/>' +
+     '<path d="M30 46 L42 49 M70 46 L58 49" fill="none"/></g>' +
+     '<circle cx="23" cy="27" r="6" fill="#e3b183"/><circle cx="77" cy="27" r="6" fill="#e3b183"/>' +
+     '<ellipse cx="50" cy="65" rx="7" ry="5" fill="#231a2e"/>' +
+     '<circle cx="37" cy="55" r="4.5" fill="#231a2e"/><circle cx="63" cy="55" r="4.5" fill="#231a2e"/></svg>',
+  E: '<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="#ffd3d8"/><g ' + OUT + '>' +
+     '<path d="M18 36 L23 9 L40 25 Q50 22 60 25 L77 9 L82 36 Q93 68 50 94 Q7 68 18 36Z" fill="#7a5af0"/>' +
+     '<path d="M33 74 Q50 64 67 74 Q61 88 50 91 Q39 88 33 74Z" fill="#b8a6ff" stroke-width="3"/>' +
+     '<circle cx="36" cy="47" r="15" fill="#fff6e6"/><circle cx="64" cy="47" r="15" fill="#fff6e6"/>' +
+     '<path d="M44 61 L56 61 L50 72Z" fill="#f5a524" stroke-width="3"/></g>' +
+     '<circle cx="38" cy="48" r="6" fill="#231a2e"/><circle cx="62" cy="48" r="6" fill="#231a2e"/>' +
+     '<circle cx="40" cy="46" r="2" fill="#fff"/><circle cx="64" cy="46" r="2" fill="#fff"/>' +
+     '<path d="M42 80 l3 3 3-3 M52 80 l3 3 3-3" fill="none" stroke="#231a2e" stroke-width="2.5" stroke-linecap="round"/></svg>'
+};
+var NAMES = { N: 'Lili', W: 'Bine', E: 'Zala' };
+var ROLE = { N: 'partnerka', W: 'nasprotnik', E: 'nasprotnica' };
+
+/* ---------------- screens ---------------- */
+var cdTimer = null;
+function show(id) {
+  ['home', 'table', 'result'].forEach(function (s) { $(s).classList.toggle('on', s === id); });
+  if (cdTimer) { clearInterval(cdTimer); cdTimer = null; }
+  if (id !== 'table') G = null;
+}
+function toast(msg) {
+  var t = $('toast'); t.textContent = msg; t.classList.add('on');
+  clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.remove('on'); }, 1800);
+}
+function squish(el) {
+  if (RM || !el.animate) return;
+  el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.08,.9)' }, { transform: 'scale(.97,1.04)' }, { transform: 'scale(1)' }], { duration: 260 });
+}
+
+/* ---------------- home ---------------- */
+var practiceTrump = false;
+(function buildHomeArt() {
+  var fan = ['SA', 'HK', 'DQ', 'CJ'], h = '';
+  fan.forEach(function (c, i) {
+    var r = (i - 1.5) * 14;
+    h += '<div class="card" style="--r:' + r + 'deg;transform:rotate(' + r + 'deg)">' + faceHtml(c) + '</div>';
+  });
+  $('logoFan').innerHTML = h;
+  $('crew').innerHTML = ['N', 'W', 'E'].map(function (s) { return '<span class="ava" title="' + NAMES[s] + '">' + AVA[s] + '</span>'; }).join('');
+})();
+function trumpLabelHtml(trump) {
+  return trump ? 'adut: ' + suitSvg(trump) + ' ' + SUIT_NAME[trump] : 'brez aduta';
+}
+function trumpLabelText(trump) { return trump ? 'adut: ' + SUIT_GLYPH[trump] : 'brez aduta'; }
+function renderHome() {
+  show('home');
+  var t = todayKey(), dd = Stih.dailyDeal(t), rec = S.daily[t];
+  $('homeStreak').textContent = '🔥 niz: ' + currentStreak();
+  var btn = $('dailyBtn'), cd = $('homeCountdown');
+  if (rec) {
+    btn.innerHTML = 'Poglej rezultat<small>#' + dd.number + ' · ' + rec.tricks + '/8 · ' + squaresEmoji(rec.squares) + '</small>';
+    cd.hidden = false;
+    var tick = function () {
+      if (todayKey() !== t) { renderHome(); return; }
+      cd.textContent = countdownText();
+    };
+    tick(); cdTimer = setInterval(tick, 1000);
+  } else {
+    var inprog = S.dailyPlay && S.dailyPlay.date === t && S.dailyPlay.cards && S.dailyPlay.cards.length;
+    btn.innerHTML = (inprog ? 'Nadaljuj današnji štih' : 'Igraj današnji štih') + '<small>#' + dd.number + ' · ' + trumpLabelHtml(dd.trump) + '</small>';
+    cd.hidden = true;
+    cdTimer = setInterval(function () { if (todayKey() !== t) renderHome(); }, 30000);
+  }
+  setSeg();
+}
+function setSeg() {
+  $('segNo').classList.toggle('on', !practiceTrump); $('segNo').setAttribute('aria-pressed', String(!practiceTrump));
+  $('segYes').classList.toggle('on', practiceTrump); $('segYes').setAttribute('aria-pressed', String(practiceTrump));
+}
+$('segNo').onclick = function () { practiceTrump = false; setSeg(); snd('tap'); };
+$('segYes').onclick = function () { practiceTrump = true; setSeg(); snd('tap'); };
+$('dailyBtn').onclick = function () { squish(this); startDaily(); };
+$('practiceBtn').onclick = function () { squish(this); startPractice(); };
+$('howtoBtn').onclick = function () { startTutorial(); };
+$('gearBtn').onclick = function () { openSettings(); };
+
+/* ---------------- settings ---------------- */
+function openSettings() {
+  $('setNick').value = S.nick || ''; $('setClass').value = S.classCode || '';
+  $('setSound').setAttribute('aria-checked', String(!!S.sound));
+  $('settings').classList.add('on');
+}
+function closeSettings() { $('settings').classList.remove('on'); }
+$('setNick').oninput = function () { S.nick = this.value.replace(/[\r\n\t]/g, '').slice(0, 12); save(); };
+$('setClass').oninput = function () {
+  var v = this.value.toUpperCase().replace(/[^A-Z0-9ČŠŽ.\-]/g, '').slice(0, 8);
+  if (v !== this.value) this.value = v;
+  S.classCode = v; save();
+};
+$('setSound').onclick = function () { S.sound = !S.sound; save(); this.setAttribute('aria-checked', String(S.sound)); snd('tap'); };
+$('setTut').onclick = function () { S.seenTutorial = false; save(); closeSettings(); startTutorial(); };
+$('setDone').onclick = closeSettings;
+$('settings').onclick = function (e) { if (e.target === this) closeSettings(); };
+
+/* ---------------- game ---------------- */
+var G = null;
+function sideOf(seat) { return seat === 'N' || seat === 'S' ? 'NS' : 'EW'; }
+function squaresEmoji(sq) { return sq.split('').map(function (c) { return c === 'W' ? '🟩' : '🟥'; }).join(''); }
+
+function startDaily() {
+  var t = todayKey();
+  if (S.daily[t]) { showStoredDaily(t); return; }
+  var deal = Stih.dailyDeal(t);
+  var replay = (S.dailyPlay && S.dailyPlay.date === t) ? S.dailyPlay.cards : null;
+  startGame('daily', deal, replay);
+}
+function startPractice() {
+  var seed = 'vaja-' + Date.now().toString(36) + '-' + Math.floor(Math.random() * 1e9).toString(36);
+  startGame('practice', Stih.makeDeal(seed, { trump: practiceTrump }));
+}
+function startTutorial() {
+  practiceTrump = false;
+  startGame('tutorial', Stih.makeDeal('stih-uvod-18', { trump: false }));
+}
+
+function startGame(mode, deal, replay) {
+  show('table');
+  var g = { mode: mode, deal: deal, state: Stih.newState(deal), squares: '', plays: [], busy: true, tut: {}, tutQ: [] };
+  if (replay && replay.length) {
+    try {
+      replay.forEach(function (c) {
+        var r = Stih.playCard(g.state, c); g.plays.push(c);
+        if (r.trickDone) g.squares += sideOf(r.winner) === 'NS' ? 'W' : 'L';
+      });
+    } catch (e) {
+      g.state = Stih.newState(deal); g.plays = []; g.squares = '';
+    }
+  }
+  G = g;
+  $('tblTitle').textContent = mode === 'daily' ? 'Štih! #' + deal.number : mode === 'tutorial' ? 'Prva igra' : 'Vaja';
+  var chip = $('trumpChip');
+  if (deal.trump) { chip.hidden = false; chip.innerHTML = 'Adut: ' + suitSvg(deal.trump) + ' ' + SUIT_NAME[deal.trump]; }
+  else chip.hidden = true;
+  ['N', 'W', 'E'].forEach(function (s) {
+    $('seat' + s).innerHTML = '<span class="ava">' + AVA[s] + '</span><span class="nm">' + NAMES[s] + '</span><span class="backs"></span>';
+  });
+  $('hand').classList.toggle('tut', mode === 'tutorial');
+  var tz = $('trick'); tz.innerHTML = '';
+  g.state.trick.forEach(function (p) { var el = makeTrickCard(p.seat, p.card); tz.appendChild(el); });
+  renderScore(false); renderMini(); renderBacks();
+  renderHand(true);
+  if (mode === 'tutorial') tutSay('Živjo! Sem Lili, tvoja partnerka.', true);
+  setTimeout(function () { if (G === g) next(); }, D(g.plays.length ? 400 : 700));
+}
+
+function renderScore(bump) {
+  var st = G.state;
+  $('scoreN').textContent = st.tricksNS + ' : ' + st.tricksEW;
+  if (bump) { var el = $('score'); el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
+}
+function renderMini() {
+  var h = '';
+  for (var i = 0; i < 8; i++) { var c = G.squares.charAt(i); h += '<i class="' + (c === 'W' ? 'w' : c === 'L' ? 'l' : '') + '"></i>'; }
+  $('miniSq').innerHTML = h;
+}
+function renderBacks() {
+  ['N', 'W', 'E'].forEach(function (s) {
+    var n = G.state.hands[s].length, h = '';
+    for (var i = 0; i < n; i++) h += '<i></i>';
+    $('seat' + s).querySelector('.backs').innerHTML = h;
+  });
+}
+function setTurn() {
+  var st = G.state, mine = !st.done && st.turn === 'S' && !G.busy;
+  ['N', 'W', 'E'].forEach(function (s) { $('seat' + s).classList.toggle('turn', !st.done && st.turn === s); });
+  $('yourTurn').classList.toggle('show', mine);
+  $('hintBtn').disabled = !mine;
+}
+
+/* hand */
+function renderHand(dealAnim) {
+  var st = G.state, hand = st.hands.S, wrap = $('hand');
+  var mine = !st.done && st.turn === 'S' && !G.busy;
+  var legal = mine ? Stih.legalCards(st) : [];
+  wrap.innerHTML = '';
+  hand.forEach(function (c) {
+    var b = document.createElement('button');
+    b.className = 'card' + (mine ? (legal.indexOf(c) >= 0 ? ' ok' : ' no') : '');
+    if (G.hintCard === c) b.classList.add('hint');
+    b.dataset.card = c;
+    b.setAttribute('aria-label', cardLabel(c));
+    b.innerHTML = faceHtml(c);
+    b.addEventListener('click', function () { humanTap(c, b); });
+    wrap.appendChild(b);
+  });
+  layoutHand();
+  setTurn();
+  if (dealAnim && !RM && wrap.firstChild && wrap.firstChild.animate) {
+    Array.prototype.forEach.call(wrap.children, function (el, i) {
+      el.animate([{ transform: 'translateY(140px) rotate(-30deg)', opacity: 0 }, { transform: getComputedStyle(el).transform, opacity: 1 }],
+        { duration: 380, delay: i * 45, easing: 'cubic-bezier(.2,.9,.3,1.25)', fill: 'backwards' });
+    });
+  }
+}
+function layoutHand() {
+  var wrap = $('hand'), cards = wrap.children, n = cards.length;
+  var W = wrap.clientWidth || 360, cw = W < 420 ? 64 : 70, ch = Math.round(cw * 1.42);
+  wrap.style.setProperty('--cw', cw + 'px'); wrap.style.setProperty('--ch', ch + 'px');
+  var avail = W - 16, rows = 1, step = n > 1 ? Math.min(cw + 6, (avail - cw) / (n - 1)) : 0;
+  if (n > 1 && step < 44) rows = 2;
+  var place = function (idxs, top, arc) {
+    var k = idxs.length, st = k > 1 ? Math.min(cw + 6, (avail - cw) / (k - 1)) : 0;
+    var total = cw + st * (k - 1), x0 = (W - total) / 2, mid = (k - 1) / 2;
+    idxs.forEach(function (ci, j) {
+      var d = j - mid, el = cards[ci];
+      el.style.left = (x0 + j * st) + 'px';
+      el.style.top = (top + (arc ? d * d * 0.7 : 0)) + 'px';
+      el.style.setProperty('--r', (d * (arc ? 1.6 : 1)) + 'deg');
+      el.style.zIndex = String(ci + 1);
+    });
+  };
+  var all = []; for (var i = 0; i < n; i++) all.push(i);
+  if (rows === 1) { place(all, 10, true); wrap.style.height = (ch + 22) + 'px'; }
+  else {
+    var a = Math.ceil(n / 2);
+    place(all.slice(0, a), 6, false); place(all.slice(a), 54, false);
+    wrap.style.height = (ch + 62) + 'px';
+  }
+}
+window.addEventListener('resize', function () { if (G && $('table').classList.contains('on')) layoutHand(); });
+
+function humanTap(card, el) {
+  var g = G;
+  if (!g || g.busy || g.state.done || g.state.turn !== 'S') return;
+  var legal = Stih.legalCards(g.state);
+  if (legal.indexOf(card) < 0) {
+    snd('bad');
+    el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
+    if (g.mode === 'tutorial') tutSay('Igraj isto barvo, če jo imaš.', false, true);
+    else if (!g.toldFollow) { g.toldFollow = true; say('N', 'Najprej isto barvo!'); }
+    return;
+  }
+  g.busy = true; g.hintCard = null;
+  var rect = el.getBoundingClientRect();
+  applyPlay(card, rect);
+}
+$('hintBtn').onclick = function () {
+  var g = G;
+  if (!g || g.busy || g.state.turn !== 'S' || g.state.done) return;
+  try { g.hintCard = Stih.hint(g.state); } catch (e) { return; }
+  snd('tap');
+  Array.prototype.forEach.call($('hand').children, function (el) { el.classList.toggle('hint', el.dataset.card === g.hintCard); });
+};
+$('quitBtn').onclick = function () {
+  if (G && G.mode === 'tutorial') { S.seenTutorial = true; save(); }
+  renderHome();
+};
+
+function seatCenter(seat) {
+  var el = seat === 'S' ? $('hand') : $('seat' + seat).querySelector('.ava');
+  var r = el.getBoundingClientRect();
+  return { x: r.left + r.width / 2, y: seat === 'S' ? r.top + 40 : r.top + r.height / 2 };
+}
+var ROT = { N: -4, S: 3, W: -8, E: 7 };
+function makeTrickCard(seat, card) {
+  var el = document.createElement('div');
+  el.className = 'card tc slot-' + seat;
+  el.dataset.card = card; el.dataset.seat = seat;
+  el.innerHTML = faceHtml(card);
+  return el;
+}
+function placeTrickCard(seat, card, fromRect) {
+  var tz = $('trick'), el = makeTrickCard(seat, card);
+  tz.appendChild(el);
+  if (RM || !el.animate) return el;
+  var to = el.getBoundingClientRect(), from;
+  if (fromRect) from = { x: fromRect.left + fromRect.width / 2, y: fromRect.top + fromRect.height / 2 };
+  else from = seatCenter(seat);
+  var dx = from.x - (to.left + to.width / 2), dy = from.y - (to.top + to.height / 2);
+  var sc = seat === 'S' ? 1.1 : 0.45;
+  el.animate([
+    { transform: 'translate(' + dx + 'px,' + dy + 'px) rotate(' + (seat === 'S' ? 0 : -25) + 'deg) scale(' + sc + ')' },
+    { transform: 'translate(0,0) rotate(' + ROT[seat] + 'deg) scale(1.08,.94)', offset: 0.8 },
+    { transform: 'rotate(' + ROT[seat] + 'deg)' }
+  ], { duration: 300, easing: 'cubic-bezier(.25,.8,.35,1)' });
+  return el;
+}
+function sweepTrick(winner) {
+  var tz = $('trick'), els = Array.prototype.slice.call(tz.children);
+  if (RM || !els.length || !els[0].animate) { tz.innerHTML = ''; return Promise.resolve(); }
+  var c = seatCenter(winner);
+  var ps = els.map(function (el) {
+    var r = el.getBoundingClientRect();
+    var dx = c.x - (r.left + r.width / 2), dy = c.y - (r.top + r.height / 2);
+    var a = el.animate([{ transform: 'rotate(' + ROT[el.dataset.seat] + 'deg)', opacity: 1 },
+      { transform: 'translate(' + dx + 'px,' + dy + 'px) rotate(0deg) scale(.3)', opacity: 0 }],
+      { duration: 420, easing: 'cubic-bezier(.5,0,.75,0)', fill: 'forwards' });
+    return a.finished.catch(function () {});
+  });
+  return Promise.all(ps).then(function () { tz.innerHTML = ''; });
+}
+
+function persistProgress() {
+  if (G.mode !== 'daily') return;
+  S.dailyPlay = { date: G.deal.date ? G.deal.date.replace(/-/g, '') : todayKey(), cards: G.plays.slice() };
+  save();
+}
+
+function applyPlay(card, fromRect) {
+  var g = G, st = g.state, seat = st.turn, r;
+  try { r = Stih.playCard(st, card); } catch (e) { g.busy = false; renderHand(); return; }
+  g.plays.push(card);
+  persistProgress();
+  snd('play');
+  placeTrickCard(seat, card, fromRect);
+  if (seat === 'S') renderHand(); else renderBacks();
+  setTurn();
+  if (!r.trickDone) { setTimeout(function () { if (G === g) next(); }, D(280)); return; }
+  // completed trick: show 4th card, highlight winner, pause, sweep
+  g.busy = true; setTurn();
+  wait(D(320)).then(function () {
+    if (G !== g) return;
+    var wEl = $('trick').querySelector('.slot-' + r.winner);
+    if (wEl) wEl.classList.add('best');
+    return wait(D(620));
+  }).then(function () {
+    if (G !== g) return;
+    var won = sideOf(r.winner) === 'NS';
+    g.squares += won ? 'W' : 'L';
+    renderScore(true); renderMini();
+    snd(won ? 'win' : 'lose');
+    reactions(g, r);
+    return sweepTrick(r.winner);
+  }).then(function () {
+    if (G !== g) return;
+    if (r.gameDone) { setTimeout(function () { if (G === g) finish(); }, D(450)); return; }
+    next();
+  });
+}
+
+function next() {
+  var g = G;
+  if (!g) return;
+  var st = g.state;
+  if (st.done) { finish(); return; }
+  if (st.turn === 'S') {
+    g.busy = false;
+    renderHand();
+    if (g.mode === 'tutorial') tutOnTurn(g);
+    return;
+  }
+  g.busy = true;
+  setTurn();
+  setTimeout(function () {
+    if (G !== g) return;
+    var c;
+    try { c = Stih.botCard(g.state, { noise: 0.1 }); } catch (e) { c = Stih.legalCards(g.state)[0]; }
+    applyPlay(c, null);
+  }, D(500 + Math.floor(Math.random() * 300)));
+}
+
+/* ---------------- bubbles ---------------- */
+function say(seat, text, opts) {
+  opts = opts || {};
+  var host = $('seat' + seat); if (!host) return;
+  var old = host.querySelector('.bubble');
+  if (old) { if (old.classList.contains('tut') && !opts.tut) return; old.remove(); }
+  var b = document.createElement('div');
+  b.className = 'bubble' + (opts.tut ? ' tut' : '');
+  b.textContent = text;
+  host.appendChild(b);
+  var done = function () { if (b.parentNode) b.remove(); if (opts.onDone) opts.onDone(); };
+  if (opts.tut) b.addEventListener('click', function (e) { e.stopPropagation(); clearTimeout(b._t); done(); });
+  b._t = setTimeout(done, opts.ms || 1600);
+}
+function tutSay(text, force, repeatable) {
+  var g = G; if (!g || g.mode !== 'tutorial') return;
+  if (!repeatable && g.tut[text]) return;
+  g.tut[text] = true;
+  if (g.tutBusy && !force) { if (g.tutQ.indexOf(text) < 0) g.tutQ.push(text); return; }
+  g.tutBusy = true;
+  say('N', text, { tut: true, ms: 3800, onDone: function () {
+    if (G !== g) return;
+    g.tutBusy = false;
+    var nx = g.tutQ.shift(); if (nx) { g.tut[nx] = false; tutSay(nx); }
+  } });
+}
+function tutOnTurn(g) {
+  var st = g.state;
+  if (!st.trick.length) tutSay(g.tut.led ? 'Spet ti začneš. Izberi karto!' : 'Ti začneš. Tapni svetlo karto!'), g.tut.led = true;
+  else {
+    var led = Stih.cardSuit(st.trick[0].card);
+    var has = st.hands.S.some(function (c) { return Stih.cardSuit(c) === led; });
+    tutSay(has ? 'Igraj isto barvo, če jo imaš.' : 'Nimaš te barve? Igraj katerokoli.');
+  }
+  if (st.history.length === 6) tutSay('Še dva štiha. Daj vse od sebe!');
+}
+var LINES = { mine: ['Moj štih!', 'Hehe!', 'Moj!'], nice: ['Lepo!', 'Bravo!', 'Super!'], oops: ['Uf!', 'Ojoj!'] };
+function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+function reactions(g, r) {
+  if (g.mode === 'tutorial') {
+    var led = Stih.cardSuit(r.trick[0].card), wcard = null;
+    r.trick.forEach(function (p) { if (p.seat === r.winner) wcard = p.card; });
+    var offHigher = r.trick.some(function (p) { return Stih.cardSuit(p.card) !== led && Stih.RANKS.indexOf(Stih.cardRank(p.card)) > Stih.RANKS.indexOf(Stih.cardRank(wcard)); });
+    if (g.state.history.length === 1) tutSay('Najvišja karta pobere štih.');
+    if (offHigher) tutSay('Šteje samo barva, ki je prva na mizi.');
+    if (sideOf(r.winner) === 'NS') tutSay('Štihe štejeva skupaj — midva proti njima.');
+    if (r.winner !== 'N' && sideOf(r.winner) === 'EW' && Math.random() < 0.5) say(r.winner, pick(LINES.mine));
+    return;
+  }
+  var x = Math.random();
+  if (r.winner === 'S') { if (x < 0.4) say('N', pick(LINES.nice)); }
+  else if (r.winner === 'N') { if (x < 0.25) say('N', 'Moj štih!'); }
+  else {
+    if (x < 0.3) say(r.winner, pick(LINES.mine));
+    else if (x < 0.45) say('N', pick(LINES.oops));
+  }
+}
+
+/* ---------------- result ---------------- */
+function finish() {
+  var g = G; if (!g || g.finished) return;
+  g.finished = true;
+  var st = g.state, tricks = st.tricksNS, counts = null, pct = 50;
+  var sq = g.squares;
+  if (sq.length !== 8 && st.history) sq = st.history.map(function (h) { return sideOf(h.winner) === 'NS' ? 'W' : 'L'; }).join('');
+  try { counts = Stih.field(g.deal, 200); pct = Stih.percentile(counts, tricks); } catch (e) { counts = null; }
+  var rec = { tricks: tricks, pct: pct, squares: sq, trump: g.deal.trump || null, number: g.deal.number, field: counts };
+  if (g.mode === 'daily') {
+    var t = (g.deal.date || '').replace(/-/g, '') || todayKey();
+    if (!S.daily[t]) {
+      var y = shiftKey(t, -1);
+      if (S.lastDailyDate === y) S.streak = (S.streak || 0) + 1;
+      else if (S.lastDailyDate !== t) S.streak = 1;
+      S.lastDailyDate = t;
+      S.daily[t] = rec;
+    }
+    delete S.dailyPlay;
+    save();
+    showResult(S.daily[t], 'daily', t);
+  } else {
+    if (g.mode === 'tutorial') { S.seenTutorial = true; save(); }
+    showResult(rec, g.mode);
+  }
+  snd('result');
+}
+function showStoredDaily(t) { showResult(S.daily[t], 'daily', t); }
+
+var lastShare = '';
+function verdict(pct, mode) {
+  if (pct >= 85) return 'Vrhunsko!';
+  if (pct >= 65) return 'Odlično!';
+  if (pct >= 45) return 'Zelo dobro!';
+  if (pct >= 25) return 'Ni slabo!';
+  return mode === 'daily' ? 'Jutri bo bolje!' : 'Poskusi znova!';
+}
+function showResult(rec, mode, dateKey) {
+  show('result');
+  var head = mode === 'daily' ? 'Štih! #' + rec.number + ' · ' + trumpLabelHtml(rec.trump)
+    : mode === 'tutorial' ? 'Tvoja prva igra' : 'Vaja · ' + trumpLabelHtml(rec.trump);
+  $('resHead').innerHTML = head;
+  $('resBig').innerHTML = rec.tricks + '<span> / 8</span>';
+  $('resSq').innerHTML = rec.squares.split('').map(function (c) { return '<i class="' + (c === 'W' ? 'w' : 'l') + '"></i>'; }).join('');
+  if (!RM) Array.prototype.forEach.call($('resSq').children, function (el, i) {
+    if (el.animate) el.animate([{ transform: 'scale(0) rotate(-90deg)' }, { transform: 'scale(1.2)' }, { transform: 'scale(1)' }], { duration: 300, delay: 120 + i * 70, fill: 'backwards' });
+  });
+  $('resVerdict').textContent = verdict(rec.pct, mode);
+  $('resPct').textContent = 'Bolje kot ' + rec.pct + ' % igralcev';
+  var hist = $('resHist'), counts = rec.field;
+  if (counts && counts.length === 9) {
+    var mx = Math.max.apply(null, counts) || 1;
+    hist.innerHTML = counts.map(function (c, i) {
+      return '<div' + (i === rec.tricks ? ' class="me"' : '') + '><b style="height:' + Math.max(4, Math.round(c / mx * 100)) + '%"></b><span>' + i + '</span></div>';
+    }).join('');
+    hist.style.display = ''; hist.nextElementSibling.style.display = '';
+  } else { hist.style.display = 'none'; hist.nextElementSibling.style.display = 'none'; }
+  var stk = currentStreak();
+  $('resStreak').textContent = '🔥 niz: ' + stk;
+  $('resStreakLine').textContent = mode === 'daily' ? '🔥 Niz: ' + stk + ' ' + plural(stk, 'dan', 'dneva', 'dnevi', 'dni') + ' zapored' : '';
+  var cd = $('resCountdown');
+  if (mode === 'daily') {
+    cd.hidden = false;
+    var t0 = todayKey();
+    var tick = function () { cd.textContent = todayKey() !== t0 ? 'Nov štih je pripravljen!' : countdownText(); };
+    tick(); cdTimer = setInterval(tick, 1000);
+  } else cd.hidden = true;
+
+  var lines = [];
+  lines.push(mode === 'daily' ? 'Štih! #' + rec.number + ' · ' + trumpLabelText(rec.trump) : 'Štih! vaja · ' + trumpLabelText(rec.trump));
+  lines.push(squaresEmoji(rec.squares) + ' ' + rec.tricks + '/8');
+  lines.push('Bolje kot ' + rec.pct + ' %' + (mode === 'daily' ? ' · 🔥 ' + stk : ''));
+  var who = [S.nick, S.classCode].filter(Boolean).join(' ').trim();
+  if (who) lines.push(who);
+  lines.push(location.href.split('#')[0].split('?')[0]);
+  lastShare = lines.join('\n');
+
+  var tut = mode === 'tutorial';
+  $('shareBtn').textContent = tut ? 'Naprej' : 'Deli';
+  $('shareBtn').dataset.mode = tut ? 'next' : 'share';
+  $('resHome').hidden = tut;
+}
+$('shareBtn').onclick = function () {
+  squish(this);
+  if (this.dataset.mode === 'next') { renderHome(); return; }
+  var text = lastShare;
+  if (navigator.share) {
+    navigator.share({ text: text }).catch(function (e) { if (!e || e.name !== 'AbortError') copyText(text); });
+  } else copyText(text);
+};
+function copyText(text) {
+  var fallback = function () {
+    try {
+      var ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select();
+      var ok = document.execCommand('copy'); ta.remove();
+      toast(ok ? 'Kopirano!' : 'Kopiranje ni uspelo');
+    } catch (e) { toast('Kopiranje ni uspelo'); }
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { toast('Kopirano!'); }, fallback);
+  else fallback();
+}
+$('resPractice').onclick = function () { squish(this); startPractice(); };
+$('resHome').onclick = function () { squish(this); renderHome(); };
+
+/* ---------------- boot ---------------- */
+window.__stih = { get G() { return G; }, get store() { return S; }, todayKey: todayKey, lastShare: function () { return lastShare; } };
+if (!S.seenTutorial && !Object.keys(S.daily).length) startTutorial();
+else renderHome();
+})();
+</script>
+</body>
+</html>
