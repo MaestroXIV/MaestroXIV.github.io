@@ -74,6 +74,17 @@ textarea.ki{resize:vertical;field-sizing:content;min-height:3.3em;display:block;
 .kpi{width:58px;flex:none;text-align:center}
 .kx{border:0;background:none;color:var(--mute);cursor:pointer;min-width:32px;min-height:32px;font-size:18px;flex:none}
 .kx.arm{color:var(--red);font-size:12px;font-weight:700}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:0 0 8px}
+.seg button{border:0;background:none;min-height:32px;padding:0 16px;font-weight:600;cursor:pointer;font-size:13px;color:inherit}
+.seg button[aria-pressed=true]{background:var(--on);color:var(--onink)}
+#kpbar{align-items:center}
+#kpbar label{display:inline-flex;align-items:center}
+.kname{flex:1 1 100%;font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.khelp{font-size:13px;color:var(--mute);margin:4px 0 0}
+#kpdfw.drag #kpv,#kpdfw.drag .kup{outline:2px dashed var(--red)}
+#kpv{max-height:74vh;overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:3px}
+#kpv:empty{display:none}
+#kpv canvas{display:block;margin:0 auto 4px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2)}
 .sube{margin-left:14px;padding:2px 0 2px 8px;border-left:2px solid var(--line)}
 .fld{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--mute);margin-bottom:8px}
 .fld input{width:72px;height:36px;border:1px solid var(--line);border-radius:6px;background:var(--panel);padding:0 8px;font-size:16px}
@@ -151,9 +162,13 @@ body:not(.has) .needs{opacity:.4;pointer-events:none}
     <p id="sumline"></p>
    </div></details>
    <details class="sec" id="seck" open><summary><h2>Solutions</h2></summary>
-    <div class="kbar"><button id="kedit" aria-pressed="false">Edit</button><button id="kall">Expand all</button></div>
-    <div id="key"></div>
-    <p class="ktot" id="ktot"></p>
+    <div class="seg" role="group" aria-label="Solutions as"><button data-km="text" aria-pressed="true">Text</button><button data-km="pdf" aria-pressed="false">PDF</button></div>
+    <div id="ktext">
+     <div class="kbar"><button id="kedit" aria-pressed="false">Edit</button><button id="kall">Expand all</button></div>
+     <div id="key"></div>
+     <p class="ktot" id="ktot"></p>
+    </div>
+    <div id="kpdfw" hidden><div class="kbar" id="kpbar"></div><div id="kpv"></div></div>
    </details>
   </aside>
   <section id="pages">
@@ -440,6 +455,40 @@ function DEMO_SOL(){const E=(title,text,pts,subs=[])=>({id:uid(),title,text,pts,
     E('Derivative',"Product rule:\n$f'(x)=3x^2\\sin x+x^3\\cos x$",'2'),
     E('Right triangle','$3^2+4^2=9+16=25=5^2$, so by the converse of Pythagoras the triangle is right-angled.','2'),
     E('Logarithms','','',[['1','$\\log_2 32=5$'],['1','$\\log_3\\frac19=-2$'],['1','Sum: $5+(-2)=3$']])]}
+/* ---------- solutions as PDF ---------- */
+let kMode='text',kPdf=null,kZoom=1,kTok=0,kW=0;
+try{kMode=localStorage.getItem('examgrader:kmode')||'text'}catch(_){}
+function idb(){return new Promise((res,rej)=>{const r=indexedDB.open('examgrader',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function idbSet(k,v){try{const db=await idb();await new Promise((res,rej)=>{const t=db.transaction('kv','readwrite'),o=t.objectStore('kv');v==null?o.delete(k):o.put(v,k);t.oncomplete=res;t.onerror=()=>rej(t.error)})}catch(_){}}
+async function idbGet(k){try{const db=await idb();return await new Promise((res,rej)=>{const r=db.transaction('kv').objectStore('kv').get(k);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}catch(_){return null}}
+function setKMode(m){kMode=m;try{localStorage.setItem('examgrader:kmode',m)}catch(_){}
+  $$('.seg [data-km]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.km===m));$('#ktext').hidden=m!=='text';$('#kpdfw').hidden=m!=='pdf';
+  if(m==='pdf'){kBar();if(kPdf){widen();renderKPdf()}}}
+function widen(){const a=$('aside');if(innerWidth>900&&a.offsetWidth<420)a.style.width='420px'}
+function kBar(){const B=$('#kpbar');
+  if(!kPdf){B.innerHTML='<label class="btn pri kup">Upload solutions PDF<input type="file" class="kf" accept="application/pdf,.pdf" hidden></label><p class="khelp">Your answer key as a PDF (or drop it here). It stays in this browser and is remembered next time.</p>';return}
+  B.innerHTML='<span class="kname"></span><button data-kz="-1" title="Smaller">−</button><button data-kz="0" title="Fit width">Fit</button><button data-kz="1" title="Bigger">+</button><label class="item" style="min-height:32px;border:1px solid var(--line);border-radius:6px;padding:0 10px;font-size:13px;font-weight:600;cursor:pointer">Replace<input type="file" class="kf" accept="application/pdf,.pdf" hidden></label><button data-krm>Remove</button>';
+  B.querySelector('.kname').textContent=kPdf.name+' · '+kPdf.doc.numPages+(kPdf.doc.numPages===1?' page':' pages')}
+async function loadKPdf(name,bytes,save){try{const doc=await pdfjsLib.getDocument({data:bytes.slice()}).promise;kPdf={name,bytes,doc};kZoom=1;if(save)idbSet('solpdf',{name,bytes});kBar();if(kMode==='pdf'){widen();renderKPdf()}}catch(_){toast('Could not open '+name)}}
+async function renderKPdf(){const V=$('#kpv');if(!kPdf||$('#kpdfw').hidden)return;const tok=++kTok,w=Math.max(120,V.clientWidth-8)*kZoom;kW=V.clientWidth;const keep=V.scrollTop/(V.scrollHeight||1);
+  const out=[];for(let i=1;i<=kPdf.doc.numPages;i++){const pg=await kPdf.doc.getPage(i);const v1=pg.getViewport({scale:1}),sc=w/v1.width,vp=pg.getViewport({scale:sc*dpr()});
+    const c=document.createElement('canvas');c.width=Math.round(vp.width);c.height=Math.round(vp.height);c.style.width=w+'px';c.style.height=Math.round(w*v1.height/v1.width)+'px';
+    await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;if(tok!==kTok)return;out.push(c);if(i===1){V.replaceChildren(c)}else V.append(c)}
+  V.scrollTop=keep*V.scrollHeight}
+$('.seg').onclick=e=>{const b=e.target.closest('[data-km]');if(b)setKMode(b.dataset.km)};
+const KW=$('#kpdfw');
+KW.addEventListener('change',e=>{const i=e.target.closest('.kf');if(!i||!i.files[0])return;const f=i.files[0];i.value='';f.arrayBuffer().then(b=>loadKPdf(f.name,new Uint8Array(b),true))});
+KW.addEventListener('click',e=>{const z=e.target.closest('[data-kz]');
+  if(z){const d=+z.dataset.kz;kZoom=d?Math.min(4,Math.max(.4,kZoom*(d>0?1.25:.8))):1;renderKPdf();return}
+  const r=e.target.closest('[data-krm]');if(!r)return;
+  if(!r.classList.contains('arm')){r.classList.add('arm');r.textContent='Remove?';r.style.color='var(--red)';setTimeout(()=>{if(r.isConnected){r.classList.remove('arm');r.textContent='Remove';r.style.color=''}},2500);return}
+  kPdf=null;kTok++;$('#kpv').replaceChildren();idbSet('solpdf',null);kBar()});
+KW.addEventListener('dragover',e=>{e.preventDefault();e.stopPropagation();KW.classList.add('drag')});
+KW.addEventListener('dragleave',()=>KW.classList.remove('drag'));
+KW.addEventListener('drop',e=>{e.preventDefault();e.stopPropagation();KW.classList.remove('drag');const f=[...e.dataTransfer.files].find(x=>/\.pdf$/i.test(x.name)||x.type==='application/pdf');if(f)f.arrayBuffer().then(b=>loadKPdf(f.name,new Uint8Array(b),true))});
+let kr;new ResizeObserver(()=>{if(!kPdf||$('#kpdfw').hidden||Math.abs($('#kpv').clientWidth-kW)<4)return;clearTimeout(kr);kr=setTimeout(renderKPdf,200)}).observe($('#kpv'));
+setKMode(kMode);
+idbGet('solpdf').then(v=>{if(v&&v.bytes)loadKPdf(v.name,v.bytes,false)});
 renderKey();
 setTool('tick');setPv(1);setColor(RED);setSize(1);
 }
