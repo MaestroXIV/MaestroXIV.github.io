@@ -44,8 +44,13 @@ h1 svg{width:22px;height:22px}
 .sw{width:28px;height:28px;border-radius:50%;border:3px solid var(--panel);box-shadow:0 0 0 1px var(--line);cursor:pointer}
 .sw[aria-pressed=true]{box-shadow:0 0 0 2px var(--on)}
 .hint{margin:0;padding:6px 16px;font-size:13px;color:var(--mute);background:var(--bg);border-bottom:1px solid var(--line)}
-main{display:grid;grid-template-columns:auto minmax(0,1fr);min-height:0}
-aside{background:var(--panel);border-right:1px solid var(--line);overflow:auto;padding:14px;width:310px;min-width:220px;max-width:70vw;resize:horizontal}
+main{display:grid;grid-template-columns:auto auto minmax(0,1fr);min-height:0}
+#split{width:10px;cursor:col-resize;background:var(--bg);border-left:1px solid var(--line);position:relative;touch-action:none}
+#split::after{content:'';position:absolute;left:3px;top:50%;width:4px;height:44px;margin-top:-22px;border-radius:2px;background:var(--line)}
+#split:hover::after,#split.on::after{background:var(--on)}
+body.sizing{cursor:col-resize;user-select:none}
+.kw{float:right;min-height:32px;border:1px solid var(--line);border-radius:6px;background:none;cursor:pointer;font-size:13px;font-weight:600;padding:0 10px;color:inherit}
+aside{background:var(--panel);border-right:1px solid var(--line);overflow:auto;padding:14px;width:310px;min-width:200px}
 aside h2{font-size:15px;margin:0}
 .sec{border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:10px}
 .sec>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;min-height:32px;margin-bottom:6px}
@@ -121,7 +126,7 @@ input.ed{min-width:3em;width:4.5em;text-align:center;color:#111}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(20px);opacity:0;background:var(--on);color:var(--onink);padding:10px 16px;border-radius:8px;font-weight:600;transition:.2s;pointer-events:none;z-index:50;max-width:90vw}
 #toast.show{opacity:1;transform:translateX(-50%)}
 body:not(.has) .needs{opacity:.4;pointer-events:none}
-@media(max-width:760px){main{grid-template-columns:1fr;grid-template-rows:auto 1fr}aside{width:auto;max-width:none;resize:none;border-right:0;border-bottom:1px solid var(--line);max-height:40vh}.tb span.l{display:none}#pages{padding:12px}}
+@media(max-width:760px){main{grid-template-columns:1fr;grid-template-rows:auto 1fr}#split,.kw{display:none}aside{width:auto!important;max-width:none;border-right:0;border-bottom:1px solid var(--line);max-height:40vh}.tb span.l{display:none}#pages{padding:12px}}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
 </style></head><body>
 <header class="top">
@@ -162,7 +167,7 @@ body:not(.has) .needs{opacity:.4;pointer-events:none}
     <p id="sumline"></p>
    </div></details>
    <details class="sec" id="seck" open><summary><h2>Solutions</h2></summary>
-    <div class="seg" role="group" aria-label="Solutions as"><button data-km="text" aria-pressed="true">Text</button><button data-km="pdf" aria-pressed="false">PDF</button></div>
+    <div class="seg" role="group" aria-label="Solutions as"><button data-km="text" aria-pressed="true">Text</button><button data-km="pdf" aria-pressed="false">PDF</button></div><button class="kw" id="kwide" title="Change panel width (or drag the bar next to the panel)">⇔ Half screen</button>
     <div id="ktext">
      <div class="kbar"><button id="kedit" aria-pressed="false">Edit</button><button id="kall">Expand all</button></div>
      <div id="key"></div>
@@ -171,6 +176,7 @@ body:not(.has) .needs{opacity:.4;pointer-events:none}
     <div id="kpdfw" hidden><div class="kbar" id="kpbar"></div><div id="kpv"></div></div>
    </details>
   </aside>
+  <div id="split" title="Drag to resize · double-click to reset" role="separator" aria-orientation="vertical"></div>
   <section id="pages">
     <div class="empty" id="empty">
       <svg viewBox="0 0 120 90" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="22" y="8" width="62" height="78" rx="3" fill="#fff" stroke="#c9ccd1" stroke-width="2"/><rect x="34" y="4" width="62" height="78" rx="3" fill="#fff" stroke="#9ea3ab" stroke-width="2"/><path d="M42 18h40M42 30h28M42 46h34M42 62h24" stroke="#c9ccd1" stroke-width="3"/><path d="M74 27l4 4 8-9" stroke="#14883a" stroke-width="3.5"/><path d="M70 58l9 9M79 58l-9 9" stroke="#d0021b" stroke-width="3.5"/><ellipse cx="88" cy="44" rx="7" ry="6" stroke="#111" stroke-width="2"/><path d="M86.5 41.5l2-1v7" stroke="#111" stroke-width="2"/></svg>
@@ -464,7 +470,19 @@ async function idbGet(k){try{const db=await idb();return await new Promise((res,
 function setKMode(m){kMode=m;try{localStorage.setItem('examgrader:kmode',m)}catch(_){}
   $$('.seg [data-km]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.km===m));$('#ktext').hidden=m!=='text';$('#kpdfw').hidden=m!=='pdf';
   if(m==='pdf'){kBar();if(kPdf){widen();renderKPdf()}}}
-function widen(){const a=$('aside');if(innerWidth>900&&a.offsetWidth<420)a.style.width='420px'}
+function widen(){const a=$('aside');if(innerWidth>900&&a.offsetWidth<420)setAW(420)}
+const AS=$('aside');
+function setAW(w,save=true){w=Math.round(Math.max(200,Math.min(w,innerWidth-240)));AS.style.width=w+'px';if(save)try{localStorage.setItem('examgrader:asidew',w)}catch(_){}wideLbl()}
+function wideLbl(){const r=AS.offsetWidth/innerWidth;$('#kwide').textContent=r<.45?'⇔ Half screen':r<.7?'⇔ Wide':'⇔ Narrow'}
+try{const w=+localStorage.getItem('examgrader:asidew');if(w)setAW(w,false)}catch(_){}
+$('#kwide').onclick=()=>{const r=AS.offsetWidth/innerWidth;setAW(r<.45?innerWidth*.5:r<.7?innerWidth*.78:310)};
+{const sp=$('#split');let x0=0,w0=0;
+  sp.addEventListener('pointerdown',e=>{x0=e.clientX;w0=AS.offsetWidth;sp.setPointerCapture(e.pointerId);sp.classList.add('on');document.body.classList.add('sizing')});
+  sp.addEventListener('pointermove',e=>{if(sp.classList.contains('on'))setAW(w0+e.clientX-x0,false)});
+  const end=()=>{if(!sp.classList.contains('on'))return;sp.classList.remove('on');document.body.classList.remove('sizing');setAW(AS.offsetWidth)};
+  sp.addEventListener('pointerup',end);sp.addEventListener('pointercancel',end);
+  sp.addEventListener('dblclick',()=>setAW(310))}
+addEventListener('resize',()=>{if(AS.offsetWidth>innerWidth-240)setAW(innerWidth-240,false);wideLbl()});
 function kBar(){const B=$('#kpbar');
   if(!kPdf){B.innerHTML='<label class="btn pri kup">Upload solutions PDF<input type="file" class="kf" accept="application/pdf,.pdf" hidden></label><p class="khelp">Your answer key as a PDF (or drop it here). It stays in this browser and is remembered next time.</p>';return}
   B.innerHTML='<span class="kname"></span><button data-kz="-1" title="Smaller">−</button><button data-kz="0" title="Fit width">Fit</button><button data-kz="1" title="Bigger">+</button><label class="item" style="min-height:32px;border:1px solid var(--line);border-radius:6px;padding:0 10px;font-size:13px;font-weight:600;cursor:pointer">Replace<input type="file" class="kf" accept="application/pdf,.pdf" hidden></label><button data-krm>Remove</button>';
