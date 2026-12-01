@@ -44,9 +44,37 @@ h1 svg{width:22px;height:22px}
 .sw{width:28px;height:28px;border-radius:50%;border:3px solid var(--panel);box-shadow:0 0 0 1px var(--line);cursor:pointer}
 .sw[aria-pressed=true]{box-shadow:0 0 0 2px var(--on)}
 .hint{margin:0;padding:6px 16px;font-size:13px;color:var(--mute);background:var(--bg);border-bottom:1px solid var(--line)}
-main{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:0}
-aside{background:var(--panel);border-right:1px solid var(--line);overflow:auto;padding:14px}
-aside h2{font-size:15px;margin:0 0 10px}
+main{display:grid;grid-template-columns:auto minmax(0,1fr);min-height:0}
+aside{background:var(--panel);border-right:1px solid var(--line);overflow:auto;padding:14px;width:310px;min-width:220px;max-width:70vw;resize:horizontal}
+aside h2{font-size:15px;margin:0}
+.sec{border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:10px}
+.sec>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;min-height:32px;margin-bottom:6px}
+.sec>summary::-webkit-details-marker,.ex>summary::-webkit-details-marker,.sub>summary::-webkit-details-marker{display:none}
+.sec>summary::before,.ex>summary::before{content:'';width:0;height:0;border:5px solid transparent;border-left:7px solid var(--mute);margin-right:-2px;transition:transform .15s}
+.sec[open]>summary::before,.ex[open]>summary::before{transform:rotate(90deg) translateX(2px)}
+.kbar{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 8px}
+.kbar button,.kadd{min-height:32px;border:1px solid var(--line);border-radius:6px;background:none;cursor:pointer;font-size:13px;font-weight:600;padding:0 10px}
+#kedit[aria-pressed=true]{background:var(--on);color:var(--onink);border-color:var(--on)}
+.ex{border-top:1px solid var(--line)}
+.ex>summary,.sub>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:6px;min-height:38px}
+.ex .no{font-weight:700}.tt{flex:1;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sub{margin:0 0 4px 12px;border-left:2px solid var(--line);padding-left:8px}
+.sub>summary{min-height:32px;font-weight:600}
+.sub[open]>summary{color:var(--red)}
+.sol{font-size:14px;line-height:1.5;padding:0 0 8px;overflow-x:auto;overflow-wrap:anywhere}
+.sol i{color:var(--mute)}
+.kp{margin-left:auto;border:1px solid var(--line);border-radius:12px;background:none;font-size:12px;padding:3px 8px;cursor:pointer;font-weight:700;white-space:nowrap}
+.kp:hover{border-color:var(--on)}
+.kempty,.ktot{font-size:13px;color:var(--mute);margin:6px 0}
+.ktot button{border:0;background:none;color:var(--blue);cursor:pointer;font:inherit;padding:0 4px;text-decoration:underline}
+.exe{border-top:1px solid var(--line);padding:8px 0}
+.kr{display:flex;gap:6px;align-items:center;margin-bottom:5px}
+.ki{border:1px solid var(--line);border-radius:5px;background:var(--panel);font:inherit;font-size:14px;padding:5px 7px;width:100%}
+textarea.ki{resize:vertical;field-sizing:content;min-height:3.3em;display:block;margin-bottom:5px}
+.kpi{width:58px;flex:none;text-align:center}
+.kx{border:0;background:none;color:var(--mute);cursor:pointer;min-width:32px;min-height:32px;font-size:18px;flex:none}
+.kx.arm{color:var(--red);font-size:12px;font-weight:700}
+.sube{margin-left:14px;padding:2px 0 2px 8px;border-left:2px solid var(--line)}
 .fld{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--mute);margin-bottom:8px}
 .fld input{width:72px;height:36px;border:1px solid var(--line);border-radius:6px;background:var(--panel);padding:0 8px;font-size:16px}
 #list{list-style:none;margin:12px 0;padding:0;display:grid;gap:2px}
@@ -82,7 +110,7 @@ input.ed{min-width:3em;width:4.5em;text-align:center;color:#111}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(20px);opacity:0;background:var(--on);color:var(--onink);padding:10px 16px;border-radius:8px;font-weight:600;transition:.2s;pointer-events:none;z-index:50;max-width:90vw}
 #toast.show{opacity:1;transform:translateX(-50%)}
 body:not(.has) .needs{opacity:.4;pointer-events:none}
-@media(max-width:760px){main{grid-template-columns:1fr;grid-template-rows:auto 1fr}aside{border-right:0;border-bottom:1px solid var(--line);max-height:170px}.tb span.l{display:none}#pages{padding:12px}}
+@media(max-width:760px){main{grid-template-columns:1fr;grid-template-rows:auto 1fr}aside{width:auto;max-width:none;resize:none;border-right:0;border-bottom:1px solid var(--line);max-height:40vh}.tb span.l{display:none}#pages{padding:12px}}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
 </style></head><body>
 <header class="top">
@@ -115,12 +143,18 @@ body:not(.has) .needs{opacity:.4;pointer-events:none}
 </div>
 <p class="hint" id="hint">Open a PDF to start.</p>
 <main>
-  <aside class="needs">
-    <h2>Students</h2>
+  <aside>
+   <details class="sec" open><summary><h2>Students</h2></summary><div class="needs">
     <label class="fld">Pages per student <input id="pe" type="number" min="0" inputmode="numeric" placeholder="auto"></label>
     <label class="fld">Max points <input id="mx" inputmode="decimal" placeholder="—"></label>
     <ol id="list"></ol>
     <p id="sumline"></p>
+   </div></details>
+   <details class="sec" id="seck" open><summary><h2>Solutions</h2></summary>
+    <div class="kbar"><button id="kedit" aria-pressed="false">Edit</button><button id="kall">Expand all</button></div>
+    <div id="key"></div>
+    <p class="ktot" id="ktot"></p>
+   </details>
   </aside>
   <section id="pages">
     <div class="empty" id="empty">
@@ -144,7 +178,7 @@ body:not(.has) .needs{opacity:.4;pointer-events:none}
 const RED='#d0021b',GREEN='#14883a',BLACK='#111111',FONT='Inter,system-ui,Arial,sans-serif';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-const S={files:[],pages:[],ann:{},names:{},ids:{},perExam:0,maxPts:'',tool:'tick',pv:1,color:RED,size:1,zoom:1};
+const S={sol:[],files:[],pages:[],ann:{},names:{},ids:{},perExam:0,maxPts:'',tool:'tick',pv:1,color:RED,size:1,zoom:1};
 let U=[],R=[],sel=null,ed=null,drag=null,lib={},busy=false;
 const MC=document.createElement('canvas').getContext('2d');
 const dl=(window.claude&&window.claude.use)?window.claude.use('downloads').catch(()=>null):Promise.resolve(null);
@@ -299,7 +333,7 @@ async function openFiles(list,opt={}){const fs=[...list].filter(f=>/\.pdf$/i.tes
   let restored=false;try{const d=JSON.parse(localStorage.getItem(KEY())||'null');if(d){Object.assign(S,{ann:d.ann||{},names:d.names||{},ids:d.ids||{},perExam:d.perExam||0,maxPts:d.maxPts||''});restored=true}}catch(_){}
   if(!restored&&opt.init)opt.init();
   $('#pe').value=S.perExam||'';$('#mx').value=S.maxPts;document.body.classList.add('has');setTool(S.tool);layout();$('#pages').scrollTop=0;
-  toast(restored?'Restored your earlier marks for this file.':`${S.pages.length} pages loaded`+(S.files.length>1?` from ${S.files.length} files (one student per file).`:'. Set "Pages per student" if the PDF holds the whole class.'),4200)}
+  if(!kEdit)renderKey();toast(restored?'Restored your earlier marks for this file.':`${S.pages.length} pages loaded`+(S.files.length>1?` from ${S.files.length} files (one student per file).`:'. Set "Pages per student" if the PDF holds the whole class.'),4200)}
 ['#fi','#fi2'].forEach(id=>$(id).onchange=e=>{openFiles(e.target.files);e.target.value=''});
 const pagesEl=$('#pages');
 pagesEl.addEventListener('dragover',e=>{e.preventDefault();$('#empty').classList.add('drag')});
@@ -334,12 +368,12 @@ async function exportAs(kind){if(busy)return;$('#exp').open=false;busy=true;done
       await saveFile(base()+'-graded.zip',await z.generateAsync({type:'blob'}))}
     if(kind==='csv'){const m=num(S.maxPts);const rows=[['Student','Sign-in number','Points','Max','%']].concat(groups().map(g=>{const{s,n}=sumOf(g);return[nameOf(g),S.ids[g.id]||'',n?fmt(s):'',S.maxPts,n&&m?fmt(Math.round(s/m*1000)/10):'']}));
       const csv='﻿'+rows.map(r=>r.map(c=>/[;"\n]/.test(c)?'"'+String(c).replace(/"/g,'""')+'"':c).join(';')).join('\r\n');await saveFile(base()+'-points.csv',new Blob([csv],{type:'text/csv'}))}
-    if(kind==='save'){const j=JSON.stringify({app:'exam-grader',v:1,files:S.files.map(f=>({name:f.name,size:f.size})),ann:S.ann,names:S.names,ids:S.ids,perExam:S.perExam,maxPts:S.maxPts});await saveFile(base()+'-progress.json',new Blob([j],{type:'application/json'}))}
+    if(kind==='save'){const j=JSON.stringify({app:'exam-grader',v:1,files:S.files.map(f=>({name:f.name,size:f.size})),ann:S.ann,names:S.names,ids:S.ids,perExam:S.perExam,maxPts:S.maxPts,sol:S.sol});await saveFile(base()+'-progress.json',new Blob([j],{type:'application/json'}))}
   }catch(err){console.error(err);toast('Export failed: '+(err&&err.message||err),5000)}
   busy=false;$('#hint').textContent=HINT[S.tool]}
 $('#exp .pop').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(b)exportAs(b.dataset.x)});
 $('#lp').onchange=async e=>{const f=e.target.files[0];e.target.value='';$('#exp').open=false;if(!f)return;
-  try{const d=JSON.parse(await f.text());if(d.app!=='exam-grader')throw 0;snap();Object.assign(S,{ann:d.ann||{},names:d.names||{},ids:d.ids||{},perExam:d.perExam||0,maxPts:d.maxPts||''});$('#pe').value=S.perExam||'';$('#mx').value=S.maxPts;layout();persist();toast('Progress loaded')}
+  try{const d=JSON.parse(await f.text());if(d.app!=='exam-grader')throw 0;snap();Object.assign(S,{ann:d.ann||{},names:d.names||{},ids:d.ids||{},perExam:d.perExam||0,maxPts:d.maxPts||''});if(Array.isArray(d.sol)&&d.sol.length){S.sol=d.sol;keySave();renderKey()}$('#pe').value=S.perExam||'';$('#mx').value=S.maxPts;layout();persist();toast('Progress loaded')}
   catch(_){toast('That file is not a saved progress file.')}};
 
 /* ---------- sample ---------- */
@@ -355,10 +389,58 @@ $('#demo').onclick=async()=>{const{PDFDocument,StandardFonts,rgb}=PDFLib;const d
     p.drawText('3. A triangle has sides 3, 4 and 5. Show it is right-angled.   (2 points)',{x:60,y:780,size:12,font:fr});p.drawText(a3,{x:80,y:750,size:15,font:fh,color:ink});
     p.drawText('4. Compute log2(32) + log3(1/9).   (3 points)',{x:60,y:660,size:12,font:fr});p.drawText(a4,{x:80,y:630,size:15,font:fh,color:ink})}
   const bytes=await d.save();
-  await openFiles([new File([bytes],'sample-test.pdf',{type:'application/pdf'})],{init(){S.perExam=2;S.maxPts='10';S.names={g0:'Ana Novak',g1:'Luka Kranjc'};S.ids={g0:'71250031',g1:'71250047'};
+  await openFiles([new File([bytes],'sample-test.pdf',{type:'application/pdf'})],{init(){S.perExam=2;S.maxPts='10';S.names={g0:'Ana Novak',g1:'Luka Kranjc'};if(!S.sol.length){S.sol=DEMO_SOL();keySave();renderKey()}S.ids={g0:'71250031',g1:'71250047'};
     S.ann={'0:0':[{t:'tick',x:.43,y:1-650/842,s:.042},{t:'pts',x:.82,y:1-650/842,s:.042,v:3},{t:'tick',x:.66,y:1-546/842,s:.042},{t:'pts',x:.82,y:1-546/842,s:.042,v:2}],
            '0:2':[{t:'cross',x:.4,y:1-640/842,s:.042},{t:'text',x:.13,y:1-628/842,s:.022,c:RED,text:'Check the signs: (x - 2)(x - 3) = 0'},{t:'pts',x:.82,y:1-650/842,s:.042,v:1}]}}})};
 
+/* ---------- solutions ---------- */
+let kEdit=false;const K=$('#key');
+const uid=()=>Math.random().toString(36).slice(2,9),letter=j=>String.fromCharCode(97+j)+')';
+try{const v=JSON.parse(localStorage.getItem('examgrader:solutions')||'[]');if(Array.isArray(v))S.sol=v}catch(_){}
+function keySave(){try{localStorage.setItem('examgrader:solutions',JSON.stringify(S.sol))}catch(_){}if(S.files.length)persist()}
+const exPts=e=>e.subs.length?e.subs.reduce((t,x)=>t+(num(x.pts)||0),0):(num(e.pts)||0);
+const chip=v=>v?`<button class="kp" data-v="${v}" title="Use as points value">${fmt(v)} pt</button>`:'';
+const rich=t=>esc(t||'').replace(/\n/g,'<br>');
+let mj=null;
+function typeset(el){if(!/\$|\\\(/.test(el.textContent))return;
+  if(!mj){window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']]},svg:{fontCache:'local'},startup:{typeset:false}};
+    mj=new Promise(r=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js';sc.onload=()=>MathJax.startup.promise.then(()=>r(true),()=>r(false));sc.onerror=()=>r(false);document.head.append(sc)})}
+  mj.then(ok=>{if(ok&&MathJax.typesetPromise)MathJax.typesetPromise([el]).catch(()=>{})})}
+function renderKey(){const tot=S.sol.reduce((t,e)=>t+exPts(e),0);
+  $('#kedit').setAttribute('aria-pressed',kEdit);$('#kedit').textContent=kEdit?'Done':'Edit';$('#kall').hidden=kEdit||!S.sol.length;
+  $('#kall').textContent=S.sol.length&&S.sol.every(e=>e.open&&e.subs.every(x=>x.open))?'Collapse all':'Expand all';
+  $('#ktot').innerHTML=tot?`Total ${fmt(tot)} pt`+(S.files.length&&num(S.maxPts)!==tot?` <button id="kmax">use as max points</button>`:''):'';
+  if(kEdit){K.innerHTML=S.sol.map((e,i)=>`<div class="exe" data-e="${e.id}"><div class="kr"><b>${i+1}.</b><input class="ki" data-f="title" placeholder="Exercise title (optional)">${e.subs.length?'':'<input class="ki kpi" data-f="pts" placeholder="pts" inputmode="decimal">'}<button class="kx" data-del title="Delete exercise">×</button></div>
+      <textarea class="ki" data-f="text" placeholder="${e.subs.length?'Notes for the whole exercise (optional)':'Solution — math like $x^2$ or $\\frac{1}{2}$'}"></textarea>
+      ${e.subs.map((x,j)=>`<div class="sube" data-s="${x.id}"><div class="kr"><b>${letter(j)}</b><input class="ki kpi" data-f="pts" placeholder="pts" inputmode="decimal"><span style="flex:1"></span><button class="kx" data-del title="Delete subproblem">×</button></div><textarea class="ki" data-f="text" placeholder="Solution for ${letter(j)}"></textarea></div>`).join('')}
+      <button class="kadd" data-add="s">+ subproblem ${letter(e.subs.length)}</button></div>`).join('')+`<button class="kadd" data-add="e" style="margin-top:8px">+ exercise ${S.sol.length+1}.</button>`;
+    $$('#key .ki').forEach(inp=>{const o=keyObj(inp);inp.value=o?o[inp.dataset.f]||'':''});return}
+  if(!S.sol.length){K.innerHTML='<p class="kempty">No solutions yet. Click <b>Edit</b> to add exercises (1., 2., …), subproblems (a, b, …) and their solutions with points.</p>';return}
+  K.innerHTML=S.sol.map((e,i)=>`<details class="ex" data-e="${e.id}" ${e.open?'open':''}><summary><span class="no">${i+1}.</span><span class="tt">${esc(e.title||'')}</span>${chip(exPts(e))}</summary>
+    ${e.text?`<div class="sol">${rich(e.text)}</div>`:(e.subs.length?'':'<div class="sol"><i>No solution yet</i></div>')}
+    ${e.subs.map((x,j)=>`<details class="sub" data-s="${x.id}" ${x.open?'open':''}><summary>${letter(j)}${chip(num(x.pts)||0)}</summary><div class="sol">${x.text?rich(x.text):'<i>No solution yet</i>'}</div></details>`).join('')}</details>`).join('');
+  typeset(K)}
+function keyObj(el){const e=S.sol.find(z=>z.id===el.closest('[data-e]')?.dataset.e);if(!e)return null;const sv=el.closest('[data-s]');return sv?e.subs.find(z=>z.id===sv.dataset.s):e}
+K.addEventListener('toggle',ev=>{const o=keyObj(ev.target);if(o){o.open=ev.target.open;keySave();$('#kall').textContent=S.sol.every(e=>e.open&&e.subs.every(x=>x.open))?'Collapse all':'Expand all'}},true);
+K.addEventListener('input',ev=>{const i=ev.target.closest('.ki');if(!i)return;const o=keyObj(i);if(!o)return;o[i.dataset.f]=i.value;keySave();
+  if(i.dataset.f==='pts'){const tot=S.sol.reduce((t,e)=>t+exPts(e),0);$('#ktot').textContent=tot?`Total ${fmt(tot)} pt`:''}});
+K.addEventListener('click',ev=>{const p=ev.target.closest('.kp');
+  if(p){ev.preventDefault();setPv(+p.dataset.v);setTool('pts');toast('Points set to '+fmt(+p.dataset.v)+' — click on the page to place');return}
+  const a=ev.target.closest('[data-add]');
+  if(a){if(a.dataset.add==='e'){S.sol.push({id:uid(),title:'',text:'',pts:'',subs:[],open:true});keySave();renderKey();$$('#key .exe:last-of-type .ki')[0]?.focus()}
+    else{const e=keyObj(a);e.subs.push({id:uid(),pts:'',text:'',open:false});e.pts='';keySave();renderKey();const ts=$$(`#key [data-e="${e.id}"] .sube textarea`);ts[ts.length-1]?.focus()}return}
+  const d=ev.target.closest('[data-del]');
+  if(d){if(!d.classList.contains('arm')){d.classList.add('arm');d.textContent='Delete?';setTimeout(()=>{d.classList.remove('arm');d.textContent='×'},2500);return}
+    const sv=d.closest('[data-s]'),e=keyObj(d);if(sv)e.subs=e.subs.filter(z=>z.id!==sv.dataset.s);else S.sol=S.sol.filter(z=>z!==e);keySave();renderKey()}});
+$('#kedit').onclick=()=>{kEdit=!kEdit;renderKey()};
+$('#kall').onclick=()=>{const open=!S.sol.every(e=>e.open&&e.subs.every(x=>x.open));S.sol.forEach(e=>{e.open=open;e.subs.forEach(x=>x.open=open)});keySave();renderKey()};
+$('#ktot').addEventListener('click',ev=>{if(ev.target.id!=='kmax')return;S.maxPts=fmt(S.sol.reduce((t,e)=>t+exPts(e),0));$('#mx').value=S.maxPts;totals();persist();renderKey()});
+function DEMO_SOL(){const E=(title,text,pts,subs=[])=>({id:uid(),title,text,pts,open:false,subs:subs.map(([p,t])=>({id:uid(),pts:p,text:t,open:false}))});
+  return[E('Quadratic equation','','',[['1','Factor: $(x-2)(x-3)=0$'],['2','$x_1=2,\\ x_2=3$']]),
+    E('Derivative',"Product rule:\n$f'(x)=3x^2\\sin x+x^3\\cos x$",'2'),
+    E('Right triangle','$3^2+4^2=9+16=25=5^2$, so by the converse of Pythagoras the triangle is right-angled.','2'),
+    E('Logarithms','','',[['1','$\\log_2 32=5$'],['1','$\\log_3\\frac19=-2$'],['1','Sum: $5+(-2)=3$']])]}
+renderKey();
 setTool('tick');setPv(1);setColor(RED);setSize(1);
 }
 </script>
