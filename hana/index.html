@@ -12,6 +12,7 @@
     --gold:#d9b45a; --radius:14px;
   }
   *{box-sizing:border-box}
+  body,button{font-variant-emoji:text}
   html,body{margin:0}
   body{
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -114,7 +115,7 @@
 </head>
 <body>
 <header>
-  <h1><span class="s">♠</span> <span class="r">♥</span> Bridž za Hano <span class="r">♦</span> <span class="s">♣</span></h1>
+  <h1><span class="s">♠</span> <span class="r">♥&#xFE0E;</span> Bridž za Hano <span class="r">♦</span> <span class="s">♣</span></h1>
   <p class="sub">Vsak dan ena karta. Preberi, premisli, odgovori — šele potem poglej rešitev.</p>
   <div class="suits" id="suits"></div>
   <div class="row">
@@ -136,8 +137,8 @@ const CFG = {
 };
 const SUITS = {
   spades:   {sym:"♠", red:false, name:"Igra nosilca", short:"Pik"},
-  hearts:   {sym:"♥", red:true,  name:"Obramba",       short:"Srce"},
-  diamonds: {sym:"♦", red:true,  name:"Licitacija",    short:"Karo"},
+  hearts:   {sym:"♥\uFE0E", red:true,  name:"Obramba",       short:"Srce"},
+  diamonds: {sym:"♦\uFE0E", red:true,  name:"Licitacija",    short:"Karo"},
   clubs:    {sym:"♣", red:false, name:"Izpad",         short:"Križ"},
 };
 const ORDER = ["spades","hearts","diamonds","clubs"];
@@ -195,12 +196,12 @@ function parse(name, text){
 }
 
 /* ---------- bridge markup ---------- */
-const SYM = {S:"♠",H:"♥",D:"♦",C:"♣"};
+const SYM = {S:"♠\uFE0E",H:"♥\uFE0E",D:"♦\uFE0E",C:"♣\uFE0E"};
 const sp = s => `<span class="suit ${s==="H"||s==="D"?"red":"blk"}">${SYM[s]}</span>`;
 function inlineSuits(html){
   // !S !H !D !C  and bare ♠♥♦♣
   return html.replace(/!([SHDC])/g,(_,s)=>sp(s))
-             .replace(/(?<!class="suit [a-z]{3}">)([♥♦])/g,'<span class="red">$1</span>');
+             .replace(/(?<!class="suit [a-z]{3}">)([♥♦])(?!\uFE0E)/g,'<span class="red">$1\uFE0E</span>');
 }
 function bid(t){
   t = t.trim(); const u = t.toUpperCase();
@@ -217,7 +218,7 @@ function renderDeal(src){
   src.split("\n").forEach(l=>{
     const m = l.match(/^\s*([NESW])\s*[:=]\s*(.+)$/i); if(!m) return;
     const who = m[1].toUpperCase(); const ss = m[2].trim().split(/[.\s]+/);
-    hands[who] = ["S","H","D","C"].map((s,i)=>`${sp(s)} ${(ss[i]||"").replace(/^-$/,"—").replace(/T/g,"10")||"—"}`).join("<br>");
+    hands[who] = ["S","H","D","C"].map((s,i)=>`${sp(s)} ${(ss[i]&&ss[i]!=="-") ? ss[i].toUpperCase().replace(/T/g,"0").split("").map(c=>c==="0"?"10":c).join("\u2009") : "—"}`).join("<br>");
   });
   const lbl = {N:"Sever",S:"Jug",E:"Vzhod",W:"Zahod"};
   let h = '<div class="deal">';
