@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bridž za Hano</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>♠</text></svg>">
+<script src="https://cdn.jsdelivr.net/npm/marked@12/marked.min.js"></script>
+<style>
+  :root{
+    --felt:#0f4d36; --felt2:#0b3a29; --card:#fffdf8; --ink:#1d1d1f; --red:#c8102e; --muted:#6b6b6b;
+    --gold:#d9b45a; --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color:var(--ink);
+    background: radial-gradient(ellipse at top, #136345 0%, var(--felt) 45%, var(--felt2) 100%) fixed;
+    min-height:100vh;
+  }
+  header{max-width:1100px;margin:0 auto;padding:28px 18px 8px;color:#f3efe3}
+  h1{font-family:Georgia, "Times New Roman", serif;font-weight:normal;font-size:2.1rem;margin:0 0 4px;letter-spacing:.5px}
+  h1 .s{color:#f3efe3} h1 .r{color:#ff8a8a}
+  .sub{opacity:.8;margin:0 0 18px;font-size:.95rem}
+  .suits{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+  .chip{
+    border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#f3efe3;
+    border-radius:12px;padding:9px 10px;cursor:pointer;text-align:left;font:inherit;transition:.15s
+  }
+  .chip:hover{background:rgba(255,255,255,.12)}
+  .chip.on{background:#f3efe3;color:var(--ink);border-color:#f3efe3}
+  .chip .sym{font-size:1.35rem;line-height:1}
+  .chip.on .sym.red{color:var(--red)}
+  .chip .sym.red{color:#ff8a8a}
+  .chip .lbl{display:block;font-size:.8rem;margin-top:3px}
+  .chip .cnt{display:block;font-size:.72rem;opacity:.7}
+  .bar{height:4px;border-radius:2px;background:rgba(255,255,255,.15);margin-top:6px;overflow:hidden}
+  .bar i{display:block;height:100%;background:var(--gold)}
+  .chip.on .bar{background:rgba(0,0,0,.1)}
+  .row{display:flex;justify-content:space-between;align-items:center;color:#f3efe3;font-size:.85rem;opacity:.85;gap:10px;flex-wrap:wrap}
+  .row label{cursor:pointer;user-select:none}
+  main{max-width:1100px;margin:0 auto;padding:8px 18px 60px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:18px;margin-top:14px}
+  .pc{
+    position:relative;aspect-ratio:5/7;background:var(--card);border-radius:var(--radius);
+    box-shadow:0 6px 18px rgba(0,0,0,.35), inset 0 0 0 1px rgba(0,0,0,.06);
+    cursor:pointer;padding:14px 14px 12px;display:flex;flex-direction:column;overflow:hidden;
+    transition:transform .15s, box-shadow .15s;
+  }
+  .pc:hover{transform:translateY(-4px) rotate(-.6deg);box-shadow:0 12px 26px rgba(0,0,0,.45)}
+  .pc.red{color:var(--red)}
+  .corner{position:absolute;font-family:Georgia,serif;text-align:center;line-height:1;font-weight:bold}
+  .corner b{display:block;font-size:1.25rem}
+  .corner span{font-size:1.05rem}
+  .corner.tl{top:10px;left:11px} .corner.br{bottom:10px;right:11px;transform:rotate(180deg)}
+  .pip{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:7.5rem;opacity:.07;pointer-events:none}
+  .pc .body{margin:34px 10px 0;color:var(--ink);display:flex;flex-direction:column;flex:1}
+  .pc .cat{font-size:.68rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted)}
+  .pc .title{font-family:Georgia,serif;font-size:1.08rem;line-height:1.25;margin-top:6px}
+  .pc .date{margin-top:auto;margin-bottom:26px;font-size:.75rem;color:var(--muted)}
+  .pc .badge{position:absolute;top:10px;right:10px;background:var(--gold);color:#3b2a00;font-size:.62rem;font-weight:700;padding:3px 7px;border-radius:20px;letter-spacing:.5px}
+  .pc.read{opacity:.62}
+  .pc.read .badge{display:none}
+  .pc .done{position:absolute;bottom:12px;left:14px;font-size:.72rem;color:#2e7d4f;display:none}
+  .pc.read .done{display:block}
+  .empty{color:#f3efe3;opacity:.8;text-align:center;padding:60px 10px;font-size:1.05rem}
+
+  /* article view */
+  #view{position:fixed;inset:0;background:rgba(5,25,17,.72);display:none;overflow-y:auto;z-index:10;padding:20px 12px}
+  #view.open{display:block}
+  .paper{max-width:720px;margin:0 auto;background:var(--card);border-radius:16px;padding:26px 26px 30px;box-shadow:0 20px 60px rgba(0,0,0,.5);position:relative}
+  .paper .x{position:absolute;top:12px;right:14px;border:0;background:none;font-size:1.6rem;cursor:pointer;color:var(--muted)}
+  .paper .tag{display:inline-block;font-size:.75rem;text-transform:uppercase;letter-spacing:1px;padding:4px 10px;border-radius:20px;background:#eee8d8}
+  .paper h2{font-family:Georgia,serif;font-weight:normal;font-size:1.7rem;margin:12px 0 4px}
+  .paper .meta{color:var(--muted);font-size:.85rem;margin-bottom:16px}
+  .content{font-size:1.04rem;line-height:1.6}
+  .content p{margin:.7em 0}
+  .content blockquote{margin:1em 0;padding:.6em 1em;border-left:4px solid var(--gold);background:#faf5e6;border-radius:0 8px 8px 0}
+  .content code{background:#f1ede2;padding:1px 5px;border-radius:4px}
+  .red{color:var(--red)} .blk{color:var(--ink)}
+  .suit{font-size:1.05em}
+  .deal{display:grid;grid-template-columns:auto auto auto;grid-template-rows:auto auto auto;gap:6px 18px;margin:14px auto;width:max-content;max-width:100%;font-size:1rem}
+  .deal .hand{white-space:nowrap;line-height:1.45}
+  .deal .hand .who{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+  .deal .N{grid-column:2;grid-row:1} .deal .W{grid-column:1;grid-row:2;align-self:center}
+  .deal .E{grid-column:3;grid-row:2;align-self:center} .deal .S{grid-column:2;grid-row:3}
+  .deal .table{grid-column:2;grid-row:2;width:84px;height:84px;border-radius:10px;background:var(--felt);color:#f3efe3;display:grid;place-items:center;font-size:.8rem;font-family:Georgia,serif;align-self:center;justify-self:center;position:relative}
+  .deal .table span{position:absolute} .deal .table .n{top:4px} .deal .table .s{bottom:4px} .deal .table .w{left:7px} .deal .table .e{right:7px}
+  table.auc{border-collapse:collapse;margin:12px auto;font-size:1rem;min-width:240px}
+  table.auc th{font-size:.75rem;color:var(--muted);font-weight:normal;padding:2px 12px;border-bottom:1px solid #ddd}
+  table.auc td{padding:3px 12px;text-align:center}
+  .q{background:var(--gold);border-radius:6px;padding:0 7px;font-weight:bold}
+  .answer{margin-top:22px;border-top:1px dashed #d8cfb8;padding-top:16px}
+  .answer label{font-size:.85rem;color:var(--muted)}
+  .answer textarea{width:100%;min-height:70px;margin-top:6px;border:1px solid #ddd2b8;border-radius:10px;padding:10px;font:inherit;background:#fffef9}
+  .btn{margin-top:12px;border:0;background:var(--felt);color:#f3efe3;padding:11px 18px;border-radius:10px;font:inherit;cursor:pointer}
+  .btn:hover{background:#136345}
+  .btn.ghost{background:none;color:var(--felt);border:1px solid var(--felt);margin-left:6px}
+  .solution{margin-top:16px;padding:16px 18px;background:#eef5f0;border-radius:12px;display:none}
+  .solution.show{display:block}
+  .solution h3{margin:0 0 6px;font-family:Georgia,serif;font-weight:normal}
+  .nav{display:flex;justify-content:space-between;margin-top:22px;gap:10px}
+  .nav button{flex:1}
+  footer{color:#f3efe3;opacity:.5;text-align:center;font-size:.75rem;padding-bottom:24px}
+  @media (max-width:560px){
+    .suits{grid-template-columns:repeat(2,1fr)}
+    .grid{grid-template-columns:repeat(2,1fr);gap:12px}
+    .pc .title{font-size:.98rem}
+    .paper{padding:22px 18px 24px}
+    .deal{gap:4px 10px;font-size:.95rem}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1><span class="s">♠</span> <span class="r">♥</span> Bridž za Hano <span class="r">♦</span> <span class="s">♣</span></h1>
+  <p class="sub">Vsak dan ena karta. Preberi, premisli, odgovori — šele potem poglej rešitev.</p>
+  <div class="suits" id="suits"></div>
+  <div class="row">
+    <span id="stats"></span>
+    <label><input type="checkbox" id="hideRead"> skrij prebrane</label>
+  </div>
+</header>
+<main>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" hidden></div>
+</main>
+<footer>Vsaka barva ima 13 kart: od dvojke do asa. Zberi cel špil.</footer>
+
+<div id="view"><div class="paper" id="paper"></div></div>
+
+<script>
+const CFG = {
+  owner: "MaestroXIV", repo: "MaestroXIV.github.io", branch: "main", dir: "hana/posts"
+};
+const SUITS = {
+  spades:   {sym:"♠", red:false, name:"Igra nosilca", short:"Pik"},
+  hearts:   {sym:"♥", red:true,  name:"Obramba",       short:"Srce"},
+  diamonds: {sym:"♦", red:true,  name:"Licitacija",    short:"Karo"},
+  clubs:    {sym:"♣", red:false, name:"Izpad",         short:"Križ"},
+};
+const ORDER = ["spades","hearts","diamonds","clubs"];
+const RANKS = ["2","3","4","5","6","7","8","9","10","J","Q","K","A"];
+const LS = {
+  get(k,d){ try{ const v=localStorage.getItem(k); return v==null?d:JSON.parse(v);}catch(e){return d} },
+  set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
+};
+let posts = [], filter = LS.get("hb_filter", null);
+let read = LS.get("hb_read", {});
+
+/* ---------- loading ---------- */
+async function listFiles(){
+  const url = `https://api.github.com/repos/${CFG.owner}/${CFG.repo}/contents/${CFG.dir}?ref=${CFG.branch}`;
+  try{
+    const r = await fetch(url, {headers:{Accept:"application/vnd.github+json"}});
+    if(!r.ok) throw new Error(r.status);
+    const files = (await r.json()).filter(f=>f.type==="file" && /\.md$/i.test(f.name) && !f.name.startsWith("_"));
+    LS.set("hb_files", files.map(f=>({name:f.name, sha:f.sha})));
+    return files.map(f=>({name:f.name, sha:f.sha}));
+  }catch(e){
+    return LS.get("hb_files", []);   // rate-limited or offline: use last known list
+  }
+}
+async function loadPost(f){
+  const cacheKey = "hb_post_"+f.name;
+  const cached = LS.get(cacheKey, null);
+  if(cached && cached.sha===f.sha) return cached.text;
+  const raw = `https://raw.githubusercontent.com/${CFG.owner}/${CFG.repo}/${CFG.branch}/${CFG.dir}/${encodeURIComponent(f.name)}`;
+  let text;
+  try{ const r = await fetch(raw); if(!r.ok) throw 0; text = await r.text(); }
+  catch(e){ const r = await fetch("posts/"+encodeURIComponent(f.name)); text = await r.text(); }
+  LS.set(cacheKey, {sha:f.sha, text});
+  return text;
+}
+function parse(name, text){
+  text = text.replace(/\r\n/g,"\n");
+  const meta = {};
+  const m = text.match(/^---\n([\s\S]*?)\n---\n?/);
+  if(m){
+    m[1].split("\n").forEach(l=>{ const i=l.indexOf(":"); if(i>0) meta[l.slice(0,i).trim().toLowerCase()] = l.slice(i+1).trim().replace(/^["']|["']$/g,""); });
+    text = text.slice(m[0].length);
+  }
+  const dm = name.match(/^(\d{4}-\d{2}-\d{2})/);
+  let suit = (meta.suit||meta.barva||"").toLowerCase();
+  const alias = {pik:"spades",spade:"spades",srce:"hearts",heart:"hearts",karo:"diamonds",diamond:"diamonds",kriz:"clubs","križ":"clubs",club:"clubs",s:"spades",h:"hearts",d:"diamonds",c:"clubs"};
+  suit = alias[suit] || suit; if(!SUITS[suit]) suit = "spades";
+  const parts = text.split(/^\?\?\?\s*$/m);
+  return {
+    id: name.replace(/\.md$/i,""),
+    title: meta.title || meta.naslov || name.replace(/\.md$/i,"").replace(/^\d{4}-\d{2}-\d{2}-?/,"").replace(/-/g," "),
+    date: meta.date || meta.datum || (dm?dm[1]:""),
+    suit, problem: parts[0].trim(), solution: (parts.slice(1).join("\n")).trim()
+  };
+}
+
+/* ---------- bridge markup ---------- */
+const SYM = {S:"♠",H:"♥",D:"♦",C:"♣"};
+const sp = s => `<span class="suit ${s==="H"||s==="D"?"red":"blk"}">${SYM[s]}</span>`;
+function inlineSuits(html){
+  // !S !H !D !C  and bare ♠♥♦♣
+  return html.replace(/!([SHDC])/g,(_,s)=>sp(s))
+             .replace(/(?<!class="suit [a-z]{3}">)([♥♦])/g,'<span class="red">$1</span>');
+}
+function bid(t){
+  t = t.trim(); const u = t.toUpperCase();
+  if(u==="P"||u==="PASS"||u==="PAS") return "pas";
+  if(u==="X") return "kontra"; if(u==="XX") return "rekontra";
+  if(u==="AP") return "vsi pas";
+  if(t==="?") return '<span class="q">?</span>';
+  const m = t.match(/^([1-7])\s*(!?)([SHDC]|NT|BA|N)$/i);
+  if(m){ const s=m[3].toUpperCase(); return m[1] + (SYM[s]?sp(s):"BA"); }
+  return inlineSuits(t);
+}
+function renderDeal(src){
+  const hands = {};
+  src.split("\n").forEach(l=>{
+    const m = l.match(/^\s*([NESW])\s*[:=]\s*(.+)$/i); if(!m) return;
+    const who = m[1].toUpperCase(); const ss = m[2].trim().split(/[.\s]+/);
+    hands[who] = ["S","H","D","C"].map((s,i)=>`${sp(s)} ${(ss[i]||"").replace(/^-$/,"—").replace(/T/g,"10")||"—"}`).join("<br>");
+  });
+  const lbl = {N:"Sever",S:"Jug",E:"Vzhod",W:"Zahod"};
+  let h = '<div class="deal">';
+  ["N","W","E","S"].forEach(k=>{ if(hands[k]) h += `<div class="hand ${k}"><div class="who">${lbl[k]}</div>${hands[k]}</div>`; });
+  h += '<div class="table"><span class="n">S</span><span class="w">Z</span><span class="e">V</span><span class="s">J</span></div></div>';
+  return h;
+}
+function renderAuction(src){
+  src = src.replace(/\n/g," ").trim();
+  let dealer = "W";
+  const dm = src.match(/^([NESW])\s*:\s*/i);
+  if(dm){ dealer = dm[1].toUpperCase(); src = src.slice(dm[0].length); }
+  const cols = ["W","N","E","S"], head = ["Zahod","Sever","Vzhod","Jug"];
+  const calls = Array(cols.indexOf(dealer)).fill("").concat(src.split(/\s+/).filter(Boolean).map(bid));
+  let h = '<table class="auc"><tr>'+head.map(x=>`<th>${x}</th>`).join("")+'</tr>';
+  for(let i=0;i<calls.length;i+=4) h += "<tr>"+[0,1,2,3].map(j=>`<td>${calls[i+j]??""}</td>`).join("")+"</tr>";
+  return h+"</table>";
+}
+function md(src){
+  if(!src) return "";
+  const blocks = [];
+  src = src.replace(/```(deal|roka|auction|licitacija)\s*\n([\s\S]*?)```/g,(_,t,b)=>{
+    blocks.push(/deal|roka/.test(t)?renderDeal(b):renderAuction(b));
+    return `\n\n@@B${blocks.length-1}@@\n\n`;
+  });
+  let html = marked.parse(src, {breaks:true});
+  html = inlineSuits(html);
+  return html.replace(/<p>@@B(\d+)@@<\/p>|@@B(\d+)@@/g,(_,a,b)=>blocks[a??b]);
+}
+
+/* ---------- UI ---------- */
+function rankOf(p){
+  const same = posts.filter(q=>q.suit===p.suit).sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id));
+  return RANKS[same.indexOf(p) % 13];
+}
+function renderSuits(){
+  document.getElementById("suits").innerHTML = ORDER.map(k=>{
+    const s = SUITS[k], n = posts.filter(p=>p.suit===k).length, r = posts.filter(p=>p.suit===k && read[p.id]).length;
+    return `<button class="chip ${filter===k?"on":""}" data-s="${k}">
+      <span class="sym ${s.red?"red":""}">${s.sym}</span> <b>${s.short}</b>
+      <span class="lbl">${s.name}</span><span class="cnt">${r}/${n} prebranih · ${Math.min(n,13)}/13 kart</span>
+      <div class="bar"><i style="width:${Math.min(n,13)/13*100}%"></i></div></button>`;
+  }).join("");
+  document.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{ filter = filter===b.dataset.s?null:b.dataset.s; LS.set("hb_filter",filter); render(); });
+  const total = posts.length, done = posts.filter(p=>read[p.id]).length;
+  document.getElementById("stats").textContent = total ? `${done} od ${total} kart prebranih` : "";
+}
+function renderGrid(){
+  const hide = document.getElementById("hideRead").checked;
+  const list = posts.filter(p=>(!filter||p.suit===filter) && (!hide||!read[p.id]));
+  const g = document.getElementById("grid"), e = document.getElementById("empty");
+  g.innerHTML = list.map(p=>{
+    const s = SUITS[p.suit], r = rankOf(p);
+    return `<div class="pc ${s.red?"red":""} ${read[p.id]?"read":""}" data-id="${p.id}">
+      <div class="corner tl"><b>${r}</b><span>${s.sym}</span></div>
+      <div class="corner br"><b>${r}</b><span>${s.sym}</span></div>
+      <div class="pip">${s.sym}</div><span class="badge">NOVO</span>
+      <div class="body"><span class="cat">${s.name}</span><span class="title">${esc(p.title)}</span>
+      <span class="date">${fmtDate(p.date)}</span></div><span class="done">✓ prebrano</span></div>`;
+  }).join("");
+  e.hidden = list.length>0;
+  e.textContent = posts.length ? "Tu ni nobene karte. Vse prebrano? Bravo!" : "Kmalu prva karta …";
+  g.querySelectorAll(".pc").forEach(c=>c.onclick=()=>{ location.hash = c.dataset.id; });
+}
+function render(){ renderSuits(); renderGrid(); }
+function esc(s){ return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function fmtDate(d){ if(!d) return ""; const [y,m,dd]=d.split("-"); return `${+dd}. ${+m}. ${y}`; }
+
+function openPost(id){
+  const p = posts.find(x=>x.id===id); const v = document.getElementById("view");
+  if(!p){ v.classList.remove("open"); document.body.style.overflow=""; return; }
+  const s = SUITS[p.suit];
+  const list = posts.filter(q=>!filter||q.suit===filter);
+  const i = list.indexOf(p), prev = list[i+1], next = list[i-1];
+  const ans = LS.get("hb_ans_"+p.id, "");
+  document.getElementById("paper").innerHTML = `
+    <button class="x" aria-label="Zapri" onclick="location.hash=''">×</button>
+    <span class="tag"><span class="${s.red?"red":""}">${s.sym}</span> ${s.name} · ${rankOf(p)}${s.sym}</span>
+    <h2>${esc(p.title)}</h2><div class="meta">${fmtDate(p.date)}</div>
+    <div class="content">${md(p.problem)}</div>
+    ${p.solution ? `<div class="answer">
+      <label for="ans">Tvoj odgovor (ostane samo na tvojem telefonu):</label>
+      <textarea id="ans" placeholder="Kaj bi naredila in zakaj?">${esc(ans)}</textarea>
+      <button class="btn" id="show">Pokaži rešitev</button>
+      <div class="solution" id="sol"><h3>Rešitev</h3><div class="content">${md(p.solution)}</div></div>
+    </div>` : ""}
+    <div><button class="btn ${read[p.id]?"ghost":""}" id="mark" style="${p.solution?"display:none":""}">${read[p.id]?"Označi kot neprebrano":"Prebrano ✓"}</button></div>
+    <div class="nav">
+      <button class="btn ghost" ${prev?"":"disabled"} onclick="location.hash='${prev?prev.id:""}'">← starejša</button>
+      <button class="btn ghost" ${next?"":"disabled"} onclick="location.hash='${next?next.id:""}'">novejša →</button>
+    </div>`;
+  const ta = document.getElementById("ans");
+  if(ta) ta.oninput = ()=>LS.set("hb_ans_"+p.id, ta.value);
+  const mark = document.getElementById("mark");
+  const setRead = (on)=>{ if(on) read[p.id]=Date.now(); else delete read[p.id]; LS.set("hb_read",read); render(); };
+  const showBtn = document.getElementById("show");
+  if(showBtn) showBtn.onclick = ()=>{ document.getElementById("sol").classList.add("show"); showBtn.style.display="none"; mark.style.display=""; setRead(true); mark.textContent="Označi kot neprebrano"; mark.classList.add("ghost"); };
+  mark.onclick = ()=>{ const on=!read[p.id]; setRead(on); mark.textContent = on?"Označi kot neprebrano":"Prebrano ✓"; mark.classList.toggle("ghost",on); };
+  v.classList.add("open"); v.scrollTop = 0; document.body.style.overflow="hidden";
+}
+document.getElementById("view").addEventListener("click",e=>{ if(e.target.id==="view") location.hash=""; });
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") location.hash=""; });
+window.addEventListener("hashchange",()=>openPost(decodeURIComponent(location.hash.slice(1))));
+document.getElementById("hideRead").checked = LS.get("hb_hide", false);
+document.getElementById("hideRead").onchange = e=>{ LS.set("hb_hide", e.target.checked); renderGrid(); };
+
+(async ()=>{
+  const files = await listFiles();
+  const texts = await Promise.all(files.map(f=>loadPost(f).catch(()=>null)));
+  posts = files.map((f,i)=>texts[i]==null?null:parse(f.name, texts[i])).filter(Boolean)
+               .sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
+  render();
+  if(location.hash) openPost(decodeURIComponent(location.hash.slice(1)));
+})();
+</script>
+</body>
+</html>
