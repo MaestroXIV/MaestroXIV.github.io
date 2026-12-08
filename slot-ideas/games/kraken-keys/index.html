@@ -1,0 +1,1741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Kraken Keys - demo</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#020a14;overflow:hidden;font-family:"Trebuchet MS","Segoe UI",Arial,sans-serif;color:#e8f6f4;user-select:none;touch-action:manipulation}
+button{font:inherit;color:inherit;cursor:pointer}
+#stage{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;overflow:hidden;--s:.78125;--c:calc(160px*var(--s));
+  background:linear-gradient(180deg,#0a3a48 0%,#06222f 55%,#020d16 100%)}
+#bgsvg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#stage.vault #bgsvg{filter:sepia(.6) hue-rotate(-20deg) brightness(.8)}
+#vtint{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 40%,rgba(255,190,60,.18),rgba(40,10,0,.45));display:none;z-index:1}
+#stage.vault #vtint{display:block}
+.abs{position:absolute}
+#title{position:absolute;left:22px;top:8px;font-size:30px;letter-spacing:5px;font-weight:700;color:#ffe9a8;text-shadow:0 2px 0 #6a4300,0 0 18px rgba(255,200,90,.5);font-family:Georgia,"Times New Roman",serif;pointer-events:none;z-index:3}
+#topBtns{position:absolute;right:12px;top:10px;display:flex;gap:8px;z-index:30}
+.tbtn{background:rgba(4,26,36,.78);border:1px solid #6fe0d066;border-radius:8px;padding:5px 11px;font-size:14px}
+.tbtn.on{background:#138a8a;border-color:#c6fff6}
+#krakenBox{position:absolute;left:420px;top:0;width:440px;height:200px;z-index:2;pointer-events:none}
+#krakenBox svg{width:100%;height:100%;overflow:visible}
+#keySlot{display:none!important;position:absolute;left:600px;top:58px;width:80px;height:68px;z-index:9;border:2px dashed #ffd76a99;border-radius:12px;background:rgba(0,10,20,.55);display:flex;align-items:center;justify-content:center}
+#keySlot .kl{position:absolute;bottom:-17px;left:0;right:0;text-align:center;font-size:10px;letter-spacing:2px;color:#ffe9a8;opacity:.8}
+#keySlot svg{width:58px;height:58px}
+#frame{position:absolute;left:304px;top:128px;width:calc(860px*var(--s));height:calc(540px*var(--s));z-index:4}
+#reels{position:absolute;left:calc(30px*var(--s));top:calc(30px*var(--s));width:calc(var(--c)*5);height:calc(var(--c)*3);display:flex;overflow:hidden;background:#05141f}
+.reel{position:relative;width:var(--c);height:calc(var(--c)*3);overflow:hidden}
+.reel.ant::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 30px 6px #ffe36b;animation:antp .35s ease-in-out infinite alternate;pointer-events:none}
+@keyframes antp{from{opacity:.25}to{opacity:1}}
+.strip{position:absolute;left:0;top:0;width:100%;will-change:transform}
+.strip.moving .sym{filter:blur(1.5px)}
+.cell{position:relative;width:var(--c);height:var(--c);display:flex;align-items:center;justify-content:center}
+.cell .sym{width:92%;height:92%;filter:drop-shadow(0 3px 3px rgba(0,0,0,.5))}
+.cell.win .sym,.cell.glow .sym{animation:cwin .45s ease-in-out infinite alternate}
+@keyframes cwin{from{filter:drop-shadow(0 0 2px #fff)}to{filter:drop-shadow(0 0 14px #ffe36b) brightness(1.3)}}
+.cell.pulse{animation:cpulse .5s ease-out}
+@keyframes cpulse{0%{transform:scale(1.35);filter:brightness(2)}100%{transform:none}}
+.cell.drop .sym{animation:cdrop .45s cubic-bezier(.3,1.5,.5,1)}
+@keyframes cdrop{from{transform:translateY(-140%) scale(.7);opacity:0}to{transform:none;opacity:1}}
+#frameArt{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#lineOv{position:absolute;left:calc(30px*var(--s));top:calc(30px*var(--s));width:calc(var(--c)*5);height:calc(var(--c)*3);pointer-events:none;z-index:2}
+#fxLayer{position:absolute;left:calc(30px*var(--s));top:calc(30px*var(--s));width:calc(var(--c)*5);height:calc(var(--c)*3);pointer-events:none;overflow:hidden;z-index:3}
+.wr{position:absolute;top:0;width:var(--c);height:100%}
+.wr svg{width:100%;height:100%}
+#sess{position:absolute;left:0;right:0;top:552px;height:20px;text-align:center;font-size:12px;letter-spacing:.5px;color:#b9e8e2;z-index:6;white-space:nowrap}
+#sess b{color:#fff3c0}
+#chip{position:absolute;left:404px;width:472px;top:136px;border-radius:20px;background:rgba(0,10,20,.6);padding:2px 0;text-align:center;font-size:20px;font-weight:800;letter-spacing:3px;color:#fff3c0;text-shadow:0 2px 3px #000;z-index:12;pointer-events:none;opacity:0}
+#stateChip{position:absolute;left:6px;bottom:152px;font-size:10px;opacity:.55;z-index:31;pointer-events:none}
+#banner{position:absolute;left:0;right:0;top:36%;text-align:center;font-size:58px;font-weight:800;letter-spacing:4px;pointer-events:none;opacity:0;z-index:50;color:#fff3c0;text-shadow:0 4px 0 #6a4300,0 0 30px #ffb300;font-family:Georgia,serif;background:linear-gradient(90deg,transparent,rgba(0,10,20,.8) 20%,rgba(0,10,20,.8) 80%,transparent);padding:8px 0}
+#banner small{display:block;font-size:24px;letter-spacing:2px;color:#cfeee8;text-shadow:0 2px 4px #000;font-family:"Trebuchet MS",sans-serif}
+.pop{position:absolute;font-weight:800;font-size:24px;color:#fff3a0;text-shadow:0 2px 3px #000,0 0 10px #ffa200;pointer-events:none;z-index:45;white-space:nowrap}
+.pop.m{color:#ff9bff;text-shadow:0 2px 3px #000,0 0 12px #c000ff}
+/* chest popup */
+#chestPop{position:absolute;left:480px;top:210px;width:320px;height:270px;z-index:20;display:none;pointer-events:none;text-align:center}
+#chestPop svg{width:280px;height:230px;filter:drop-shadow(0 0 24px rgba(255,200,80,.6))}
+#chestPop .cn{position:absolute;left:0;right:0;bottom:0;font-size:24px;font-weight:800;letter-spacing:3px;color:#ffe9a8;text-shadow:0 2px 4px #000}
+#tent{position:absolute;z-index:19;width:70px;height:190px;display:none;transform-origin:50% 12%;pointer-events:none}
+#tent svg{width:100%;height:100%;overflow:visible}
+.gt{position:absolute;z-index:19;width:56px;height:150px;transform-origin:50% 0;pointer-events:none}
+.gt svg{width:100%;height:100%;overflow:visible}
+/* pick layer */
+#pick{position:absolute;left:304px;top:128px;width:672px;height:422px;z-index:22;display:none;background:radial-gradient(ellipse at 50% 50%,rgba(0,30,40,.9),rgba(0,8,16,.92));border-radius:14px;flex-direction:column;align-items:center;justify-content:center}
+#pick h3{margin:0 0 4px;font-size:26px;letter-spacing:4px;color:#ffe9a8;font-family:Georgia,serif}
+#pick .hint{font-size:13px;opacity:.8;margin-bottom:10px;text-align:center;padding:0 20px}
+#pickGrid{display:grid;gap:14px;justify-content:center}
+.pk{position:relative;width:104px;height:104px;background:none;border:0;padding:0;perspective:400px}
+.pk .in{position:absolute;inset:0;transition:transform .45s;transform-style:preserve-3d}
+.pk.rev .in{transform:rotateY(180deg)}
+.pk .f,.pk .b{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;align-items:center;justify-content:center}
+.pk .b{transform:rotateY(180deg)}
+.pk svg{width:100%;height:100%}
+.pk .b svg.sy{position:absolute;width:62%;height:62%}
+.pk .b .num{position:absolute;font-size:34px;font-weight:900;color:#fff3c0;text-shadow:0 2px 3px #000}
+.pk.dim{opacity:.55}
+.pk:not(.locked):hover .in{transform:scale(1.08)}
+.pk.rev:hover .in{transform:rotateY(180deg)}
+#pickAuto{margin-top:12px;font-size:13px;padding:5px 14px}
+/* scenes */
+#lock{position:absolute;left:0;right:0;top:0;bottom:148px;z-index:25;display:none;background:radial-gradient(ellipse at 50% 45%,#12404a,#030c14);flex-direction:column;align-items:center}
+#lock .lt{margin-top:12px;font-size:34px;font-weight:800;letter-spacing:6px;color:#ffe9a8;font-family:Georgia,serif;text-shadow:0 3px 0 #6a4300}
+#lock .lrow{display:flex;gap:30px;align-items:center;justify-content:center;flex:1}
+#lockGrid{display:grid;grid-template-columns:repeat(5,var(--lc,104px));grid-template-rows:repeat(3,var(--lc,104px));gap:6px}
+.lc{position:relative;width:var(--lc,104px);height:var(--lc,104px)}
+.lc .fr{position:absolute;inset:0}.lc .fr svg{width:100%;height:100%}
+.lc .kk{position:absolute;inset:14%}.lc .kk svg{width:100%;height:100%}
+.lc.sp .fr{animation:lsp .35s linear infinite alternate}
+@keyframes lsp{from{filter:brightness(1)}to{filter:brightness(2.2) drop-shadow(0 0 8px #6ffff0)}}
+.lc .kk.in{animation:kin .5s cubic-bezier(.3,1.7,.5,1)}
+@keyframes kin{from{transform:translateY(-200%) scale(1.8);opacity:0}to{transform:none;opacity:1}}
+#lockSide{display:flex;flex-direction:column;gap:12px;min-width:230px}
+.lbox{background:rgba(2,16,26,.85);border:2px solid #6fe0d055;border-radius:12px;padding:8px 14px;text-align:center}
+.lbox .k{font-size:11px;letter-spacing:2px;opacity:.7}.lbox .v{font-size:30px;font-weight:800;color:#fff3c0}
+.pips{display:flex;gap:10px;justify-content:center;margin-top:4px}.pips i{width:22px;height:22px;border-radius:50%;border:2px solid #ffe9a8;background:rgba(255,255,255,.08)}.pips i.on{background:radial-gradient(circle at 35% 30%,#fff7c8,#f0b400 60%,#8a5a00);box-shadow:0 0 10px #ffc933}
+#ktab{border-collapse:collapse;width:100%;font-size:15px}
+#ktab td{padding:3px 10px;border-bottom:1px solid rgba(255,255,255,.08)}
+#ktab tr.hl td{background:rgba(255,215,90,.3);color:#fff;font-weight:800}
+#vhdr{position:absolute;left:304px;width:672px;top:64px;height:60px;z-index:16;display:none;align-items:center;justify-content:space-around;background:linear-gradient(180deg,rgba(40,20,0,.85),rgba(40,20,0,.5));border:2px solid #d7b45a;border-radius:12px;font-size:16px}
+#vhdr b{font-size:26px;color:#fff3c0}#vhdr .t{font-family:Georgia,serif;font-size:24px;font-weight:800;letter-spacing:3px;color:#ffe9a8}
+#door{position:absolute;inset:0;z-index:48;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.6);pointer-events:none}
+#door svg{width:380px;height:380px}
+#skip{position:absolute;right:12px;top:48px;z-index:32;display:none;background:rgba(4,26,36,.9);border:2px solid #9ff;border-radius:10px;padding:6px 14px;font-weight:700}
+/* bar */
+#bar{position:absolute;left:0;top:572px;width:1280px;height:148px;background:linear-gradient(180deg,rgba(2,14,22,.15),rgba(2,14,22,.93));display:flex;align-items:center;justify-content:center;gap:14px;z-index:30}
+.pbox{background:rgba(3,22,34,.85);border:1px solid #6fe0d055;border-radius:12px;padding:6px 12px;min-width:120px;text-align:center}
+.pbox .k{font-size:11px;letter-spacing:2px;opacity:.7}.pbox .v{font-size:25px;font-weight:700;color:#fff3c0}
+.betbox{display:flex;align-items:center;gap:6px;justify-content:center}
+.sq{width:34px;height:34px;border-radius:50%;border:2px solid #9ff;background:#0b3c4a;font-size:22px;line-height:1;padding:0}
+.sq:disabled{opacity:.35}
+#spin{width:118px;height:118px;border-radius:50%;border:4px solid #ffe9a8;background:radial-gradient(circle at 35% 30%,#7ff0e0,#13917f 55%,#0a3a4a);font-size:22px;font-weight:800;letter-spacing:1px;box-shadow:0 0 20px rgba(120,240,220,.5),inset 0 -8px 14px rgba(0,0,0,.35)}
+#spin:disabled{filter:grayscale(.6) brightness(.7);cursor:default}
+.mbtn{background:rgba(4,40,52,.88);border:2px solid #7addd0;border-radius:12px;padding:9px 12px;min-width:82px;font-weight:700;font-size:14px}
+.mbtn.on{background:#138a8a;border-color:#fff1b0}
+.mbtn:disabled{opacity:.4;cursor:default}
+.seg{display:flex;gap:4px;justify-content:center;margin-top:2px}.seg button{border:1px solid #7addd0;background:rgba(4,40,52,.88);border-radius:8px;padding:4px 9px;font-size:16px;font-weight:700}.seg button.on{background:#138a8a;color:#fff3c0;border-color:#fff1b0}
+#forceChip{position:absolute;bottom:2px;font-size:10px;color:#ffe9a8}
+#bar .fw{position:relative}
+/* portrait overrides */
+#stage.p{--s:.8125}
+#stage.p #title{left:0;right:0;text-align:center;font-size:42px;top:6px}
+#stage.p #topBtns{left:0;right:0;top:64px;justify-content:center;gap:10px}
+#stage.p .tbtn{font-size:22px;padding:8px 18px}
+#stage.p #krakenBox{left:100px;top:108px;width:520px;height:236px}
+#stage.p #keySlot{left:320px;top:268px;transform:translateX(0)}
+#stage.p #frame{left:10px;top:330px}
+#stage.p #chip{left:110px;width:500px;top:338px;font-size:26px}
+#stage.p #sess{top:776px;font-size:17px;white-space:normal;line-height:1.25;padding:0 12px}
+#stage.p #vhdr{left:10px;width:700px;top:240px;height:70px;font-size:20px}
+#stage.p #chestPop{left:200px;top:440px}
+#stage.p #bar{top:830px;height:450px;width:720px;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);gap:12px;padding:14px 18px;grid-template-areas:"bal bal win win" "bet bet rtp rtp" "buy spin spin turbo" "force spin spin auto"}
+#stage.p #bar .pbox{min-width:0;padding:8px}#stage.p .pbox .k{font-size:16px}#stage.p .pbox .v{font-size:34px}
+#stage.p .sq{width:52px;height:52px;font-size:32px}
+#stage.p #spin{width:210px;height:210px;font-size:38px;align-self:center;justify-self:center}
+#stage.p .mbtn{font-size:24px;min-width:0;padding:6px}
+#stage.p .seg button{font-size:26px;padding:6px 16px}
+#stage.p #skip{top:130px;font-size:24px;padding:10px 20px}
+#stage.p #lock{bottom:450px;padding-top:118px}#stage.p #lock .lrow{flex-direction:column;gap:14px}#stage.p #lock{--lc:118px}
+#stage.p #lockSide{flex-direction:row;min-width:0;gap:8px;flex-wrap:wrap;justify-content:center}
+#stage.p #banner{font-size:44px;top:30%}
+#stage.p #stateChip{bottom:454px;font-size:14px}
+#stage.p #door svg{width:520px;height:520px}
+#stage.p #bar .fw{display:contents}
+#stage.p #bar>:nth-child(1){grid-area:bal}#stage.p #bar>:nth-child(2){grid-area:bet}#stage.p #bar>:nth-child(3){grid-area:rtp}#stage.p #bar>:nth-child(4){grid-area:buy}#stage.p #bar>:nth-child(5){grid-area:spin}#stage.p #bar>:nth-child(6){grid-area:turbo}#stage.p #bar>:nth-child(7){grid-area:auto}#stage.p #bar .fw>#bForce{grid-area:force}#stage.p #bar>:nth-child(9){grid-area:win}
+#stage.p #forceChip{bottom:-4px;font-size:16px}
+/* panels (real pixels, outside the stage) */
+.panel{position:fixed;inset:0;z-index:100;background:rgba(0,6,14,.86);display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:10px}
+.pc{background:linear-gradient(180deg,#0b4048,#06222e);border:3px solid #d7b45a;border-radius:16px;padding:16px 20px;width:min(980px,100%);margin:auto;box-shadow:0 0 40px #000;user-select:text}
+.pc h2{margin:0 0 10px;font-family:Georgia,serif;color:#ffe9a8;letter-spacing:3px}
+.pc h3{margin:16px 0 6px;color:#ffe9a8;letter-spacing:2px;font-size:16px}
+.pc p,.pc li{font-size:14px;line-height:1.45;color:#dff4f0;margin:4px 0}
+.pc table{border-collapse:collapse;width:100%;font-size:14px}.pc td,.pc th{padding:4px 8px;border-bottom:1px solid rgba(255,255,255,.1);text-align:left}
+.pc td svg{width:34px;height:34px;vertical-align:middle}
+.pc .row{display:flex;justify-content:flex-end;gap:10px;margin-top:12px;flex-wrap:wrap}
+.pc pre{font:12px/1.4 Consolas,Menlo,monospace;color:#bff;background:rgba(0,0,0,.35);padding:10px;border-radius:8px;overflow:auto;white-space:pre}
+.buyrow{display:flex;gap:12px;flex-wrap:wrap}
+.buyc{flex:1 1 160px;background:rgba(0,16,26,.7);border:2px solid #6fe0d066;border-radius:14px;padding:12px;text-align:center}
+.buyc svg{width:84px;height:70px}.buyc h3{margin:4px 0;font-size:15px}.buyc p{font-size:12px;opacity:.85;min-height:64px;margin:4px 0 8px}
+.buyc .pr{font-size:24px;font-weight:800;color:#fff3c0;margin-bottom:6px}
+.forcegrp{display:flex;flex-wrap:wrap;gap:8px}.fbtn{padding:9px 14px;border-radius:9px;border:2px solid #6fe0d088;background:rgba(0,20,30,.8);font-size:14px}.fbtn.sel{background:#138a8a;border-color:#fff1b0}
+.bar2{height:10px;border-radius:5px;background:rgba(255,255,255,.12);overflow:hidden;margin:8px 0}.bar2 i{display:block;height:100%;width:0;background:#ffd76a}
+#json{position:fixed;right:0;top:0;bottom:0;width:440px;max-width:92vw;z-index:110;background:rgba(2,12,22,.97);border-left:2px solid #6fe0d0;display:none;flex-direction:column}
+#json .jh{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:#06323a;font-size:13px;gap:8px}
+#json pre{flex:1;margin:0;padding:10px 12px;overflow:auto;font:11px/1.35 Consolas,Menlo,monospace;color:#bff;white-space:pre;user-select:text}
+#autotest{display:none}
+#simOut{white-space:pre-wrap;word-break:break-word}
+#stage.p #pick{left:10px;top:300px;width:699px;height:520px}#stage.p #pickT{font-size:40px}#stage.p #pick .hint{font-size:21px;margin-bottom:16px}#stage.p .pk{width:150px;height:150px}#stage.p #pickGrid{gap:20px}#stage.p #pickAuto{font-size:24px;padding:10px 22px;margin-top:18px}
+</style>
+</head>
+<body>
+<svg id="sprite" width="0" height="0" style="position:absolute"></svg>
+<div id="stage">
+  <svg id="bgsvg" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice"><use href="#bg" width="1280" height="720"/></svg>
+  <div id="vtint"></div>
+  <div id="title">KRAKEN KEYS</div>
+  <div id="topBtns"><button class="tbtn on" id="bSound">Sound: on</button><button class="tbtn" id="bRules">RULES</button><button class="tbtn" id="bSim">SIM</button><button class="tbtn" id="bJson">{ } JSON</button></div>
+  <div id="krakenBox"></div>
+  <div id="keySlot"><span class="kl">KEY</span></div>
+  <div id="chip"></div>
+  <div id="vhdr"><span class="t">VAULT SPINS</span><span>SPIN <b id="vSpin">1</b></span><span>LEFT <b id="vLeft">0</b></span><span>WIN <b id="vWin">0.00</b></span></div>
+  <div id="frame">
+    <div id="reels"></div>
+    <svg id="lineOv" viewBox="0 0 5 3" preserveAspectRatio="none"></svg>
+    <div id="fxLayer"></div>
+    <svg id="frameArt" viewBox="0 0 860 540"><use href="#reelFrame" width="860" height="540"/></svg>
+  </div>
+  <div id="pick"><h3 id="pickT"></h3><div class="hint" id="pickH"></div><div id="pickGrid"></div><button class="mbtn" id="pickAuto">AUTO PICK</button></div>
+  <div id="sess"></div>
+  <div id="chestPop"></div><div id="tent"></div>
+  <div id="banner"></div>
+  <div id="lock"><div class="lt">LOCK RESPINS</div><div class="lrow"><div id="lockGrid"></div><div id="lockSide">
+    <div class="lbox"><div class="k">RESPINS LEFT</div><div class="pips" id="lPips"></div></div>
+    <div class="lbox"><div class="k">KEYS</div><div class="v" id="lKeys">0</div></div>
+    <div class="lbox"><table id="ktab"></table></div></div></div></div>
+  <div id="door"><svg viewBox="0 0 400 400"><g id="doorG"><use href="#vaultDoor" width="400" height="400"/></g></svg></div>
+  <button id="skip">SKIP</button>
+  <div id="bar">
+    <div class="pbox"><div class="k">BALANCE</div><div class="v" id="vBal">0</div></div>
+    <div class="pbox"><div class="k">BET</div><div class="betbox"><button class="sq" id="betM">-</button><div class="v" id="vBet" style="min-width:64px">1.00</div><button class="sq" id="betP">+</button></div></div>
+    <div class="pbox"><div class="k">RTP VERSION</div><div class="seg" id="rtpSeg"></div></div>
+    <button class="mbtn" id="bBuy">BUY</button>
+    <button id="spin">SPIN</button>
+    <button class="mbtn" id="bTurbo">TURBO</button>
+    <button class="mbtn" id="bAuto">AUTO<br>off</button>
+    <div class="fw"><button class="mbtn" id="bForce">FORCE</button><div id="forceChip"></div></div>
+    <div class="pbox"><div class="k">LAST WIN</div><div class="v" id="vWin0">0.00</div></div>
+  </div>
+  <div id="stateChip">IDLE</div>
+</div>
+<div class="panel" id="buyP"><div class="pc"><h2>BUY FEATURE</h2><div class="buyrow" id="buyRow"></div><div class="row"><button class="mbtn" data-close>CLOSE</button></div></div></div>
+<div class="panel" id="forceP"><div class="pc"><h2>FORCE (next spin only)</h2><p>Forces are conditional samples of the natural engine, bypass the RTP dial, and are flagged <code>forced</code> in the JSON.</p><div class="forcegrp" id="forceBody"></div><div class="row"><button class="mbtn" id="forceClear">CLEAR</button><button class="mbtn" data-close>DONE</button></div></div></div>
+<div class="panel" id="rulesP"><div class="pc"><h2>RULES / PAYTABLE</h2><div id="rulesBody"></div><div class="row"><button class="mbtn" data-close>CLOSE</button></div></div></div>
+<div class="panel" id="simP"><div class="pc"><h2>SIMULATOR</h2><p>Runs the same engine headless in this page. Uses the selected RTP version.</p>
+  <div class="forcegrp"><select id="simMode" class="fbtn"></select><button class="fbtn" id="sim10">10k</button><button class="fbtn" id="sim100">100k</button><button class="fbtn" id="sim1m">1M</button><button class="fbtn" id="simStop">STOP</button></div>
+  <div class="bar2"><i id="simBar"></i></div><pre id="simOut">(nothing run yet)</pre><div class="row"><button class="mbtn" data-close>CLOSE</button></div></div></div>
+<div id="json"><div class="jh"><span id="jmeta">last round JSON</span><span><button class="tbtn" id="jCopy">copy</button> <button class="tbtn" id="jClose">x</button></span></div><pre id="jpre">(no round yet)</pre></div>
+<pre id="autotest"></pre>
+<script>/* Kraken Keys art - code-drawn SVG symbols. window.KKArt = { defs, viewBoxes } */
+(function () {
+  function f(n) { return Math.round(n * 10) / 10; }
+  function bez(p, t) {
+    var u = 1 - t, a = u * u * u, b = 3 * u * u * t, c = 3 * u * t * t, d = t * t * t;
+    return [a * p[0] + b * p[2] + c * p[4] + d * p[6], a * p[1] + b * p[3] + c * p[5] + d * p[7]];
+  }
+  // tapered tentacle polygon along cubic bezier p=[x0,y0,x1,y1,x2,y2,x3,y3]
+  function tentPath(p, w0, w1) {
+    var n = 26, L = [], R = [], i, t, a, b, dx, dy, l, w, nx, ny;
+    for (i = 0; i <= n; i++) {
+      t = i / n; a = bez(p, Math.max(0, t - 0.01)); b = bez(p, Math.min(1, t + 0.01));
+      dx = b[0] - a[0]; dy = b[1] - a[1]; l = Math.sqrt(dx * dx + dy * dy) || 1;
+      w = (w0 + (w1 - w0) * Math.pow(t, 0.85)) / 2; nx = -dy / l; ny = dx / l;
+      var c = bez(p, t);
+      L.push(f(c[0] + nx * w) + ' ' + f(c[1] + ny * w)); R.push(f(c[0] - nx * w) + ' ' + f(c[1] - ny * w));
+    }
+    return 'M' + L.join(' L') + ' L' + R.reverse().join(' L') + 'Z';
+  }
+  function tentSpots(p, w0, w1, count, off) {
+    var s = '', i, t, c, w, r;
+    for (i = 0; i < count; i++) {
+      t = 0.1 + 0.85 * i / count; c = bez(p, t); w = w0 + (w1 - w0) * Math.pow(t, 0.85);
+      r = Math.max(1.8, w * 0.2);
+      s += '<circle cx="' + f(c[0] + (i % 2 ? off : -off) * w * 0.12) + '" cy="' + f(c[1]) + '" r="' + f(r) + '" fill="url(#kkSpot)"/>';
+    }
+    return s;
+  }
+  function tent(p, w0, w1, spots) {
+    var d = tentPath(p, w0, w1);
+    return '<path d="' + d + '" fill="url(#kkBody)" stroke="#0d0830" stroke-width="2" stroke-linejoin="round"/>' +
+      '<path d="' + tentPath(p, w0 * 0.35, w1 * 0.3) + '" fill="#8a6cf0" opacity=".28"/>' + tentSpots(p, w0, w1, spots || 8, 1);
+  }
+
+  var defs = '<defs>' +
+    '<linearGradient id="kkGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff2b0"/><stop offset=".45" stop-color="#e9ac22"/><stop offset="1" stop-color="#7a4a08"/></linearGradient>' +
+    '<linearGradient id="kkBrass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1d58a"/><stop offset=".5" stop-color="#b8862c"/><stop offset="1" stop-color="#5e3d10"/></linearGradient>' +
+    '<linearGradient id="kkBrassH" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6e2a0"/><stop offset=".4" stop-color="#c99834"/><stop offset=".7" stop-color="#8d6119"/><stop offset="1" stop-color="#4a300c"/></linearGradient>' +
+    '<linearGradient id="kkWood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b4a2c"/><stop offset="1" stop-color="#2e1c10"/></linearGradient>' +
+    '<radialGradient id="kkPearl" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#cfe1ea"/><stop offset="1" stop-color="#8fa9bd"/></radialGradient>' +
+    '<radialGradient id="kkPlP" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#f1ecff"/><stop offset=".7" stop-color="#b9acdf"/><stop offset="1" stop-color="#7a6aae"/></radialGradient>' +
+    '<radialGradient id="kkPlR" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#fff0ec"/><stop offset=".7" stop-color="#f0b8b0"/><stop offset="1" stop-color="#b8746e"/></radialGradient>' +
+    '<radialGradient id="kkPlA" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#fffbe6"/><stop offset=".7" stop-color="#ecd9a0"/><stop offset="1" stop-color="#b09452"/></radialGradient>' +
+    '<radialGradient id="kkPlG" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#eafff6"/><stop offset=".7" stop-color="#a5dcc8"/><stop offset="1" stop-color="#5c9a88"/></radialGradient>' +
+    '<linearGradient id="kkSpade" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6a52c8"/><stop offset="1" stop-color="#1c1050"/></linearGradient>' +
+    '<linearGradient id="kkHeart" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7a78"/><stop offset="1" stop-color="#a0102c"/></linearGradient>' +
+    '<linearGradient id="kkDia" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffc040"/><stop offset="1" stop-color="#b85a00"/></linearGradient>' +
+    '<linearGradient id="kkClub" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3ee0a8"/><stop offset="1" stop-color="#0a6a4c"/></linearGradient>' +
+    '<radialGradient id="kkBody" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#7a58d8"/><stop offset=".55" stop-color="#40298c"/><stop offset="1" stop-color="#170e45"/></radialGradient>' +
+    '<radialGradient id="kkSpot"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#6cf4ff"/><stop offset="1" stop-color="#0ab8d8" stop-opacity=".25"/></radialGradient>' +
+    '<radialGradient id="kkEye" cx=".5" cy=".45" r=".6"><stop offset="0" stop-color="#fff0a0"/><stop offset=".4" stop-color="#ffb21c"/><stop offset=".85" stop-color="#d06000"/><stop offset="1" stop-color="#6a2400"/></radialGradient>' +
+    '<radialGradient id="kkGlowC" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#9cf6ff" stop-opacity=".85"/><stop offset="1" stop-color="#9cf6ff" stop-opacity="0"/></radialGradient>' +
+    '<radialGradient id="kkGlowA" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffd070" stop-opacity=".9"/><stop offset="1" stop-color="#ffd070" stop-opacity="0"/></radialGradient>' +
+    '<radialGradient id="kkGlowV" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#b48cff" stop-opacity=".8"/><stop offset="1" stop-color="#b48cff" stop-opacity="0"/></radialGradient>' +
+    '<linearGradient id="kkMoon" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#bfe6ff"/><stop offset="1" stop-color="#4a8ed8"/></linearGradient>' +
+    '<linearGradient id="kkGem" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8fbff"/><stop offset=".4" stop-color="#7cc8f4"/><stop offset="1" stop-color="#2a60b8"/></linearGradient>' +
+    '<linearGradient id="kkGlass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".95"/><stop offset="1" stop-color="#ff9a2a" stop-opacity=".85"/></linearGradient>' +
+    '<linearGradient id="kkWater" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f6c86"/><stop offset=".35" stop-color="#0a3a62"/><stop offset=".75" stop-color="#0a1a40"/><stop offset="1" stop-color="#050a1e"/></linearGradient>' +
+    '<linearGradient id="kkShaft" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8ff0ff" stop-opacity=".38"/><stop offset="1" stop-color="#8ff0ff" stop-opacity="0"/></linearGradient>' +
+    '<linearGradient id="kkCur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a4cf0" stop-opacity=".55"/><stop offset=".5" stop-color="#18c4e0" stop-opacity=".5"/><stop offset="1" stop-color="#7a4cf0" stop-opacity=".55"/></linearGradient>' +
+    '<linearGradient id="kkClay" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3ecfc0"/><stop offset=".5" stop-color="#127c86"/><stop offset="1" stop-color="#083a50"/></linearGradient>' +
+    '<linearGradient id="kkSteel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6a7f98"/><stop offset=".5" stop-color="#34455e"/><stop offset="1" stop-color="#151f33"/></linearGradient>' +
+    '</defs>';
+
+  var S = {}, V = {};
+  function sym(id, vb, body) { S[id] = body; V[id] = vb; }
+
+  // ---------- suits ----------
+  var suitPath = {
+    s0: 'M50 10 C50 10 16 40 16 57 C16 68 26 73 34 73 C40 73 45 70 48 66 C48 76 44 82 37 88 L63 88 C56 82 52 76 52 66 C55 70 60 73 66 73 C74 73 84 68 84 57 C84 40 50 10 50 10Z',
+    s1: 'M50 86 C18 62 12 46 12 35 C12 22 22 15 32 15 C41 15 47 21 50 28 C53 21 59 15 68 15 C78 15 88 22 88 35 C88 46 82 62 50 86Z',
+    s2: 'M50 8 L84 50 L50 92 L16 50Z',
+    s3: '<circle cx="50" cy="30" r="19"/><circle cx="29" cy="60" r="19"/><circle cx="71" cy="60" r="19"/><path d="M50 50 C50 70 46 80 36 90 L64 90 C54 80 50 70 50 50Z"/><circle cx="50" cy="56" r="11"/>'
+  };
+  function suit(id, plate, grad, glyph, ink) {
+    var g = id === 's3' ? '<g fill="url(#' + grad + ')" stroke="' + ink + '" stroke-width="2.4" stroke-linejoin="round">' + glyph + '</g>'
+      : '<path d="' + glyph + '" fill="url(#' + grad + ')" stroke="' + ink + '" stroke-width="2.6" stroke-linejoin="round"/>';
+    sym(id, '0 0 100 100',
+      '<rect x="4" y="4" width="92" height="92" rx="20" fill="#0a1830"/>' +
+      '<rect x="7" y="7" width="86" height="86" rx="17" fill="url(#' + plate + ')" stroke="url(#kkBrass)" stroke-width="3.5"/>' +
+      '<path d="M16 20 Q50 6 84 20" stroke="#fff" stroke-width="2" fill="none" opacity=".55"/>' +
+      '<path d="M14 80 Q30 90 50 91" stroke="#000" stroke-width="2" fill="none" opacity=".15"/>' +
+      '<g transform="translate(50 52) scale(.7) translate(-50 -50)">' + g + '</g>' +
+      '<ellipse cx="34" cy="30" rx="9" ry="4" fill="#fff" opacity=".55" transform="rotate(-30 34 30)"/>' +
+      '<circle cx="14" cy="14" r="2.2" fill="url(#kkBrass)"/><circle cx="86" cy="14" r="2.2" fill="url(#kkBrass)"/><circle cx="14" cy="86" r="2.2" fill="url(#kkBrass)"/><circle cx="86" cy="86" r="2.2" fill="url(#kkBrass)"/>');
+  }
+  suit('s0', 'kkPlP', 'kkSpade', suitPath.s0, '#10093a');
+  suit('s1', 'kkPlR', 'kkHeart', suitPath.s1, '#5c0818');
+  suit('s2', 'kkPlA', 'kkDia', suitPath.s2, '#5a2a00');
+  suit('s3', 'kkPlG', 'kkClub', suitPath.s3, '#063a2a');
+
+  // ---------- s4 lantern ----------
+  sym('s4', '0 0 100 100',
+    '<circle cx="50" cy="52" r="42" fill="url(#kkGlowA)"/>' +
+    '<path d="M38 18 Q50 -2 62 18" fill="none" stroke="url(#kkBrass)" stroke-width="5" stroke-linecap="round"/>' +
+    '<circle cx="50" cy="8" r="4" fill="none" stroke="url(#kkBrass)" stroke-width="3"/>' +
+    '<path d="M30 28 L42 16 H58 L70 28Z" fill="url(#kkBrassH)" stroke="#3a2408" stroke-width="2" stroke-linejoin="round"/>' +
+    '<path d="M28 28 H72 L78 76 H22Z" fill="url(#kkGlass)" stroke="#3a2408" stroke-width="2.5" stroke-linejoin="round"/>' +
+    '<path d="M50 74 C38 62 40 52 46 44 C47 52 52 52 52 44 C58 52 62 64 50 74Z" fill="#fff6c8" stroke="#ff8a1a" stroke-width="1.5"/>' +
+    '<path d="M42 28 L38 76 M58 28 L62 76 M50 28 V76" stroke="url(#kkBrass)" stroke-width="3"/>' +
+    '<ellipse cx="34" cy="48" rx="3" ry="14" fill="#fff" opacity=".45"/>' +
+    '<path d="M20 76 H80 L76 88 H24Z" fill="url(#kkBrassH)" stroke="#3a2408" stroke-width="2" stroke-linejoin="round"/>' +
+    '<rect x="30" y="88" width="40" height="6" rx="2" fill="url(#kkBrass)" stroke="#3a2408" stroke-width="1.5"/>' +
+    '<path d="M22 22 q-8 6 -6 16 M78 22 q8 6 6 16" stroke="#7af0ff" stroke-width="2" fill="none" opacity=".6"/>');
+
+  // ---------- s5 spyglass ----------
+  sym('s5', '0 0 100 100',
+    '<g transform="translate(50 50) scale(.88) rotate(-38) translate(-50 -50)">' +
+    '<rect x="6" y="38" width="22" height="24" rx="4" fill="url(#kkBrassH)" stroke="#3a2408" stroke-width="2"/>' +
+    '<rect x="26" y="34" width="26" height="32" rx="3" fill="#6a3a1c" stroke="#2a1608" stroke-width="2"/>' +
+    '<path d="M26 44 H52 M26 50 H52 M26 56 H52" stroke="#2a1608" stroke-width="1" opacity=".6"/>' +
+    '<rect x="50" y="30" width="22" height="40" rx="3" fill="url(#kkBrassH)" stroke="#3a2408" stroke-width="2"/>' +
+    '<rect x="70" y="24" width="22" height="52" rx="4" fill="url(#kkBrassH)" stroke="#3a2408" stroke-width="2"/>' +
+    '<rect x="88" y="20" width="8" height="60" rx="3" fill="#d8b050" stroke="#3a2408" stroke-width="2"/>' +
+    '<ellipse cx="97" cy="50" rx="3.5" ry="25" fill="#5fe8ff" stroke="#2a1608" stroke-width="1.5"/>' +
+    '<ellipse cx="96" cy="40" rx="1.5" ry="9" fill="#fff" opacity=".85"/>' +
+    '<path d="M8 41 H92" stroke="#fff" stroke-width="2" opacity=".45"/>' +
+    '<rect x="2" y="42" width="5" height="16" rx="2" fill="#d8b050" stroke="#3a2408" stroke-width="1.5"/>' +
+    '</g>' +
+    '<circle cx="82" cy="20" r="2.5" fill="#fff" opacity=".8"/><path d="M82 13 V27 M75 20 H89" stroke="#fff" stroke-width="1.2" opacity=".7"/>');
+
+  // ---------- s6 goblet ----------
+  sym('s6', '0 0 100 100',
+    '<ellipse cx="50" cy="90" rx="30" ry="5" fill="#000" opacity=".3"/>' +
+    '<path d="M16 14 H84 C86 46 72 60 54 62 L54 76 C66 78 72 82 74 90 H26 C28 82 34 78 46 76 L46 62 C28 60 14 46 16 14Z" fill="url(#kkGold)" stroke="#4a2c04" stroke-width="2.6" stroke-linejoin="round"/>' +
+    '<ellipse cx="50" cy="14" rx="34" ry="6" fill="#3a1a06" stroke="#4a2c04" stroke-width="2"/><ellipse cx="50" cy="14" rx="30" ry="4" fill="#d02a4a" opacity=".9"/>' +
+    '<path d="M20 22 C22 40 32 50 46 55" stroke="#fff" stroke-width="3" fill="none" opacity=".5" stroke-linecap="round"/>' +
+    '<path d="M24 30 Q50 40 76 30" stroke="#8a5a08" stroke-width="2" fill="none"/>' +
+    '<path d="M50 24 L58 34 L50 44 L42 34Z" fill="#ff4a6a" stroke="#fff6" stroke-width="1.5"/>' +
+    '<circle cx="30" cy="34" r="5" fill="#3ee6ff" stroke="#fff8" stroke-width="1.2"/><circle cx="70" cy="34" r="5" fill="#b078ff" stroke="#fff8" stroke-width="1.2"/>' +
+    '<ellipse cx="50" cy="69" rx="9" ry="4" fill="url(#kkGold)" stroke="#4a2c04" stroke-width="2"/>' +
+    '<ellipse cx="50" cy="84" rx="18" ry="3" fill="#fff" opacity=".35"/>');
+
+  // ---------- s7 astrolabe ----------
+  var ticks = '', k;
+  for (k = 0; k < 24; k++) ticks += '<path d="M50 9 V' + (k % 2 ? 13 : 16) + '" transform="rotate(' + (k * 15) + ' 54 56)" stroke="#3a2002" stroke-width="1.6"/>';
+  var rete = '';
+  for (k = 0; k < 8; k++) rete += '<path d="M54 56 L54 22" transform="rotate(' + (k * 45) + ' 54 56)" stroke="#5a3408" stroke-width="1.2" opacity=".7"/>';
+  sym('s7', '0 0 100 100',
+    '<circle cx="54" cy="58" r="46" fill="url(#kkGlowA)" opacity=".7"/>' +
+    '<path d="M44 12 Q54 -6 64 12" fill="none" stroke="url(#kkGold)" stroke-width="6" stroke-linecap="round"/>' +
+    '<path d="M44 12 Q54 -6 64 12" fill="none" stroke="#4a2c04" stroke-width="1" opacity=".6"/>' +
+    '<circle cx="54" cy="56" r="42" fill="url(#kkGold)" stroke="#4a2c04" stroke-width="3"/>' +
+    '<circle cx="54" cy="56" r="34" fill="#13264a" stroke="url(#kkGold)" stroke-width="3"/>' + ticks +
+    '<circle cx="54" cy="56" r="25" fill="none" stroke="url(#kkGold)" stroke-width="2.5"/>' +
+    '<circle cx="54" cy="56" r="25" fill="#1c3c6c" opacity=".7"/>' + rete +
+    '<path d="M54 30 L59 50 L80 56 L59 62 L54 82 L49 62 L28 56 L49 50Z" fill="url(#kkGold)" stroke="#4a2c04" stroke-width="1.6" stroke-linejoin="round"/>' +
+    '<path d="M54 20 L58 40 L66 38 L54 30 L42 38 L50 40Z" fill="#fff0b0" opacity=".0"/>' +
+    '<path d="M20 78 L88 34" stroke="url(#kkGold)" stroke-width="5" stroke-linecap="round"/><path d="M20 78 L88 34" stroke="#4a2c04" stroke-width=".8"/>' +
+    '<circle cx="54" cy="56" r="7" fill="#3ee6ff" stroke="#fff" stroke-width="1.6"/><circle cx="52" cy="54" r="2.2" fill="#fff"/>' +
+    '<circle cx="54" cy="14" r="4" fill="#ff4a6a" stroke="#fff9" stroke-width="1.2"/><circle cx="94" cy="56" r="3" fill="#b078ff"/><circle cx="14" cy="56" r="3" fill="#b078ff"/><circle cx="54" cy="97" r="3" fill="#3ee6ff"/>' +
+    '<path d="M24 36 Q30 20 46 14" stroke="#fff" stroke-width="3" fill="none" opacity=".6" stroke-linecap="round"/>');
+
+  // ---------- s8 wild kraken eye ----------
+  var ring = '', ang;
+  for (k = 0; k < 8; k++) {
+    ang = k * 45;
+    ring += '<g transform="rotate(' + ang + ' 50 46)"><path d="' + tentPath([50, 2, 62, 4, 66, 14, 58, 20], 16, 5) + '" fill="url(#kkBody)" stroke="#0d0830" stroke-width="1.5" stroke-linejoin="round"/>' +
+      '<circle cx="53" cy="7" r="2" fill="url(#kkSpot)"/><circle cx="60" cy="11" r="1.6" fill="url(#kkSpot)"/></g>';
+  }
+  sym('s8', '0 0 100 100',
+    '<circle cx="50" cy="46" r="46" fill="url(#kkGlowV)"/>' + ring +
+    '<circle cx="50" cy="46" r="29" fill="#0e0830" stroke="#6cf4ff" stroke-width="2.5"/>' +
+    '<circle cx="50" cy="46" r="26" fill="url(#kkEye)" stroke="#5a2000" stroke-width="1.5"/>' +
+    '<ellipse cx="50" cy="46" rx="6.5" ry="20" fill="#120620"/>' +
+    '<path d="M24 46 Q50 22 76 46" stroke="#4a1a00" stroke-width="2" fill="none" opacity=".5"/>' +
+    '<ellipse cx="41" cy="35" rx="6" ry="3.5" fill="#fff" opacity=".9" transform="rotate(-30 41 35)"/>' +
+    '<rect x="14" y="74" width="72" height="22" rx="6" fill="#0e0830" stroke="url(#kkGold)" stroke-width="3"/>' +
+    '<text x="50" y="91" text-anchor="middle" font-family="Georgia,\'Times New Roman\',serif" font-weight="900" font-size="19" letter-spacing="1.5" fill="url(#kkGold)" stroke="#3a1c00" stroke-width=".7">WILD</text>');
+
+  // ---------- s9 moonstone ----------
+  sym('s9', '0 0 100 100',
+    '<circle cx="50" cy="50" r="48" fill="url(#kkGlowC)"/>' +
+    '<path d="M50 6 L82 20 L94 52 L78 84 L50 94 L22 84 L6 52 L18 20Z" fill="url(#kkGem)" stroke="#e8fbff" stroke-width="3" stroke-linejoin="round"/>' +
+    '<path d="M50 6 L50 28 M82 20 L66 34 M94 52 L72 52 M78 84 L64 66 M50 94 L50 72 M22 84 L36 66 M6 52 L28 52 M18 20 L34 34" stroke="#fff" stroke-width="1.4" opacity=".6"/>' +
+    '<path d="M28 52 L34 34 L50 28 L66 34 L72 52 L64 66 L50 72 L36 66Z" fill="#0f2a6a" opacity=".55" stroke="#fff" stroke-width="1.4" stroke-opacity=".7"/>' +
+    '<path d="M58 34 A18 18 0 1 0 64 62 A14 14 0 1 1 58 34Z" fill="url(#kkMoon)" stroke="#fff" stroke-width="1.2"/>' +
+    '<circle cx="64" cy="40" r="1.8" fill="#fff"/><circle cx="68" cy="52" r="1.2" fill="#fff"/>' +
+    '<path d="M50 6 L34 34 L18 20Z" fill="#fff" opacity=".4"/><ellipse cx="30" cy="30" rx="6" ry="3" fill="#fff" opacity=".85" transform="rotate(-40 30 30)"/>');
+
+  // ---------- s10 key ----------
+  sym('s10', '0 0 100 100',
+    '<circle cx="50" cy="50" r="46" fill="url(#kkGlowA)" opacity=".55"/>' +
+    '<g transform="translate(52 50) scale(1.12) rotate(-45) translate(-50 -42)">' +
+    '<path d="M44 38 H92 V46 H88 V56 H82 V46 H76 V60 H70 V46 H44Z" fill="url(#kkBrassH)" stroke="#3a2408" stroke-width="2" stroke-linejoin="round"/>' +
+    '<rect x="44" y="34" width="6" height="16" rx="2" fill="url(#kkGold)" stroke="#3a2408" stroke-width="1.5"/>' +
+    '<rect x="56" y="35" width="5" height="14" rx="2" fill="url(#kkGold)" stroke="#3a2408" stroke-width="1.5"/>' +
+    '<path d="M30 42 C14 42 8 30 16 22 C20 14 30 16 32 24 C38 14 52 22 44 34 C50 42 38 52 30 42Z" fill="none"/>' +
+    '<circle cx="24" cy="42" r="15" fill="url(#kkBrassH)" stroke="#3a2408" stroke-width="2.4"/>' +
+    '<circle cx="24" cy="42" r="8" fill="#0c1a38" stroke="#3a2408" stroke-width="2"/>' +
+    '<circle cx="24" cy="26" r="6" fill="url(#kkBrass)" stroke="#3a2408" stroke-width="1.8"/><circle cx="9" cy="42" r="6" fill="url(#kkBrass)" stroke="#3a2408" stroke-width="1.8"/><circle cx="24" cy="58" r="6" fill="url(#kkBrass)" stroke="#3a2408" stroke-width="1.8"/>' +
+    '<circle cx="24" cy="42" r="3" fill="#3ee6ff"/>' +
+    '<path d="M42 40 H90" stroke="#fff" stroke-width="1.6" opacity=".55"/>' +
+    '</g>');
+
+  // ---------- kraken ----------
+  var kHead = 'M180 190 C165 50 235 -8 300 -8 C365 -8 435 50 420 190Z';
+  var armsL = [
+    [[205,120, 120,130, 70,95, 25,150], 46, 10, 9],
+    [[205,150, 130,200, 70,180, 30,225], 44, 9, 9],
+    [[225,175, 190,245, 130,240, 95,255], 40, 9, 8],
+    [[250,185, 250,240, 215,250, 190,258], 34, 8, 6]
+  ];
+  var kr = '<ellipse cx="300" cy="118" rx="240" ry="120" fill="url(#kkGlowV)" opacity=".5"/>';
+  var side = '';
+  armsL.forEach(function (a) { side += tent(a[0], a[1], a[2], a[3]); });
+  kr += '<g>' + side + '</g><g transform="translate(600 0) scale(-1 1)">' + side + '</g>';
+  kr += '<path d="' + kHead + '" fill="url(#kkBody)" stroke="#0d0830" stroke-width="3"/>' +
+    '<path d="M210 70 Q250 20 300 16 Q350 20 390 70" stroke="#9a7cf4" stroke-width="5" fill="none" opacity=".35" stroke-linecap="round"/>';
+  var hs = [[228,60,5],[255,38,4],[345,38,4],[372,60,5],[215,100,4],[385,100,4],[300,24,5],[272,28,3],[328,28,3],[205,140,4],[395,140,4]];
+  hs.forEach(function (s) { kr += '<circle cx="' + s[0] + '" cy="' + s[1] + '" r="' + s[2] + '" fill="url(#kkSpot)"/>'; });
+  kr += '<ellipse cx="300" cy="112" rx="78" ry="60" fill="#10082e" stroke="#3a2a80" stroke-width="3"/>' +
+    '<ellipse cx="300" cy="112" rx="64" ry="50" fill="url(#kkEye)" stroke="#5a2000" stroke-width="2"/>' +
+    '<ellipse cx="300" cy="112" rx="13" ry="42" fill="#120620"/>' +
+    '<ellipse cx="270" cy="88" rx="14" ry="7" fill="#fff" opacity=".85" transform="rotate(-30 270 88)"/>' +
+    '<path d="M222 112 Q300 40 378 112" stroke="#2a1a68" stroke-width="9" fill="none"/>' +
+    '<path d="M215 128 Q300 200 385 128 Q300 186 215 128Z" fill="#1a0f52" opacity=".7"/>';
+  sym('kraken', '0 0 600 272', '<g transform="translate(0 12)">' + kr + '</g>');
+
+  // ---------- single tentacle (vertical, base at top, curling tip) ----------
+  var ta = [60, -4, 20, 120, 100, 220, 70, 300];
+  var tb = [70, 300, 55, 335, 85, 360, 100, 335];
+  sym('tentacle', '0 0 140 380',
+    '<ellipse cx="60" cy="150" rx="70" ry="160" fill="url(#kkGlowV)" opacity=".35"/>' +
+    tent(ta, 54, 24, 11) + tent(tb, 24, 6, 3));
+
+  // ---------- chest ----------
+  function chestBase(open) {
+    var b = '';
+    b += '<ellipse cx="100" cy="150" rx="86" ry="8" fill="#000" opacity=".35"/>';
+    b += '<path d="M20 78 H180 V140 Q180 148 172 148 H28 Q20 148 20 140Z" fill="url(#kkWood)" stroke="#1a0e06" stroke-width="3"/>';
+    b += '<path d="M20 98 H180 M20 118 H180" stroke="#1a0e06" stroke-width="1.5" opacity=".6"/>';
+    b += '<rect x="20" y="78" width="160" height="10" fill="url(#kkBrassH)" stroke="#3a2408" stroke-width="2"/>';
+    b += '<rect x="34" y="78" width="14" height="70" fill="url(#kkBrassH)" stroke="#3a2408" stroke-width="2"/><rect x="152" y="78" width="14" height="70" fill="url(#kkBrassH)" stroke="#3a2408" stroke-width="2"/>';
+    b += '<path d="M20 140 H180" stroke="url(#kkBrass)" stroke-width="4"/>';
+    return b;
+  }
+  sym('chest', '0 0 200 160',
+    chestBase() +
+    '<path d="M20 78 V56 Q20 22 100 22 Q180 22 180 56 V78Z" fill="url(#kkWood)" stroke="#1a0e06" stroke-width="3"/>' +
+    '<path d="M20 78 V56 Q20 22 100 22 Q180 22 180 56 V78" fill="none" stroke="#fff" stroke-opacity=".08" stroke-width="6"/>' +
+    '<path d="M34 72 Q34 30 50 26 L64 25 Q58 40 62 72Z" fill="url(#kkBrassH)" stroke="#3a2408" stroke-width="2"/>' +
+    '<path d="M166 72 Q166 30 150 26 L136 25 Q142 40 138 72Z" fill="url(#kkBrassH)" stroke="#3a2408" stroke-width="2"/>' +
+    '<path d="M20 56 Q100 40 180 56" stroke="url(#kkBrass)" stroke-width="5" fill="none"/>' +
+    '<rect x="84" y="62" width="32" height="34" rx="6" fill="url(#kkGold)" stroke="#3a2408" stroke-width="2.5"/>' +
+    '<circle cx="100" cy="76" r="5.5" fill="#0c1a38"/><path d="M97 78 H103 L104 88 H96Z" fill="#0c1a38"/>' +
+    '<circle cx="40" cy="106" r="2.5" fill="#e8c060"/><circle cx="160" cy="106" r="2.5" fill="#e8c060"/>' +
+    '<circle cx="62" cy="40" r="6" fill="url(#kkSpot)" opacity=".8"/><circle cx="130" cy="38" r="4" fill="url(#kkSpot)" opacity=".8"/>');
+  var coins = '';
+  [[52,74],[70,66],[88,72],[108,64],[126,72],[146,68],[100,58],[80,60],[120,58]].forEach(function (c, i) {
+    coins += '<ellipse cx="' + c[0] + '" cy="' + c[1] + '" rx="11" ry="6" fill="url(#kkGold)" stroke="#4a2c04" stroke-width="1.5"/><ellipse cx="' + (c[0] - 2) + '" cy="' + (c[1] - 1) + '" rx="5" ry="2.4" fill="#fff6" />';
+  });
+  sym('chestOpen', '0 0 200 180',
+    '<ellipse cx="100" cy="60" rx="100" ry="60" fill="url(#kkGlowA)"/>' +
+    '<g transform="translate(0 20)">' +
+    '<path d="M24 14 L40 -6 Q100 -14 160 -6 L176 14 L170 52 H30Z" fill="url(#kkWood)" stroke="#1a0e06" stroke-width="3" transform="translate(0 0)"/>' +
+    '<path d="M34 46 L46 0 L62 -2 L56 46Z M166 46 L154 0 L138 -2 L144 46Z" fill="url(#kkBrassH)" stroke="#3a2408" stroke-width="2"/>' +
+    chestBase() + '<path d="M20 78 H180 V84 H20Z" fill="#2a1608"/>' +
+    '<rect x="26" y="74" width="148" height="10" rx="4" fill="url(#kkGold)"/>' + coins +
+    '<path d="M80 52 L86 40 L92 52Z M112 48 L118 36 L124 48Z" fill="#fff" opacity=".85"/>' +
+    '<circle cx="64" cy="62" r="5" fill="#3ee6ff" stroke="#fff8"/><circle cx="138" cy="60" r="5" fill="#ff4a6a" stroke="#fff8"/><circle cx="100" cy="54" r="5" fill="#b078ff" stroke="#fff8"/>' +
+    '</g>');
+
+  // ---------- doubloons ----------
+  var milled = '';
+  for (k = 0; k < 28; k++) milled += '<path d="M50 5 V11" transform="rotate(' + (k * 360 / 28) + ' 50 50)" stroke="#5a3408" stroke-width="2"/>';
+  sym('doubloon', '0 0 100 100',
+    '<circle cx="50" cy="50" r="47" fill="url(#kkGold)" stroke="#4a2c04" stroke-width="2.5"/>' + milled +
+    '<circle cx="50" cy="50" r="36" fill="#d79a1c" stroke="#7a4a08" stroke-width="2"/>' +
+    '<circle cx="50" cy="50" r="30" fill="none" stroke="#fff3b0" stroke-width="1.5" opacity=".7"/>' +
+    '<path d="M50 28 A22 22 0 1 0 50 72 A22 22 0 1 0 50 28Z" fill="none"/>' +
+    '<path d="M50 34 C38 34 34 44 38 52 C34 58 34 66 40 68 C42 62 46 60 50 66 C54 60 58 62 60 68 C66 66 66 58 62 52 C66 44 62 34 50 34Z" fill="#8a5a08" stroke="#4a2c04" stroke-width="1.5"/>' +
+    '<circle cx="50" cy="48" r="6" fill="#fff0a0" stroke="#4a2c04" stroke-width="1.2"/><ellipse cx="50" cy="48" rx="1.6" ry="4.5" fill="#4a2c04"/>' +
+    '<path d="M18 36 Q30 14 56 10" stroke="#fff" stroke-width="3.5" fill="none" opacity=".55" stroke-linecap="round"/>');
+  sym('doubloonFace', '0 0 100 100',
+    '<circle cx="50" cy="50" r="47" fill="url(#kkGold)" stroke="#4a2c04" stroke-width="2.5"/>' + milled +
+    '<circle cx="50" cy="50" r="35" fill="#0c1a38" stroke="#7a4a08" stroke-width="3"/>' +
+    '<circle cx="50" cy="50" r="35" fill="none" stroke="#fff3b0" stroke-width="1.2" opacity=".6"/>' +
+    '<path d="M16 38 Q26 14 56 8" stroke="#fff" stroke-width="3" fill="none" opacity=".5" stroke-linecap="round"/>');
+
+  // ---------- pot ----------
+  sym('pot', '0 0 100 100',
+    '<ellipse cx="50" cy="92" rx="30" ry="5" fill="#000" opacity=".35"/>' +
+    '<path d="M36 24 H64 L66 32 C88 40 90 62 78 80 C72 88 62 90 50 90 C38 90 28 88 22 80 C10 62 12 40 34 32Z" fill="url(#kkClay)" stroke="#04202e" stroke-width="3" stroke-linejoin="round"/>' +
+    '<ellipse cx="50" cy="22" rx="20" ry="6" fill="url(#kkBrassH)" stroke="#3a2408" stroke-width="2.5"/>' +
+    '<ellipse cx="50" cy="20" rx="12" ry="3" fill="#2a1a06" opacity=".6"/>' +
+    '<path d="M24 58 Q38 50 50 58 T76 58" stroke="#8ff0ff" stroke-width="3" fill="none" stroke-linecap="round"/>' +
+    '<path d="M22 70 Q36 62 50 70 T78 70" stroke="#b078ff" stroke-width="3" fill="none" stroke-linecap="round"/>' +
+    '<path d="M30 40 Q22 52 28 70" stroke="#fff" stroke-width="3" fill="none" opacity=".4" stroke-linecap="round"/>' +
+    '<path d="M32 33 H68" stroke="url(#kkBrass)" stroke-width="4"/>' +
+    '<circle cx="62" cy="46" r="3" fill="url(#kkSpot)"/><circle cx="40" cy="46" r="2.2" fill="url(#kkSpot)"/>');
+
+  // ---------- lockFrame ----------
+  var bolts = '';
+  [[10,10],[150,10],[10,150],[150,150]].forEach(function (c) { bolts += '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="4.5" fill="url(#kkGold)" stroke="#3a2408" stroke-width="1.5"/>'; });
+  sym('lockFrame', '0 0 160 160',
+    '<path fill-rule="evenodd" d="M2 2 H158 V158 H2Z M16 16 V144 H144 V16Z" fill="url(#kkBrassH)" stroke="#2a1806" stroke-width="2.5"/>' +
+    '<rect x="16" y="16" width="128" height="128" fill="none" stroke="#7af0ff" stroke-width="2.5" opacity=".8"/>' +
+    '<rect x="5" y="5" width="150" height="150" fill="none" stroke="#fff" stroke-width="1" opacity=".35"/>' + bolts +
+    '<path d="M62 4 H98 V18 H62Z" fill="url(#kkGold)" stroke="#3a2408" stroke-width="2"/>' +
+    '<path d="M72 18 V14 A8 8 0 0 1 88 14 V18" fill="none"/>' +
+    '<circle cx="80" cy="10" r="3" fill="#0c1a38"/>');
+
+  // ---------- vaultDoor ----------
+  var bl = '', sp = '';
+  for (k = 0; k < 12; k++) {
+    bl += '<g transform="rotate(' + (k * 30) + ' 200 200)"><rect x="190" y="14" width="20" height="30" rx="4" fill="url(#kkSteel)" stroke="#0a1220" stroke-width="2"/><circle cx="200" cy="29" r="4" fill="url(#kkBrass)"/></g>';
+  }
+  for (k = 0; k < 6; k++) sp += '<g transform="rotate(' + (k * 60) + ' 200 200)"><rect x="193" y="116" width="14" height="84" rx="6" fill="url(#kkBrassH)" stroke="#3a2408" stroke-width="2.5"/><circle cx="200" cy="112" r="11" fill="url(#kkBrass)" stroke="#3a2408" stroke-width="2.5"/></g>';
+  sym('vaultDoor', '0 0 400 400',
+    '<circle cx="200" cy="200" r="196" fill="url(#kkSteel)" stroke="#0a1220" stroke-width="6"/>' +
+    '<circle cx="200" cy="200" r="186" fill="none" stroke="#9ab0cc" stroke-opacity=".35" stroke-width="2"/>' + bl +
+    '<circle cx="200" cy="200" r="150" fill="#1e2c46" stroke="url(#kkBrass)" stroke-width="10"/>' +
+    '<circle cx="200" cy="200" r="132" fill="none" stroke="#0a1220" stroke-width="4"/>' +
+    '<path d="M80 170 Q110 140 150 150 M300 230 Q270 260 230 250" stroke="#6cf4ff" stroke-width="3" fill="none" opacity=".35"/>' +
+    '<circle cx="200" cy="200" r="110" fill="url(#kkSteel)" stroke="url(#kkGold)" stroke-width="6"/>' + sp +
+    '<circle cx="200" cy="200" r="36" fill="url(#kkGold)" stroke="#3a2408" stroke-width="4"/>' +
+    '<circle cx="200" cy="200" r="22" fill="#0c1a38" stroke="#3a2408" stroke-width="3"/>' +
+    '<circle cx="200" cy="200" r="9" fill="url(#kkEye)"/><ellipse cx="200" cy="200" rx="2.4" ry="8" fill="#120620"/>' +
+    '<path d="M60 90 A160 160 0 0 1 130 40" stroke="#fff" stroke-width="5" fill="none" opacity=".25" stroke-linecap="round"/>');
+
+  // ---------- bg ----------
+  var bgS = '<rect width="1280" height="720" fill="url(#kkWater)"/>';
+  [[180,260,0.9],[420,330,0.7],[700,300,1],[950,360,0.7],[1150,280,0.8]].forEach(function (s) {
+    bgS += '<path d="M' + (s[0]) + ' 0 L' + (s[0] + 70 * s[2]) + ' 0 L' + (s[0] + s[1] * 0.9) + ' 640 L' + (s[0] + s[1] * 0.9 - 130 * s[2]) + ' 640Z" fill="url(#kkShaft)" opacity="' + (0.35 + 0.4 * s[2] / 2) + '"/>';
+  });
+  // wreck silhouette
+  bgS += '<g fill="#0a1634" opacity=".92">' +
+    '<path d="M760 520 Q800 470 880 468 L1060 470 Q1120 480 1160 440 L1170 470 Q1160 540 1100 570 L820 590 Q770 580 760 520Z"/>' +
+    '<path d="M900 468 L890 300 L902 300 L912 468Z M1000 470 L1016 340 L1026 340 L1022 470Z"/>' +
+    '<path d="M890 320 L840 380 L895 400Z M1018 350 L1070 410 L1020 420Z" opacity=".8"/>' +
+    '<path d="M1160 440 L1200 410 L1210 420 L1176 466Z"/></g>';
+  for (k = 0; k < 8; k++) bgS += '<path d="M' + (800 + k * 42) + ' 490 Q' + (810 + k * 42) + ' 540 ' + (806 + k * 42) + ' 585" stroke="#16264a" stroke-width="5" fill="none"/>';
+  bgS += '<circle cx="1030" cy="530" r="9" fill="#13c4e0" opacity=".28"/><circle cx="1030" cy="530" r="18" fill="url(#kkGlowC)" opacity=".5"/>';
+  // far hills
+  bgS += '<path d="M0 600 Q160 540 320 590 T640 580 T960 600 T1280 570 V720 H0Z" fill="#0a1a3a"/>' +
+    '<path d="M0 650 Q200 610 420 650 T860 640 T1280 650 V720 H0Z" fill="#071228"/>';
+  // kelp
+  [[60,1],[110,.8],[1190,1],[1235,.8],[300,.7],[540,.6],[1010,.7]].forEach(function (kp, i) {
+    var x = kp[0], h = 260 * kp[1], d = 'M' + x + ' 700 ';
+    for (var y = 0; y < 6; y++) d += 'Q' + (x + (y % 2 ? 24 : -24)) + ' ' + (700 - h * (y + .5) / 6) + ' ' + x + ' ' + (700 - h * (y + 1) / 6) + ' ';
+    bgS += '<path d="' + d + '" stroke="' + (i % 2 ? '#0e5a5a' : '#0b4a6a') + '" stroke-width="' + (10 * kp[1]) + '" fill="none" stroke-linecap="round" opacity=".85"/>';
+  });
+  for (k = 0; k < 30; k++) { var bx = (k * 97 + 40) % 1280, by = (k * 211 + 60) % 700, br = 2 + (k % 5); bgS += '<circle cx="' + bx + '" cy="' + by + '" r="' + br + '" fill="none" stroke="#9cf6ff" stroke-opacity=".35" stroke-width="1.2"/>'; }
+  bgS += '<rect width="1280" height="720" fill="#000" opacity=".12"/>';
+  sym('bg', '0 0 1280 720', bgS);
+
+  // ---------- reelFrame (inner window 0,0,800,480) ----------
+  var rb = '';
+  [[-16,-16],[816,-16],[-16,496],[816,496]].forEach(function (c) { rb += '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="12" fill="url(#kkGold)" stroke="#3a2408" stroke-width="3"/><circle cx="' + c[0] + '" cy="' + c[1] + '" r="4" fill="#3ee6ff"/>'; });
+  for (k = 1; k < 10; k++) rb += '<circle cx="' + (k * 80) + '" cy="-14" r="3.5" fill="#e8c060" stroke="#3a2408"/><circle cx="' + (k * 80) + '" cy="494" r="3.5" fill="#e8c060" stroke="#3a2408"/>';
+  var div = '';
+  for (k = 1; k < 5; k++) div += '<rect x="' + (k * 160 - 2) + '" y="0" width="4" height="480" fill="#0a1228" opacity=".7"/><rect x="' + (k * 160 - 1) + '" y="0" width="1.5" height="480" fill="#7af0ff" opacity=".35"/>';
+  sym('reelFrame', '0 0 860 540', '<g transform="translate(30 30)">' +
+    '<path fill-rule="evenodd" d="M-30 -30 H830 V510 H-30Z M0 0 V480 H800 V0Z" fill="url(#kkBrassH)" stroke="#2a1806" stroke-width="3"/>' +
+    '<path fill-rule="evenodd" d="M-20 -20 H820 V500 H-20Z M0 0 V480 H800 V0Z" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="2"/>' +
+    '<path fill-rule="evenodd" d="M-8 -8 H808 V488 H-8Z M0 0 V480 H800 V0Z" fill="#0a1228" stroke="#3a2408" stroke-width="2"/>' +
+    '<rect x="0" y="0" width="800" height="480" fill="none" stroke="#6cf4ff" stroke-opacity=".7" stroke-width="2"/>' + div + rb + '</g>');
+
+  // ---------- wildReel ----------
+  var sw = '';
+  for (k = 0; k < 7; k++) {
+    var y0 = 30 + k * 66;
+    sw += '<path d="M-10 ' + y0 + ' C40 ' + (y0 - 40) + ' 70 ' + (y0 + 40) + ' 100 ' + y0 + ' S150 ' + (y0 - 30) + ' 170 ' + (y0 + 10) + '" stroke="' + (k % 2 ? '#8ff0ff' : '#c0a0ff') + '" stroke-width="' + (6 - k % 3) + '" fill="none" opacity=".55" stroke-linecap="round"/>';
+  }
+  sym('wildReel', '0 0 160 480',
+    '<rect width="160" height="480" fill="url(#kkCur)"/>' + sw +
+    '<ellipse cx="80" cy="240" rx="70" ry="110" fill="url(#kkGlowV)"/>' +
+    '<ellipse cx="80" cy="240" rx="54" ry="44" fill="#0e0830" stroke="#6cf4ff" stroke-width="3"/>' +
+    '<ellipse cx="80" cy="240" rx="44" ry="35" fill="url(#kkEye)" stroke="#5a2000" stroke-width="2"/>' +
+    '<ellipse cx="80" cy="240" rx="9" ry="30" fill="#120620"/>' +
+    '<ellipse cx="62" cy="224" rx="10" ry="5" fill="#fff" opacity=".85" transform="rotate(-30 62 224)"/>' +
+    '<path d="M30 120 Q80 60 130 120 M30 360 Q80 420 130 360" stroke="#fff" stroke-width="2" fill="none" opacity=".4"/>' +
+    '<rect x="1.5" y="1.5" width="157" height="477" fill="none" stroke="#9cf6ff" stroke-width="3" opacity=".8"/>' +
+    '<circle cx="30" cy="80" r="4" fill="url(#kkSpot)"/><circle cx="128" cy="150" r="5" fill="url(#kkSpot)"/><circle cx="40" cy="400" r="5" fill="url(#kkSpot)"/><circle cx="125" cy="430" r="4" fill="url(#kkSpot)"/>');
+
+  var out = '<svg width="0" height="0" style="position:absolute" aria-hidden="true">' + defs, id;
+  for (id in S) out += '<symbol id="' + id + '" viewBox="' + V[id] + '">' + S[id] + '</symbol>';
+  out += '</svg>';
+  window.KKArt = { defs: out, viewBoxes: V };
+})();
+</script>
+<script>/* Kraken Keys - procedural underwater sound (Web Audio only, no files). Exposes window.KKSound. */
+(function (global) {
+  'use strict';
+  var ac = null, master, comp, sfx, mus, rev, noiseBuf, muted = false;
+  var antNodes = null, music = { kind: null, timer: null, next: 0, step: 0, nodes: null };
+
+  function init() {
+    if (!ac) {
+      var AC = global.AudioContext || global.webkitAudioContext;
+      if (!AC) return false;
+      try { ac = new AC({ latencyHint: 'interactive' }); } catch (e) { try { ac = new AC(); } catch (e2) { ac = null; return false; } }
+      comp = ac.createDynamicsCompressor(); comp.threshold.value = -18; comp.ratio.value = 4;
+      master = ac.createGain(); master.gain.value = muted ? 0 : 0.9;
+      master.connect(comp); comp.connect(ac.destination);
+      sfx = ac.createGain(); sfx.gain.value = 0.8; sfx.connect(master);
+      mus = ac.createGain(); mus.gain.value = 0.2; mus.connect(master);
+      var len = Math.floor(ac.sampleRate * 2.4), ir = ac.createBuffer(2, len, ac.sampleRate);
+      for (var c = 0; c < 2; c++) { var d = ir.getChannelData(c); for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3); }
+      rev = ac.createConvolver(); rev.buffer = ir;
+      var rg = ac.createGain(); rg.gain.value = 0.4; rev.connect(rg); rg.connect(master);
+      var s1 = ac.createGain(); s1.gain.value = 0.35; sfx.connect(s1); s1.connect(rev);
+      var s2 = ac.createGain(); s2.gain.value = 0.5; mus.connect(s2); s2.connect(rev);
+      noiseBuf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate);
+      var nd = noiseBuf.getChannelData(0); for (var k = 0; k < nd.length; k++) nd[k] = Math.random() * 2 - 1;
+    }
+    if (ac.state === 'suspended') { try { ac.resume(); } catch (e) {} }
+    return true;
+  }
+  function ok() { if (!ac) init(); return !!ac && !muted; }
+  (function () {
+    if (!global.document || !global.document.addEventListener) return;
+    var evs = ['pointerdown', 'keydown', 'touchstart'];
+    function unlock() { init(); evs.forEach(function (e) { global.document.removeEventListener(e, unlock, true); }); }
+    evs.forEach(function (e) { global.document.addEventListener(e, unlock, true); });
+  })();
+
+  function mtof(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+  // generic tone: attack a, exponential decay to dur; when is relative seconds (or absolute if abs)
+  function tone(f, dur, type, vol, when, slide, bus, att) {
+    if (!ok()) return;
+    var t = ac.currentTime + (when || 0), o = ac.createOscillator(), g = ac.createGain(), a = att || 0.01;
+    f = Math.min(20000, Math.max(20, f)); o.type = type || 'sine'; o.frequency.setValueAtTime(f, t);
+    if (slide) o.frequency.exponentialRampToValueAtTime(Math.min(20000, Math.max(20, slide)), t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || 0.15, t + a);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(bus || sfx); o.start(t); o.stop(t + dur + 0.05);
+  }
+  function noise(dur, freq, vol, when, kind, sweepTo, q, bus) {
+    if (!ok()) return;
+    var t = ac.currentTime + (when || 0), s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+    s.buffer = noiseBuf; s.loop = true; f.type = kind || 'lowpass'; f.frequency.setValueAtTime(freq, t); f.Q.value = q || 1;
+    if (sweepTo) f.frequency.exponentialRampToValueAtTime(sweepTo, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || 0.12, t + Math.min(0.03, dur / 3));
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    s.connect(f); f.connect(g); g.connect(bus || sfx); s.start(t, Math.random()); s.stop(t + dur + 0.05);
+  }
+  // sound-building blocks
+  function bell(m, when, vol, dur) { // glassy bell: sine + inharmonic partial
+    var f = mtof(m); tone(f, dur || 0.9, 'sine', vol || 0.1, when);
+    tone(f * 2.76, (dur || 0.9) * 0.5, 'sine', (vol || 0.1) * 0.35, when);
+    tone(f * 5.4, 0.25, 'sine', (vol || 0.1) * 0.12, when);
+  }
+  function arp(notes, step, vol, dur, t0) { notes.forEach(function (n, i) { bell(n, (t0 || 0) + i * step, vol, dur); }); }
+  function ping(f, when, vol) { tone(f, 1.4, 'sine', vol || 0.1, when, f * 0.995, null, 0.004); tone(f * 2, 0.5, 'sine', (vol || 0.1) * 0.2, when); }
+  function pluck(m, when, vol, bus) { var f = mtof(m); tone(f * 0.7, 0.18, 'sine', (vol || 0.1), when, f * 1.5, bus, 0.005); tone(f, 0.3, 'triangle', (vol || 0.1) * 0.5, when, null, bus, 0.005); }
+  function bubbles(n, when, vol) { for (var i = 0; i < n; i++) { var f = 500 + Math.random() * 900; tone(f, 0.07, 'sine', vol || 0.04, (when || 0) + Math.random() * 0.35, f * 2.2); } }
+  function lockClick(when, vol) { tone(2200, 0.03, 'square', (vol || 0.05), when); noise(0.04, 3500, (vol || 0.05) * 1.2, when, 'bandpass', 1200, 4); tone(180, 0.06, 'triangle', (vol || 0.05) * 1.5, when, 90); }
+  function creak(when, dur, vol) {
+    if (!ok()) return; var t = ac.currentTime + (when || 0), o = ac.createOscillator(), g = ac.createGain(), f = ac.createBiquadFilter();
+    o.type = 'sawtooth'; o.frequency.setValueAtTime(90, t); for (var i = 1; i < 8; i++) o.frequency.linearRampToValueAtTime(70 + Math.random() * 90, t + dur * i / 8);
+    f.type = 'bandpass'; f.frequency.value = 500; f.Q.value = 6;
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol || 0.05, t + dur * 0.3); g.gain.linearRampToValueAtTime(0.0001, t + dur);
+    o.connect(f); f.connect(g); g.connect(sfx); o.start(t); o.stop(t + dur + 0.05);
+  }
+  function groan(when, dur, vol, pitch) {
+    var p = pitch || 55; tone(p, dur, 'sawtooth', (vol || 0.12) * 0.5, when, p * 0.6, null, dur * 0.3);
+    tone(p * 1.01, dur, 'sine', vol || 0.12, when, p * 0.55, null, dur * 0.25);
+    noise(dur, 300, (vol || 0.12) * 0.5, when, 'lowpass', 90, 2);
+  }
+  function stopAnt() { if (antNodes) { var a = antNodes; antNodes = null; try { a.g.gain.cancelScheduledValues(ac.currentTime); a.g.gain.setTargetAtTime(0.0001, ac.currentTime, 0.08); a.stop(ac.currentTime + 0.5); } catch (e) {} } }
+
+  /* ---- music: lookahead scheduler, 1 bar = 8 steps, seamless ---- */
+  var PROF = {
+    base: { bpm: 60, bass: [38, 38, 34, 36], chords: [[62, 65, 69], [62, 65, 70], [58, 62, 65], [60, 64, 67]], vol: 1 },
+    vault: { bpm: 112, bass: [38, 38, 41, 36], chords: [[62, 65, 69, 74], [62, 66, 69, 74], [65, 69, 72, 77], [60, 64, 67, 72]], vol: 1 },
+    lock: { bpm: 96, bass: [33, 33, 33, 34], chords: [[57, 60, 64], [57, 60, 64], [57, 60, 64], [58, 61, 65]], vol: 1 }
+  };
+  function musicBar(kind, bar, t) { // schedule one bar starting at absolute time t
+    var P = PROF[kind], sd = 60 / P.bpm / 2, ch = P.chords[bar % 4], b = P.bass[bar % 4];
+    function T(f, dur, type, vol, off, slide, att) { // absolute-time tone onto music bus
+      var o = ac.createOscillator(), g = ac.createGain(), s = t + off;
+      f = Math.min(20000, Math.max(20, f)); o.type = type; o.frequency.setValueAtTime(f, s); if (slide) o.frequency.exponentialRampToValueAtTime(Math.min(20000, Math.max(20, slide)), s + dur);
+      g.gain.setValueAtTime(0.0001, s); g.gain.exponentialRampToValueAtTime(vol, s + (att || 0.01)); g.gain.exponentialRampToValueAtTime(0.0001, s + dur);
+      o.connect(g); g.connect(music.out); o.start(s); o.stop(s + dur + 0.05);
+    }
+    var barDur = sd * 8, i;
+    if (kind === 'base') {
+      T(mtof(b), barDur * 1.02, 'sine', 0.5, 0, null, 0.6); T(mtof(b + 12), barDur, 'triangle', 0.08, 0, null, 0.8);
+      ch.forEach(function (n, k) { T(mtof(n), barDur, 'sine', 0.09, k * 0.05, null, 0.9); });
+      var pat = [0, 2, 1, 2, 0, 1]; for (i = 0; i < 4; i++) if ((bar + i) % 3 !== 2) T(mtof(ch[pat[(i + bar) % 6] % 3] + 12), 0.5, 'sine', 0.07, i * sd * 2 + sd * 0.5, null, 0.01);
+      if (bar % 4 === 0) { T(mtof(86), 2.2, 'sine', 0.05, sd * 1.5, mtof(86) * 0.998, 0.004); }
+      if (bar % 4 === 2) T(mtof(74), 3, 'sine', 0.04, sd * 3, null, 0.8);
+    } else if (kind === 'vault') {
+      for (i = 0; i < 8; i++) {
+        T(mtof(b + (i % 4 === 3 ? 7 : 0)), sd * 0.9, 'triangle', 0.32, i * sd, null, 0.01);
+        if (i % 2 === 0) T(mtof(ch[(i / 2) % ch.length] + 12), sd * 0.8, 'sine', 0.12, i * sd, mtof(ch[(i / 2) % ch.length] + 12) * 1.4, 0.005);
+        if (i % 2 === 1) T(mtof(ch[(i >> 1) % ch.length] + 24), 0.35, 'sine', 0.05, i * sd, null, 0.005);
+      }
+      T(70, 0.25, 'sine', 0.5, 0, 38, 0.003); T(70, 0.25, 'sine', 0.4, sd * 4, 38, 0.003);
+    } else { // lock: tense pulse
+      for (i = 0; i < 8; i++) { T(mtof(b), sd * 0.7, 'sawtooth', i % 2 ? 0.07 : 0.16, i * sd, null, 0.005); }
+      T(mtof(b + 24 + (bar % 4 === 3 ? 1 : 0)), barDur, 'sine', 0.04 + 0.01 * (bar % 4), 0, null, barDur * 0.8);
+      T(60, 0.2, 'sine', 0.55, 0, 35, 0.003); T(60, 0.2, 'sine', 0.35, sd * 3, 35, 0.003);
+      for (i = 0; i < 4; i++) T(2400, 0.03, 'square', 0.025, sd * (1 + 2 * i), null, 0.002);
+    }
+    return barDur;
+  }
+  function musicPump() {
+    if (!ac || !music.kind) return;
+    while (music.next < ac.currentTime + 1.5) {
+      var d = musicBar(music.kind, music.step++, Math.max(music.next, ac.currentTime + 0.03)); music.next += d;
+    }
+  }
+  function musicStop() { if (music.timer) { clearInterval(music.timer); music.timer = null; } music.kind = null; if (music.out && ac) { var o = music.out; music.out = null; try { o.gain.setTargetAtTime(0.0001, ac.currentTime, 0.15); setTimeout(function () { try { o.disconnect(); } catch (e) {} }, 900); } catch (e) {} } }
+
+  var S = {
+    init: init,
+    setMuted: function (m) { muted = !!m; if (ac) master.gain.setTargetAtTime(muted ? 0 : 0.9, ac.currentTime, 0.03); if (muted) { S.music(null); stopAnt(); } },
+    isMuted: function () { return muted; },
+    click: function () { tone(1500, 0.04, 'triangle', 0.06); tone(520, 0.06, 'sine', 0.07, 0.01, 380); },
+    spinStart: function () { noise(0.6, 300, 0.12, 0, 'bandpass', 1800, 2); tone(110, 0.5, 'sine', 0.1, 0, 260); bubbles(4, 0.05, 0.03); },
+    reelStop: function (i) { i = i | 0; tone(120 + i * 14, 0.14, 'sine', 0.22, 0, 60); noise(0.07, 800 + i * 100, 0.08); pluck(52 + i * 2, 0.02, 0.05); },
+    anticipation: function (on) {
+      if (!on) { stopAnt(); return; }
+      if (!ok() || antNodes) return;
+      var t = ac.currentTime, o = ac.createOscillator(), o2 = ac.createOscillator(), g = ac.createGain(), lfo = ac.createOscillator(), lg = ac.createGain();
+      o.type = 'sawtooth'; o2.type = 'sine';
+      o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(440, t + 6);
+      o2.frequency.setValueAtTime(220, t); o2.frequency.exponentialRampToValueAtTime(1100, t + 6);
+      lfo.frequency.setValueAtTime(3, t); lfo.frequency.linearRampToValueAtTime(14, t + 6); lg.gain.value = 0.03;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.06, t + 0.5);
+      lfo.connect(lg); lg.connect(g.gain);
+      var lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(500, t); lp.frequency.exponentialRampToValueAtTime(3000, t + 6);
+      o.connect(lp); o2.connect(lp); lp.connect(g); g.connect(sfx);
+      o.start(t); o2.start(t); lfo.start(t);
+      antNodes = { g: g, stop: function (x) { o.stop(x); o2.stop(x); lfo.stop(x); } };
+      for (var i = 0; i < 4; i++) ping(1200 + i * 150, i * 0.9, 0.03);
+    },
+    win: function (lvl) {
+      lvl = Math.max(0, Math.min(3, lvl | 0));
+      var sc = [0, 4, 7, 12, 16, 19, 24, 28], base = [72, 74, 76, 79][lvl], n = [3, 4, 6, 8][lvl];
+      arp(sc.slice(0, n).map(function (x) { return base + x; }), 0.07 - lvl * 0.008, 0.08 + lvl * 0.01, 0.6 + lvl * 0.3);
+      if (lvl >= 1) tone(mtof(base - 24), 0.5 + lvl * 0.3, 'sine', 0.2, 0);
+      if (lvl >= 2) { noise(0.7, 2500, 0.07, 0.1, 'highpass', 6000); bubbles(8, 0.1, 0.04); }
+      if (lvl >= 3) { groan(0.0, 1.0, 0.1, 50); arp([84, 88, 91, 96], 0.1, 0.07, 1.5, 0.6); }
+    },
+    tick: function (i) { i = i | 0; tone(1100 + (i % 10) * 45, 0.035, 'sine', 0.05, 0, null, null, 0.003); },
+    keyLand: function () { tone(mtof(88), 0.9, 'sine', 0.09); tone(mtof(88) * 2.76, 0.3, 'sine', 0.03); tone(90, 0.3, 'sine', 0.2, 0.02, 50); lockClick(0.1, 0.05); lockClick(0.18, 0.04); },
+    krakenGrab: function () { groan(0, 1.1, 0.16, 58); noise(0.5, 400, 0.12, 0.05, 'bandpass', 150, 3); creak(0.1, 0.7, 0.05); lockClick(0.7, 0.07); bubbles(6, 0.2, 0.05); },
+    chestOpen: function () { creak(0, 0.6, 0.07); tone(70, 0.3, 'sine', 0.2, 0.55, 45); lockClick(0.5, 0.07); arp([72, 76, 79, 84, 88], 0.08, 0.09, 1.2, 0.7); noise(0.8, 3000, 0.05, 0.7, 'highpass'); },
+    doubloonPick: function () { lockClick(0, 0.04); tone(mtof(86), 0.35, 'sine', 0.08, 0.02); tone(mtof(91), 0.3, 'sine', 0.05, 0.06); },
+    doubloonReveal: function (i) { var m = [76, 79, 81, 84, 88, 91][Math.max(0, i | 0) % 6]; bell(m, 0, 0.1, 0.9); bubbles(2, 0, 0.03); },
+    wildConvert: function () { noise(0.5, 400, 0.1, 0, 'bandpass', 3500, 3); [0, 4, 7, 12].forEach(function (n, i) { pluck(60 + n, 0.12 + i * 0.07, 0.07); }); bell(84, 0.4, 0.1, 1.2); },
+    tide: function () { noise(1.2, 300, 0.12, 0, 'bandpass', 4000, 1.5); arp([79, 83, 86, 91, 95], 0.09, 0.06, 1.5, 0.2); bubbles(8, 0.1, 0.03); },
+    grabCollect: function (k) { k = Math.max(0, k | 0); var m = 64 + Math.min(k, 10) * 2; pluck(m, 0, 0.1); bell(m + 24, 0.05, 0.05, 0.5); },
+    grabRefill: function () { noise(0.7, 200, 0.12, 0, 'lowpass', 2000); [0, 3, 7, 10].forEach(function (n, i) { pluck(55 + n, i * 0.06, 0.08); }); bubbles(7, 0.1, 0.04); },
+    potPick: function () { lockClick(0, 0.05); pluck(67, 0.04, 0.09); bell(91, 0.1, 0.07, 0.8); },
+    wildReel: function (i) { i = Math.max(0, i | 0); tone(mtof(48 + i * 2), 0.6, 'sawtooth', 0.07, 0, mtof(60 + i * 2)); noise(0.5, 500, 0.1, 0, 'bandpass', 3000, 2); bell(79 + i * 2, 0.25, 0.09, 1.0); },
+    moonstone: function (i) { i = Math.max(0, i | 0); var m = 72 + i * 4; bell(m, 0, 0.12, 1.4); bell(m + 12, 0.07, 0.05, 1.2); ping(mtof(m + 24), 0.1, 0.04); },
+    lockStart: function () { groan(0, 1.6, 0.14, 48); for (var i = 0; i < 4; i++) lockClick(0.3 + i * 0.22, 0.06); creak(0.2, 1, 0.05); ping(880, 1.0, 0.08); },
+    lockKey: function () { lockClick(0, 0.07); lockClick(0.09, 0.05); tone(mtof(57), 0.5, 'triangle', 0.1, 0.1); bell(81, 0.12, 0.08, 0.8); },
+    lockRespinTick: function (n) { n = Math.max(0, n | 0); tone(mtof(57 + (3 - Math.min(n, 3)) * 2), 0.08, 'square', 0.04); noise(0.05, 2500, 0.04, 0, 'bandpass', 800, 3); },
+    lockEnd: function (keys) { keys = Math.max(0, keys | 0); var n = Math.min(8, 2 + keys); arp([69, 72, 76, 81, 84, 88, 93, 96].slice(0, n), 0.09, 0.09, 1.3); groan(0, 0.8, 0.08, 52); if (keys >= 5) noise(0.8, 3000, 0.06, 0.3, 'highpass'); },
+    vaultIntro: function () { groan(0, 1.4, 0.15, 45); creak(0.2, 1.2, 0.06); for (var i = 0; i < 3; i++) lockClick(0.8 + i * 0.2, 0.07); arp([62, 69, 74, 77, 81], 0.12, 0.08, 1.5, 1.2); },
+    vaultSpinKey: function () { lockClick(0, 0.06); arp([76, 83, 88], 0.06, 0.09, 0.8, 0.05); },
+    fury: function (mult) {
+      var lv = { 2: 0, 3: 1, 5: 2, 10: 3 }[mult]; if (lv === undefined) lv = 0;
+      groan(0, 0.9 + lv * 0.2, 0.1 + lv * 0.02, 62 - lv * 4); noise(0.4, 400, 0.1, 0, 'lowpass', 2500);
+      var base = 60 + lv * 3; arp([base, base + 7, base + 12, base + 19, base + 24].slice(0, 2 + lv), 0.08, 0.1, 1.0, 0.3);
+    },
+    capReached: function () { groan(0, 1.5, 0.15, 50); for (var i = 0; i < 6; i++) bell(84 + [0, 4, 7, 12, 16, 19][i], 0.4 + i * 0.07, 0.09, 2); noise(1.2, 2500, 0.07, 0.4, 'highpass', 7000); },
+    fanfare: function () {
+      groan(0, 1.2, 0.12, 48);
+      var seq = [[72, 76, 79], [74, 77, 81], [76, 79, 83], [79, 83, 86, 91]];
+      seq.forEach(function (c, i) { c.forEach(function (n, k) { bell(n, 0.2 + i * 0.28 + k * 0.03, 0.09, 1.6); }); });
+      arp([84, 88, 91, 95, 96, 100], 0.08, 0.07, 2, 1.4); noise(1.5, 3000, 0.06, 1.2, 'highpass'); bubbles(12, 0.3, 0.04);
+      tone(mtof(36), 2.5, 'sine', 0.2, 1.1);
+    },
+    error: function () { tone(150, 0.18, 'square', 0.07, 0, 110); tone(110, 0.25, 'square', 0.07, 0.15, 80); },
+    music: function (kind) {
+      if (kind !== 'base' && kind !== 'vault' && kind !== 'lock') kind = null;
+      if (kind === music.kind) return;
+      musicStop();
+      if (!kind || !ok()) return;
+      music.kind = kind; music.step = 0; music.next = ac.currentTime + 0.1;
+      music.out = ac.createGain(); music.out.gain.value = 1; music.out.connect(mus);
+      musicPump(); music.timer = setInterval(musicPump, 250);
+    }
+  };
+  global.KKSound = S;
+  if (typeof module !== 'undefined' && module.exports) module.exports = S;
+})(typeof window !== 'undefined' ? window : (typeof globalThis !== 'undefined' ? globalThis : this));
+</script>
+<script>/* Kraken Keys - demo engine. Implements SPEC.md sections 3-11 purely from params.json (no math numbers here).
+   Works in the browser (window.KKEngine) and in node (module.exports).
+
+   API
+     const E = KKEngine.create(P);        P = params.json (SPEC section 12)
+     KKEngine.mulberry32(seed)            seedable rng () => [0,1)
+     E.spin(rtpVersion, rng, opts)        -> response object, SPEC section 11.  rtpVersion 86|96|99
+          opts.buy    'BUY_DOUBLOONS'|'BUY_TIDE'|'BUY_GRAB'|'BUY_CURRENTS'|'BUY_VAULT'
+          opts.force  'DOUBLOONS'|'TIDE'|'GRAB'|'CURRENTS'|'CURRENTS_5'|'LOCK'|'LOCK_MIN'|'LOCK_MAX'|'VAULT'
+     E.FORCES, E.BUYS                     option lists
+     E.evalLines(flatGrid)                -> {wins,total}
+     E.newSim(version, seed, opts)        -> incremental simulator {run(k), done, progress(), report()}
+     E.simulate(n, seed, version, opts)   -> report (sync)
+     E.simulateAsync(n, seed, version, opts, onProgress) -> Promise(report)   (chunked, does not freeze the page)
+     KKEngine.formatReport(rep)           -> text table
+
+   RNG DRAW ORDER (v0.3, SPEC 0.2.9; one draw = one rng() call), per play (a play = a whole round before the RTP dial):
+     1  five stops, reels 1..5, floor(u*len) (BASE strips)                          [skipped for BUY_VAULT / VAULT]
+        A visible Key (keySym anywhere in a keyReels window) opens a chest. Buys/forces of a chest redraw the reel-3 stop
+        (floor(u*len)) until a Key is visible.
+     2  chest type: weighted pick over chestBase (one draw)  [only if a Key is visible; not drawn for buys/forces]
+     3  chest internals:
+          DOUBLOONS  3 draws, sequential weighted pick without replacement over doubloonW (ids 0-7)
+          TIDE       none
+          GRAB       one draw per refilled cell (pos ascending, step by step) from grabRefillW
+          CURRENTS   pick 1: floor(u*len) over the ascending list of remaining reels (removed); then, while picks<5:
+                     one draw u < pPickAgain (stop on failure), else the next reel pick. CURRENTS_5: 5 reel picks, no
+                     pick-again draws.   The Key cell is never changed by a modifier.
+     4  lines (no draws). Key and Wild both substitute and pay as a wild run.
+     5  Kraken's Fury, on every chest spin and every Vault Spin (even with a zero win): u < pFury, then one draw over furyW.
+        The spin's (lines + instants) is multiplied.
+     6  Moonstone trigger on the LANDED face (reels 1,3,5) -> Lock Respins: each respin, each empty cell pos ascending:
+        u < lock.pKey. Vault spins = lock.keysToSpins[min(keys,15)] (= min(10,max(5,keys))), or minSpins/maxSpins if no table.
+        Vault Spin: 5 stops (VAULT strips), chest type (chestVault) + internals, Fury; a visible Key adds one spin (no draw).
+     7  cap (checked after every win event; the capped spin's win is clipped to the headroom)
+     8  RTP dial, drawn last and only if the round is eligible: mode WIN with a win / mode ZERO with a zero:
+        u < q -> the whole round is played again from step 1 (the new round is final).
+   Forces bypass the dial. LOCK/LOCK_MIN/LOCK_MAX use rejection (stops are redrawn until three Moonstones; the lock stage is
+   redrawn until 0 keys / 5+ keys). Chest forces set the drawn value (key, chest type [, N=5]) and keep every other draw natural. */
+(function (root) {
+  'use strict';
+  var REELS = 5, ROWS = 3, NC = 15;
+
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      var t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  function r6(x) { return Math.round(x * 1e6) / 1e6; }
+  function wtab(obj) {
+    var keys = [], cum = [], t = 0;
+    Object.keys(obj).forEach(function (k) { var w = +obj[k]; if (w > 0) { keys.push(k); t += w; cum.push(t); } });
+    return { keys: keys, cum: cum, total: t };
+  }
+  function wpick(tb, rng) {
+    var x = rng() * tb.total, i = 0;
+    while (i < tb.cum.length - 1 && tb.cum[i] <= x) i++;
+    return tb.keys[i];
+  }
+  function toFace(g) { var f = []; for (var r = 0; r < REELS; r++) f.push([g[r * 3], g[r * 3 + 1], g[r * 3 + 2]]); return f; }
+
+  function create(P) {
+    var CAP = P.cap, WILD = P.wild, SCAT = P.scatter, KEY = P.keySym != null ? P.keySym : P.key, KEYREELS = P.keyReels || [2], TOP = P.top, HIGHS = P.highs.slice();
+    var isHigh = {}; HIGHS.forEach(function (h) { isHigh[h] = true; });
+    var LP = P.lines.map(function (L) { return L.map(function (row, r) { return r * ROWS + row; }); });
+    var U = 20;   // money unit: integer twentieths of the total bet
+    var pay = {}; Object.keys(P.paytable).forEach(function (k) { pay[k] = P.paytable[k].map(function (x) { return Math.round(+x * U); }); });  // integer twentieths (0.05 grid)
+    var CAPT = Math.round(CAP * U);
+    var SETS = { BASE: P.strips.BASE, VAULT: P.strips.VAULT };
+    var scatReels = P.scatterReels;
+    var chestBase = wtab(P.chestBase), chestVault = wtab(P.chestVault), refillT = wtab(P.grabRefillW), furyT = wtab(P.furyW);
+    var doubW = []; for (var i = 0; i < 8; i++) doubW.push(+(P.doubloonW[i] || 0));
+    var grabValue = {}; Object.keys(P.grabValue).forEach(function (k) { grabValue[k] = Math.round(+P.grabValue[k] * U); });
+    var GRAB_MAX = P.grabMaxIter || 50;
+    var LOCK = P.lock, K2S = LOCK.keysToSpins || null, MINSP = LOCK.minSpins || 5, MAXSP = LOCK.maxSpins || 10;
+    var E = { P: P, cap: CAP, lp: LP };
+    E.counters = { grabLimit: 0 };
+    E.CHESTS = ['DOUBLOONS', 'TIDE', 'GRAB', 'CURRENTS'];
+    function buyTable(v) { var b = P.buy || {}; if (b[String(v)] && typeof b[String(v)] === 'object') return b[String(v)]; if (b['96'] && typeof b['96'] === 'object') return b['96']; return b; }
+    E.buyTable = buyTable; E.buyPrice = function (v, name) { return buyTable(v)[name]; };
+    E.BUYS = Object.keys(buyTable(96));
+    E.FORCES = ['DOUBLOONS', 'TIDE', 'GRAB', 'CURRENTS', 'CURRENTS_5', 'LOCK', 'LOCK_MIN', 'LOCK_MAX', 'VAULT'];
+
+    /* ---------- line evaluation on a flat grid ---------- */
+    function evalT(g) {
+      var wins = [], total = 0;
+      for (var li = 0; li < LP.length; li++) {
+        var L = LP[li], w = 0;
+        while (w < REELS && (g[L[w]] === WILD || g[L[w]] === KEY)) w++;
+        var wildWin = w >= 3 ? pay[WILD][w - 3] : 0, sw = 0, x = -1, cnt = 0;
+        if (w < REELS) {
+          x = g[L[w]];
+          if (pay[x] && x !== WILD && x !== KEY) {
+            var j = w; while (j < REELS && (g[L[j]] === x || g[L[j]] === WILD || g[L[j]] === KEY)) j++;
+            cnt = j; sw = j >= 3 ? pay[x][j - 3] : 0;
+          }
+        }
+        var win = 0, sym = 0, count = 0;
+        if (wildWin > 0 && wildWin >= sw) { win = wildWin; sym = WILD; count = w; }
+        else if (sw > 0) { win = sw; sym = x; count = cnt; }
+        if (win > 0) {
+          var cells = []; for (var r = 0; r < count; r++) cells.push([r, P.lines[li][r]]);
+          wins.push({ line: li, sym: sym, count: count, win: win / U, cells: cells }); total += win;
+        }
+      }
+      return { wins: wins, t: total };
+    }
+    E.evalLines = function (g) { var e = evalT(g); return { wins: e.wins, total: e.t / U }; };
+
+    function drawStops(set, rng) {
+      var s = SETS[set], stops = [];
+      for (var r = 0; r < REELS; r++) stops.push(Math.floor(rng() * s[r].length));
+      return stops;
+    }
+    function faceOf(set, stops) {
+      var s = SETS[set], g = new Array(NC);
+      for (var r = 0; r < REELS; r++) { var st = s[r], n = st.length; for (var k = 0; k < ROWS; k++) g[r * 3 + k] = st[(stops[r] + k) % n]; }
+      return g;
+    }
+    function hasTrigger(g) {
+      for (var i = 0; i < scatReels.length; i++) {
+        var r = scatReels[i], ok = false;
+        for (var k = 0; k < 3; k++) if (g[r * 3 + k] === SCAT) ok = true;
+        if (!ok) return false;
+      }
+      return true;
+    }
+
+    /* ---------- chests: mutate g in place, return {chest, instant} ---------- */
+    function runChest(type, g, rng, o) {
+      var c, instant = 0, i, k;
+      if (type === 'DOUBLOONS') {
+        var w = doubW.slice(), syms = [];
+        for (k = 0; k < 3; k++) {
+          var t = 0; for (i = 0; i < 8; i++) t += w[i];
+          var x = rng() * t, a = 0, pick = -1;
+          for (i = 0; i < 8; i++) { if (w[i] <= 0) continue; a += w[i]; pick = i; if (a > x) break; }
+          syms.push(pick); w[pick] = 0;
+        }
+        var filler = []; for (i = 0; i < 8 && filler.length < 3; i++) if (syms.indexOf(i) < 0) filler.push(i);
+        for (i = 0; i < NC; i++) if (syms.indexOf(g[i]) >= 0) g[i] = WILD;
+        c = { type: 'DOUBLOONS', syms: syms, filler: filler };
+      } else if (type === 'TIDE') {
+        for (i = 0; i < NC; i++) if (isHigh[g[i]] && g[i] !== TOP) g[i] = TOP;
+        c = { type: 'TIDE' };
+      } else if (type === 'GRAB') {
+        var steps = [], coll = [];
+        for (i = 0; i < NC; i++) if (isHigh[g[i]]) coll.push(i);
+        while (coll.length && steps.length < GRAB_MAX) {
+          var st = { collected: [], refill: [] };
+          coll.forEach(function (p) { var v = grabValue[g[p]]; st.collected.push({ pos: p, sym: g[p], value: v / U }); instant += v; });
+          var next = [];
+          coll.forEach(function (p) { var s = +wpick(refillT, rng); g[p] = s; st.refill.push({ pos: p, sym: s }); if (isHigh[s]) next.push(p); });
+          steps.push(st); coll = next;
+        }
+        if (coll.length) E.counters.grabLimit++;
+        c = { type: 'GRAB', steps: steps, instant: instant / U };
+      } else {
+        var left = [0, 1, 2, 3, 4], reels = [], force5 = o && o.currN === 5;
+        function pickReel() { var j = Math.floor(rng() * left.length); reels.push(left[j]); left.splice(j, 1); }
+        pickReel();
+        while (reels.length < 5 && (force5 || rng() < P.pPickAgain)) pickReel();
+        var n = reels.length;
+        reels.forEach(function (r) { for (var q = 0; q < 3; q++) if (g[r * 3 + q] !== KEY) g[r * 3 + q] = WILD; });
+        c = { type: 'CURRENTS', n: n, reels: reels };
+      }
+      return { chest: c, instant: instant };
+    }
+
+    /* ---------- base spin ---------- */
+    function hasKey(g) { for (var k = 0; k < KEYREELS.length; k++) for (var r = 0; r < 3; r++) if (g[KEYREELS[k] * 3 + r] === KEY) return true; return false; }
+    function furyMult(rng) { return rng() < P.pFury ? +wpick(furyT, rng) : 1; }
+    function baseSpin(rng, o) {
+      var stops, g;
+      do { stops = drawStops('BASE', rng); g = faceOf('BASE', stops); } while (o.needTrigger && !hasTrigger(g));
+      if (o.keyForced) {   // conditional sampling: redraw the key reel's stop until a Key is visible
+        var kr = KEYREELS[0], kn = SETS.BASE[kr].length, guard = 0;
+        while (!hasKey(g) && guard++ < 1e6) { stops[kr] = Math.floor(rng() * kn); g = faceOf('BASE', stops); }
+      }
+      var face = toFace(g), trig = hasTrigger(g), key = hasKey(g), chest = null, instant = 0, mult = 1;
+      if (key) {
+        var type = o.chestType || wpick(chestBase, rng);
+        var rc = runChest(type, g, rng, o); chest = rc.chest; instant = rc.instant;
+      }
+      var ev = evalT(g);
+      if (chest) mult = furyMult(rng);
+      var winT = Math.min((ev.t + instant) * mult, CAPT);
+      return {
+        trig: trig, winT: winT,
+        base: { stripSet: 'BASE', stops: stops, face: face, key: key, chest: chest, finalFace: toFace(g), lineWins: ev.wins, mult: mult, win: winT / U }
+      };
+    }
+
+    /* ---------- lock respins ---------- */
+    function lockStage(rng) {
+      var occ = new Array(NC).fill(false), keys = 0, left = LOCK.respins, steps = [];
+      while (left > 0 && keys < NC) {
+        var landed = [];
+        for (var p = 0; p < NC; p++) if (!occ[p] && rng() < LOCK.pKey) { occ[p] = true; landed.push(p); }
+        keys += landed.length;
+        left = landed.length ? LOCK.respins : left - 1;
+        steps.push({ landed: landed, keys: keys, respinsLeft: left });
+      }
+      return { steps: steps, keys: keys, spins: K2S ? K2S[Math.min(keys, K2S.length - 1)] : Math.min(MAXSP, Math.max(MINSP, keys)) };
+    }
+
+    /* ---------- vault spins ---------- */
+    function vaultStage(rng, nSpins, runningT) {
+      var spins = [], left = nSpins, winT = 0, capped = false, idx = 0;
+      while (left > 0) {
+        left--; idx++;
+        var stops = drawStops('VAULT', rng), g = faceOf('VAULT', stops), face = toFace(g), key = hasKey(g);
+        var type = wpick(chestVault, rng), rc = runChest(type, g, rng, null);
+        var ev = evalT(g), mult = furyMult(rng);
+        if (key) left++;
+        var w = (ev.t + rc.instant) * mult, room = CAPT - runningT - winT;
+        if (w >= room) { w = room; capped = true; }
+        winT += w;
+        spins.push({ index: idx, stops: stops, face: face, chest: rc.chest, finalFace: toFace(g), lineWins: ev.wins, instant: rc.instant / U, mult: mult, key: key, spinsLeft: left, win: w / U });
+        if (capped) break;
+      }
+      return { spins: spins, winT: winT, capped: capped };
+    }
+
+    /* ---------- one play (before the dial); all money in integer twentieths ---------- */
+    function play(rng, o) {
+      var R = { base: null, lock: null, vault: null, baseT: 0, chestT: 0, vaultT: 0, capped: false };
+      var runningT = 0, trig = false, buy = o.buy, force = o.force, bo = {};
+      if (buy && buy !== 'BUY_VAULT') { bo.keyForced = true; bo.chestType = buy.slice(4); }
+      if (force && force !== 'VAULT') {
+        if (force === 'LOCK' || force === 'LOCK_MIN' || force === 'LOCK_MAX') bo.needTrigger = true;
+        else if (force === 'CURRENTS_5') { bo.keyForced = true; bo.chestType = 'CURRENTS'; bo.currN = 5; }
+        else { bo.keyForced = true; bo.chestType = force; }
+      }
+      var vaultOnly = buy === 'BUY_VAULT' || force === 'VAULT';
+      if (!vaultOnly) {
+        var bs = baseSpin(rng, bo);
+        R.base = bs.base; trig = bs.trig;
+        if (bs.base.chest) R.chestT = bs.winT; else R.baseT = bs.winT;
+        runningT = bs.winT;
+        if (runningT >= CAPT) { R.capped = true; trig = false; }
+      } else trig = true;
+      if (trig) {
+        var lk = lockStage(rng);
+        if (force === 'LOCK_MIN') { var t1 = 0; while (lk.keys !== 0 && t1++ < 1e6) lk = lockStage(rng); }
+        if (force === 'LOCK_MAX') { var t2 = 0; while (lk.keys < 5 && t2++ < 1e6) lk = lockStage(rng); }
+        R.lock = lk;
+        var vs = vaultStage(rng, lk.spins, runningT);
+        R.vault = { spins: vs.spins, win: vs.winT / U };
+        R.vaultT = vs.winT; runningT += vs.winT;
+        if (vs.capped) R.capped = true;
+      }
+      R.totalT = runningT;
+      if (runningT >= CAPT) R.capped = true;
+      return R;
+    }
+
+    /* ---------- public spin with RTP dial ---------- */
+    E.spin = function (version, rng, opts) {
+      opts = opts || {};
+      var dial = P.dial[String(version)] || { mode: 'NONE', q: 0 };
+      var forced = opts.force || null, bought = !!opts.buy;
+      var R = play(rng, opts), redrawn = false;
+      if (!forced && !bought) {   // v0.2: forces and buys bypass the dial
+        if (dial.mode === 'WIN' && R.totalT > 0 && rng() < dial.q) { R = play(rng, opts); redrawn = true; }
+        else if (dial.mode === 'ZERO' && R.totalT === 0 && rng() < dial.q) { R = play(rng, opts); redrawn = true; }
+      }
+      return {
+        game: 'kraken_keys', version: P.version, rtpVersion: +version, buy: opts.buy || null, forced: forced,
+        dial: { q: (forced || bought) ? 0 : (+dial.q || 0), redrawn: redrawn },
+        base: R.base, lock: R.lock, vault: R.vault,
+        baseWin: R.baseT / U, chestWin: R.chestT / U, vaultWin: R.vaultT / U, totalWin: R.totalT / U, capped: R.capped
+      };
+    };
+    var DEFAULT_RNG = mulberry32(Date.now() & 0xffffffff);
+    E.rng = DEFAULT_RNG;
+
+    /* ---------- simulator ---------- */
+    E.newSim = function (version, seed, opts) {
+      opts = opts || {};
+      var rng = mulberry32(seed || 1);
+      var S = {
+        n: 0, sum: 0, sumsq: 0, hit: 0, max: 0, cap: 0, baseSum: 0, furySum: 0, vaultSum: 0, vaultSpinsMax: 0, lockKeysSum: 0, lockSpinsSum: 0, lockN: 0, vaultN: 0,
+        keyN: 0, keySum: 0, redraw: 0, chest: {}, g0: E.counters.grabLimit, bonusFrames: 0
+      };
+      E.CHESTS.forEach(function (t) { S.chest[t] = { n: 0, sum: 0 }; });
+      var target = 0, sim = { done: false };
+      sim.run = function (k) {
+        var end = Math.min(S.n + k, target || S.n + k);
+        while (S.n < end) {
+          var R = E.spin(version, rng, opts), w = R.totalWin;
+          S.n++; S.sum += w; S.sumsq += w * w; if (w > 0) S.hit++; if (w > S.max) S.max = w; if (R.capped) S.cap++;
+          if (R.dial.redrawn) S.redraw++;
+          S.baseSum += R.baseWin;
+          if (R.base && R.base.chest && R.base.mult > 1) S.furySum += R.chestWin * (R.base.mult - 1) / R.base.mult;
+          if (R.vault) R.vault.spins.forEach(function (sp) { if (sp.mult > 1) S.furySum += sp.win * (sp.mult - 1) / sp.mult; });
+          if (R.base && R.base.key) { S.keyN++; S.keySum += R.chestWin; var c = S.chest[R.base.chest.type]; c.n++; c.sum += R.chestWin; }
+          if (R.lock) { S.lockN++; S.lockKeysSum += R.lock.keys; S.lockSpinsSum += R.lock.spins; }
+          if (R.vault) { S.vaultN++; S.vaultSum += R.vaultWin; if (R.vault.spins.length > S.vaultSpinsMax) S.vaultSpinsMax = R.vault.spins.length; }
+          if (R.vault) S.bonusFrames += R.vault.spins.length;
+        }
+        if (S.n >= target) sim.done = true;
+      };
+      sim.setTarget = function (n) { target = n; sim.done = S.n >= n; };
+      sim.progress = function () { return target ? S.n / target : 0; };
+      sim.report = function () {
+        var n = S.n, mean = S.sum / n, sd = Math.sqrt(Math.max(0, S.sumsq / n - mean * mean)), se = sd / Math.sqrt(n);
+        var inN = function (c) { return c ? n / c : null; };
+        var chests = {}, chestShare = 0;
+        E.CHESTS.forEach(function (t) { var c = S.chest[t]; chests[t] = { count: c.n, oneIn: inN(c.n), mean: c.n ? c.sum / c.n : 0, share: c.sum / n }; chestShare += c.sum / n; });
+        return {
+          version: +version, rounds: n, seed: seed, opts: opts,
+          rtp: mean, ci95: 1.96 * se, hitRate: S.hit / n, sd: sd,
+          split: { base: S.baseSum / n, fury: S.furySum / n, chests: chests, chestsTotal: chestShare, vault: S.vaultSum / n },
+          key: { count: S.keyN, oneIn: inN(S.keyN), mean: S.keyN ? S.keySum / S.keyN : 0 },
+          lock: { count: S.lockN, oneIn: inN(S.lockN), meanKeys: S.lockN ? S.lockKeysSum / S.lockN : 0, meanSpins: S.lockN ? S.lockSpinsSum / S.lockN : 0 },
+          vault: { count: S.vaultN, oneIn: inN(S.vaultN), mean: S.vaultN ? S.vaultSum / S.vaultN : 0, maxSpins: S.vaultSpinsMax },
+          capHits: S.cap, maxWin: S.max, redrawn: S.redraw, grabLimitHits: E.counters.grabLimit - S.g0
+        };
+      };
+      return sim;
+    };
+    E.simulate = function (n, seed, version, opts) {
+      var s = E.newSim(version, seed, opts); s.setTarget(n); s.run(n); return s.report();
+    };
+    E.simulateAsync = function (n, seed, version, opts, onProgress, cancelRef) {
+      return new Promise(function (resolve) {
+        var s = E.newSim(version, seed, opts); s.setTarget(n);
+        var batch = 2000;
+        (function tick() {
+          if (cancelRef && cancelRef.cancel) { resolve(null); return; }
+          var t0 = Date.now();
+          while (!s.done && Date.now() - t0 < 24) s.run(batch);
+          if (onProgress) onProgress(s.progress(), s.report());
+          if (s.done) resolve(s.report()); else setTimeout(tick, 0);
+        })();
+      });
+    };
+    return E;
+  }
+
+  function fmtN(x, d) { return x == null ? '-' : x.toFixed(d == null ? 2 : d); }
+  function formatReport(r) {
+    var pc = function (x) { return (100 * x).toFixed(2) + '%'; };
+    var L = [];
+    L.push('rounds ' + r.rounds + '   version ' + r.version + (r.opts && r.opts.buy ? '   buy ' + r.opts.buy : '') + (r.opts && r.opts.force ? '   force ' + r.opts.force : ''));
+    L.push('RTP ' + pc(r.rtp) + '  +-' + pc(r.ci95) + ' (95% CI)   hit rate ' + pc(r.hitRate) + '   SD ' + r.sd.toFixed(2) + 'x');
+    L.push('split  base lines ' + pc(r.split.base) + '  chests ' + pc(r.split.chestsTotal) + '  vault ' + pc(r.split.vault) + '   (Fury extra, included in chests+vault: ' + pc(r.split.fury) + ')');
+    Object.keys(r.split.chests).forEach(function (t) {
+      var c = r.split.chests[t]; L.push('  chest ' + t.padEnd(10) + ' 1 in ' + fmtN(c.oneIn, 1).padStart(8) + '  mean ' + fmtN(c.mean).padStart(8) + 'x  share ' + pc(c.share));
+    });
+    L.push('key             1 in ' + fmtN(r.key.oneIn, 1) + '  mean chest spin ' + fmtN(r.key.mean) + 'x');
+    L.push('lock trigger    1 in ' + fmtN(r.lock.oneIn, 1) + '  mean keys ' + fmtN(r.lock.meanKeys) + '  mean vault spins awarded ' + fmtN(r.lock.meanSpins));
+    L.push('vault           1 in ' + fmtN(r.vault.oneIn, 1) + '  mean ' + fmtN(r.vault.mean) + 'x  max spins seen ' + r.vault.maxSpins);
+    L.push('cap hits ' + r.capHits + '   max win ' + fmtN(r.maxWin) + 'x   grab 50-iter limit hits ' + r.grabLimitHits + '   dial redraws ' + r.redrawn);
+    return L.join('\n');
+  }
+
+  var API = { create: create, mulberry32: mulberry32, formatReport: formatReport };
+  if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.KKEngine = API;
+})(typeof window !== 'undefined' ? window : this);
+</script>
+<script>
+(function () {
+'use strict';
+var P = {"version":"kk-proto-v1","rtp":0.96,"cap":5000,"lines":[[1,1,1,1,1],[0,0,0,0,0],[2,2,2,2,2],[0,1,2,1,0],[2,1,0,1,2],[1,2,2,2,1],[1,0,0,0,1],[2,2,1,0,0],[0,0,1,2,2],[2,1,1,1,0],[0,1,1,1,0],[2,1,1,1,2],[0,1,0,1,0],[2,1,2,1,2],[1,1,0,1,1],[1,1,2,1,1],[0,0,2,0,0],[2,2,0,2,2],[0,2,0,2,0],[2,0,2,0,2]],"paytable":{"0":[0.3,1,2],"1":[0.3,0.75,1.5],"2":[0.25,0.75,1],"3":[0.2,0.5,1],"4":[0.4,1.25,2],"5":[0.4,1.25,2.5],"6":[0.5,1.5,3],"7":[0.5,1.5,3.5],"8":[1,2,5],"10":[1,2,5]},"wild":8,"scatter":9,"key":10,"keySym":10,"keyReels":[2],"highs":[4,5,6,7],"top":7,"scatterReels":[0,2,4],"symbols":{"0":"Spade","1":"Heart","2":"Diamond","3":"Club","4":"Brass Lantern","5":"Spyglass","6":"Jewelled Goblet","7":"Golden Astrolabe","8":"Kraken Eye (WILD)","9":"Moonstone (SCATTER)","10":"Key (wild-substituting, reel 3)"},"strips":{"BASE":[[0,8,8,9,0,0,2,2,1,6,1,1,2,0,0,3,1,9,4,0,0,1,1,3,3,7,3,1,3,5,5,6,6,9,2,0,0,1,1,0,0,6,7,3,0,4,5,2,0,6,7,2,4],[4,2,2,0,3,6,3,1,1,6,6,1,6,1,2,7,2,7,0,0,7,1,1,4,0,1,3,3,8,8,3,6,5,5,0,2,0,0,4,0,0,5,0,0,2,3,1,1,0,0],[5,6,0,0,2,5,5,0,0,2,3,3,2,2,4,0,6,9,6,1,1,2,0,0,6,0,9,1,0,0,3,9,6,2,4,9,4,7,6,6,0,4,3,5,5,0,1,1,0,0,2,2,3,1,0,0,1,1,0,3,9,1,1,7,5,6,1,0,0,7,7,4,3,3,2,1,1,0,0,2,0,8,8,3,2,1,6,6,0,0,3,1,4,1,3,9,1,1,0,0,3,2,10,8,8],[3,0,7,6,6,2,3,1,3,2,2,3,7,0,0,5,5,2,4,1,1,6,2,1,0,0,1,6,2,0,0,3,3,0,0,1,1,4,0,6,7,8,8,5,0,0,4,1,1,0],[6,0,0,3,5,5,3,2,0,0,6,0,3,6,2,2,0,7,0,9,2,1,9,4,8,8,7,4,0,0,1,1,6,6,1,1,3,1,7,9,1,1,2,1,5,0,0,3,3,4,2,0,0]],"VAULT":[[7,1,1,0,1,4,0,3,4,1,2,1,1,3,6,0,0,3,5,7,8,8,6,3,3,5,5,1,1,0,0,6,6,2,0,0,2,2,4,7,0,2,3,6,0,0,2,0,0,1],[1,1,6,8,8,2,1,0,0,7,0,2,7,0,0,6,0,4,3,1,1,5,2,6,6,3,1,7,3,4,1,1,0,0,3,6,5,5,1,3,3,0,0,2,2,0,0,2,4,0],[7,5,5,6,6,0,0,7,2,2,1,1,7,10,8,8,1,0,0,3,0,0,2,6,3,1,1,5,1,1,4,3,0,1,4,0,4,2,6,0,0,3,0,2,1,6,0,0,2,3,3],[0,0,6,6,1,1,7,1,2,7,4,6,5,5,1,1,0,0,3,2,1,1,7,2,1,0,0,3,3,0,0,1,8,8,0,5,2,2,0,0,6,3,2,4,0,6,3,0,3,4],[7,2,3,1,0,0,1,0,0,5,5,0,0,8,8,2,0,0,1,1,6,0,1,1,2,2,7,0,3,0,0,5,2,3,3,4,2,1,6,4,1,1,7,4,3,0,6,3,6,6]]},"chestBase":{"DOUBLOONS":51,"TIDE":80,"GRAB":129,"CURRENTS":140},"chestVault":{"DOUBLOONS":19,"TIDE":81,"GRAB":60,"CURRENTS":40},"doubloonW":{"0":30,"1":20,"2":8,"3":6,"4":10,"5":8,"6":8,"7":6},"grabValue":{"4":0.2,"5":0.3,"6":0.4,"7":0.5},"grabRefillW":{"0":18,"1":18,"2":14,"3":14,"4":8,"5":7,"6":6,"7":5,"8":4},"grabMaxIter":50,"pPickAgain":0.4,"pFury":0.12,"furyW":{"2":50,"3":28,"5":15,"10":7},"lock":{"respins":3,"pKey":0.052,"keysToSpins":[5,5,5,5,5,5,6,7,8,9,10,10,10,10,10,10]},"dial":{"86":{"mode":"WIN","q":0.16560467699403922},"96":{"mode":"NONE","q":0},"99":{"mode":"ZERO","q":0.049681403098211785}},"buy":{"86":{"BUY_DOUBLOONS":27.5,"BUY_TIDE":4,"BUY_GRAB":6.5,"BUY_CURRENTS":17.5,"BUY_VAULT":49.5},"96":{"BUY_DOUBLOONS":24.5,"BUY_TIDE":3.5,"BUY_GRAB":5.5,"BUY_CURRENTS":15.5,"BUY_VAULT":44.5},"99":{"BUY_DOUBLOONS":24,"BUY_TIDE":3.5,"BUY_GRAB":5.5,"BUY_CURRENTS":15,"BUY_VAULT":43}},"stats":{"rounds":5000000,"seed":20261110,"rtp":0.9582552400012795,"rtpSE":0.0028099884003719936,"hit":0.3662046,"hitRound":0.370992,"sd":6.283325079217673,"max":1086.9,"capHits":0,"capRate":0,"split":{"baseLines":0.4503189600014094,"chests":0.2980872300000042,"furyChests":0.06286091000000017,"furyVault":0.04558990000000015,"DOUBLOONS":0.08543734999999955,"TIDE":0.017937700000000053,"GRAB":0.04871591000000005,"CURRENTS":0.14599626999999804,"vault":0.2098490499999999},"freq":{"key":0.028643,"lock":0.0049598,"DOUBLOONS":0.0036504,"TIDE":0.0057498,"GRAB":0.0092268,"CURRENTS":0.010016},"chestMean":{"DOUBLOONS":23.40492822704349,"TIDE":3.1197085116004124,"GRAB":5.279827242380896,"CURRENTS":14.57630491214038},"vaultMean":42.30998225734907,"vaultSpinsMean":7.029033428767289,"exact":{"hitBase":0.36063611859838274,"pKeyVis":0.02857142857142857,"pTrig":0.004943294512536235,"baseShare":0.44995638156266393,"chestShare":0.30001311326641494,"vaultShare":0.20998193247037,"chestRaw":{"DOUBLOONS":18.38783344378858,"TIDE":2.460418445472884,"GRAB":4.131821854063624,"CURRENTS":11.622574738682806},"furyFactor":1.2748,"vaultMean":42.478135166305414,"currentsN":{"1":4.317099145128752,"2":10.331011788774177,"3":22.54658458763498,"4":47.614591194968554,"5":100}},"versions":{"86":{"rtp":0.8529745750006169,"se":0.004123571985434792},"96":{"rtp":0.9582552400012795,"se":0.0028099884003719936},"99":{"rtp":0.9855417750010609,"se":0.004590736834838008}},"buyRtp":{"86":{"BUY_DOUBLOONS":0.8520033381820366,"BUY_TIDE":0.7833668875007282,"BUY_GRAB":0.8094368692307347,"BUY_CURRENTS":0.8480569599998016,"BUY_VAULT":0.8575605272727471},"96":{"BUY_DOUBLOONS":0.9563302775512654,"BUY_TIDE":0.8952764428579751,"BUY_GRAB":0.9566072090908683,"BUY_CURRENTS":0.957483664515905,"BUY_VAULT":0.9539156426966513},"99":{"BUY_DOUBLOONS":0.9762538250002502,"BUY_TIDE":0.8952764428579751,"BUY_GRAB":0.9566072090908683,"BUY_CURRENTS":0.9893997866664352,"BUY_VAULT":0.9871917697674647}},"buyMean":{"BUY_DOUBLOONS":23.430091800006004,"BUY_TIDE":3.133467550002913,"BUY_GRAB":5.261339649999775,"BUY_CURRENTS":14.840996799996528,"BUY_VAULT":42.449246100000984},"buyMeanSE":{"BUY_DOUBLOONS":0.029666216561828333,"BUY_TIDE":0.005930031249965008,"BUY_GRAB":0.006412092810451305,"BUY_CURRENTS":0.03351067653491357,"BUY_VAULT":0.048912447253910474},"pWin":0.370992,"pZero":0.629008}};
+var E = KKEngine.create(P), SND = window.KKSound || null;
+function $(s, r) { return (r || document).querySelector(s); }
+function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+function H(h) { var t = document.createElement('template'); t.innerHTML = h.trim(); return t.content.firstChild; }
+var errCount = 0; window.addEventListener('error', function () { errCount++; });
+window.addEventListener('unhandledrejection', function () { errCount++; });
+
+/* ---------- art ---------- */
+var VB = (window.KKArt && window.KKArt.viewBoxes) || {};
+var sprite = $('#sprite');
+sprite.innerHTML = (window.KKArt && window.KKArt.defs) || '';
+(function fallbackArt() {
+  var need = ['s0','s1','s2','s3','s4','s5','s6','s7','s8','s9','s10','kraken','tentacle','chest','chestOpen','doubloon','doubloonFace','pot','lockFrame','vaultDoor','bg','reelFrame','wildReel'];
+  var add = '';
+  need.forEach(function (id) {
+    if (sprite.querySelector('#' + id)) return;
+    var n = id.length > 3 ? id : (P.symbols[id.slice(1)] || id).slice(0, 5);
+    add += '<symbol id="' + id + '" viewBox="0 0 100 100"><rect x="6" y="6" width="88" height="88" rx="14" fill="#1b6a78" stroke="#ffd76a" stroke-width="4"/><text x="50" y="56" font-size="18" text-anchor="middle" fill="#fff">' + n + '</text></symbol>';
+  });
+  if (add) { sprite.innerHTML += add; console.warn('KKArt missing ids, fallback used'); }
+})();
+function ic(id, cls, extra) { var vb = VB[id] || '0 0 100 100', p = vb.split(' '); return '<svg class="' + (cls || '') + '" viewBox="' + vb + '"' + (extra || '') + '><use href="#' + id + '" width="' + p[2] + '" height="' + p[3] + '"/></svg>'; }
+$('#krakenBox').innerHTML = ic('kraken');
+$('#bgsvg').innerHTML = '<use href="#bg" width="1280" height="720"/>';
+$('#frameArt').innerHTML = '<use href="#reelFrame" width="860" height="540"/>';
+
+/* ---------- sound wrapper (every call guarded) ---------- */
+var S = new Proxy({}, { get: function (t, name) { return function () { try { if (SND && typeof SND[name] === 'function') return SND[name].apply(SND, arguments); } catch (e) {} }; } });
+
+/* ---------- state ---------- */
+var stage = $('#stage'), PORT = false, scale = 1, CELL = 125;
+var BETS = [0.2, 0.5, 1, 2, 5, 10, 20, 50, 100], betIdx = 2, bet = 1, balance = 1000, ver = 96;
+var turbo = false, skipping = false, busy = false, autoOpts = [0, 10, 25, 50, 100], autoIdx = 0, autoLeft = 0, forceNext = null, fsm = 'IDLE';
+var fast = /autotest/.test(location.hash), autoPickAll = fast;
+var shown = [[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]];
+var rng = KKEngine.mulberry32((Date.now() ^ 0x5bd1e995) >>> 0), lastJSON = '', jsonOpen = false, rngSeedLabel = 'random';
+var sess = { rounds: 0, wagered: 0, won: 0, biggest: 0, key: 0, lock: 0, vault: 0, cap: 0, fury: 0, special: 0 };
+function setState(s) { fsm = s; $('#stateChip').textContent = s; if (window.KKTRACE) window.KKTRACE.push(s); }
+
+function spd() { return fast ? 0.001 : skipping ? 0.03 : turbo ? 0.35 : 1; }
+function wait(ms) { return new Promise(function (r) { setTimeout(r, Math.max(0, ms * spd())); }); }
+function anim(el, kf, ms, o) {
+  if (fast) { return Promise.resolve(); }
+  var a = el.animate(kf, Object.assign({ duration: Math.max(1, ms * spd()), fill: 'forwards', easing: 'ease-out' }, o || {}));
+  return a.finished.catch(function () {});
+}
+function money(x) { var n = x * bet; return n.toFixed(2); }
+function countUp(el, from, to, ms, fmt) {
+  fmt = fmt || function (v) { return v.toFixed(2); };
+  return new Promise(function (res) {
+    if (fast || ms * spd() < 30) { el.textContent = fmt(to); return res(); }
+    var t0 = performance.now(), d = ms * spd();
+    (function f(t) { var k = Math.min(1, (t - t0) / d); el.textContent = fmt(from + (to - from) * k); if (k < 1) requestAnimationFrame(f); else res(); })(t0);
+  });
+}
+function fit() {
+  var w = window.innerWidth, h = window.innerHeight;
+  PORT = w / h < 0.85;
+  stage.classList.toggle('p', PORT);
+  var SW = PORT ? 720 : 1280, SH = PORT ? 1280 : 720;
+  stage.style.width = SW + 'px'; stage.style.height = SH + 'px';
+  scale = Math.min(w / SW, h / SH);
+  stage.style.transform = 'scale(' + scale + ')';
+  stage.style.left = ((w - SW * scale) / 2) + 'px'; stage.style.top = ((h - SH * scale) / 2) + 'px';
+  CELL = parseFloat(getComputedStyle($('#reels')).width) / 5 || 125;
+  var ks = $('#keySlot'); if (!PORT) { ks.style.left = ''; }
+  else ks.style.left = (10 + 24.4 + CELL * 2.5 - 40) + 'px';
+}
+window.addEventListener('resize', fit);
+function rel(el) { var r = el.getBoundingClientRect(), s = stage.getBoundingClientRect(); return { x: (r.left - s.left) / scale, y: (r.top - s.top) / scale, w: r.width / scale, h: r.height / scale }; }
+function banner(text, sub, ms) {
+  var b = $('#banner'); b.innerHTML = text + (sub ? '<small>' + sub + '</small>' : '');
+  return anim(b, [{ opacity: 0, transform: 'scale(.5)' }, { opacity: 1, transform: 'scale(1.05)', offset: .2 }, { opacity: 1, transform: 'scale(1)', offset: .8 }, { opacity: 0, transform: 'scale(1.1)' }], ms || 1400, { easing: 'linear' });
+}
+function chip(t) { var c = $('#chip'); c.textContent = t || ''; c.style.opacity = t ? 1 : 0; }
+function pop(x, y, text, cls) {
+  var e = H('<div class="pop ' + (cls || '') + '" style="left:' + x + 'px;top:' + y + 'px">' + text + '</div>'); stage.appendChild(e);
+  anim(e, [{ transform: 'translate(-50%,0) scale(.6)', opacity: 0 }, { transform: 'translate(-50%,-14px) scale(1.15)', opacity: 1, offset: .25 }, { transform: 'translate(-50%,-50px) scale(1)', opacity: 0 }], 900, { easing: 'linear' }).then(function () { e.remove(); });
+}
+
+/* ---------- reels ---------- */
+var reelEl = [];
+(function () {
+  for (var r = 0; r < 5; r++) { var d = H('<div class="reel"><div class="strip"></div></div>'); $('#reels').appendChild(d); reelEl.push(d); }
+})();
+function cellHTML(sym, cls) { return '<div class="cell ' + (cls || '') + '">' + ic('s' + sym, 'sym') + '</div>'; }
+function renderFace(face) { for (var r = 0; r < 5; r++) { reelEl[r].firstChild.innerHTML = face[r].map(function (s) { return cellHTML(s); }).join(''); reelEl[r].firstChild.style.transform = ''; shown[r] = face[r].slice(); } }
+function cellAt(pos) { return reelEl[Math.floor(pos / 3)].firstChild.children[pos % 3]; }
+function setCell(pos, sym, cls) { var c = cellAt(pos); c.outerHTML = cellHTML(sym, cls); shown[Math.floor(pos / 3)][pos % 3] = sym; return cellAt(pos); }
+function randSym() { var a = [0, 0, 1, 1, 2, 3, 4, 5, 6, 7, 8]; return a[Math.random() * a.length | 0]; }
+function clearFx() { $('#lineOv').innerHTML = ''; $$('.cell.win,.cell.glow').forEach(function (c) { c.classList.remove('win', 'glow'); }); $$('.reel.ant').forEach(function (c) { c.classList.remove('ant'); }); }
+async function spinTo(face, scatterOK) {
+  clearFx(); S.spinStart();
+  var ant = scatterOK !== false && face[0].indexOf(9) >= 0 && face[2].indexOf(9) >= 0;
+  var ps = [];
+  for (var r = 0; r < 5; r++) ps.push(spinReel(r, face[r], 480 + r * 170 + (r === 4 && ant ? 1500 : 0), r === 4 && ant));
+  await Promise.all(ps);
+}
+async function spinReel(r, col, dur, ant) {
+  var strip = reelEl[r].firstChild, K = 7 + r * 2 + (ant ? 8 : 0), html = '', i;
+  var old = shown[r];
+  for (i = 0; i < 3; i++) html += cellHTML(col[i]);
+  for (i = 0; i < K; i++) html += cellHTML(randSym());
+  for (i = 0; i < 3; i++) html += cellHTML(old[i]);
+  strip.innerHTML = html; shown[r] = col.slice();
+  var d = CELL * (K + 3);
+  strip.classList.add('moving');
+  if (ant) { reelEl[r].classList.add('ant'); S.anticipation(true); }
+  await anim(strip, [{ transform: 'translateY(' + (-d) + 'px)' }, { transform: 'translateY(0)' }], dur, { easing: 'cubic-bezier(.22,.8,.3,1.04)' });
+  strip.classList.remove('moving');
+  strip.innerHTML = col.map(function (s) { return cellHTML(s); }).join(''); strip.style.transform = '';
+  if (ant) { reelEl[r].classList.remove('ant'); S.anticipation(false); }
+  S.reelStop(r);
+  if (r % 2 === 0 && col.indexOf(9) >= 0) { var p = r * 3 + col.indexOf(9); cellAt(p).classList.add('glow', 'pulse'); S.moonstone(r / 2); }
+}
+
+/* ---------- chests ---------- */
+var CNAME = { DOUBLOONS: 'WILD DOUBLOONS', TIDE: 'GILDED TIDE', GRAB: 'TENTACLE GRAB', CURRENTS: 'WILD CURRENTS' };
+var CDESC = {
+  DOUBLOONS: 'Six doubloons, you pick three. Every picked symbol turns WILD everywhere on the screen.',
+  TIDE: 'A golden tide upgrades every Lantern, Spyglass and Goblet into the top symbol, the Astrolabe.',
+  GRAB: 'Tentacles snatch every high symbol for instant cash. New symbols fall in and can be grabbed again.',
+  CURRENTS: 'Pick a pot. Between one and five whole reels turn WILD.'
+};
+function fxAdd(h) { var e = H(h); $('#fxLayer').appendChild(e); return e; }
+function keyPos(face) { var kr = P.keyReels[0], row = face[kr].indexOf(P.keySym); return row < 0 ? -1 : kr * 3 + row; }
+async function keySequence(face) {
+  setState('KEY');
+  var pos = keyPos(face); if (pos < 0) return;
+  var cell = cellAt(pos); cell.classList.add('glow', 'pulse'); S.keyLand();
+  await wait(550);
+  var cr = rel(cell), rr = rel($('#reels')), t = $('#tent');
+  var tx = cr.x + cr.w / 2 - 35, ty = cr.y - 150;
+  t.innerHTML = ic('tentacle'); t.style.display = 'block'; t.style.left = tx + 'px'; t.style.top = ty + 'px';
+  S.krakenGrab();
+  await anim(t, [{ transform: 'translateY(-220px) rotate(-10deg)', opacity: 0 }, { transform: 'translateY(0) rotate(4deg)', opacity: 1 }], 500);
+  var kc = fxStageEl('<div style="position:absolute;z-index:21;width:' + cr.w * .8 + 'px;height:' + cr.h * .8 + 'px;left:' + (cr.x + cr.w * .1) + 'px;top:' + (cr.y + cr.h * .1) + 'px">' + ic('s10') + '</div>');
+  var dx = (rr.x + rr.w / 2) - (cr.x + cr.w / 2), dy = (rr.y + rr.h / 2) - (cr.y + cr.h / 2);
+  await Promise.all([anim(t, [{ transform: 'translate(0,0) rotate(4deg)' }, { transform: 'translate(' + dx + 'px,' + dy + 'px) rotate(0deg) scale(1.2)' }], 650, { easing: 'ease-in-out' }),
+    anim(kc, [{ transform: 'translate(0,0) scale(1)' }, { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(1.5)', opacity: .9 }], 650, { easing: 'ease-in-out' })]);
+  kc.remove(); t.style.display = 'none'; t.style.transform = '';
+}
+async function chestOpen(type, noKey) {
+  setState('CHEST');
+  var cp = $('#chestPop'), rr = rel($('#reels'));
+  cp.style.display = 'block';
+  cp.style.left = (rr.x + rr.w / 2 - 160) + 'px'; cp.style.top = (rr.y + rr.h / 2 - 135) + 'px';
+  cp.innerHTML = ic('chest') + '<div class="cn">' + CNAME[type] + '</div>';
+  await anim(cp, [{ transform: 'scale(.3)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], 350, { easing: 'cubic-bezier(.3,1.6,.5,1)' });
+  await wait(250);
+  S.chestOpen();
+  cp.innerHTML = ic('chestOpen') + '<div class="cn">' + CNAME[type] + '</div>';
+  await anim(cp, [{ transform: 'scale(1)' }, { transform: 'scale(1.15)' }, { transform: 'scale(1)' }], 500);
+  await wait(500);
+}
+function chestClose() { var cp = $('#chestPop'); anim(cp, [{ opacity: 1 }, { opacity: 0, transform: 'scale(.6)' }], 300).then(function () { cp.style.display = 'none'; cp.style.opacity = ''; cp.style.transform = ''; }); }
+function pickUI(opts) {
+  // opts: title, hint, n items, need picks, cols, itemArt(i), reveal(i, order) -> {html, dim}
+  return new Promise(function (resolve) {
+    var wrap = $('#pick'), grid = $('#pickGrid'), picked = [], done = false, auto = autoPickAll || (opts.auto === true);
+    $('#pickT').textContent = opts.title; $('#pickH').textContent = opts.hint;
+    grid.style.gridTemplateColumns = 'repeat(' + opts.cols + ',auto)';
+    grid.innerHTML = '';
+    var btns = [];
+    for (var i = 0; i < opts.n; i++) {
+      var b = H('<button class="pk"><div class="in"><div class="f">' + ic(opts.art) + '</div><div class="b">' + ic('doubloonFace') + '</div></div></button>');
+      (function (i, b) { b.onclick = function () { choose(i); }; })(i, b);
+      grid.appendChild(b); btns.push(b);
+    }
+    wrap.style.display = 'flex'; $('#pickAuto').style.display = fast ? 'none' : '';
+    function show(i, k, dim) {
+      var r = opts.reveal(i, k), bk = $('.b', btns[i]); bk.innerHTML = ic(opts.back || 'doubloonFace') + r.html;
+      btns[i].classList.add('rev', 'locked'); if (dim) btns[i].classList.add('dim');
+    }
+    async function choose(i) {
+      if (done || picked.indexOf(i) >= 0) return;
+      picked.push(i); S.doubloonPick(); show(i, picked.length - 1, false); S.doubloonReveal(picked.length - 1);
+      if (picked.length >= opts.need) {
+        done = true; await wait(500);
+        var fi = 0; for (var j = 0; j < opts.n; j++) if (picked.indexOf(j) < 0) { show(j, opts.need + fi, true); fi++; }
+        await wait(1100); wrap.style.display = 'none'; resolve(picked);
+      }
+    }
+    $('#pickAuto').onclick = function () { auto = true; step(); };
+    var stepping = false;
+    async function step() {
+      if (stepping) return; stepping = true;
+      while (!done) {
+        var cand = []; for (var j = 0; j < opts.n; j++) if (picked.indexOf(j) < 0) cand.push(j);
+        await wait(450); if (done) break;
+        await choose(cand[Math.floor(Math.random() * cand.length)]);
+      }
+    }
+    var poll = setInterval(function () { if (done) { clearInterval(poll); return; } if ((autoPickAll || skipping || autoIdx || turbo || auto) && !stepping) step(); }, 150);
+  });
+}
+async function playChest(sp, vault) {
+  var ch = sp.chest, g = sp.face, fin = sp.finalFace, i, r, p;
+  await chestOpen(ch.type);
+  chip(CNAME[ch.type]);
+  var vaultAuto = !!vault;
+  if (ch.type === 'DOUBLOONS') {
+    chestClose();
+    await pickUI({ title: 'PICK 3 DOUBLOONS', hint: 'Picks are cosmetic: the result was drawn before you picked. Whatever you click reveals the drawn symbols in order.', n: 6, need: 3, cols: 3, art: 'doubloon', auto: vaultAuto,
+      reveal: function (idx, k) { var s = k < 3 ? ch.syms[k] : ch.filler[k - 3]; return { html: '<svg class="sy" viewBox="0 0 100 100"><use href="#s' + s + '" width="100" height="100"/></svg>' }; } });
+    var cells = []; for (p = 0; p < 15; p++) if (ch.syms.indexOf(g[Math.floor(p / 3)][p % 3]) >= 0) cells.push(p);
+    cells.forEach(function (q) { cellAt(q).classList.add('glow'); });
+    await wait(600);
+    S.wildConvert();
+    for (i = 0; i < cells.length; i++) { var c = setCell(cells[i], 8, 'pulse'); c.classList.add('glow'); }
+    await wait(700);
+  } else if (ch.type === 'TIDE') {
+    chestClose();
+    S.tide();
+    var wv = fxAdd('<div style="position:absolute;left:-60%;top:0;width:60%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,225,120,.75),transparent)"></div>');
+    var pr = anim(wv, [{ left: '-60%' }, { left: '110%' }], 1200, { easing: 'linear' });
+    await wait(500);
+    for (p = 0; p < 15; p++) { var o = g[Math.floor(p / 3)][p % 3]; if (o >= 4 && o <= 6) { setCell(p, 7, 'pulse').classList.add('glow'); } }
+    await pr; wv.remove(); await wait(400);
+  } else if (ch.type === 'GRAB') {
+    chestClose();
+    var tot = 0, k = 0;
+    for (var si = 0; si < ch.steps.length; si++) {
+      var st = ch.steps[si], tents = [];
+      S.krakenGrab();
+      st.collected.forEach(function (cl) {
+        var rc = rel(cellAt(cl.pos)), t = fxStageEl('<div class="gt">' + ic('tentacle') + '</div>');
+        t.style.left = (rc.x + rc.w / 2 - 28) + 'px'; t.style.top = (rc.y - 10) + 'px'; tents.push(t);
+        anim(t, [{ transform: 'scaleY(0)', opacity: 0 }, { transform: 'scaleY(.8)', opacity: 1 }], 380);
+      });
+      await wait(420);
+      st.collected.forEach(function (cl, j) {
+        var rc = rel(cellAt(cl.pos)); S.grabCollect(k++); tot += cl.value;
+        pop(rc.x + rc.w / 2, rc.y + rc.h / 3, '+' + money(cl.value));
+        var c = cellAt(cl.pos); anim(c, [{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(.1)', opacity: 0 }], 300);
+      });
+      chip('GRAB  +' + money(tot));
+      await wait(420);
+      tents.forEach(function (t) { anim(t, [{ transform: 'scaleY(.8)', opacity: 1 }, { transform: 'scaleY(0)', opacity: 0 }], 300).then(function () { t.remove(); }); });
+      await wait(260);
+      S.grabRefill();
+      st.refill.forEach(function (rf) { var c = setCell(rf.pos, rf.sym, 'drop'); c.style.opacity = 1; });
+      await wait(650);
+    }
+    if (!ch.steps.length) { chip('GRAB  nothing to take'); await wait(600); }
+  } else {
+    chestClose();
+    for (i = 0; i < ch.reels.length; i++) {
+      let r2 = ch.reels[i], first = i === 0;
+      await pickUI({ title: first ? 'PICK A POT' : 'PICK AGAIN', hint: first ? 'Picks are cosmetic: the wild reels were drawn before you picked. After a pick you may get to pick again.' : 'Another pick! Which pot hides the next wild reel?', n: 3, need: 1, cols: 3, art: 'pot', auto: vaultAuto, back: 'pot',
+        reveal: function (idx, k) { return { html: '<div class="num" style="font-size:24px">' + (k === 0 ? 'REEL ' + (r2 + 1) : '?') + '</div>' }; } });
+      S.potPick(); S.wildReel(i);
+      var w = fxAdd('<div class="wr" style="left:' + (r2 * CELL) + 'px">' + ic('wildReel') + '</div>');
+      await anim(w, [{ transform: 'translateY(-100%)', opacity: 0 }, { transform: 'translateY(0)', opacity: 1 }], 450);
+      for (var q = 0; q < 3; q++) if (g[r2][q] !== P.keySym) setCell(r2 * 3 + q, 8, 'glow');
+      anim(w, [{ opacity: 1 }, { opacity: 0 }], 500).then(function () { w.remove(); });
+      chip(i === ch.reels.length - 1 ? (ch.n === 5 ? 'ALL 5 REELS WILD' : 'DONE: ' + ch.n + ' WILD REEL' + (ch.n > 1 ? 'S' : '')) : 'PICK AGAIN!');
+      await wait(i === ch.reels.length - 1 ? 700 : 550);
+    }
+    await wait(300);
+  }
+  renderFace(fin);
+  if (ch.type === 'DOUBLOONS' || ch.type === 'CURRENTS') { /* wild glow stays until line fx */ }
+  chip('');
+}
+function fxStageEl(html) { var e = H(html); stage.appendChild(e); return e; }
+
+/* ---------- lines ---------- */
+function lineColor(i) { return ['#ffe36b', '#7ffff0', '#ff9bd0', '#b4ff8a', '#ffb070'][i % 5]; }
+async function showLines(wins, total, mult, el, opts) {
+  opts = opts || {};
+  if (!wins.length) { return 0; }
+  setState('LINES');
+  var svg = '', i, c, w;
+  wins.forEach(function (wn, k) {
+    var L = P.lines[wn.line], pts = [];
+    for (var r = 0; r < 5; r++) pts.push((r + .5) + ',' + (L[r] + .5));
+    svg += '<polyline points="' + pts.join(' ') + '" fill="none" stroke="' + lineColor(k) + '" stroke-width="4" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round" opacity=".85" style="filter:drop-shadow(0 0 4px #fff)"/>';
+    wn.cells.forEach(function (cl) { cellAt(cl[0] * 3 + cl[1]).classList.add('win'); });
+  });
+  $('#lineOv').innerHTML = svg;
+  var lv = total >= 50 ? 3 : total >= 15 ? 2 : total >= 4 ? 1 : 0; S.win(lv);
+  wins.slice(0, 8).forEach(function (wn) { var cl = wn.cells[Math.min(1, wn.cells.length - 1)], rc = rel(cellAt(cl[0] * 3 + cl[1])); pop(rc.x + rc.w / 2, rc.y + rc.h / 2, '+' + money(wn.win)); });
+  var sum = 0; wins.forEach(function (wn) { sum += wn.win; });
+  await countUp(el, opts.from || 0, (opts.from || 0) + sum * bet, 500);
+  await wait(500);
+  return sum;
+}
+
+/* ---------- win display ---------- */
+var winEl = $('#vWin0'), curWin = 0;
+function setWinDisp(x, animate) { var from = curWin; curWin = x; if (animate) return countUp(winEl, from * bet, x * bet, 450); winEl.textContent = (x * bet).toFixed(2); return Promise.resolve(); }
+
+/* ---------- Lock Respins ---------- */
+var K2 = P.lock.keysToSpins, MINSP = (K2 ? K2[0] : P.lock.minSpins) || 5, MAXSP = (K2 ? K2[K2.length - 1] : P.lock.maxSpins) || 10;
+function buildKtab() {
+  var rows = ''; for (var k = MINSP; k <= MAXSP; k++) rows += '<tr data-k="' + k + '"><td>' + (k === MINSP ? '0-' + k : k === MAXSP ? k + '+' : k) + ' keys</td><td>' + k + ' Vault Spins</td></tr>';
+  $('#ktab').innerHTML = rows;
+}
+function setPips(n) { $('#lPips').innerHTML = Array.apply(null, Array(P.lock.respins)).map(function (_, i) { return '<i class="' + (i < n ? 'on' : '') + '"></i>'; }).join(''); }
+async function playLock(lk) {
+  setState('LOCK'); S.lockStart(); S.music('lock');
+  var sc = $('#lock'), grid = $('#lockGrid'); sc.style.display = 'flex'; $('#skip').style.display = 'block';
+  grid.innerHTML = ''; var cells = [];
+  for (var i = 0; i < 15; i++) { var c = H('<div class="lc"><div class="fr">' + ic('lockFrame') + '</div></div>'); grid.appendChild(c); cells.push(c); }
+  buildKtab(); setPips(P.lock.respins); $('#lKeys').textContent = 0;
+  await anim(sc, [{ opacity: 0 }, { opacity: 1 }], 500);
+  await banner('LOCK RESPINS', 'Keys only. Every key resets the respins.', 1500);
+  for (var s = 0; s < lk.steps.length; s++) {
+    var st = lk.steps[s];
+    cells.forEach(function (c, p) { if (!c.querySelector('.kk')) c.classList.add('sp'); });
+    await wait(650);
+    cells.forEach(function (c) { c.classList.remove('sp'); });
+    st.landed.forEach(function (p, j) { var k = H('<div class="kk in">' + ic('s10') + '</div>'); cells[p].appendChild(k); });
+    if (st.landed.length) S.lockKey();
+    $('#lKeys').textContent = st.keys; setPips(st.respinsLeft); S.lockRespinTick(st.respinsLeft);
+    await wait(st.landed.length ? 700 : 350);
+  }
+  S.lockEnd(lk.keys);
+  var row = Math.min(MAXSP, Math.max(MINSP, lk.keys));
+  $$('#ktab tr').forEach(function (tr) { tr.classList.toggle('hl', +tr.dataset.k === row); });
+  await wait(900);
+  await banner(lk.spins + ' VAULT SPINS', lk.keys + ' key' + (lk.keys === 1 ? '' : 's') + ' collected', 1700);
+  await anim(sc, [{ opacity: 1 }, { opacity: 0 }], 400);
+  sc.style.display = 'none'; sc.style.opacity = ''; $('#skip').style.display = 'none';
+}
+
+/* ---------- Vault Spins ---------- */
+async function playVault(v, lk, baseBefore) {
+  setState('VAULT'); S.vaultIntro(); S.music('vault');
+  var door = $('#door'); door.style.display = 'flex';
+  anim($('#doorG'), [{ transform: 'rotate(0deg)', transformOrigin: '200px 200px' }, { transform: 'rotate(180deg)', transformOrigin: '200px 200px' }], 1800, { easing: 'ease-in-out' });
+  await banner('VAULT SPINS', lk.spins + ' spins. Every spin opens a chest.', 1800);
+  door.style.display = 'none'; stage.classList.add('vault'); $('#vhdr').style.display = 'flex'; $('#skip').style.display = 'block';
+  var tot = 0, left0 = lk.spins;
+  $('#vWin').textContent = '0.00';
+  for (var i = 0; i < v.spins.length; i++) {
+    var sp = v.spins[i];
+    $('#vSpin').textContent = sp.index; $('#vLeft').textContent = (i === 0 ? left0 : v.spins[i - 1].spinsLeft);
+    await spinTo(sp.face, false);
+    setState('VAULT');
+    var kp = keyPos(sp.face);
+    if (sp.key && kp >= 0) { cellAt(kp).classList.add('glow', 'pulse'); S.vaultSpinKey(); var kr2 = rel(cellAt(kp)); pop(kr2.x + kr2.w / 2, kr2.y + kr2.h / 3, '+1 SPIN', 'm'); await wait(500); }
+    await playChest(sp, true);
+    var sumL = 0; sp.lineWins.forEach(function (w) { sumL += w.win; });
+    await showLines(sp.lineWins, 0, 1, $('#vWin'), { from: (tot + (sp.chest.instant || 0)) * bet });
+    var before = tot; tot += sp.win;
+    if (sp.mult > 1 && sumL + (sp.chest.instant || 0) > 0) {
+      await countUp($('#vWin'), (before + sumL + (sp.chest.instant || 0)) * bet, (before + sumL + (sp.chest.instant || 0)) * bet, 10);
+      sess.fury++; updateSess(); S.fury(sp.mult);
+      await banner("KRAKEN'S FURY x" + sp.mult, 'after the feature', 1100);
+    }
+    await countUp($('#vWin'), (before + (sp.mult > 1 && sumL + (sp.chest.instant || 0) > 0 ? sumL + (sp.chest.instant || 0) : 0)) * bet, tot * bet, 350);
+    setWinDisp(baseBefore + tot, true);
+    $('#vLeft').textContent = sp.spinsLeft;
+    clearFx(); await wait(250);
+    if (sess.skipFlag) break;
+  }
+  $('#vhdr').style.display = 'none'; stage.classList.remove('vault'); $('#skip').style.display = 'none';
+  S.music('base');
+}
+
+/* ---------- round ---------- */
+function tier(x) { return x >= 1000 ? ['LEGENDARY WIN', 3] : x >= 200 ? ['EPIC WIN', 3] : x >= 50 ? ['MEGA WIN', 2] : x >= 20 ? ['BIG WIN', 1] : null; }
+function buyPrice(b) { return E.buyPrice(ver, b); }
+function updateUI() {
+  $('#vBet').textContent = bet.toFixed(2); $('#vBal').textContent = balance.toFixed(2);
+  $('#spin').disabled = busy; $('#betM').disabled = busy || betIdx === 0; $('#betP').disabled = busy || betIdx === BETS.length - 1;
+  $('#bBuy').disabled = busy; $('#bForce').disabled = busy;
+  $('#bTurbo').classList.toggle('on', turbo);
+  $('#bAuto').innerHTML = 'AUTO<br>' + (autoIdx ? (autoLeft > 0 ? autoLeft : autoOpts[autoIdx]) : 'off'); $('#bAuto').classList.toggle('on', autoIdx > 0);
+  $('#forceChip').textContent = forceNext ? 'next: ' + forceNext : '';
+  $$('#rtpSeg button').forEach(function (b) { b.classList.toggle('on', +b.dataset.v === ver); b.disabled = busy; });
+  $('#skip').style.display = busy && ($('#lock').style.display === 'flex' || stage.classList.contains('vault')) ? 'block' : 'none';
+}
+function updateSess() {
+  $('#sess').innerHTML = 'rounds <b>' + sess.rounds + '</b> | wagered <b>' + sess.wagered.toFixed(2) + '</b> | won <b>' + sess.won.toFixed(2) + '</b> | session RTP <b>' + (sess.wagered ? (100 * sess.won / sess.wagered).toFixed(1) + '%' : '-') + '</b> | forced/bought <b>' + sess.special + '</b> | biggest <b>' + sess.biggest.toFixed(2) + '</b> | keys <b>' + sess.key + '</b> lock <b>' + sess.lock + '</b> vault <b>' + sess.vault + '</b> fury <b>' + sess.fury + '</b> cap <b>' + sess.cap + '</b>';
+}
+function showJSON(R) {
+  lastJSON = JSON.stringify(R, null, 1);
+  $('#jmeta').textContent = 'last response (' + (lastJSON.length / 1024).toFixed(1) + ' KB, total ' + R.totalWin + 'x)';
+  if (jsonOpen) $('#jpre').textContent = lastJSON;
+}
+async function round(o) {
+  o = o || {};
+  if (busy) return null;
+  var price = o.buy ? buyPrice(o.buy) * bet : bet;
+  if (balance + 1e-9 < price) { S.error(); await banner('NOT ENOUGH BALANCE', '', 1000); autoIdx = 0; autoLeft = 0; updateUI(); return null; }
+  busy = true; skipping = false; sess.skipFlag = false; updateUI(); clearFx(); S.music('base');
+  var R = null;
+  try {
+    balance -= price; sess.rounds++; if (o.buy || o.force || forceNext) sess.special++; else sess.wagered += price; $('#vBal').textContent = balance.toFixed(2);
+    setWinDisp(0, false);
+    var ro = { buy: o.buy || null, force: o.force || null };
+    if (!o.buy && !o.force && forceNext) { ro.force = forceNext; } if (ro.force) forceNext = null; updateUI();
+    R = E.spin(ver, rng, { buy: ro.buy, force: ro.force }); showJSON(R);
+    var bw = 0, B = R.base;
+    if (B) {
+      setState('SPIN'); await spinTo(B.face);
+      if (B.key) { sess.key++; updateSess(); await keySequence(B.face); await playChest(B, false); }
+      var inst = (B.chest && B.chest.instant) || 0, rawLines = 0;
+      B.lineWins.forEach(function (w) { rawLines += w.win; });
+      if (B.lineWins.length) await showLines(B.lineWins, rawLines, 1, winEl, { from: inst * bet });
+      else if (inst) { await countUp(winEl, 0, inst * bet, 400); }
+      if (B.mult > 1 && rawLines + inst > 0) {
+        sess.fury++; updateSess(); setState('FURY'); S.fury(B.mult);
+        await banner("KRAKEN'S FURY x" + B.mult, 'after the feature: ' + money(rawLines + inst) + ' x ' + B.mult, 1500);
+        await countUp(winEl, (rawLines + inst) * bet, B.win * bet, 600);
+      }
+      bw = B.win; curWin = bw; winEl.textContent = (bw * bet).toFixed(2);
+    }
+    if (R.lock) {
+      sess.lock++; updateSess();
+      if (B) { var mp = []; for (var r = 0; r < 5; r += 2) { var rr = B.face[r].indexOf(9); if (rr >= 0) mp.push(r * 3 + rr); } }
+      if (B) { await wait(300); }
+      await playLock(R.lock);
+      sess.vault++; updateSess();
+      await playVault(R.vault, R.lock, bw);
+    }
+    if (R.capped) { sess.cap++; updateSess(); S.capReached(); await banner('MAX WIN', 'Round capped at ' + P.cap + 'x', 1800); }
+    setState('WIN');
+    await setWinDisp(R.totalWin, true);
+    var tr = tier(R.totalWin);
+    if (tr && !R.capped) { S.fanfare(); await banner(tr[0], (R.totalWin * bet).toFixed(2), 1800); }
+    else if ((R.lock || R.vault) && R.totalWin > 0 && !R.capped) { await banner('FEATURE WIN', (R.totalWin * bet).toFixed(2), 1300); }
+    balance += R.totalWin * bet; if (!R.buy && !R.forced) sess.won += R.totalWin * bet; if (R.totalWin * bet > sess.biggest) sess.biggest = R.totalWin * bet;
+    renderFace(R.vault ? R.vault.spins[R.vault.spins.length - 1].finalFace : (B ? B.finalFace : shown));
+    clearFx();
+  } catch (e) { console.error(e); errCount++; if (R) { balance += R.totalWin * bet; } }
+  finally { busy = false; skipping = false; chip(''); setState('IDLE'); updateUI(); updateSess(); $('#vBal').textContent = balance.toFixed(2); stage.classList.remove('vault'); $('#vhdr').style.display = 'none'; $('#lock').style.display = 'none'; $('#pick').style.display = 'none'; $('#door').style.display = 'none'; S.music('base'); }
+  return R;
+}
+async function autoLoop() {
+  while (autoLeft > 0 && autoIdx) {
+    if (busy) { await new Promise(function (r) { setTimeout(r, 100); }); continue; }
+    var R = await round({}); if (!R) break;
+    autoLeft--; updateUI();
+    if (!autoLeft) { autoIdx = 0; updateUI(); break; }
+    await wait(350);
+  }
+}
+
+/* ---------- controls ---------- */
+$('#spin').onclick = function () { S.click(); if (autoIdx) { autoIdx = 0; autoLeft = 0; updateUI(); } else round({}); };
+document.addEventListener('keydown', function (e) { if (e.code === 'Space' && !$$('.panel').some(function (p) { return p.style.display === 'flex'; })) { e.preventDefault(); if (!busy && !autoIdx) round({}); } });
+$('#betM').onclick = function () { if (betIdx > 0) { bet = BETS[--betIdx]; S.click(); updateUI(); } };
+$('#betP').onclick = function () { if (betIdx < BETS.length - 1) { bet = BETS[++betIdx]; S.click(); updateUI(); } };
+$('#bTurbo').onclick = function () { turbo = !turbo; S.click(); updateUI(); };
+$('#bAuto').onclick = function () { S.click(); autoIdx = (autoIdx + 1) % autoOpts.length; autoLeft = autoOpts[autoIdx]; updateUI(); if (autoIdx) autoLoop(); };
+$('#skip').onclick = function () { skipping = true; sess.skipFlag = true; S.click(); };
+stage.addEventListener('click', function (e) { if (busy && e.target.closest && !e.target.closest('#bar,#topBtns,#pick,#skip,#lock')) { skipping = skipping; } });
+$('#bSound').onclick = function () { S.init(); var m = SND && SND.isMuted ? SND.isMuted() : true; if (!SND) return; S.setMuted(!m); this.textContent = 'Sound: ' + (!m ? 'off' : 'on'); this.classList.toggle('on', m); if (m) { S.click(); S.music('base'); } };
+(function () { var s = $('#rtpSeg'); [86, 96, 99].forEach(function (v) { var b = H('<button data-v="' + v + '">' + v + '</button>'); b.onclick = function () { ver = v; S.click(); updateUI(); }; s.appendChild(b); }); })();
+function openPanel(id, build) { if (build) build(); $(id).style.display = 'flex'; }
+$$('[data-close]').forEach(function (b) { b.onclick = function () { b.closest('.panel').style.display = 'none'; }; });
+$$('.panel').forEach(function (p) { p.addEventListener('click', function (e) { if (e.target === p) p.style.display = 'none'; }); });
+$('#bJson').onclick = function () { jsonOpen = !jsonOpen; $('#json').style.display = jsonOpen ? 'flex' : 'none'; $('#bJson').classList.toggle('on', jsonOpen); if (jsonOpen && lastJSON) $('#jpre').textContent = lastJSON; };
+$('#jClose').onclick = function () { jsonOpen = false; $('#json').style.display = 'none'; $('#bJson').classList.remove('on'); };
+$('#jCopy').onclick = function () { try { navigator.clipboard.writeText(lastJSON); } catch (e) {} var r = document.createRange(); r.selectNodeContents($('#jpre')); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); };
+// buy
+var BDESC = {
+  BUY_DOUBLOONS: 'One base spin with the key and a Wild Doubloons chest guaranteed. Natural Moonstones can still trigger Lock Respins.',
+  BUY_TIDE: 'One base spin with the key and a Gilded Tide chest guaranteed.',
+  BUY_GRAB: 'One base spin with the key and a Tentacle Grab chest guaranteed.',
+  BUY_CURRENTS: 'One base spin with the key and a Wild Currents chest guaranteed.',
+  BUY_VAULT: 'Lock Respins from zero keys, then Vault Spins. No base spin.'
+};
+var BNAME = { BUY_DOUBLOONS: 'WILD DOUBLOONS', BUY_TIDE: 'GILDED TIDE', BUY_GRAB: 'TENTACLE GRAB', BUY_CURRENTS: 'WILD CURRENTS', BUY_VAULT: 'VAULT SPINS' };
+$('#bBuy').onclick = function () {
+  S.click();
+  openPanel('#buyP', function () {
+    $('#buyRow').innerHTML = E.BUYS.map(function (b) {
+      var pr = buyPrice(b) * bet, art = b === 'BUY_VAULT' ? ic('vaultDoor') : b === 'BUY_CURRENTS' ? ic('pot') : b === 'BUY_DOUBLOONS' ? ic('doubloon') : ic('chestOpen');
+      return '<div class="buyc">' + art + '<h3>' + (BNAME[b] || b) + '</h3><p>' + (BDESC[b] || '') + '</p><div class="pr">' + pr.toFixed(2) + '</div><div style="font-size:11px;opacity:.7;margin-bottom:6px">' + buyPrice(b) + 'x bet</div><button class="mbtn" data-b="' + b + '"' + (balance < pr ? ' disabled' : '') + '>BUY</button></div>';
+    }).join('');
+    $$('#buyRow button').forEach(function (bt) { bt.onclick = function () { $('#buyP').style.display = 'none'; S.click(); round({ buy: bt.dataset.b }); }; });
+  });
+};
+var FLAB = { DOUBLOONS: 'Wild Doubloons chest', TIDE: 'Gilded Tide chest', GRAB: 'Tentacle Grab chest', CURRENTS: 'Wild Currents chest', CURRENTS_5: 'Currents: 5 wild reels', LOCK: 'Lock Respins (3 Moonstones)', LOCK_MIN: 'Lock: 0 keys (5 spins)', LOCK_MAX: 'Lock: 5+ keys (10 spins)', VAULT: 'Feature (no price)' };
+function buildForce() {
+  $('#forceBody').innerHTML = E.FORCES.map(function (f) { return '<button class="fbtn' + (forceNext === f ? ' sel' : '') + '" data-f="' + f + '">' + FLAB[f] + '</button>'; }).join('');
+  $$('#forceBody .fbtn').forEach(function (b) { b.onclick = function () { S.click(); forceNext = forceNext === b.dataset.f ? null : b.dataset.f; buildForce(); updateUI(); }; });
+}
+$('#bForce').onclick = function () { S.click(); openPanel('#forceP', buildForce); };
+$('#forceClear').onclick = function () { forceNext = null; buildForce(); updateUI(); };
+
+/* ---------- rules ---------- */
+function pc(x, d) { return (100 * x).toFixed(d == null ? 0 : d) + '%'; }
+function wshare(o) { var t = 0, k; for (k in o) t += +o[k]; return Object.keys(o).map(function (k) { return k + ' ' + pc(o[k] / t); }).join(', '); }
+function buildRules() {
+  var h = '', st = P.stats || {};
+  function keyOneIn(set) { var kr = P.keyReels[0], strip = P.strips[set][kr], c = strip.filter(function (x) { return x === P.keySym; }).length; return c ? Math.round(strip.length / (3 * c)) : null; }
+  function nm(id) { return P.symbols[id].replace(/ \(.*/, ''); }
+  var sv = st.versions && st.versions[ver], mr = sv && sv.rtp != null ? sv.rtp : (ver === 96 && typeof st.rtp === 'number' ? st.rtp : (st.rtp && typeof st.rtp === 'object' && st.rtp[ver] != null ? st.rtp[ver] : null));
+  var rtpM = mr != null ? ' Measured in the prototype run: ' + pc(mr, 2) + '.' : ' (no measured value in params; use the SIM panel)';
+  var allM = [86, 96, 99].map(function (v) { var x = st.versions && st.versions[v]; return x && x.rtp != null ? v + ': ' + pc(x.rtp, 2) : null; }).filter(Boolean).join(' | ');
+  if (P.PROVISIONAL) h += '<p style="color:#ffb070"><b>PROVISIONAL MATH.</b> These numbers are placeholders, not the calibrated prototype.</p>';
+  h += '<h3>HOW TO PLAY</h3><p>5 reels, 3 rows, 20 fixed lines. Three or more matching symbols from reel 1 on a line pay. ' + nm(P.wild) + ' is wild and substitutes for every symbol except the Moonstone. The Key (reel 3 only) also pays and substitutes like a wild. Each line pays once (the larger of the wild/key run and the substituted run). Line wins add up. Pays are on a 0.05x grid of the total bet.</p>';
+  h += '<h3>PAYTABLE (x total bet, per line)</h3><table><tr><th></th><th>Symbol</th><th>3</th><th>4</th><th>5</th><th>at bet ' + bet.toFixed(2) + ' (3 / 4 / 5)</th></tr>';
+  [P.keySym, 8, 7, 6, 5, 4, 3, 2, 1, 0].forEach(function (s) { var p = P.paytable[s]; h += '<tr><td>' + ic('s' + s) + '</td><td>' + P.symbols[s] + '</td><td>' + p[0] + '</td><td>' + p[1] + '</td><td>' + p[2] + '</td><td>' + p.map(function (x) { return (x * bet).toFixed(2); }).join(' / ') + '</td></tr>'; });
+  h += '<tr><td>' + ic('s9') + '</td><td>' + P.symbols[9] + '</td><td colspan="4">No pay. Appears on reels 1, 3 and 5 only. One on each triggers Lock Respins.</td></tr></table>';
+  var gv = P.highs.slice().reverse().map(function (id) { return nm(id) + ' ' + P.grabValue[id] + 'x'; }).join(', ');
+  h += '<h3>THE KEY AND THE CHESTS</h3><p>The Key is a symbol on reel 3 (about 1 in ' + keyOneIn('BASE') + ' spins show one). The Kraken grabs it off the reel and opens a chest; the Key stays on the reel as a wild. Chest odds: ' + wshare(P.chestBase) + '. The chest changes the screen before lines are paid. No modifier ever changes the Key itself.</p><ul>' +
+    '<li><b>Wild Doubloons:</b> six doubloons, you pick three. Every instance of the three drawn symbols becomes wild. Draw weights (without replacement): ' + Object.keys(P.doubloonW).map(function (k) { var t = 0; for (var q in P.doubloonW) t += +P.doubloonW[q]; return nm(k) + ' ' + pc(P.doubloonW[k] / t, 1); }).join(', ') + '.</li>' +
+    '<li><b>Gilded Tide:</b> every high symbol (' + P.highs.filter(function (x) { return x !== P.top; }).map(nm).join(', ') + ') becomes the ' + nm(P.top) + '.</li>' +
+    '<li><b>Tentacle Grab:</b> tentacles take every high symbol for a fixed instant prize (' + gv + ' x total bet). Emptied cells refill; new high symbols are grabbed again (safety limit ' + P.grabMaxIter + ' rounds). Lines are then paid on the final screen, plus the instant prizes.</li>' +
+    '<li><b>Wild Currents:</b> pick a pot: one whole reel turns wild. After each pick there is a ' + pc(P.pPickAgain, 0) + ' chance to pick again, up to 5 reels. Five wild reels pay ' + (P.lines.length * P.paytable[P.wild][2]) + 'x (' + P.lines.length + ' lines x ' + P.paytable[P.wild][2] + 'x for five wilds).</li></ul>' +
+    '<p><b>Picks are cosmetic.</b> The outcome of every chest, including how many pots you get, is drawn before you pick. Whatever you click reveals the drawn result.</p>';
+  h += '<h3>KRAKEN\'S FURY</h3><p>After any feature (every chest spin and every Vault Spin) a random multiplier can be awarded (chance ' + pc(P.pFury, 1) + '; values ' + wshare(P.furyW) + '). It multiplies that spin\'s lines plus instant prizes. It never applies to a plain base spin.</p>';
+  h += '<h3>LOCK RESPINS</h3><p>One Moonstone on each of reels 1, 3 and 5 (checked on the landed screen, before any chest change) starts Lock Respins. A 15-cell grid starts empty with ' + P.lock.respins + ' respins. Keys can land in any cell (' + pc(P.lock.pKey, 1) + ' each per respin). Any new key resets the respins to ' + P.lock.respins + ', otherwise they drop by one. The feature ends at 0 respins or 15 keys. Vault Spins = keys, at least ' + MINSP + ' and at most ' + MAXSP + '.</p>';
+  h += '<h3>VAULT SPINS</h3><p>Every Vault Spin uses its own reel strips (no Moonstones) and opens exactly one chest (odds: ' + wshare(P.chestVault) + '). A Key visible on reel 3 (about 1 in ' + keyOneIn('VAULT') + ' spins) acts as a wild and adds one more Vault Spin; retriggers are unlimited. Kraken\'s Fury can follow every Vault Spin. In this demo the picks inside Vault Spins are made for you.</p>';
+  h += '<h3>MAX WIN</h3><p>A round (base spin, chest, Lock Respins and Vault Spins) is capped at ' + P.cap + 'x the total bet. When the cap is reached the round ends at once.</p>';
+  h += '<h3>RTP VERSIONS</h3><p>Selected version: <b>' + ver + '%</b>.' + rtpM + ' One paytable and one set of strips; the 86 and 99 versions re-draw a whole round once with a set probability (86: ' + (P.dial[86] ? 'winning rounds, q ' + P.dial[86].q.toFixed(3) : '') + '; 99: ' + (P.dial[99] ? 'zero rounds, q ' + P.dial[99].q.toFixed(3) : '') + '). ' + (allM ? 'Measured: ' + allM + '. ' : '') + 'Run the SIM panel for your own measurement.</p>';
+  h += '<h3>BUY PRICES (x bet per RTP version; last column = selected version at bet ' + bet.toFixed(2) + ')</h3><p>Buys are not dialled; each version has its own price list.</p><table>' + E.BUYS.map(function (b) { return '<tr><td>' + (BNAME[b] || b) + '</td><td>' + [86, 96, 99].map(function (v) { return v + ': ' + E.buyPrice(v, b) + 'x'; }).join(' | ') + '</td><td>' + (buyPrice(b) * bet).toFixed(2) + ' (v' + ver + ')</td></tr>'; }).join('') + '</table>';
+  h += '<p style="opacity:.7;margin-top:12px">Mechanics modelled on a published slot (SPEC v0.3, live-demo rules). Game version ' + P.version + '.</p>';
+  $('#rulesBody').innerHTML = h;
+}
+$('#bRules').onclick = function () { S.click(); openPanel('#rulesP', buildRules); };
+
+/* ---------- simulator ---------- */
+var simCancel = { cancel: false }, simRunning = false;
+(function () {
+  var m = $('#simMode'); m.innerHTML = '<option value="">natural play</option>' + E.BUYS.map(function (b) { return '<option value="b:' + b + '">' + b + '</option>'; }).join('') + E.FORCES.map(function (f) { return '<option value="f:' + f + '">force ' + f + '</option>'; }).join('');
+})();
+async function runSim(n) {
+  if (simRunning) return; simRunning = true; simCancel = { cancel: false };
+  var mv = $('#simMode').value, o = {}; if (mv.slice(0, 2) === 'b:') o.buy = mv.slice(2); if (mv.slice(0, 2) === 'f:') o.force = mv.slice(2);
+  var t0 = performance.now();
+  var rep = await E.simulateAsync(n, (Math.random() * 1e9) | 0, ver, o, function (p, r) { $('#simBar').style.width = (p * 100).toFixed(1) + '%'; $('#simOut').textContent = 'running ' + (p * 100).toFixed(0) + '% (' + r.rounds + ' rounds)\n\n' + (r.rounds > 1000 ? KKEngine.formatReport(r) : ''); }, simCancel);
+  simRunning = false;
+  if (rep) { var buyNote = o.buy ? '\nbuy price ' + buyPrice(o.buy) + 'x (v' + ver + ')  => buy RTP ' + pc(rep.rtp / buyPrice(o.buy), 2) : ''; $('#simOut').textContent = KKEngine.formatReport(rep) + buyNote + '\n(' + ((performance.now() - t0) / 1000).toFixed(1) + ' s)'; }
+  else $('#simOut').textContent += '\n(stopped)';
+}
+$('#sim10').onclick = function () { runSim(1e4); }; $('#sim100').onclick = function () { runSim(1e5); }; $('#sim1m').onclick = function () { runSim(1e6); };
+$('#simStop').onclick = function () { simCancel.cancel = true; };
+$('#bSim').onclick = function () { S.click(); openPanel('#simP'); };
+
+/* ---------- init + autotest ---------- */
+fit(); updateUI(); updateSess(); setState('IDLE');
+renderFace([[0, 1, 2], [3, 4, 5], [6, 7, 8], [2, 3, 0], [1, 6, 5]]);
+window.KK = { E: E, P: P, round: round, state: function () { return { balance: balance, bet: bet, busy: busy, fsm: fsm, errors: errCount }; }, setTurbo: function (v) { turbo = v; updateUI(); }, setVer: function (v) { ver = v; updateUI(); }, setBet: function (i) { betIdx = i; bet = BETS[i]; updateUI(); }, fit: fit };
+if (fast) {
+  (async function () {
+    window.KKTRACE = []; var out = [], t0 = Date.now();
+    var list = E.BUYS.map(function (b) { return { buy: b }; }).concat(E.FORCES.map(function (f) { return { force: f }; }));
+    // also natural spins in all versions
+    [86, 96, 99].forEach(function (v) { for (var i = 0; i < 40; i++) list.push({ nat: v }); });
+    balance = 1e9; bet = 1;
+    for (var i = 0; i < list.length; i++) {
+      var it = list[i], name = it.buy || it.force || ('nat' + it.nat), res = { name: name, ok: false };
+      try {
+        if (it.nat) ver = it.nat; else ver = 96;
+        window.KKTRACE.length = 0;
+        var R = await round(it.nat ? {} : it);
+        res.ok = !!R && !busy && fsm === 'IDLE'; res.total = R && R.totalWin; res.states = Array.from(new Set(window.KKTRACE)).join('>');
+        if (it.force) res.ok = res.ok && R.forced === it.force; if (it.buy) res.ok = res.ok && R.buy === it.buy;
+      } catch (e) { res.err = String(e && e.stack || e); }
+      if (it.nat && res.ok) { if (out.length && out[out.length - 1].name === name) { out[out.length - 1].n++; if (!res.ok) out[out.length - 1].ok = false; continue; } res.n = 1; }
+      out.push(res);
+    }
+    var allOk = out.every(function (r) { return r.ok; }) && errCount === 0;
+    var txt = JSON.stringify({ allOk: allOk, errors: errCount, ms: Date.now() - t0, results: out }, null, 1);
+    var el = $('#autotest'); el.textContent = txt; el.setAttribute('data-done', allOk ? 'ok' : 'fail'); document.title = 'AUTOTEST ' + (allOk ? 'OK' : 'FAIL');
+    console.log('AUTOTEST ' + (allOk ? 'OK' : 'FAIL') + ' ' + txt);
+  })();
+}
+})();
+</script>
+</body>
+</html>

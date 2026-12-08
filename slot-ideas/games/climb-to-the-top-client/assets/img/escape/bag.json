@@ -1,0 +1,19 @@
+{
+ "bag": {
+  "patch": [
+   77,
+   207,
+   283,
+   335
+  ]
+ },
+ "bag_slump": {
+  "patch": [
+   93,
+   173,
+   256,
+   281
+  ]
+ },
+ "note": "patch measured on real art"
+}

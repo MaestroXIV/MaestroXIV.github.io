@@ -1,0 +1,2681 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Magneto 2026</title>
+<meta name="description" content="Magneto 2026 demo: 10-line fruit slot where red magnets suck bronze, silver and gold fruit and three magnets win the Platinum prize.">
+<!-- Magneto2026 demo. Math from MAG_CONFIG (config.js, SPEC §7 shape; export_config.py overwrites it); rules in engine.js mirror games/slots/magneto2026/SPEC.md; the round JSON mirrors Magneto2026.game() (SPEC §6). -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;800;900&display=swap">
+<style>/* ---- style.css ---- */
+/* Magneto 2026 -- one fixed-ratio stage (1280x720 landscape / 720x1280 portrait) scaled to fit.
+   Unicorn/TipTop chrome (after games/slots/cherry_cherry_lady/client), rethemed steel + electric blue + magnet red. */
+:root{
+  --night:#050c1c; --steel:#1a2a44; --steel-2:#2c4266; --blue:#3ad8ff; --blue-2:#1a8aff; --red:#e8202a; --red-lo:#6a0008;
+  --gold:#ffcf4a; --bronze:#e08a44; --silver:#cfd9e6;
+  --line:#eef4fb; --muted:#a9bcd4; --accent:#6ae0ff;
+  --display:"Lilita One","Arial Black",Impact,sans-serif;
+  --ui:"Nunito","Segoe UI",system-ui,sans-serif;
+  color-scheme:dark;
+}
+html,body{height:100%;margin:0}
+body{background:#02050c;color:var(--line);font-family:var(--ui);overflow:hidden;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));box-sizing:border-box}
+#wrap{position:relative;height:100%;width:100%;overflow:hidden}
+#stage{position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden;border-radius:10px;
+  background:radial-gradient(ellipse 80% 60% at 50% 40%,#0c1d3a 0%,#08132a 45%,#03060e 100%);
+  user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+#bg,#bokeh,#sparkles,#flash{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+#bg svg{width:100%;height:100%;display:block}
+#sparkles{z-index:19}
+#flash{z-index:17;background:radial-gradient(ellipse at 50% 40%,rgba(200,240,255,.9),rgba(120,200,255,.35) 40%,transparent 75%);opacity:0}
+#flash.go{animation:flash .7s ease-out}
+@keyframes flash{0%{opacity:0}15%{opacity:1}100%{opacity:0}}
+button{font-family:var(--ui)}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+
+/* ---------- header ---------- */
+#clock{position:absolute;left:14px;top:10px;font:700 13px var(--ui);color:#cfe4f8;opacity:.85;letter-spacing:.03em;z-index:5}
+#title{position:absolute;z-index:4;display:flex;align-items:center;justify-content:center}
+#title svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 4px 0 rgba(0,0,0,.5)) drop-shadow(0 0 16px rgba(60,170,255,.4))}
+#menuBtn,#muteBtn{position:absolute;width:62px;height:62px;border-radius:50%;border:0;cursor:pointer;z-index:24;
+  background:radial-gradient(circle at 35% 30%,#b8c8dc,#4a5a72 55%,#141c2a);box-shadow:inset 0 2px 2px rgba(255,255,255,.55),0 0 0 3px #04070d,0 4px 10px rgba(0,0,0,.6)}
+#menuBtn span{display:block;width:28px;height:4px;border-radius:2px;background:#f4f8fc;margin:5px auto;box-shadow:0 1px 0 #000}
+#muteBtn svg{width:30px;height:30px;display:block;margin:auto}
+
+/* ---------- platinum banner ---------- */
+#platBanner{position:absolute;z-index:6;display:flex;align-items:center;justify-content:center}
+#platBanner .pb-frame{position:absolute;inset:0}
+#platBanner .pb-frame svg{width:100%;height:100%;display:block}
+#platBanner .pb-txt{position:relative;display:flex;align-items:baseline;gap:14px;z-index:2}
+#platBanner .pb-l,#platBanner .pb-v{font-family:var(--display);letter-spacing:1px;line-height:1;
+  background:linear-gradient(180deg,#ffffff 0%,#f4f8fc 26%,#c3ccda 46%,#8e9aae 53%,#e4eaf2 72%,#ffffff 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:1.6px #0a1222;
+  filter:drop-shadow(0 3px 0 #02050a) drop-shadow(0 0 10px rgba(190,225,255,.45))}
+#platBanner .pb-l{font-size:30px}
+#platBanner .pb-v{font-size:62px;font-variant-numeric:tabular-nums;min-width:4ch;text-align:left}
+#platBanner .pb-sub{position:absolute;left:50%;bottom:-12px;transform:translateX(-50%);z-index:3;padding:2px 14px;border-radius:999px;white-space:nowrap;
+  background:linear-gradient(#e8202a,#7a0008);border:2px solid #f0f4fa;font:900 12px var(--ui);letter-spacing:.18em;color:#fff;box-shadow:0 0 12px rgba(232,32,42,.6)}
+#platBanner .pb-energy{position:absolute;inset:6px;border-radius:24px;overflow:hidden;z-index:1;opacity:0;transition:opacity .4s}
+#platBanner .pb-energy i{position:absolute;top:-20%;bottom:-20%;width:30%;background:linear-gradient(90deg,transparent,rgba(170,230,255,.75),transparent);animation:pbsweep 1s linear infinite}
+#platBanner .pb-energy i:nth-child(2){animation-delay:-.33s}#platBanner .pb-energy i:nth-child(3){animation-delay:-.66s}
+@keyframes pbsweep{from{left:-35%}to{left:105%}}
+#platBanner .pb-v::after{content:""}
+#platBanner.idle .pb-txt{animation:pbIdle 3.2s ease-in-out infinite}
+@keyframes pbIdle{0%,100%{filter:none}50%{filter:brightness(1.15)}}
+#platBanner.roll .pb-v{animation:pbRoll .12s linear infinite}
+@keyframes pbRoll{0%{transform:translateY(-6px);opacity:.6}100%{transform:translateY(6px);opacity:.6}}
+#platBanner.land .pb-txt{animation:pbLand .6s cubic-bezier(.3,1.7,.5,1)}
+@keyframes pbLand{0%{transform:scale(1.25)}100%{transform:scale(1)}}
+#platBanner.charge .pb-energy{opacity:1}
+#platBanner.charge{animation:pbShake .09s linear infinite}
+#platBanner.charge .pb-txt{filter:drop-shadow(0 0 18px #bfe8ff) brightness(1.3)}
+@keyframes pbShake{0%{translate:1px 0}50%{translate:-1px 1px}100%{translate:0 -1px}}
+#platBanner.won .pb-txt{animation:pbWon .35s ease-in-out 6 alternate}
+@keyframes pbWon{to{transform:scale(1.12);filter:drop-shadow(0 0 30px #fff) brightness(1.6)}}
+
+/* ---------- plaques ---------- */
+#magPlaque,#metalPlaque,#maxPlaque{position:absolute;z-index:4;border-radius:22px;border:2px solid rgba(180,220,255,.6);
+  background:linear-gradient(#13233e,#060c18);box-shadow:0 0 0 3px #030610,0 8px 18px rgba(0,0,0,.5),inset 0 0 26px rgba(60,170,255,.18)}
+#maxPlaque{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+#maxPlaque span{font:900 14px var(--ui);letter-spacing:.16em;color:#cfe8ff}
+#maxPlaque b{font:400 50px/1.05 var(--display);letter-spacing:2px;background:linear-gradient(180deg,#ffffff,#dfe6f0 30%,#8a96aa 52%,#c9d3e2 72%,#ffffff);
+  -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:2px #0a1222}
+#magPlaque{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 12px;box-sizing:border-box;overflow:hidden}
+#magPlaque .mp-art{width:96px;height:96px;flex:none}
+#magPlaque .mp-art svg{width:100%;height:100%;overflow:visible}
+#magPlaque .mp-txt{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+#magPlaque .mp-h{font:400 26px/1 var(--display);letter-spacing:1px;color:#ffd0d0;text-shadow:0 0 10px rgba(255,40,50,.7)}
+#magPlaque .mp-s{font:800 12px var(--ui);color:#b9cce4}
+#magPlaque .mp-l{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:7px;width:100%}
+#magPlaque .mp-l li{display:flex;align-items:center;gap:8px;font:800 13px/1.15 var(--ui);color:#e6f0fb}
+#magPlaque .mp-l b{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:400 18px var(--display);color:#fff;
+  background:radial-gradient(circle at 35% 30%,#ff7a7a,#d0101c 60%,#5a0006);box-shadow:0 0 0 2px #e8eef6,0 0 10px rgba(255,40,50,.6)}
+#magPlaque .mp-l li.pt b{background:radial-gradient(circle at 35% 30%,#fff,#b8c4d4 55%,#4a5568);color:#0a1222}
+#magPlaque .mp-l li.pt span{background:linear-gradient(180deg,#fff,#aab6c8);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:900}
+#magPlaque.hot{border-color:#ff6a6a;box-shadow:0 0 0 3px #030610,0 0 30px rgba(255,60,60,.6),inset 0 0 26px rgba(255,60,60,.3)}
+#metalPlaque{display:flex;flex-direction:column;justify-content:center;gap:6px;padding:10px 12px;box-sizing:border-box}
+#metalPlaque .mt-h{font:900 12px var(--ui);letter-spacing:.14em;color:#cfe8ff;text-align:center;margin-bottom:2px}
+#metalPlaque .mt-row{display:flex;align-items:center;gap:8px}
+#metalPlaque .mt-row i{width:50px;height:50px;flex:none}
+#metalPlaque .mt-row i svg{width:100%;height:100%;overflow:visible}
+#metalPlaque .mt-row span{font:800 13px/1.15 var(--ui);color:#e6f0fb}
+#metalPlaque b{display:block;font:400 18px/1 var(--display);letter-spacing:1px}
+b.br{color:#ffb070}b.si{color:#e4ecf6}b.go{color:#ffd84a}
+
+/* ---------- machine ---------- */
+#machine{position:absolute;width:840px;height:468px;z-index:5;transform-origin:0 0}
+.frame{position:absolute;inset:0;border-radius:26px;padding:6px;
+  background:linear-gradient(160deg,#ffffff,#b8c6d8 16%,#3a4a64 34%,#e8202a 50%,#3a4a64 66%,#c9d6e6 84%,#ffffff);
+  box-shadow:0 14px 30px rgba(0,0,0,.6),0 0 0 2px #050a14,0 0 46px rgba(60,170,255,.35)}
+.frame-in{position:relative;height:100%;border-radius:20px;background:linear-gradient(#0e1a2e,#040810);display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:inset 0 0 0 2px #000}
+.badges{position:relative;width:46px;height:420px}
+.badge{position:absolute;left:5px;width:36px;height:30px;border-radius:7px;display:grid;place-items:center;
+  font:900 17px var(--ui);color:#0a0a0a;border:2px solid #050505;box-shadow:inset 0 0 0 2px rgba(255,255,255,.55),inset 0 -6px 8px rgba(0,0,0,.22);transition:transform .15s,box-shadow .15s}
+.badge .ar{position:absolute;top:50%;width:0;height:0;border-top:8px solid transparent;border-bottom:8px solid transparent;margin-top:-8px;opacity:0;transition:opacity .15s}
+#badgesL .badge .ar{right:-14px;border-left:11px solid currentColor}
+#badgesR .badge .ar{left:-14px;border-right:11px solid currentColor}
+.badge.on{transform:scale(1.18);box-shadow:inset 0 0 0 2px #fff,0 0 16px 4px currentColor;z-index:2}
+.badge.on .ar{opacity:1;animation:arrow .5s ease-in-out infinite alternate}
+#badgesL .badge.on .ar{--dx:5px}#badgesR .badge.on .ar{--dx:-5px}
+@keyframes arrow{to{transform:translateX(var(--dx))}}
+#winbox{position:relative;width:700px;height:420px;flex:none}
+#window{position:absolute;inset:0;border-radius:8px;overflow:hidden;background:#050a14;box-shadow:inset 0 0 0 2px #4a8ad0}
+.reel{position:absolute;top:0;width:140px;height:420px;overflow:hidden;
+  background:radial-gradient(ellipse 90% 40% at 50% 50%,rgba(60,170,255,.10),transparent 72%),
+    linear-gradient(90deg,#060c18 0%,#122340 30%,#182c4e 50%,#122340 70%,#060c18 100%)}
+.reel+.reel{border-left:2px solid #24406a}
+.reel.mcol{background:radial-gradient(ellipse 90% 40% at 50% 50%,rgba(255,60,70,.08),transparent 72%),
+    linear-gradient(90deg,#060c18 0%,#14223c 30%,#1c2c4c 50%,#14223c 70%,#060c18 100%)}
+.reel::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:3;
+  background:linear-gradient(180deg,rgba(0,0,0,.55),transparent 15%,transparent 85%,rgba(0,0,0,.55))}
+.reel.tease{box-shadow:inset 0 0 0 3px #ff4a4a,inset 0 0 40px rgba(255,60,60,.55)}
+.reel.tease::before{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;background:linear-gradient(180deg,transparent,rgba(255,60,60,.18),transparent);animation:teaseB .5s linear infinite}
+@keyframes teaseB{from{transform:translateY(-100%)}to{transform:translateY(100%)}}
+.strip{position:absolute;left:0;top:0;width:140px;will-change:transform}
+.reel.blur .strip{filter:blur(2.6px) brightness(1.1)}
+.cell{position:relative;width:140px;height:140px;display:grid;place-items:center;transition:opacity .2s}
+.cell svg{width:128px;height:128px;overflow:visible;filter:drop-shadow(0 4px 3px rgba(0,0,0,.6))}
+@keyframes sheen{0%{transform:translateX(0) skewX(-18deg)}55%,100%{transform:translateX(330px) skewX(-18deg)}}
+.cell .metal .sheen{animation:sheen 3.4s ease-in-out infinite}
+.reel:nth-child(2) .metal .sheen{animation-delay:-.6s}.reel:nth-child(3) .metal .sheen{animation-delay:-1.2s}
+.reel:nth-child(4) .metal .sheen{animation-delay:-1.8s}.reel:nth-child(5) .metal .sheen{animation-delay:-2.4s}
+.reel.blur .metal .sheen{animation:none}
+.cell.mag svg{animation:magLand .9s ease-in-out infinite alternate}
+@keyframes magLand{from{filter:drop-shadow(0 0 6px rgba(80,190,255,.7))}to{filter:drop-shadow(0 0 22px rgba(120,220,255,1)) brightness(1.15)}}
+.cell.mag.land svg{animation:magPop .5s cubic-bezier(.3,1.8,.5,1),magLand .9s ease-in-out .5s infinite alternate}
+@keyframes magPop{0%{transform:scale(1.35)}100%{transform:scale(1)}}
+.cell.mag.pull svg{animation:magPull .18s ease-in-out infinite alternate}
+@keyframes magPull{from{transform:scale(1.04) rotate(-2deg);filter:drop-shadow(0 0 16px #6ae0ff) brightness(1.2)}to{transform:scale(1.12) rotate(2deg);filter:drop-shadow(0 0 30px #c8f4ff) brightness(1.45)}}
+.cell.mag.charged svg{animation:magCharge .12s linear infinite alternate}
+@keyframes magCharge{from{transform:scale(1.1) translate(-1px,1px);filter:drop-shadow(0 0 26px #3ad8ff) drop-shadow(0 0 8px #fff) brightness(1.5)}to{transform:scale(1.18) translate(1px,-1px);filter:drop-shadow(0 0 40px #9ae8ff) drop-shadow(0 0 14px #fff) brightness(1.8)}}
+.cell.mag.sync svg{animation:magSync .25s ease-in-out infinite alternate}
+@keyframes magSync{from{transform:scale(1.08);filter:drop-shadow(0 0 22px #fff) brightness(1.4)}to{transform:scale(1.18);filter:drop-shadow(0 0 44px #cfe8ff) drop-shadow(0 0 10px #fff) brightness(1.9)}}
+.cell.gulp svg{animation:gulp .22s ease-out}
+@keyframes gulp{0%{transform:scale(1.28)}100%{transform:scale(1.04)}}
+.cell.reveal svg{animation:reveal .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes reveal{0%{transform:scale(.82);filter:brightness(2.2)}100%{transform:scale(1);filter:none}}
+.cell.reveal::before{content:"";position:absolute;inset:14px;border-radius:50%;background:radial-gradient(rgba(220,245,255,.95),rgba(90,200,255,.4) 45%,transparent 70%);animation:flashc .5s ease-out forwards;z-index:1}
+@keyframes flashc{from{transform:scale(.3);opacity:1}to{transform:scale(1.6);opacity:0}}
+#window.dim .cell{opacity:.32}
+#window.dim .cell.hit{opacity:1}
+.cell.hit svg{animation:pulse .9s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12);filter:drop-shadow(0 0 14px rgba(120,210,255,.95))}}
+#lines{position:absolute;left:-56px;top:0;width:812px;height:420px;pointer-events:none;overflow:visible;z-index:4}
+#lines .run{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:draw .45s ease-out forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+#fx{position:absolute;inset:0;pointer-events:none;z-index:6;overflow:visible}
+#dirTag{position:absolute;left:50%;bottom:-13px;transform:translateX(-50%);z-index:5;padding:3px 16px;border-radius:999px;
+  background:linear-gradient(#2a6ad0,#0a2a6a);border:2px solid #cfe8ff;font:900 13px var(--ui);letter-spacing:.18em;color:#fff;white-space:nowrap;
+  box-shadow:0 0 14px rgba(60,170,255,.6);text-shadow:0 1px 0 #001030;transition:opacity .2s}
+#magCounter{position:absolute;left:50%;bottom:-44px;transform:translateX(-50%) scale(.6);z-index:9;display:flex;flex-direction:column;align-items:center;
+  padding:5px 26px 6px;border-radius:18px;background:linear-gradient(#1a0408,#3a0610 50%,#120204);border:3px solid #e8eef6;
+  box-shadow:0 0 0 3px #04070d,0 0 26px rgba(255,50,60,.65),inset 0 0 18px rgba(255,60,60,.35);opacity:0;transition:opacity .25s,transform .3s cubic-bezier(.3,1.6,.5,1);pointer-events:none;min-width:240px}
+#magCounter.show{opacity:1;transform:translateX(-50%) scale(1)}
+#machine:has(#magCounter.show) #dirTag{opacity:0}
+#magCounter .mc-l{font:900 12px var(--ui);letter-spacing:.2em;color:#ffc8c8}
+#magCounter .mc-v{font:400 40px/1 var(--display);letter-spacing:1px;color:#ffd84a;text-shadow:0 3px 0 #2a0400,0 0 14px rgba(255,190,40,.7);font-variant-numeric:tabular-nums}
+#magCounter.bump .mc-v{animation:mcb .22s ease-out}
+@keyframes mcb{0%{transform:scale(1.28)}100%{transform:scale(1)}}
+#magCounter.plat{background:linear-gradient(#1a2436,#3a4a62 50%,#0e1626);box-shadow:0 0 0 3px #04070d,0 0 34px rgba(200,235,255,.8)}
+#magCounter.plat .mc-v{background:linear-gradient(180deg,#fff,#cfd8e6 40%,#7a8698 55%,#fff);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:1.5px #0a1222;text-shadow:none}
+
+/* ---------- flying plating / off-screen metals / arcs (stage coordinates) ---------- */
+#fly{position:absolute;inset:0;z-index:16;pointer-events:none}
+#fly .piece{position:absolute;left:0;top:0;will-change:transform,opacity;transform-origin:50% 50%}
+#fly .piece svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 6px 6px rgba(0,0,0,.5))}
+#fly .piece.m1 svg{filter:drop-shadow(0 0 10px rgba(255,140,60,.9))}
+#fly .piece.m2 svg{filter:drop-shadow(0 0 10px rgba(200,235,255,.95))}
+#fly .piece.m3 svg{filter:drop-shadow(0 0 12px rgba(255,214,60,1))}
+#fly .vtag{position:absolute;left:0;top:0;z-index:3;font:400 30px/1 var(--display);color:#ffd84a;-webkit-text-stroke:5px #1a0a00;paint-order:stroke fill;text-shadow:0 2px 0 #000,0 0 10px rgba(255,190,40,.8);white-space:nowrap;will-change:transform,opacity}
+#fly .vtag.si{color:#eef4fb;text-shadow:0 2px 0 #000,0 0 10px rgba(200,235,255,.9);-webkit-text-stroke-color:#0a1020}
+#fly .vtag.br{color:#ffb070;text-shadow:0 2px 0 #000,0 0 10px rgba(255,140,60,.9)}
+#fly .vtag.pt{font-size:54px;background:linear-gradient(180deg,#fff,#cfd8e6 40%,#7a8698 55%,#fff);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:2px #0a1222;paint-order:normal}
+#fly .orb{position:absolute;left:0;top:0;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:radial-gradient(#fff,#9ae8ff 45%,rgba(60,170,255,0) 72%)}
+#zap{position:absolute;left:0;top:0;width:100%;height:100%;z-index:15;pointer-events:none;overflow:visible}
+#zap .arc{fill:none;stroke-linecap:round;stroke-linejoin:round}
+#zap .beam{fill:none;stroke-linecap:round}
+
+/* ---------- bottom bar ---------- */
+#band{position:absolute;left:0;right:0;z-index:2;background:linear-gradient(180deg,rgba(14,28,52,.6),rgba(3,6,12,.92));border-top:1px solid rgba(120,200,255,.3)}
+.pill{position:absolute;z-index:4;border-radius:14px;background:linear-gradient(#0e1626,#04070d);border:2px solid rgba(230,240,250,.8);
+  box-shadow:0 3px 8px rgba(0,0,0,.5);display:flex;flex-direction:column;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
+.pill .lab{font:800 11px var(--ui);letter-spacing:.12em;color:#d0deee}
+.pill .val{font:800 25px/1.15 var(--ui);color:#fff}
+.pill .cr{font:700 12px var(--ui);color:var(--muted)}
+#betPill{flex-direction:row;gap:4px}
+#betPill .mid{display:flex;flex-direction:column;align-items:center;min-width:110px}
+.pm{width:34px;height:44px;border:0;background:none;color:#fff;font:900 28px var(--ui);cursor:pointer;border-radius:8px}
+.pm:disabled{opacity:.3;cursor:default}
+#msg{position:absolute;z-index:4;border-radius:14px;background:#03060c;border:4px solid #c8d4e2;
+  box-shadow:inset 0 0 0 2px #000,0 0 0 2px #1a2434,0 4px 10px rgba(0,0,0,.5);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 10px;overflow:hidden;box-sizing:border-box}
+#msg.tap{cursor:pointer}
+#msg .m1{font:800 21px/1.2 var(--ui);color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
+#msg .m2{font:800 13px var(--ui);color:#8ad4ff;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#msg.win .m1{font-size:30px;color:#ffd84a;text-shadow:0 0 12px rgba(255,170,30,.65)}
+#msg.mag{border-color:#ff6a6a;box-shadow:inset 0 0 0 2px #000,0 0 0 2px #4a0a10,0 0 20px rgba(255,50,60,.6)}
+#autoBtn{position:absolute;z-index:4;border-radius:999px;border:2px solid #e6eef6;background:#04070d;color:#fff;font:900 15px var(--ui);letter-spacing:.06em;cursor:pointer}
+#autoBtn.on{background:#e6eef6;color:#04070d}
+#turboBtn{position:absolute;z-index:4;border-radius:999px;border:2px solid #e6eef6;background:#04070d;color:#fff;font:900 13px var(--ui);letter-spacing:.06em;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px}
+#turboBtn svg{width:18px;height:18px;fill:currentColor}
+#turboBtn[aria-pressed="true"]{background:#3ad8ff;color:#001a2a;border-color:#dff6ff;box-shadow:0 0 14px rgba(60,200,255,.6)}
+#spinBtn{position:absolute;z-index:5;border-radius:50%;border:0;cursor:pointer;padding:0;
+  background:radial-gradient(circle at 40% 32%,#ffb3b3 0%,#ff3a40 30%,#c0000e 62%,#4a0004 100%);
+  box-shadow:0 0 0 5px #2a0004,0 0 0 9px #c8d4e2,0 0 0 12px #1a2230,0 10px 22px rgba(0,0,0,.6),0 0 30px rgba(255,40,50,.45)}
+#spinBtn:active{transform:scale(.96)}
+#spinBtn .ico{position:absolute;inset:19%;width:62%;height:62%;transition:transform .3s,opacity .15s}
+#spinBtn .ico.stop{opacity:0}
+#spinBtn.busy .ico.spin{opacity:0}
+#spinBtn.busy .ico.stop{opacity:1}
+#spinBtn .count{position:absolute;inset:0;display:grid;place-items:center;font:900 30px var(--ui);color:#fff;text-shadow:0 2px 0 #4a0004}
+#spinBtn.auto .ico{opacity:.2}
+#devBtn{position:absolute;z-index:26;height:24px;padding:0 8px;border-radius:6px;border:1px dashed rgba(255,216,74,.6);background:rgba(0,0,0,.45);color:rgba(255,216,74,.8);font:900 10px ui-monospace,Menlo,monospace;letter-spacing:.1em;cursor:pointer}
+#devBtn[aria-pressed="true"]{background:#ffd84a;color:#000}
+#qaBar{position:absolute;z-index:26;display:flex;gap:5px;align-items:center;padding:4px 6px;border-radius:10px;background:rgba(0,0,0,.72);border:1px dashed #ffd84a}
+#qaBar[hidden]{display:none}
+#qaBar span{font:900 11px ui-monospace,Menlo,monospace;color:#ffd84a}
+#qaBar button{font:800 11px ui-monospace,Menlo,monospace;color:#000;background:#ffd84a;border:0;border-radius:6px;padding:4px 7px;cursor:pointer}
+
+/* ---------- overlays ---------- */
+.ov{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:rgba(2,6,14,.78);backdrop-filter:blur(3px)}
+.ov[hidden]{display:none!important}
+.panel{position:relative;background:linear-gradient(#0e1a2e,#03060c);border:3px solid #6ae0ff;border-radius:20px;box-shadow:0 0 0 3px #04101c,0 20px 50px rgba(0,0,0,.7),0 0 40px rgba(60,170,255,.25)}
+.close{position:absolute;right:12px;top:10px;width:44px;height:44px;border-radius:50%;border:2px solid #ddd;background:#111;color:#fff;font:900 22px var(--ui);cursor:pointer;z-index:2}
+.btn{border:2px solid #f0f0f0;border-radius:14px;background:#04070d;color:#fff;font:900 17px var(--ui);letter-spacing:.06em;cursor:pointer;padding:12px 20px}
+.dtitle{font:400 44px var(--display);letter-spacing:1px;background:linear-gradient(180deg,#fff,#dfe8f4 35%,#6a7a92 52%,#cfd9e6 70%,#fff);
+  -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:1.5px #0a1222}
+#info,#autoOv{z-index:24}
+#info .panel{width:min(1000px,92%);height:88%;display:flex;flex-direction:column}
+#info .scroll{overflow-y:auto;padding:22px 34px 30px;flex:1}
+#info h2{text-align:center;margin:4px 0 12px;font-size:48px}
+#info h3{font:900 18px var(--ui);letter-spacing:.14em;text-transform:uppercase;text-align:center;background:linear-gradient(90deg,transparent,#1a3a6a 15%,#2a6ad0 50%,#1a3a6a 85%,transparent);padding:8px;margin:26px 0 14px;color:#fff}
+#info p,#info li{font:700 16px/1.5 var(--ui);color:#e4edf8}
+#info p{max-width:72ch;margin:8px auto;text-align:center}
+#info ul{max-width:74ch;margin:8px auto;padding-left:22px}
+#info .fine{opacity:.6;font-size:13px}
+.paygrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:10px 18px}
+.payrow{display:flex;align-items:center;gap:14px;padding:6px 12px;border-radius:12px;background:rgba(80,170,255,.07)}
+.payrow svg{width:76px;height:76px;flex:none;overflow:visible}
+.payrow .pn{font:800 13px var(--ui);color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.payrow table{border-collapse:collapse;font-variant-numeric:tabular-nums}
+.payrow td{padding:1px 6px;font:800 17px var(--ui);color:#fff}
+.payrow td.k{color:var(--accent);font-size:15px}
+.payrow td.xb{font:700 12px var(--ui);color:var(--muted)}
+.metalRule{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}
+.metalRule .mcard{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 14px;border-radius:14px;background:rgba(80,170,255,.07);min-width:190px}
+.metalRule .mcard .ms{display:flex;gap:2px}
+.metalRule .mcard svg{width:60px;height:60px;overflow:visible}
+.metalRule .mcard b{font:400 22px var(--display);letter-spacing:1px}
+.metalRule .mcard span{font:700 14px/1.35 var(--ui);color:#d6e2f0;text-align:center}
+.magRule{display:flex;gap:20px;align-items:center;justify-content:center;flex-wrap:wrap}
+.magRule .mr-art{width:120px;height:120px;flex:none}
+.magRule .mr-art svg{width:100%;height:100%;overflow:visible}
+#magRules{max-width:64ch}
+.linegrid{display:flex;flex-wrap:wrap;gap:18px;justify-content:center}
+.mini{display:flex;flex-direction:column;align-items:center;gap:6px;font:900 14px var(--ui)}
+.mini .g{display:grid;grid-template-columns:repeat(5,18px);gap:3px}
+.mini .g i{width:18px;height:18px;border-radius:4px;background:#14223a}
+.settings{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.tog{display:flex;align-items:center;gap:10px;padding:10px 16px;border-radius:14px;border:2px solid #2c4266;background:#050a14;color:#fff;font:800 15px var(--ui);cursor:pointer}
+.tog .dot{width:40px;height:22px;border-radius:11px;background:#333;position:relative;transition:background .2s}
+.tog .dot::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#bbb;transition:left .2s,background .2s}
+.tog[aria-pressed="true"] .dot{background:#2a8aff}
+.tog[aria-pressed="true"] .dot::after{left:21px;background:#fff}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;max-width:780px;margin:0 auto}
+.fact{text-align:center;padding:10px;border-radius:12px;background:rgba(80,170,255,.08)}
+.fact b{display:block;font:900 22px var(--ui);color:#ffd84a;font-variant-numeric:tabular-nums}
+.fact span{font:700 12px var(--ui);color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+
+/* big win */
+#bigOv{background:rgba(0,0,0,.55);cursor:pointer;z-index:18}
+#bigOv .bigwrap{display:flex;flex-direction:column;align-items:center;gap:6px}
+#bigOv .bw{font:400 120px var(--display);letter-spacing:4px;line-height:1;text-align:center;
+  background:linear-gradient(180deg,#fffbe0,#ffe24a 34%,#ff9d00 55%,#e8202a 80%,#6a0008);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:4px #1a0204;
+  filter:drop-shadow(0 6px 0 #0a0102) drop-shadow(0 0 26px rgba(255,80,60,.6));animation:bump .6s ease-out}
+#bigOv.plat .bw,#bigOv.max .bw{background:linear-gradient(180deg,#ffffff,#eef3fa 22%,#9aa6b8 46%,#4a5468 52%,#c9d3e2 70%,#ffffff);-webkit-background-clip:text;background-clip:text;-webkit-text-stroke:4px #0a1222;
+  filter:drop-shadow(0 6px 0 #02050a) drop-shadow(0 0 30px rgba(190,230,255,.85))}
+#bigOv.max .bw{font-size:150px}
+#bigOv .ba{font:900 64px var(--ui);color:#fff;text-shadow:0 4px 0 #000,0 0 20px rgba(120,210,255,.85);text-align:center;font-variant-numeric:tabular-nums}
+#bigOv .bx{font:900 22px var(--ui);color:#cfe8ff;letter-spacing:.12em;text-transform:uppercase;text-align:center}
+@keyframes bump{0%{transform:scale(.3)}70%{transform:scale(1.12)}100%{transform:scale(1)}}
+
+/* ---------- landscape coordinates ---------- */
+#stage.land #title{left:10px;top:32px;width:212px;height:62px}
+#stage.land #platBanner{left:396px;top:4px;width:488px;height:100px}
+#stage.land #menuBtn{right:22px;top:18px}
+#stage.land #muteBtn{right:94px;top:18px}
+#stage.land #machine{left:220px;top:112px}
+#stage.land #magPlaque{left:22px;top:112px;width:186px;height:340px}
+#stage.land #metalPlaque{left:1072px;top:112px;width:186px;height:228px}
+#stage.land #maxPlaque{left:1072px;top:356px;width:186px;height:128px}
+#stage.land #band{top:612px;height:108px}
+#stage.land #balPill{left:60px;top:626px;width:190px;height:80px}
+#stage.land #betPill{left:266px;top:626px;width:200px;height:80px}
+#stage.land #msg{left:482px;top:622px;width:318px;height:88px}
+#stage.land #turboBtn{left:812px;top:624px;width:92px;height:38px}
+#stage.land #autoBtn{left:812px;top:670px;width:92px;height:38px}
+#stage.land #buyBtn{left:916px;top:620px;width:178px;height:92px}
+#stage.land #spinBtn{left:1110px;top:598px;width:124px;height:124px}
+#stage.land #devBtn{left:22px;top:470px}
+#stage.land #qaBar{left:22px;top:500px;flex-wrap:wrap;width:178px}
+
+/* ---------- portrait coordinates ---------- */
+#stage.port #title{left:160px;top:22px;width:400px;height:92px}
+#stage.port #platBanner{left:100px;top:120px;width:520px;height:80px}
+#stage.port #platBanner .pb-v{font-size:52px}
+#stage.port #platBanner .pb-l{font-size:26px}
+#stage.port #platBanner .pb-sub{bottom:-10px;font-size:11px;padding:1px 12px}
+#stage.port #menuBtn{right:16px;top:16px;width:54px;height:54px}
+#stage.port #menuBtn span{width:24px;margin:4px auto}
+#stage.port #muteBtn{right:80px;top:16px;width:54px;height:54px}
+#stage.port #machine{left:16px;top:220px;transform:scale(.819)}
+#stage.port #magPlaque{left:20px;top:630px;width:424px;height:118px;flex-direction:row;padding:6px 14px;gap:10px}
+#stage.port #magPlaque .mp-art{width:84px;height:84px}
+#stage.port #magPlaque .mp-txt{align-items:flex-start}
+#stage.port #magPlaque .mp-h,#stage.port #magPlaque .mp-s{display:none}
+#stage.port #magPlaque .mp-l{margin:0;gap:5px}
+#stage.port #magPlaque .mp-l li{font-size:15px}
+#stage.port #metalPlaque{display:none}
+#stage.port #maxPlaque{left:456px;top:630px;width:244px;height:118px}
+#stage.port #band{top:770px;bottom:0;background:linear-gradient(180deg,rgba(14,28,52,.82),rgba(3,6,12,.96) 30%)}
+#stage.port #msg{left:40px;top:796px;width:640px;height:100px}
+#stage.port #balPill{left:40px;top:914px;width:305px;height:88px}
+#stage.port #betPill{left:375px;top:914px;width:305px;height:88px}
+#stage.port #spinBtn{left:280px;top:1040px;width:160px;height:160px}
+#stage.port #autoBtn{left:70px;top:1096px;width:140px;height:52px}
+#stage.port #turboBtn{left:510px;top:1096px;width:140px;height:52px;font-size:15px}
+#stage.port #devBtn{left:14px;top:1244px}
+#stage.port #buyBtn{left:482px;top:1168px;width:210px;height:70px}
+#stage.port #buyBtn .bb-ic{width:46px;height:46px}
+#stage.port #qaBar{left:14px;top:1206px}
+#stage.port #info .panel{width:94%;height:92%}
+/* tall phones: the portrait stage grows to 720 x (1280 + --ex) */
+#stage.port #title,#stage.port #platBanner,#stage.port #machine,#stage.port #magPlaque,#stage.port #maxPlaque{translate:0 calc(var(--ex,0px) * .7)}
+#stage.port #band,#stage.port #msg,#stage.port #balPill,#stage.port #betPill,#stage.port #spinBtn,#stage.port #autoBtn,#stage.port #turboBtn,#stage.port #buyBtn,#stage.port #qaBar,#stage.port #devBtn,#stage.port #jsonDrawer{translate:0 var(--ex,0px)}
+#stage.port #band{bottom:auto;height:calc(520px + var(--ex,0px))}
+#stage.port .paygrid{grid-template-columns:1fr}
+
+/* round JSON drawer */
+#jsonBtn{position:absolute;z-index:24;height:40px;padding:0 13px;border-radius:999px;border:2px solid rgba(180,220,255,.7);background:rgba(6,14,28,.8);
+  color:#cfe8ff;font:900 14px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.04em;cursor:pointer;box-shadow:0 3px 8px rgba(0,0,0,.5)}
+#jsonBtn[aria-pressed="true"]{background:#3ad8ff;color:#001a2a;border-color:#e0f6ff}
+#jsonDrawer{position:absolute;z-index:22;display:flex;flex-direction:column;overflow:hidden;border-radius:14px;
+  background:rgba(3,7,14,.9);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);border:1px solid rgba(120,200,255,.35);box-shadow:0 10px 30px rgba(0,0,0,.6)}
+#jsonDrawer[hidden]{display:none!important}
+#jsonDrawer .jh{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:8px 10px;border-bottom:1px solid rgba(120,200,255,.25)}
+#jsonDrawer .jt{font:900 12px var(--ui);letter-spacing:.14em;color:#cfe8ff;margin-right:2px}
+#jsonChips{display:flex;gap:5px;flex-wrap:wrap}
+.jchip,#jsonCopy,#jsonClose{border-radius:999px;border:1px solid rgba(150,210,255,.55);background:rgba(60,170,255,.14);color:#fff;font:800 11px ui-monospace,Menlo,Consolas,monospace;padding:4px 9px;cursor:pointer;letter-spacing:.05em}
+.jchip:hover,#jsonCopy:hover{background:rgba(60,170,255,.32)}
+#jsonCopy{margin-left:auto}
+#jsonClose{width:26px;padding:4px 0}
+#jsonMeta{flex-basis:100%;font:700 11px ui-monospace,Menlo,Consolas,monospace;color:#9ab4cc}
+#jsonPre{flex:1;margin:0;overflow:auto;padding:10px 12px;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#e2ecf6;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text;tab-size:2}
+#jsonPre .jk{color:#8ad4ff}#jsonPre .js{color:#a8e38f}#jsonPre .jn{color:#ffb4a0}#jsonPre .jb{color:#ffd36a}
+#jsonPre .jst{background:rgba(60,170,255,.2);border-radius:3px}
+#stage.land #jsonBtn{right:170px;top:29px}
+#stage.land #jsonDrawer{right:12px;top:88px;width:380px;height:516px}
+#stage.port #jsonBtn{right:146px;top:23px}
+#stage.port #jsonDrawer{left:12px;right:12px;top:774px;height:268px}
+#stage.port #jsonPre{font-size:17px}
+#stage.port .jchip,#stage.port #jsonCopy,#stage.port #jsonClose{font-size:15px;padding:6px 12px}
+#stage.port #jsonClose{width:34px;padding:6px 0}
+#stage.port #jsonDrawer .jt{font-size:15px}
+#stage.port #jsonMeta{font-size:14px}
+#stage.port[data-json="on"] #bigOv{align-items:flex-start;padding-top:180px;box-sizing:border-box}
+
+@media (prefers-reduced-motion:reduce){
+  .cell.hit svg,.cell .metal .sheen,.cell.mag svg,#platBanner.idle .pb-txt,#platBanner.charge,.reel.tease::before{animation:none}
+}
+
+/* ---------- buy magnets ---------- */
+#buyBtn{position:absolute;z-index:5;display:flex;align-items:center;justify-content:center;gap:6px;padding:4px 10px 4px 6px;box-sizing:border-box;cursor:pointer;
+  border-radius:22px;border:3px solid #ffe08a;color:#fff;
+  background:radial-gradient(ellipse 120% 90% at 30% 20%,#ff6a6a 0%,#c8101c 45%,#4a0006 100%);
+  box-shadow:0 0 0 2px #2a0004,0 6px 14px rgba(0,0,0,.55),0 0 20px rgba(255,50,60,.5),inset 0 2px 0 rgba(255,255,255,.35);
+  transition:transform .12s,filter .2s;animation:buyGlow 2.4s ease-in-out infinite}
+#buyBtn:hover:not(:disabled){transform:scale(1.04)}
+#buyBtn:active:not(:disabled){transform:scale(.97)}
+#buyBtn:disabled{filter:grayscale(.85) brightness(.6);cursor:default;animation:none}
+#buyBtn .bb-ic{flex:none;width:54px;height:54px}
+#buyBtn .bb-ic svg{width:100%;height:100%;overflow:visible}
+#buyBtn .bb-t{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
+#buyBtn .bb-h{font:400 30px/1 var(--display);letter-spacing:1px;background:linear-gradient(180deg,#fffbe0,#ffd23a 55%,#ff9a1f);
+  -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:1px #3a0004;filter:drop-shadow(0 2px 0 #2a0004)}
+#buyBtn .bb-s{font:900 12px var(--ui);color:#fff;text-shadow:0 1px 0 #000;white-space:nowrap;font-variant-numeric:tabular-nums}
+@keyframes buyGlow{0%,100%{box-shadow:0 0 0 2px #2a0004,0 6px 14px rgba(0,0,0,.55),0 0 14px rgba(255,50,60,.4),inset 0 2px 0 rgba(255,255,255,.35)}
+  50%{box-shadow:0 0 0 2px #2a0004,0 6px 14px rgba(0,0,0,.55),0 0 30px rgba(255,90,90,.9),inset 0 2px 0 rgba(255,255,255,.35)}}
+#buyOv{z-index:24}
+#buyOv .panel{width:min(1060px,94%);max-height:94%;overflow:auto;padding:22px 28px 18px;box-sizing:border-box;text-align:center}
+#buyOv .dtitle{font-size:46px}
+#buyOv .bsub{font:800 16px/1.4 var(--ui);color:#d6e2f0;margin:2px 0 14px}
+#buyCards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.bcard{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 14px 16px;border-radius:20px;
+  background:linear-gradient(#13233e,#060c18);border:2px solid rgba(255,120,120,.7);box-shadow:inset 0 0 26px rgba(255,60,60,.16),0 6px 16px rgba(0,0,0,.45)}
+.bcard.m2{border-color:rgba(106,216,255,.8);box-shadow:inset 0 0 26px rgba(60,170,255,.2),0 6px 16px rgba(0,0,0,.45)}
+.bcard.m3{border-color:#e8eef6;background:linear-gradient(#1c2a44,#070d1a);box-shadow:inset 0 0 30px rgba(200,230,255,.25),0 0 22px rgba(190,225,255,.35)}
+.bc-art{height:118px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.ba-mags{display:flex;align-items:flex-end;justify-content:center}
+.ba-mags i{width:84px;height:84px;margin:0 -6px}
+.ba-mags.n3 i{width:66px;height:66px}
+.ba-mags i svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 10px rgba(80,190,255,.6))}
+.ba-mags.n2 i:last-child svg{filter:drop-shadow(0 0 16px #6ae0ff) brightness(1.15)}
+.ba-plat{display:flex;align-items:baseline;gap:6px;padding:2px 12px;border-radius:999px;background:linear-gradient(#1a2436,#0a1220);border:2px solid #c9d3e2}
+.ba-plat span{font:900 11px var(--ui);letter-spacing:.14em;color:#cfd8e6}
+.ba-plat b,.bplat{font:400 26px/1.1 var(--display);background:linear-gradient(180deg,#fff,#f2f6fb 35%,#c3ccda 55%,#fff);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:1px #0a1222;font-variant-numeric:tabular-nums}
+.bc-h{font:400 26px/1.05 var(--display);letter-spacing:1px;color:#ffd0d0;text-shadow:0 0 10px rgba(255,40,50,.6)}
+.bcard.m2 .bc-h{color:#cfefff;text-shadow:0 0 10px rgba(60,170,255,.7)}
+.bcard.m3 .bc-h{font-size:23px;background:linear-gradient(180deg,#fff,#eef2f8 40%,#b8c2d2 56%,#fff);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:1px #0a1222;text-shadow:none}
+.bc-d{font:700 14px/1.35 var(--ui);color:#d6e2f0;min-height:38px;max-width:30ch}
+.bc-p{display:flex;flex-direction:column;align-items:center;gap:0;margin-top:auto}
+.bc-p b{font:900 30px/1.1 var(--ui);color:#ffd84a;text-shadow:0 0 12px rgba(255,170,30,.5);font-variant-numeric:tabular-nums}
+.bc-p span{font:800 13px var(--ui);color:var(--muted);font-variant-numeric:tabular-nums}
+.bc-go{width:100%;margin-top:4px;background:linear-gradient(180deg,#ffe98a,#ffb51f 60%,#d07a00);color:#2a1500;border-color:#fff2b8;font-size:17px;padding:12px 10px;white-space:nowrap}
+.bc-go:disabled{background:#1a2230;color:#8a9ab0;border-color:#3a4a60;cursor:default}
+.bcard.off{opacity:.8}
+#buyFoot{margin-top:12px;font:700 12px var(--ui);color:var(--muted)}
+#stage.port #buyOv .panel{width:94%}
+#stage.port #buyCards{grid-template-columns:1fr;gap:12px}
+#stage.port .bcard{display:grid;grid-template-columns:170px 1fr;grid-template-areas:"art h" "art d" "art p" "go go";column-gap:12px;row-gap:4px;text-align:left;align-items:center}
+#stage.port .bc-art{grid-area:art;height:auto}
+#stage.port .bc-h{grid-area:h}#stage.port .bc-d{grid-area:d;min-height:0}#stage.port .bc-p{grid-area:p;align-items:flex-start}#stage.port .bc-go{grid-area:go;font-size:20px}
+#stage.port #buyOv .bsub{font-size:18px}
+#stage.port #buyFoot{font-size:15px}
+@media (prefers-reduced-motion:reduce){#buyBtn{animation:none}}
+
+.ba-plat.mys{position:relative;overflow:hidden}
+.ba-plat.mys::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-45%;background:linear-gradient(90deg,transparent,rgba(220,240,255,.6),transparent);animation:mysSweep 1.6s linear infinite}
+@keyframes mysSweep{to{left:110%}}
+.ba-plat .bq{font:400 26px/1.1 var(--display);color:#fff;-webkit-text-stroke:1px #0a1222;text-shadow:0 0 10px rgba(200,235,255,.9);min-width:2ch;text-align:center}
+#platBanner.roll.long .pb-txt{filter:drop-shadow(0 0 14px #bfe8ff)}
+
+</style>
+</head>
+<body>
+<div id="wrap">
+<div id="stage" class="land">
+  <div id="bg" aria-hidden="true"></div>
+  <canvas id="bokeh" aria-hidden="true"></canvas>
+  <div id="flash" aria-hidden="true"></div>
+  <div id="clock"></div>
+  <div id="title" aria-label="Magneto 2026"></div>
+
+  <div id="platBanner" aria-live="polite" aria-label="Platinum prize">
+    <div class="pb-frame" id="pbFrame" aria-hidden="true"></div>
+    <div class="pb-energy" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="pb-txt"><span class="pb-l">PLATINUM</span><span class="pb-v" id="platVal">—</span></div>
+    <div class="pb-sub">3 MAGNETS WIN</div>
+  </div>
+
+  <button id="menuBtn" aria-label="Paytable and settings"><span></span><span></span><span></span></button>
+  <button id="muteBtn" aria-pressed="false" aria-label="Mute sound"></button>
+  <button id="jsonBtn" aria-pressed="false" aria-label="Show round JSON" title="Round JSON">{ }</button>
+  <aside id="jsonDrawer" aria-label="Round JSON" hidden>
+    <div class="jh"><span class="jt">ROUND JSON</span><div id="jsonChips"></div><button id="jsonCopy">Copy</button><button id="jsonClose" aria-label="Hide JSON">✕</button><div id="jsonMeta">Spin to see the round JSON</div></div>
+    <pre id="jsonPre"></pre>
+  </aside>
+
+  <div id="magPlaque" aria-label="Magnet feature">
+    <div class="mp-art" id="mpArt"></div>
+    <div class="mp-txt">
+      <span class="mp-h">MAGNETS</span>
+      <span class="mp-s">land on reels 2, 3, 4</span>
+      <ol class="mp-l">
+        <li><b>1</b><span>sucks all metal fruit</span></li>
+        <li><b>2</b><span>+ 3–5 metals from outside</span></li>
+        <li class="pt"><b>3</b><span>+ PLATINUM prize</span></li>
+      </ol>
+    </div>
+  </div>
+  <div id="metalPlaque" aria-label="Metal values">
+    <div class="mt-h">METAL FRUIT PAYS</div>
+    <div class="mt-row"><i id="mtB"></i><span><b class="br">BRONZE</b> 3 of a kind</span></div>
+    <div class="mt-row"><i id="mtS"></i><span><b class="si">SILVER</b> 4 of a kind</span></div>
+    <div class="mt-row"><i id="mtG"></i><span><b class="go">GOLD</b> 5 of a kind</span></div>
+  </div>
+  <div id="maxPlaque" aria-label="Maximum win"><span>MAX WIN</span><b id="maxX"></b><span>TOTAL BET</span></div>
+
+  <div id="machine">
+    <div class="frame"><div class="frame-in">
+      <div class="badges" id="badgesL"></div>
+      <div id="winbox">
+        <div id="window"></div>
+        <svg id="lines" viewBox="-56 0 812 420" aria-hidden="true"></svg>
+        <div id="fx" aria-hidden="true"></div>
+      </div>
+      <div class="badges" id="badgesR"></div>
+    </div></div>
+    <div id="magCounter" aria-live="polite"><span class="mc-l" id="mcLab">MAGNET WIN</span><span class="mc-v" id="mcVal"></span></div>
+    <div id="dirTag" aria-hidden="true">10 LINES · STYLE-BLIND</div>
+  </div>
+  <svg id="zap" aria-hidden="true"></svg>
+  <div id="fly" aria-hidden="true"></div>
+
+  <div id="band"></div>
+  <div class="pill" id="balPill"><span class="lab">BALANCE</span><span class="val" id="balVal"></span><span class="cr" id="balCr"></span></div>
+  <div class="pill" id="betPill">
+    <button class="pm" id="betMinus" aria-label="Lower bet">−</button>
+    <div class="mid"><span class="lab">BET</span><span class="val" id="betVal"></span><span class="cr" id="betCr"></span></div>
+    <button class="pm" id="betPlus" aria-label="Raise bet">+</button>
+  </div>
+  <div id="msg" aria-live="polite"><div class="m2" id="msg2"></div><div class="m1" id="msg1"></div></div>
+  <button id="turboBtn" aria-pressed="false" aria-label="Turbo spin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg><span>TURBO</span></button>
+  <button id="autoBtn">AUTO</button>
+  <button id="spinBtn" aria-label="Spin"><svg class="ico spin" viewBox="0 0 100 100" aria-hidden="true">
+    <path d="M50 16a34 34 0 0 1 32 22" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/>
+    <path d="M90 30 L84 46 L70 36 Z" fill="#fff"/>
+    <path d="M50 84a34 34 0 0 1-32-22" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/>
+    <path d="M10 70 L16 54 L30 64 Z" fill="#fff"/>
+  </svg><svg class="ico stop" viewBox="0 0 100 100" aria-hidden="true"><rect x="30" y="30" width="40" height="40" rx="6" fill="#fff"/></svg><span class="count" id="spinCount"></span></button>
+  <button id="buyBtn" aria-label="Buy magnets" disabled><span class="bb-ic" id="buyBtnIc" aria-hidden="true"></span><span class="bb-t"><span class="bb-h">BUY</span><span class="bb-s" id="buyBtnSub">buy unavailable</span></span></button>
+  <button id="devBtn" aria-pressed="false" aria-label="Developer force buttons" title="Dev / force features">DEV</button>
+  <div id="qaBar" hidden><span>FORCE</span><button id="qaM1">1 magnet</button><button id="qaM2">2 magnets</button><button id="qaM3">3 magnets</button><button id="qaMax">max win</button><button id="qaLine">line win</button><button id="qa7">2 sevens</button></div>
+
+  <!-- paytable / rules / settings -->
+  <div class="ov" id="info" hidden><div class="panel">
+    <button class="close" data-close="info" aria-label="Close">✕</button>
+    <div class="scroll">
+      <h2 class="dtitle">Paytable</h2>
+      <p>Values shown for your current total bet. All 10 lines are always played, left to right from reel 1. <b>Lines are style-blind:</b> a bronze, silver or gold fruit counts as the same fruit as the normal one.</p>
+      <div class="paygrid" id="payGrid"></div>
+      <h3>Metal fruit</h3>
+      <div class="metalRule" id="metalRule"></div>
+      <h3>Magnets</h3>
+      <div class="magRule"><div class="mr-art" id="mrArt"></div><div id="magRules"></div></div>
+      <h3>Platinum prize</h3>
+      <div id="platRules"></div>
+      <h3>Buy magnets</h3>
+      <div id="buyRules"></div>
+      <h3>Lines</h3>
+      <div class="linegrid" id="lineGrid"></div>
+      <h3>Rules</h3>
+      <div id="rulesText"></div>
+      <h3>Game facts</h3>
+      <div class="facts" id="facts"></div>
+      <h3>Settings</h3>
+      <div class="settings">
+        <button class="tog" id="tSound" aria-pressed="true"><span class="dot"></span>Sound</button>
+        <button class="tog" id="tMusic" aria-pressed="true"><span class="dot"></span>Music</button>
+        <button class="tog" id="tTurbo" aria-pressed="false"><span class="dot"></span>Turbo spin</button>
+        <button class="tog" id="tReset" aria-pressed="false"><span class="dot"></span>Reset balance to 5.000,00 €</button>
+      </div>
+      <p class="fine" id="fineTxt">Magneto 2026 demo only. No real money. Space spins; Space or the spin button during a spin stops the reels and skips animations.</p>
+    </div>
+  </div></div>
+
+  <!-- buy magnets -->
+  <div class="ov" id="buyOv" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="buyTitle">
+    <button class="close" data-close="buyOv" aria-label="Close">✕</button>
+    <div class="dtitle" id="buyTitle">Buy Magnets</div>
+    <p class="bsub">The next round lands exactly this many magnets and plays out with every win.</p>
+    <div id="buyCards"></div>
+    <div id="buyFoot"></div>
+  </div></div>
+
+  <!-- auto popover -->
+  <div class="ov" id="autoOv" hidden><div class="panel" style="padding:26px 30px;text-align:center">
+    <button class="close" data-close="autoOv" aria-label="Close">✕</button>
+    <div class="dtitle" style="font-size:40px;margin-bottom:16px">Autoplay</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center" id="autoChoices"></div>
+    <p style="font:700 14px var(--ui);color:var(--muted);margin-top:14px">Wins are collected automatically.</p>
+  </div></div>
+
+  <div class="ov" id="bigOv" hidden><div class="bigwrap">
+    <div class="bw" id="bigTitle">BIG WIN</div><div class="ba" id="bigAmt"></div><div class="bx" id="bigSub"></div>
+  </div></div>
+  <canvas id="sparkles" aria-hidden="true"></canvas>
+</div>
+</div>
+<script>/* ---- config.js ---- */
+// GENERATED by export_config.py -- do not edit by hand
+var MAG_CONFIG = {"name": "Magneto2026", "gameCode": "magneto2026", "rows": 3, "reels": 5, "symbols": ["Seven", "Watermelon", "Grapes", "Plum", "Orange", "Lemon", "Cherry"], "styles": ["normal", "bronze", "silver", "gold"], "magnetId": 10, "magnetColumns": [1, 2, 3], "lines": [[1, 1, 1, 1, 1], [0, 0, 0, 0, 0], [2, 2, 2, 2, 2], [0, 1, 2, 1, 0], [2, 1, 0, 1, 2], [1, 2, 2, 2, 1], [1, 0, 0, 0, 1], [0, 1, 1, 1, 0], [2, 1, 1, 1, 2], [2, 2, 1, 0, 0]], "paytable": [{"2": 0.4, "3": 2, "4": 8, "5": 20}, {"3": 1, "4": 3, "5": 6}, {"3": 0.8, "4": 2.4, "5": 5}, {"3": 0.6, "4": 2, "5": 4}, {"3": 0.4, "4": 1, "5": 2}, {"3": 0.2, "4": 0.6, "5": 1.2}, {"3": 0.2, "4": 0.4, "5": 1}], "stripReading": "visible rows top->bottom at stop s = strip[s], strip[s+1], strip[s+2] (mod L)", "reelsets": [[[1, 1, 5, 1, 1, 0, 1, 1, 3, 3, 1, 1, 3, 41, 1, 43, 3, 22, 22, 1, 1, 3, 1, 1, 3, 1, 1, 2, 2, 3, 43, 26, 6, 3, 43, 4, 24, 1, 1, 23, 43, 2, 2, 63, 2, 25, 2, 2, 3, 63], [46, 46, 3, 3, 6, 26, 3, 3, 6, 6, 4, 1, 41, 3, 3, 2, 22, 3, 3, 5, 63, 23, 6, 6, 3, 3, 4, 24, 23, 62, 2, 43, 3, 6, 2, 2, 46, 2, 3, 3, 5, 25, 23, 3, 22, 2, 6, 6, 3, 1, 1, 3, 3, 2, 2, 1, 21, 40, 2, 2, 3, 1, 21, 46, 1, 10, 1, 66, 6, 2, 2, 6, 46, 3, 3, 6, 6, 3, 4, 3, 3, 6, 3, 3, 2, 2, 1, 1, 6, 26, 2, 2, 6, 26, 21, 1, 46, 26, 3, 2, 26, 6, 3, 4, 3, 3, 6, 3, 23, 5, 5, 3, 3, 6, 2, 2, 1, 1, 10, 41, 46, 1, 1, 60, 1, 1, 43, 1, 1, 20, 6, 6, 3, 43, 2, 2, 3, 3], [4, 2, 2, 5, 5, 4, 24, 5, 45, 4, 44, 25, 42, 2, 45, 45, 4, 25, 5, 24, 4, 2, 2, 6, 45, 5, 4, 4, 5, 5, 4, 4, 5, 5, 2, 2, 40, 45, 45, 4, 4, 1, 1, 20, 61, 4, 4, 2, 2, 4, 2, 5, 5, 1, 1, 5, 1, 1, 44, 1, 1, 25, 5, 3, 3, 10, 3, 3, 10, 3, 1, 21, 2, 1, 1, 5, 1, 5, 60, 22, 22, 24, 1, 1, 2, 2, 25, 2, 41, 1, 2, 2, 24, 2, 2, 4, 4, 1, 1, 64, 21, 1, 4, 4, 6, 5, 5, 42, 2, 4, 6, 5, 5, 4, 4, 25, 5, 24, 4, 26, 6, 1, 1, 5, 1, 1, 44, 1, 1, 5, 1, 1, 4, 1, 24, 4, 5, 65], [21, 1, 2, 62, 1, 2, 41, 2, 22, 45, 2, 2, 1, 21, 44, 2, 42, 1, 1, 22, 2, 1, 1, 23, 22, 2, 1, 1, 6, 6, 10, 6, 6, 1, 63, 2, 26, 1, 1, 2, 2, 1, 1, 0, 1, 1, 3, 2, 2, 1, 1, 2, 1, 61, 22, 2, 3, 4, 21, 1, 24, 4, 42, 2, 21, 1, 2, 1, 2, 1, 22, 64, 2, 1, 0, 0, 2, 2, 5, 21, 1, 5, 1, 1, 6, 2, 41, 1, 3, 3, 2, 1, 6, 6, 1, 1, 2, 22, 4, 1, 1, 5, 6, 10, 5, 5, 2, 2, 21, 1, 2, 22, 1, 1, 43, 3, 2, 1, 1, 45, 42, 1, 2, 2, 21, 1, 2, 2, 6, 42, 2, 46, 6, 3, 42, 2, 3, 43], [3, 3, 6, 46, 1, 1, 4, 2, 2, 1, 6, 5, 6, 6, 1, 1, 25, 4, 5, 6, 66, 0, 65, 5, 46, 6, 45, 6, 6, 5, 5, 6, 2, 5, 5, 26, 26, 5, 25, 6, 46, 5, 5, 41, 5, 1, 5, 25, 26, 6]]], "reelsetWeights": [1.0], "offscreenCounts": [3, 4, 5], "offscreenCountWeights": [25, 35, 40], "offscreenSymbolWeights": [6, 30, 30, 20, 6, 4, 4], "offscreenStyleWeights": [10, 55, 35], "platinumTiers": [[100, 199, 400], [200, 499, 350], [500, 999, 150], [1000, 2499, 70], [2500, 4999, 23], [5000, 9998, 6], [9999, 9999, 1]], "maxWin": 9999, "respin": {"basicRtp": 0.9629927710426454, "hf0": 0.7890894378362209}, "buy": {"options": [{"code": "MAGNET1", "magnets": 1, "price": 5.7, "ev": 5.44758749617386}, {"code": "MAGNET2", "magnets": 2, "price": 19.5, "ev": 18.63361332210999}, {"code": "MAGNET3", "magnets": 3, "price": 584.9, "ev": 561.4353007836236, "platinum": "drawn after purchase from platinumTiers"}], "rtpVersionBase": 96, "rounding": 0.1, "formula": "price(v) = ceil(ev * 100 / v / rounding - 1e-9) / round(1 / rounding) (x total bet); cost = round half up of price x bet"}, "sculpt": {"rule": "one re-roll of the round (same platinum): if M = 3 with probability q3, else if win >= threshold with probability qBig; then the respin dial", "threshold": 20.0, "q3": 0.7, "qBig": 0.7}};
+if (typeof window !== 'undefined') window.MAG_CONFIG = MAG_CONFIG;
+if (typeof module !== 'undefined') module.exports = MAG_CONFIG;
+
+</script>
+<script>/* ---- art.js ---- */
+/* Magneto2026 — procedural SVG art (no external images).  window.MAG_ART
+ *
+ * API (complete <svg> strings, transparent background, width/height 100%):
+ *   MAG_ART.symbols[id] / MAG_ART.symbol(id)
+ *        id = style*20 + base (base 0 Seven, 1 Watermelon, 2 Grapes, 3 Plum, 4 Orange, 5 Lemon, 6 Cherry;
+ *        style 0 normal, 1 bronze, 2 silver, 3 gold) and 10 = Magnet.  viewBox 0 0 140 140.
+ *        Metal styles = the same fruit plated in metal (gradient-map filter) on a metal plate:
+ *        bronze = milled round coin, silver = riveted square plate, gold = octagon crest; each has a
+ *        <rect class="sheen"> the page animates (sheen sweep).
+ *   MAG_ART.magnet          red horseshoe magnet, silver poles, blue field lines / sparks (.field, .sparks groups)
+ *   MAG_ART.logo            viewBox 0 0 900 220 ("MAGNET" + magnet-as-O, "2026")
+ *   MAG_ART.background(w,h,portrait)   steel workshop at night with dipole field lines
+ *   MAG_ART.bannerFrame(w,h)           platinum-plated plate for the PLATINUM prize banner
+ * Fruit builders for 0,1,2,4,5,6 are shared with cherry_cherry_lady/client/art.js (same Unicorn fruit style).
+ * Every read returns a NEW string with unique internal ids (safe to inline many copies).
+ */
+(function (G) {
+  'use strict';
+  var counter = 0;
+  function uid() { counter++; return 'mag' + counter.toString(36) + '_'; }
+  var FONT = "'Lilita One','Arial Black',Impact,sans-serif";
+
+  function stops(a) {
+    var s = '';
+    for (var i = 0; i < a.length; i++) {
+      var x = a[i];
+      s += '<stop offset="' + x[0] + '" stop-color="' + x[1] + '"' + (x[2] != null ? ' stop-opacity="' + x[2] + '"' : '') + '/>';
+    }
+    return s;
+  }
+  function lg(id, x1, y1, x2, y2, a, extra) {
+    return '<linearGradient id="' + id + '" x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '"' + (extra || '') + '>' + stops(a) + '</linearGradient>';
+  }
+  function rg(id, cx, cy, r, a, fx, fy, extra) {
+    return '<radialGradient id="' + id + '" cx="' + cx + '" cy="' + cy + '" r="' + r + '"' +
+      (fx != null ? ' fx="' + fx + '" fy="' + fy + '"' : '') + (extra || '') + '>' + stops(a) + '</radialGradient>';
+  }
+  function svg(vb, defs, body, extra) {
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + vb + '" width="100%" height="100%"' + (extra || '') + '>' +
+      (defs ? '<defs>' + defs + '</defs>' : '') + body + '</svg>';
+  }
+  function r1(v) { return Math.round(v * 10) / 10; }
+  // 4-point sparkle
+  function spark(x, y, r, fill, op) {
+    var p = 'M' + x + ' ' + r1(y - r) + 'Q' + x + ' ' + y + ' ' + r1(x + r) + ' ' + y + 'Q' + x + ' ' + y + ' ' + x + ' ' + r1(y + r) +
+      'Q' + x + ' ' + y + ' ' + r1(x - r) + ' ' + y + 'Q' + x + ' ' + y + ' ' + x + ' ' + r1(y - r) + 'Z';
+    return '<path d="' + p + '" fill="' + (fill || '#fff') + '"' + (op != null ? ' opacity="' + op + '"' : '') + '/>';
+  }
+  function rng(seed) { // mulberry32
+    var a = seed >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0; var t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  var GOLD = [[0, '#fff8c8'], [0.22, '#ffd84a'], [0.5, '#d88a00'], [0.72, '#ffe98a'], [1, '#9a5200']];
+  var CHERRY = [[0, '#ffb3bb'], [0.16, '#ff4a5e'], [0.45, '#d8001f'], [0.78, '#860012'], [1, '#3c0008']];
+  var LEAF = [[0, '#c8ff86'], [0.45, '#3cb81e'], [1, '#0c5408']];
+
+
+  function cherryPair(p, o) {
+    // o: {lx,ly,rx,ry,r,jx,jy,leaf:true}
+    var s = '', r = o.r;
+    var stemL = 'M' + o.jx + ' ' + o.jy + 'C' + (o.jx - 12) + ' ' + (o.jy + 14) + ' ' + (o.lx + 2) + ' ' + (o.ly - r - 18) + ' ' + o.lx + ' ' + (o.ly - r + 4);
+    var stemR = 'M' + o.jx + ' ' + o.jy + 'C' + (o.jx + 8) + ' ' + (o.jy + 20) + ' ' + (o.rx + 2) + ' ' + (o.ry - r - 18) + ' ' + o.rx + ' ' + (o.ry - r + 4);
+    var w = o.sw || 1;
+    s += '<path d="' + stemL + '" fill="none" stroke="#1d3006" stroke-width="' + 9 * w + '" stroke-linecap="round"/>';
+    s += '<path d="' + stemR + '" fill="none" stroke="#1d3006" stroke-width="' + 9 * w + '" stroke-linecap="round"/>';
+    s += '<path d="' + stemL + '" fill="none" stroke="url(#' + p + 'stem)" stroke-width="' + 4.6 * w + '" stroke-linecap="round"/>';
+    s += '<path d="' + stemR + '" fill="none" stroke="url(#' + p + 'stem)" stroke-width="' + 4.6 * w + '" stroke-linecap="round"/>';
+    if (o.leaf) {
+      var jx = o.jx, jy = o.jy, k = o.leafScale || 1;
+      s += '<g transform="translate(' + jx + ' ' + jy + ') scale(' + k + ')">' +
+        '<path d="M0 0C10 -16 40 -18 56 -2C40 12 14 12 0 0Z" fill="url(#' + p + 'leaf)" stroke="#0b3205" stroke-width="3.2" stroke-linejoin="round"/>' +
+        '<path d="M2 0C18 -4 34 -4 50 -2" fill="none" stroke="#0b4a06" stroke-width="2" stroke-linecap="round" opacity=".8"/>' +
+        '<path d="M18 -3l8 -7M30 -3l8 -8M22 -2l8 6M34 -2l8 6" stroke="#0b4a06" stroke-width="1.4" stroke-linecap="round" opacity=".55"/>' +
+        '<path d="M8 -6C18 -12 30 -13 40 -10" fill="none" stroke="#eaffc0" stroke-width="2.2" stroke-linecap="round" opacity=".6"/>' +
+        '</g>';
+    }
+    function berry(x, y) {
+      return '<circle cx="' + x + '" cy="' + y + '" r="' + (r + 4.2 * w) + '" fill="#2a0006"/>' +
+        '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="url(#' + p + 'ch)"/>' +
+        '<path d="M' + (x - r * 0.55) + ' ' + (y + r * 0.62) + 'A' + r * 0.86 + ' ' + r * 0.86 + ' 0 0 0 ' + (x + r * 0.78) + ' ' + (y - r * 0.2) + '" fill="none" stroke="#ff6a7c" stroke-width="' + 2.6 * w + '" stroke-linecap="round" opacity=".65"/>' +
+        '<path d="M' + (x - 5 * w) + ' ' + (y - r + 3 * w) + 'q' + 5 * w + ' ' + 4 * w + ' ' + 10 * w + ' 0" fill="none" stroke="#4a0008" stroke-width="' + 2.2 * w + '" stroke-linecap="round" opacity=".8"/>' +
+        '<ellipse cx="' + r1(x - r * 0.38) + '" cy="' + r1(y - r * 0.4) + '" rx="' + r1(r * 0.36) + '" ry="' + r1(r * 0.2) + '" fill="#fff" opacity=".75" transform="rotate(-38 ' + r1(x - r * 0.38) + ' ' + r1(y - r * 0.4) + ')"/>' +
+        '<circle cx="' + r1(x - r * 0.08) + '" cy="' + r1(y - r * 0.62) + '" r="' + r1(r * 0.08) + '" fill="#fff" opacity=".9"/>';
+    }
+    s += berry(o.lx, o.ly) + berry(o.rx, o.ry);
+    return s;
+  }
+  function cherryDefs(p) {
+    return rg(p + 'ch', 0.5, 0.5, 0.55, CHERRY, 0.34, 0.28) +
+      lg(p + 'stem', 0, 0, 1, 1, [[0, '#9ad848'], [0.5, '#5a9a1c'], [1, '#6a4a12']]) +
+      lg(p + 'leaf', 0, 0, 1, 1, LEAF);
+  }
+
+
+  var B = {}; // builders: name -> function(prefix) -> svg string
+
+  // 0 — Seven
+  B.f0 = function (p) {
+    var D = 'M20 16H122V40C104 60 90 90 84 128H48C54 96 68 68 88 44H54L50 54H20Z';
+    var defs = lg(p + 'red', 0, 0, 0, 1, [[0, '#ff8f8f'], [0.3, '#ff2232'], [0.62, '#d0001a'], [1, '#620010']]) +
+      lg(p + 'gd', 0, 0, 1, 1, GOLD) +
+      lg(p + 'gl', 0, 0, 0, 1, [[0, '#fff', 0.85], [1, '#fff', 0]]) +
+      '<clipPath id="' + p + 'c"><path d="' + D + '"/></clipPath>';
+    var b = '<path d="' + D + '" transform="translate(3 6)" fill="#1a0006" stroke="#1a0006" stroke-width="16" stroke-linejoin="round" opacity=".45"/>' +
+      '<path d="' + D + '" fill="#2a0006" stroke="#2a0006" stroke-width="17" stroke-linejoin="round"/>' +
+      '<path d="' + D + '" fill="url(#' + p + 'red)" stroke="url(#' + p + 'gd)" stroke-width="8" stroke-linejoin="round"/>' +
+      '<g clip-path="url(#' + p + 'c)">' +
+      '<path d="M20 16H122V28H20Z" fill="url(#' + p + 'gl)" opacity=".7"/>' +
+      '<path d="M96 40C80 62 68 92 64 128" fill="none" stroke="#7a0010" stroke-width="10" opacity=".35"/>' +
+      '<path d="M84 46C70 66 60 92 56 124" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".35"/>' +
+      '</g>' +
+      '<path d="M26 22H112" stroke="#fff" stroke-width="3.4" stroke-linecap="round" opacity=".7"/>' +
+      spark(118, 18, 13) + spark(40, 112, 9, '#fff6c0') + spark(108, 92, 6);
+    return svg('0 0 140 140', defs, b);
+  };
+
+
+  // 2 — Watermelon slice (wedge)
+  B.f1 = function (p) {
+    var defs = lg(p + 'rind', 0, 0, 0, 1, [[0, '#8ae85a'], [0.5, '#2a9a1a'], [1, '#0a4a08']]) +
+      rg(p + 'fl', 0.5, 0.2, 0.9, [[0, '#ff9a9a'], [0.35, '#ff3048'], [0.75, '#e0102e'], [1, '#a8001c']], 0.45, 0.1);
+    var seeds = [[70, 52], [56, 74], [84, 74], [44, 96], [70, 92], [96, 96], [58, 110], [82, 110]];
+    var sd = '';
+    for (var i = 0; i < seeds.length; i++) {
+      var x = seeds[i][0], y = seeds[i][1], a = Math.atan2(y - 12, x - 70) * 180 / Math.PI - 90;
+      sd += '<g transform="translate(' + x + ' ' + y + ') rotate(' + r1(a) + ')"><path d="M0 -6C3 -2 3.6 3 0 5C-3.6 3 -3 -2 0 -6Z" fill="#2a0806"/>' +
+        '<ellipse cx="-0.9" cy="-1" rx=".9" ry="1.8" fill="#fff" opacity=".6"/></g>';
+    }
+    var b = '<g transform="rotate(-10 70 76)">' +
+      '<path d="M70 8L10 102Q70 146 130 102Z" fill="#0b2a06" stroke="#0b2a06" stroke-width="11" stroke-linejoin="round"/>' +
+      '<path d="M70 8L10 102Q70 146 130 102Z" fill="url(#' + p + 'rind)"/>' +
+      '<path d="M20 106Q70 140 120 106M30 110Q70 134 110 110" fill="none" stroke="#0e5a0a" stroke-width="3" opacity=".6"/>' +
+      '<path d="M70 12L15 98Q70 134 125 98Z" fill="#f6ffd6"/>' +
+      '<path d="M70 14L20 92Q70 124 120 92Z" fill="url(#' + p + 'fl)"/>' +
+      '<path d="M70 14L20 92Q70 124 120 92Z" fill="none" stroke="#ff8a8a" stroke-width="1.5" opacity=".7"/>' +
+      sd +
+      '<path d="M66 24L36 74" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".55"/>' +
+      '<path d="M62 22L58 28" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".8"/>' +
+      '</g>' + spark(110, 34, 10) + spark(26, 40, 6, '#fff6c0');
+    return svg('0 0 140 140', defs, b);
+  };
+
+  // 3 — Grapes
+  B.f2 = function (p) {
+    var g = [[30, 50], [58, 48], [86, 50], [112, 54], [44, 74], [72, 74], [100, 76], [56, 98], [86, 98], [72, 120]];
+    var R = 15.5;
+    var defs = rg(p + 'gr', 0.5, 0.5, 0.55, [[0, '#f2c8ff'], [0.2, '#c45cf0'], [0.55, '#7a20b8'], [0.85, '#3e0a6a'], [1, '#22003c']], 0.34, 0.3) +
+      lg(p + 'leaf', 0, 0, 1, 1, LEAF);
+    var out = '', fill = '';
+    for (var i = 0; i < g.length; i++) out += '<circle cx="' + g[i][0] + '" cy="' + g[i][1] + '" r="' + (R + 5) + '"/>';
+    for (i = 0; i < g.length; i++) {
+      var x = g[i][0], y = g[i][1];
+      fill += '<circle cx="' + x + '" cy="' + y + '" r="' + R + '" fill="url(#' + p + 'gr)" stroke="#24003e" stroke-width="2.4"/>' +
+        '<ellipse cx="' + (x - 5.5) + '" cy="' + (y - 6) + '" rx="5" ry="3" fill="#fff" opacity=".7" transform="rotate(-35 ' + (x - 5.5) + ' ' + (y - 6) + ')"/>' +
+        '<path d="M' + (x - 9) + ' ' + (y + 9) + 'A12 12 0 0 0 ' + (x + 11) + ' ' + (y + 2) + '" fill="none" stroke="#d88aff" stroke-width="1.8" opacity=".5"/>';
+    }
+    var b = '<path d="M72 36C72 26 74 18 80 10" fill="none" stroke="#2a1a04" stroke-width="10" stroke-linecap="round"/>' +
+      '<path d="M72 36C72 26 74 18 80 10" fill="none" stroke="#8a6a2a" stroke-width="5" stroke-linecap="round"/>' +
+      '<g fill="#1e0036">' + out + '</g>' + fill +
+      '<g transform="translate(78 22) rotate(-20)"><path d="M0 0C6 -14 22 -20 34 -14C30 -10 42 -6 44 2C36 2 38 12 30 14C24 8 12 10 0 0Z" fill="url(#' + p + 'leaf)" stroke="#0b3205" stroke-width="3.2" stroke-linejoin="round"/>' +
+      '<path d="M2 0L32 -4M16 -2L26 -12M18 -2L30 8" fill="none" stroke="#0b4a06" stroke-width="1.6" stroke-linecap="round" opacity=".7"/></g>' +
+      '<path d="M70 28C60 30 54 22 58 16C62 12 66 18 62 20" fill="none" stroke="#3ca81e" stroke-width="2.6" stroke-linecap="round"/>' +
+      spark(118, 26, 10) + spark(22, 92, 7, '#fff6c0');
+    return svg('0 0 140 140', defs, b);
+  };
+
+  // 4 — Orange
+  B.f4 = function (p) {
+    var defs = rg(p + 'or', 0.5, 0.5, 0.55, [[0, '#ffe7a0'], [0.22, '#ffb02a'], [0.6, '#ff7a00'], [0.88, '#d24a00'], [1, '#9a2a00']], 0.34, 0.3) +
+      lg(p + 'leaf', 0, 0, 1, 1, LEAF);
+    var R = rng(44), dots = '';
+    for (var i = 0; i < 46; i++) {
+      var a = R() * Math.PI * 2, d = Math.sqrt(R()) * 44, x = 70 + Math.cos(a) * d, y = 78 + Math.sin(a) * d;
+      dots += '<circle cx="' + r1(x) + '" cy="' + r1(y) + '" r="' + r1(0.8 + R() * 0.8) + '"/>';
+    }
+    var b = '<circle cx="70" cy="78" r="56" fill="#4a1600"/>' +
+      '<circle cx="70" cy="78" r="51" fill="url(#' + p + 'or)"/>' +
+      '<g fill="#a83a00" opacity=".28">' + dots + '</g>' +
+      '<path d="M30 104A50 50 0 0 0 112 102" fill="none" stroke="#ffd080" stroke-width="3" stroke-linecap="round" opacity=".5"/>' +
+      '<ellipse cx="50" cy="54" rx="17" ry="9" fill="#fff" opacity=".65" transform="rotate(-35 50 54)"/>' +
+      '<circle cx="38" cy="70" r="3" fill="#fff" opacity=".7"/>' +
+      '<path d="M70 32C70 24 72 18 76 14" fill="none" stroke="#2a1a04" stroke-width="9" stroke-linecap="round"/>' +
+      '<path d="M70 32C70 24 72 18 76 14" fill="none" stroke="#7a5a1a" stroke-width="4.5" stroke-linecap="round"/>' +
+      '<path d="M72 22C80 6 106 4 120 16C106 30 84 32 72 22Z" fill="url(#' + p + 'leaf)" stroke="#0b3205" stroke-width="3.2" stroke-linejoin="round"/>' +
+      '<path d="M76 21C90 17 104 16 114 16" fill="none" stroke="#0b4a06" stroke-width="1.8" opacity=".8"/>' +
+      '<path d="M68 24C58 12 38 12 30 22C42 32 60 32 68 24Z" fill="url(#' + p + 'leaf)" stroke="#0b3205" stroke-width="3.2" stroke-linejoin="round"/>' +
+      '<path d="M66 24C54 22 44 22 36 22" fill="none" stroke="#0b4a06" stroke-width="1.8" opacity=".8"/>' +
+      spark(118, 44, 10) + spark(24, 112, 6, '#fff6c0');
+    return svg('0 0 140 140', defs, b);
+  };
+
+  // 5 — Lemon
+  B.f5 = function (p) {
+    var D = 'M8 74C8 67 14 63 21 63C29 42 49 32 70 32C91 32 111 42 119 63C126 63 132 67 132 74C132 81 126 85 119 85C111 106 91 116 70 116C49 116 29 106 21 85C14 85 8 81 8 74Z';
+    var defs = rg(p + 'le', 0.5, 0.5, 0.6, [[0, '#fffbd0'], [0.25, '#fff04a'], [0.6, '#ffd000'], [0.9, '#d49a00'], [1, '#9a6a00']], 0.36, 0.3) +
+      lg(p + 'leaf', 0, 0, 1, 1, LEAF);
+    var R = rng(55), dots = '';
+    for (var i = 0; i < 40; i++) {
+      var x = 28 + R() * 84, y = 46 + R() * 56;
+      dots += '<circle cx="' + r1(x) + '" cy="' + r1(y) + '" r="' + r1(0.7 + R() * 0.7) + '"/>';
+    }
+    var b = '<g transform="rotate(-24 70 76)">' +
+      '<path d="' + D + '" fill="#4a3200" stroke="#4a3200" stroke-width="10" stroke-linejoin="round"/>' +
+      '<path d="' + D + '" fill="url(#' + p + 'le)"/>' +
+      '<g fill="#b08a00" opacity=".3">' + dots + '</g>' +
+      '<path d="M30 92C44 108 92 112 114 90" fill="none" stroke="#fff6a0" stroke-width="3" stroke-linecap="round" opacity=".55"/>' +
+      '<ellipse cx="52" cy="52" rx="20" ry="7" fill="#fff" opacity=".7" transform="rotate(-12 52 52)"/>' +
+      '<circle cx="32" cy="64" r="2.8" fill="#fff" opacity=".7"/></g>' +
+      '<path d="M100 32C108 14 128 10 136 18C130 34 112 40 100 32Z" fill="url(#' + p + 'leaf)" stroke="#0b3205" stroke-width="3.2" stroke-linejoin="round"/>' +
+      '<path d="M102 31C114 26 124 22 132 19" fill="none" stroke="#0b4a06" stroke-width="1.8" opacity=".8"/>' +
+      spark(24, 34, 10) + spark(116, 118, 6, '#fff6c0');
+    return svg('0 0 140 140', defs, b);
+  };
+
+  // 6 — Cherry (hero fruit)
+  B.f6 = function (p) {
+    var defs = cherryDefs(p) + rg(p + 'glow', 0.5, 0.5, 0.5, [[0, '#ff2a6a', 0.35], [1, '#ff2a6a', 0]]);
+    var b = '<ellipse cx="72" cy="96" rx="66" ry="42" fill="url(#' + p + 'glow)"/>' +
+      cherryPair(p, { jx: 80, jy: 16, lx: 42, ly: 98, rx: 98, ry: 104, r: 29, leaf: true, leafScale: 1.05 }) +
+      spark(124, 66, 11) + spark(16, 56, 7, '#fff6c0') + spark(70, 128, 5);
+    return svg('0 0 140 140', defs, b);
+  };
+  // 3 — Plum (new for Magneto; same Unicorn fruit language as the others)
+  B.f3 = function (p) {
+    var D = 'M70 30C100 28 122 52 120 82C118 112 96 130 70 130C44 130 22 112 20 82C18 52 40 32 70 30Z';
+    var defs = rg(p + 'pl', 0.5, 0.5, 0.6, [[0, '#f0c8ff'], [0.18, '#b05ae8'], [0.5, '#6a1ab0'], [0.82, '#38086a'], [1, '#1a0236']], 0.34, 0.28) +
+      lg(p + 'bloom', 0, 0, 1, 1, [[0, '#c8b8ff', 0.5], [0.6, '#8a6aff', 0.12], [1, '#8a6aff', 0]]) +
+      lg(p + 'leaf', 0, 0, 1, 1, LEAF) +
+      '<clipPath id="' + p + 'c"><path d="' + D + '"/></clipPath>';
+    var b = '<path d="' + D + '" fill="#160026" stroke="#160026" stroke-width="10" stroke-linejoin="round"/>' +
+      '<path d="' + D + '" fill="url(#' + p + 'pl)"/>' +
+      '<g clip-path="url(#' + p + 'c)">' +
+      '<path d="' + D + '" fill="url(#' + p + 'bloom)"/>' +
+      '<path d="M72 34C84 58 86 96 74 128" fill="none" stroke="#24004a" stroke-width="5" stroke-linecap="round" opacity=".55"/>' +
+      '<path d="M78 36C90 60 92 96 80 126" fill="none" stroke="#c890ff" stroke-width="2.4" stroke-linecap="round" opacity=".45"/>' +
+      '<ellipse cx="96" cy="104" rx="26" ry="18" fill="#12001e" opacity=".3"/>' +
+      '</g>' +
+      '<ellipse cx="46" cy="60" rx="15" ry="9" fill="#fff" opacity=".7" transform="rotate(-40 46 60)"/>' +
+      '<circle cx="36" cy="78" r="3.2" fill="#fff" opacity=".75"/>' +
+      '<path d="M72 34C72 24 74 16 80 10" fill="none" stroke="#2a1a04" stroke-width="9" stroke-linecap="round"/>' +
+      '<path d="M72 34C72 24 74 16 80 10" fill="none" stroke="#8a6a2a" stroke-width="4.5" stroke-linecap="round"/>' +
+      '<path d="M78 20C88 4 114 4 126 16C112 30 90 32 78 20Z" fill="url(#' + p + 'leaf)" stroke="#0b3205" stroke-width="3.2" stroke-linejoin="round"/>' +
+      '<path d="M82 19C96 15 110 14 120 16" fill="none" stroke="#0b4a06" stroke-width="1.8" opacity=".8"/>' +
+      spark(118, 50, 10) + spark(22, 112, 7, '#fff6c0');
+    return svg('0 0 140 140', defs, b);
+  };
+
+  /* ------------------------------------------------------------ metal styles */
+  // Gradient maps (luminance -> metal) and plate looks per style 1 bronze, 2 silver, 3 gold.
+  var METAL = {
+    1: { name: 'bronze', R: '.16 .48 .78 .97 1', G: '.06 .24 .48 .74 .93', B: '.02 .09 .24 .46 .74',
+         plate: [[0, '#ffd2a0'], [0.18, '#e08a44'], [0.45, '#9a4a16'], [0.7, '#d27a3a'], [1, '#4a1c04']],
+         rim: [[0, '#ffe2c0'], [0.3, '#b8642a'], [0.6, '#5a2408'], [1, '#e8a060']], dark: '#2a0e02', glow: '#ff8a3a', mix: 0.2 },
+    2: { name: 'silver', R: '.1 .36 .62 .84 .97', G: '.11 .39 .66 .87 .98', B: '.15 .46 .76 .94 1',
+         plate: [[0, '#ffffff'], [0.2, '#c8d4e2'], [0.45, '#6a7a90'], [0.7, '#dbe4ee'], [1, '#2e3848']],
+         rim: [[0, '#ffffff'], [0.3, '#9aa8bc'], [0.6, '#3a4658'], [1, '#e8f0fa']], dark: '#0e141e', glow: '#9ad8ff', mix: 0.26 },
+    3: { name: 'gold', R: '.24 .66 .94 1 1', G: '.12 .4 .7 .9 .99', B: '0 .04 .16 .46 .86',
+         plate: [[0, '#fff8c8'], [0.2, '#ffd84a'], [0.48, '#c07a00'], [0.72, '#ffe98a'], [1, '#6a3a00']],
+         rim: [[0, '#fffbe0'], [0.3, '#e8a820'], [0.6, '#7a4a00'], [1, '#fff0a0']], dark: '#2a1600', glow: '#ffd23a', mix: 0.18 }
+  };
+  function metalFilter(id, m) {
+    return '<filter id="' + id + '" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">' +
+      '<feColorMatrix in="SourceGraphic" type="matrix" values=".3 .59 .11 0 0  .3 .59 .11 0 0  .3 .59 .11 0 0  0 0 0 1 0" result="g"/>' +
+      '<feComponentTransfer in="g" result="m"><feFuncR type="table" tableValues="' + m.R + '"/><feFuncG type="table" tableValues="' + m.G + '"/><feFuncB type="table" tableValues="' + m.B + '"/></feComponentTransfer>' +
+      '<feComposite in="m" in2="SourceGraphic" operator="arithmetic" k1="0" k2="' + (1 - m.mix) + '" k3="' + m.mix + '" k4="0"/>' +
+      '</filter>';
+  }
+  function platePath(style) {
+    var i, d = '', pts;
+    if (style === 1) {          // bronze: round coin with a notched (milled) edge
+      pts = 40; for (i = 0; i < pts; i++) {
+        var a = i * 2 * Math.PI / pts, rr = i % 2 ? 61 : 64;
+        d += (i ? 'L' : 'M') + r1(70 + Math.cos(a) * rr) + ' ' + r1(70 + Math.sin(a) * rr);
+      }
+      return d + 'Z';
+    }
+    if (style === 2) return 'M26 8H114Q132 8 132 26V114Q132 132 114 132H26Q8 132 8 114V26Q8 8 26 8Z';   // silver: riveted plate
+    // gold: octagon crest
+    pts = 8; for (i = 0; i < pts; i++) {
+      var b2 = Math.PI / 8 + i * Math.PI / 4;
+      d += (i ? 'L' : 'M') + r1(70 + Math.cos(b2) * 68) + ' ' + r1(70 + Math.sin(b2) * 68);
+    }
+    return d + 'Z';
+  }
+  function metalSymbol(base, style, p) {
+    var m = METAL[style], P = platePath(style);
+    var defs = metalFilter(p + 'mf', m) +
+      lg(p + 'pl', 0, 0, 1, 1, m.plate) + lg(p + 'rim', 0, 0, 1, 1, m.rim) +
+      rg(p + 'in', 0.5, 0.45, 0.6, [[0, '#000', 0], [0.7, '#000', 0.18], [1, '#000', 0.55]]) +
+      lg(p + 'sh', 0, 0, 1, 0, [[0, '#fff', 0], [0.42, '#fff', 0], [0.5, '#fff', 0.85], [0.58, '#fff', 0], [1, '#fff', 0]]) +
+      rg(p + 'gl', 0.5, 0.5, 0.5, [[0, m.glow, 0.55], [1, m.glow, 0]]) +
+      '<clipPath id="' + p + 'cp"><path d="' + P + '"/></clipPath>';
+    var b = '<circle cx="70" cy="70" r="70" fill="url(#' + p + 'gl)"/>' +
+      '<path d="' + P + '" transform="translate(2 5)" fill="#000" opacity=".45"/>' +
+      '<path d="' + P + '" fill="' + m.dark + '" stroke="' + m.dark + '" stroke-width="9" stroke-linejoin="round"/>' +
+      '<path d="' + P + '" fill="url(#' + p + 'pl)" stroke="url(#' + p + 'rim)" stroke-width="5" stroke-linejoin="round"/>' +
+      '<g clip-path="url(#' + p + 'cp)">';
+    // recessed field
+    if (style === 1) b += '<circle cx="70" cy="70" r="50" fill="url(#' + p + 'in)" stroke="' + m.dark + '" stroke-width="2.5" opacity=".9"/>' +
+      '<circle cx="70" cy="70" r="55" fill="none" stroke="#ffd8b0" stroke-width="1.6" opacity=".55" stroke-dasharray="3 4"/>';
+    else if (style === 2) b += '<rect x="20" y="20" width="100" height="100" rx="14" fill="url(#' + p + 'in)" stroke="' + m.dark + '" stroke-width="2.5" opacity=".9"/>' +
+      [[17, 17], [123, 17], [17, 123], [123, 123]].map(function (q) {
+        return '<circle cx="' + q[0] + '" cy="' + q[1] + '" r="5" fill="url(#' + p + 'rim)" stroke="' + m.dark + '" stroke-width="1.6"/><circle cx="' + (q[0] - 1.4) + '" cy="' + (q[1] - 1.6) + '" r="1.5" fill="#fff"/>';
+      }).join('') +
+      '<path d="M14 40H126M14 100H126" stroke="#fff" stroke-width="1" opacity=".18"/>';
+    else b += '<path d="' + P + '" transform="translate(70 70) scale(.78) translate(-70 -70)" fill="url(#' + p + 'in)" stroke="' + m.dark + '" stroke-width="3" opacity=".9"/>' +
+      '<path d="' + P + '" transform="translate(70 70) scale(.86) translate(-70 -70)" fill="none" stroke="#fff3b0" stroke-width="1.6" opacity=".6"/>';
+    b += '</g>' +
+      '<g filter="url(#' + p + 'mf)" transform="translate(70 72) scale(' + (style === 2 ? 0.74 : 0.7) + ') translate(-70 -70)">' + B['f' + base](p + 'f') + '</g>' +
+      // moving sheen (animated by CSS: .sheen) + fixed top highlight
+      '<g clip-path="url(#' + p + 'cp)"><rect class="sheen" x="-140" y="-20" width="140" height="180" fill="url(#' + p + 'sh)" transform="skewX(-18)"/>' +
+      '<path d="M0 0H140V34Q70 52 0 34Z" fill="#fff" opacity=".16"/></g>' +
+      spark(style === 1 ? 112 : 120, style === 1 ? 26 : 20, style === 3 ? 12 : 9) + (style === 3 ? spark(20, 118, 8, '#fff6c0') : '');
+    return svg('0 0 140 140', defs, b, ' class="metal m' + style + '"');
+  }
+
+  /* ------------------------------------------------------------ magnet */
+  function magnetBody(p, opt) {
+    opt = opt || {};
+    var defs = lg(p + 'red', 0, 0, 1, 0, [[0, '#5a0008'], [0.18, '#d8101e'], [0.38, '#ff5a5a'], [0.52, '#ff2a30'], [0.8, '#b0000e'], [1, '#4a0006']]) +
+      lg(p + 'redV', 0, 0, 0, 1, [[0, '#fff', 0.35], [0.4, '#fff', 0], [1, '#000', 0.3]]) +
+      lg(p + 'pole', 0, 0, 1, 0, [[0, '#3a4452'], [0.25, '#c8d2de'], [0.45, '#ffffff'], [0.65, '#9aa8b8'], [1, '#2a323e']]) +
+      rg(p + 'gl', 0.5, 0.5, 0.5, [[0, '#4ac8ff', 0.6], [0.6, '#2a6aff', 0.18], [1, '#2a6aff', 0]]);
+    // horseshoe: outer r 50, inner r 22 centred at (70,60), legs down to y 104; poles y 104..124
+    var U = 'M20 60A50 50 0 0 1 120 60V104H92V60A22 22 0 0 0 48 60V104H20Z';
+    var b = '<ellipse cx="70" cy="112" rx="64" ry="34" fill="url(#' + p + 'gl)"/>' +
+      // field lines between the poles
+      '<g fill="none" stroke="#6ad8ff" stroke-linecap="round" class="field">' +
+      '<path d="M34 128Q70 168 106 128" stroke-width="3" opacity=".9" stroke-dasharray="6 6"/>' +
+      '<path d="M30 126Q70 186 110 126" stroke-width="2.4" opacity=".6" stroke-dasharray="5 7"/>' +
+      '<path d="M38 128Q70 150 102 128" stroke-width="2.6" opacity=".8" stroke-dasharray="4 5"/></g>' +
+      '<path d="' + U + '" transform="translate(3 5)" fill="#000" opacity=".45"/>' +
+      '<path d="' + U + '" fill="#2a0004" stroke="#2a0004" stroke-width="10" stroke-linejoin="round"/>' +
+      '<path d="' + U + '" fill="url(#' + p + 'red)"/>' +
+      '<path d="' + U + '" fill="url(#' + p + 'redV)"/>' +
+      '<path d="M30 60A40 40 0 0 1 70 20" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".55"/>' +
+      '<path d="M27 70V98" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".35"/>' +
+      '<path d="M100 64V100" stroke="#ffb0b0" stroke-width="2.4" stroke-linecap="round" opacity=".4"/>' +
+      // pole caps
+      '<rect x="18" y="102" width="32" height="24" rx="3" fill="#10161e"/>' +
+      '<rect x="90" y="102" width="32" height="24" rx="3" fill="#10161e"/>' +
+      '<rect x="20" y="104" width="28" height="20" rx="2" fill="url(#' + p + 'pole)"/>' +
+      '<rect x="92" y="104" width="28" height="20" rx="2" fill="url(#' + p + 'pole)"/>' +
+      '<path d="M22 108H46M94 108H118" stroke="#fff" stroke-width="2" opacity=".7"/>' +
+      // N / S marks
+      '<text x="34" y="92" text-anchor="middle" font-family="' + FONT + '" font-size="16" fill="#fff" opacity=".85">N</text>' +
+      '<text x="106" y="92" text-anchor="middle" font-family="' + FONT + '" font-size="16" fill="#fff" opacity=".85">S</text>' +
+      // sparks at the poles
+      '<g class="sparks">' + spark(18, 132, 7, '#bff0ff') + spark(124, 134, 8, '#bff0ff') + spark(70, 138, 5, '#fff') +
+      '<path d="M14 116l-8 4 6 2-7 5" fill="none" stroke="#9ae8ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<path d="M126 116l8 4-6 2 7 5" fill="none" stroke="#9ae8ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>' +
+      spark(116, 22, 10);
+    return { defs: defs, body: b };
+  }
+  B.magnet = function (p) { var m = magnetBody(p); return svg('0 0 140 140', m.defs, '<g transform="translate(70 62) scale(.84) translate(-70 -70)">' + m.body + '</g>', ' class="magnet"'); };
+
+  /* ------------------------------------------------------------ logo */
+  B.logo = function (p) {
+    var defs = lg(p + 'chrome', 0, 0, 0, 1, [[0, '#ffffff'], [0.3, '#d8e2ee'], [0.48, '#6a7a92'], [0.52, '#2a3446'], [0.7, '#a8b8cc'], [1, '#f2f6fb']]) +
+      lg(p + 'red', 0, 0, 0, 1, [[0, '#ffd0d0'], [0.3, '#ff3a40'], [0.62, '#c8000e'], [1, '#4a0006']]) +
+      lg(p + 'blue', 0, 0, 0, 1, [[0, '#e8fbff'], [0.35, '#6ae0ff'], [0.7, '#1a8aff'], [1, '#0a2a8a']]) +
+      '<filter id="' + p + 'bl" x="-20%" y="-40%" width="140%" height="180%"><feGaussianBlur stdDeviation="8"/></filter>';
+    var mg = magnetBody(p + 'm');
+    defs += mg.defs + magnetBody(p + 'n').defs;
+    function word(txt, x, y, fs, len, fill, rim, glow) {
+      var a = ' x="' + x + '" y="' + y + '" text-anchor="middle" font-family="' + FONT + '" font-size="' + fs + '" textLength="' + len + '" lengthAdjust="spacingAndGlyphs"';
+      return '<text' + a + ' fill="' + glow + '" stroke="' + glow + '" stroke-width="10" filter="url(#' + p + 'bl)" opacity=".8">' + txt + '</text>' +
+        '<text' + a + ' transform="translate(0 7)" fill="#050a14" stroke="#050a14" stroke-width="18" stroke-linejoin="round">' + txt + '</text>' +
+        '<text' + a + ' fill="#0a1220" stroke="#0a1220" stroke-width="15" stroke-linejoin="round">' + txt + '</text>' +
+        '<text' + a + ' fill="' + fill + '" stroke="' + rim + '" stroke-width="4.5" stroke-linejoin="round" paint-order="stroke">' + txt + '</text>';
+    }
+    // the O of MAGNETO is a magnet: draw text without it and place a magnet glyph
+    var b = '<g transform="translate(-6 40) rotate(-14 70 70) scale(.92)">' + mg.body + '</g>' +
+      '<g transform="translate(776 40) rotate(14 70 70) scale(.92)">' + magnetBody(p + 'n').body + '</g>' +
+      word('MAGNETO', 450, 128, 128, 600, 'url(#' + p + 'red)', 'url(#' + p + 'chrome)', '#ff2a3a') +
+      word('2026', 450, 206, 70, 230, 'url(#' + p + 'blue)', 'url(#' + p + 'chrome)', '#2ab8ff') +
+      '<path d="M210 182H320M580 182H690" stroke="url(#' + p + 'blue)" stroke-width="5" stroke-linecap="round"/>' +
+      '<path d="M214 192H300M600 192H686" stroke="#6ae0ff" stroke-width="2" stroke-linecap="round" opacity=".6"/>' +
+      spark(160, 30, 14) + spark(760, 26, 12, '#bff0ff') + spark(180, 176, 9, '#bff0ff');
+    return svg('0 0 900 220', defs, b, ' overflow="visible"');
+  };
+
+  /* ------------------------------------------------------------ background: magnet workshop at night */
+  function background(p, w, h, portrait) {
+    w = +w || 1280; h = +h || 720;
+    var R = rng(portrait ? 2026 : 1826);
+    var defs = lg(p + 'bg', 0, 0, 0, 1, [[0, '#050c1c'], [0.45, '#0c1d3a'], [0.8, '#08132a'], [1, '#03060e']]) +
+      rg(p + 'glow', 0.5, 0.5, 0.5, [[0, '#2a8aff', 0.42], [0.5, '#1a3aa0', 0.14], [1, '#1a3aa0', 0]]) +
+      rg(p + 'redg', 0.5, 0.5, 0.5, [[0, '#ff2a3a', 0.28], [1, '#ff2a3a', 0]]) +
+      rg(p + 'vig', 0.5, 0.5, 0.75, [[0, '#000', 0], [0.6, '#000', 0.08], [1, '#000', 0.78]]) +
+      lg(p + 'floor', 0, 0, 0, 1, [[0, '#1c2a40'], [0.3, '#0e1828'], [1, '#04080e']]) +
+      lg(p + 'beam', 0, 0, 1, 0, [[0, '#2a3a52'], [0.5, '#56708e'], [1, '#1a2638']]) +
+      '<pattern id="' + p + 'tread" width="26" height="26" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">' +
+      '<rect width="26" height="26" fill="none"/><rect x="4" y="11" width="18" height="4" rx="2" fill="#5a7090" opacity=".35"/></pattern>' +
+      rg(p + 'bk', 0.5, 0.5, 0.5, [[0, '#6ad8ff', 0.5], [0.55, '#2a8aff', 0.18], [1, '#2a8aff', 0]]) +
+      rg(p + 'bk2', 0.5, 0.5, 0.5, [[0, '#ffb04a', 0.45], [0.55, '#ff6a2a', 0.15], [1, '#ff6a2a', 0]]);
+    var cx = w / 2, cy = h * (portrait ? 0.34 : 0.44);
+    var b = '<rect width="' + w + '" height="' + h + '" fill="url(#' + p + 'bg)"/>' +
+      '<ellipse cx="' + cx + '" cy="' + r1(cy) + '" rx="' + r1(w * 0.62) + '" ry="' + r1(h * 0.52) + '" fill="url(#' + p + 'glow)"/>';
+    // steel girders / truss silhouettes
+    var gir = '';
+    var cols = portrait ? [0.06, 0.94] : [0.05, 0.27, 0.73, 0.95];
+    cols.forEach(function (u) {
+      var x = w * u;
+      gir += '<rect x="' + r1(x - 14) + '" y="0" width="28" height="' + h + '" fill="url(#' + p + 'beam)" opacity=".38"/>';
+      for (var y = 0; y < h; y += 60) gir += '<path d="M' + r1(x - 14) + ' ' + y + 'L' + r1(x + 14) + ' ' + (y + 60) + 'M' + r1(x + 14) + ' ' + y + 'L' + r1(x - 14) + ' ' + (y + 60) + '" stroke="#7a94b4" stroke-width="2" opacity=".18"/>';
+    });
+    gir += '<rect x="0" y="' + r1(h * 0.05) + '" width="' + w + '" height="22" fill="url(#' + p + 'beam)" opacity=".3"/>';
+    b += gir;
+    // magnetic field lines of a big dipole behind the reels
+    var fl = '';
+    for (var k = 1; k <= 9; k++) {
+      var s = k * (portrait ? 0.16 : 0.13);
+      var rx = w * s * 0.9, ry = h * s * 0.7;
+      fl += '<path d="M' + r1(cx - 30) + ' ' + r1(cy) + 'C' + r1(cx - 30 - rx) + ' ' + r1(cy - ry) + ' ' + r1(cx + 30 + rx) + ' ' + r1(cy - ry) + ' ' + r1(cx + 30) + ' ' + r1(cy) + '"/>' +
+        '<path d="M' + r1(cx - 30) + ' ' + r1(cy) + 'C' + r1(cx - 30 - rx) + ' ' + r1(cy + ry) + ' ' + r1(cx + 30 + rx) + ' ' + r1(cy + ry) + ' ' + r1(cx + 30) + ' ' + r1(cy) + '"/>';
+    }
+    b += '<g fill="none" stroke="#5ac8ff" stroke-width="1.8" opacity=".32" stroke-dasharray="2 9" stroke-linecap="round">' + fl + '</g>';
+    // warm forge glow at the bottom corners
+    b += '<ellipse cx="0" cy="' + h + '" rx="' + r1(w * 0.4) + '" ry="' + r1(h * 0.35) + '" fill="url(#' + p + 'redg)"/>' +
+      '<ellipse cx="' + w + '" cy="' + h + '" rx="' + r1(w * 0.4) + '" ry="' + r1(h * 0.35) + '" fill="url(#' + p + 'redg)"/>';
+    // diamond-tread steel floor
+    var fy = h * (portrait ? 0.82 : 0.78);
+    b += '<rect x="0" y="' + r1(fy) + '" width="' + w + '" height="' + r1(h - fy) + '" fill="url(#' + p + 'floor)"/>' +
+      '<rect x="0" y="' + r1(fy) + '" width="' + w + '" height="' + r1(h - fy) + '" fill="url(#' + p + 'tread)"/>' +
+      '<rect x="0" y="' + r1(fy - 2) + '" width="' + w + '" height="3" fill="#6ad8ff" opacity=".45"/>';
+    // floating metal flakes / bokeh / sparks
+    var bk = '';
+    for (var i = 0; i < (portrait ? 30 : 40); i++) {
+      var rr = 6 + Math.pow(R(), 2) * Math.min(w, h) * 0.06;
+      bk += '<circle cx="' + r1(R() * w) + '" cy="' + r1(R() * h * 0.8) + '" r="' + r1(rr) + '" fill="url(#' + p + (R() < 0.25 ? 'bk2' : 'bk') + ')" opacity="' + r1(0.3 + R() * 0.5) + '"/>';
+    }
+    b += '<g style="mix-blend-mode:screen">' + bk + '</g>';
+    var sp = '';
+    for (i = 0; i < (portrait ? 50 : 70); i++) {
+      var x = R() * w, y = R() * h * 0.78;
+      sp += R() < 0.12 ? spark(r1(x), r1(y), r1(3 + R() * 6), '#bff0ff', r1(0.45 + R() * 0.4)) :
+        '<circle cx="' + r1(x) + '" cy="' + r1(y) + '" r="' + r1(0.7 + R() * 1.4) + '" fill="#cfefff" opacity="' + r1(0.2 + R() * 0.5) + '"/>';
+    }
+    b += sp + '<rect width="' + w + '" height="' + h + '" fill="url(#' + p + 'vig)"/>';
+    return svg('0 0 ' + w + ' ' + h, defs, b, ' preserveAspectRatio="xMidYMid slice"');
+  }
+
+  /* ------------------------------------------------------------ platinum banner frame (w x h) */
+  function bannerFrame(p, w, h) {
+    w = +w || 520; h = +h || 104;
+    var defs = lg(p + 'pt', 0, 0, 0, 1, [[0, '#ffffff'], [0.25, '#dfe6f0'], [0.5, '#8a96aa'], [0.56, '#5a6478'], [0.8, '#c8d2e0'], [1, '#f4f8ff']]) +
+      lg(p + 'face', 0, 0, 0, 1, [[0, '#1a2436'], [0.5, '#0a1220'], [1, '#141e30']]) +
+      lg(p + 'brush', 0, 0, 1, 0, [[0, '#fff', 0], [0.5, '#fff', 0.06], [1, '#fff', 0]]);
+    var r = h * 0.28, pad = 6;
+    var plate = 'M' + (r + pad) + ' ' + pad + 'H' + (w - r - pad) + 'Q' + (w - pad) + ' ' + pad + ' ' + (w - pad) + ' ' + (r + pad) +
+      'V' + (h - r - pad) + 'Q' + (w - pad) + ' ' + (h - pad) + ' ' + (w - r - pad) + ' ' + (h - pad) + 'H' + (r + pad) +
+      'Q' + pad + ' ' + (h - pad) + ' ' + pad + ' ' + (h - r - pad) + 'V' + (r + pad) + 'Q' + pad + ' ' + pad + ' ' + (r + pad) + ' ' + pad + 'Z';
+    var b = '<path d="' + plate + '" fill="#05080e" stroke="#05080e" stroke-width="10" stroke-linejoin="round"/>' +
+      '<path d="' + plate + '" fill="url(#' + p + 'face)" stroke="url(#' + p + 'pt)" stroke-width="6" stroke-linejoin="round"/>' +
+      '<rect x="' + pad * 2 + '" y="' + pad * 2 + '" width="' + (w - pad * 4) + '" height="' + (h - pad * 4) + '" rx="' + (r - 4) + '" fill="url(#' + p + 'brush)"/>';
+    var bolts = [[pad + 14, pad + 14], [w - pad - 14, pad + 14], [pad + 14, h - pad - 14], [w - pad - 14, h - pad - 14]];
+    bolts.forEach(function (q) {
+      b += '<circle cx="' + q[0] + '" cy="' + q[1] + '" r="5.5" fill="url(#' + p + 'pt)" stroke="#05080e" stroke-width="1.6"/>' +
+        '<path d="M' + (q[0] - 3) + ' ' + q[1] + 'H' + (q[0] + 3) + '" stroke="#3a4456" stroke-width="1.6"/>';
+    });
+    return svg('0 0 ' + w + ' ' + h, defs, b, ' preserveAspectRatio="none"');
+  }
+
+  /* ------------------------------------------------------------ exports */
+  var NAMES = ['Seven', 'Watermelon', 'Grapes', 'Plum', 'Orange', 'Lemon', 'Cherry'];
+  var MAGNET_ID = 10;
+  function symbol(id, prefix) {
+    id = +id; var p = prefix || uid();
+    if (id === MAGNET_ID) return B.magnet(p);
+    var base = id % 20, style = Math.floor(id / 20);
+    if (!B['f' + base] || style > 3) return null;
+    return style === 0 ? B['f' + base](p) : metalSymbol(base, style, p);
+  }
+  var symbols = new Proxy({}, { get: function (_, k) { return /^\d+$/.test(String(k)) ? symbol(+k) : undefined; } });
+
+  var ART = {
+    names: NAMES,
+    metals: { 1: 'bronze', 2: 'silver', 3: 'gold' },
+    symbols: symbols,
+    symbol: symbol,
+    background: function (w, h, portrait) { return background(uid(), w, h, !!portrait); },
+    bannerFrame: function (w, h) { return bannerFrame(uid(), w, h); },
+    uid: uid,
+    build: function (name, prefix) { return B[name] ? B[name](prefix || uid()) : null; },
+    dataURI: function () { throw new Error('dataURI is not available in this build; use the inline SVG'); }
+  };
+  ['magnet', 'logo'].forEach(function (k) {
+    Object.defineProperty(ART, k, { get: function () { return B[k](uid()); }, enumerable: true });
+  });
+  G.MAG_ART = ART;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>/* ---- audio.js ---- */
+/* Magneto 2026 — WebAudio synthesis only (no sample files).  window.MAG_AUDIO
+ *
+ * Every call is safe before unlock() and without WebAudio (it just does nothing).
+ *   unlock()                    first user gesture: builds the graph, starts music + hum
+ *   setMuted(b) isMuted() setMusic(b) musicOn() setVolume(0..1)
+ *   music: 118 BPM upbeat slot loop (bass, kick/hat, plucked arpeggio, chord stabs) with metal character
+ *          (anvil "ting" on the backbeat, ratchet ticks) over a low FM magnetic hum drone.
+ *   hum(level 0..3, secs)       swell / settle the magnetic hum (level = magnets in play)
+ *   duck(on)                    lower the music during features
+ *   spinStart() spinStop() reelStop(i) click()
+ *   metalLand(style 1..3)       metallic ting/clang when a metal fruit lands (bronze low, gold bright)
+ *   magnetLand(k)               heavy magnetic clunk + hum swell (k = magnets so far)
+ *   teaseStart() teaseStop()    anticipation riser while the last magnet reel spins
+ *   peel(style) suck(i, style)  plating tears off / plate slams into the magnet (pitch rises with i)
+ *   zap() arcStart() arcStop()  electric zap / crackling arc loop (magnet 2 intensifies, 3 sync)
+ *   pullIn(i)                   off-screen metal whooshing in
+ *   syncBeam() platinumCharge(sec) platinumFanfare()   three-magnet sequence
+ *   platTick() platLand()       platinum banner value rolling / landing (each game)
+ *   lineWin(level 1..3) countTick() bigWin(level 1..4) maxWin()
+ *   buy(n)                      buy confirmed (coin ting + n magnetic clunks)
+ */
+(function (G) {
+  'use strict';
+  var AC = G.AudioContext || G.webkitAudioContext;
+  var ctx = null, master = null, sfx = null, musIn = null, musGain = null, revIn = null, humGain = null, noiseBuf = null;
+  var muted = false, music = true, volume = 0.8, unlocked = false, timer = null, ducked = false;
+  var BPM = 118, S16 = 60 / BPM / 4;
+
+  function mtof(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+  function now() { return ctx.currentTime; }
+  function ok() {
+    if (!ctx || !unlocked) return false;
+    if (ctx.state === 'suspended' && !(G.document && G.document.hidden)) { try { ctx.resume(); } catch (e) { } }
+    return true;
+  }
+  function safe(fn) { return function () { try { if (ok()) return fn.apply(null, arguments); } catch (e) { if (G.console) console.warn('MAG_AUDIO', e); } }; }
+
+  function build() {
+    ctx = new AC();
+    master = ctx.createGain(); master.gain.value = muted ? 0 : volume;
+    var comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -14; comp.knee.value = 10; comp.ratio.value = 4; comp.attack.value = 0.003; comp.release.value = 0.2;
+    master.connect(comp); comp.connect(ctx.destination);
+    // generated reverb (metal hall)
+    var len = Math.floor(ctx.sampleRate * 2.0), ir = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (var c = 0; c < 2; c++) { var d = ir.getChannelData(c); for (var i = 0; i < len; i++) { var x = i / len; d[i] = (Math.random() * 2 - 1) * Math.pow(1 - x, 3) * (i < 300 ? i / 300 : 1); } }
+    var conv = ctx.createConvolver(); conv.buffer = ir;
+    revIn = ctx.createGain(); revIn.gain.value = 0.9;
+    var revOut = ctx.createGain(); revOut.gain.value = 0.3;
+    var hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 300;
+    revIn.connect(hp); hp.connect(conv); conv.connect(revOut); revOut.connect(master);
+    sfx = ctx.createGain(); sfx.gain.value = 0.9; sfx.connect(master);
+    musIn = ctx.createGain(); musGain = ctx.createGain(); musGain.gain.value = 0; musIn.connect(musGain); musGain.connect(master);
+    noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+    var nd = noiseBuf.getChannelData(0); for (i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+    buildHum();
+    if (G.document && G.document.addEventListener) G.document.addEventListener('visibilitychange', function () {
+      if (!ctx) return;
+      try { if (G.document.hidden) ctx.suspend(); else ctx.resume().then(function () { seq.next = Math.max(seq.next, ctx.currentTime + 0.05); spin.next = ctx.currentTime + 0.02; }); } catch (e) { }
+    });
+  }
+
+  /* ---------------------------------------------------------- primitives */
+  function tone(o) {
+    var t = o.t != null ? o.t : now(), dur = o.dur || 0.2, a = o.a || 0.004, peak = o.gain || 0.2;
+    var osc = ctx.createOscillator(); osc.type = o.type || 'sine';
+    osc.frequency.setValueAtTime(o.f, t);
+    if (o.f2) osc.frequency.exponentialRampToValueAtTime(o.f2, t + (o.glide || dur));
+    if (o.detune) osc.detune.value = o.detune;
+    var g = ctx.createGain(), node = osc, end;
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(peak, t + a);
+    if (o.s != null) {
+      var rel = o.r || 0.08;
+      g.gain.setTargetAtTime(peak * o.s, t + a, (o.d || 0.08) / 3); g.gain.setValueAtTime(peak * o.s, t + dur);
+      g.gain.linearRampToValueAtTime(0.0001, t + dur + rel); end = t + dur + rel + 0.02;
+    } else { g.gain.exponentialRampToValueAtTime(0.0001, t + dur); end = t + dur + 0.02; }
+    if (o.filter) {
+      var f = ctx.createBiquadFilter(); f.type = o.filter.type || 'lowpass'; f.Q.value = o.filter.q || 0.7;
+      f.frequency.setValueAtTime(o.filter.f, t);
+      if (o.filter.f2) f.frequency.exponentialRampToValueAtTime(o.filter.f2, t + (o.filter.ft || dur));
+      node.connect(f); node = f;
+    }
+    if (o.fm) {   // simple FM: {ratio, index}
+      var mod = ctx.createOscillator(), mg = ctx.createGain(); mod.frequency.value = o.f * o.fm.ratio;
+      mg.gain.setValueAtTime(o.f * o.fm.index, t); mg.gain.exponentialRampToValueAtTime(Math.max(1, o.f * o.fm.index * 0.05), t + dur);
+      mod.connect(mg); mg.connect(osc.frequency); mod.start(t); mod.stop(end);
+    }
+    node.connect(g);
+    var dest = o.dest || sfx;
+    if (o.pan && ctx.createStereoPanner) { var p = ctx.createStereoPanner(); p.pan.value = o.pan; g.connect(p); p.connect(dest); } else g.connect(dest);
+    if (o.send) { var sg = ctx.createGain(); sg.gain.value = o.send; g.connect(sg); sg.connect(revIn); }
+    osc.start(t); osc.stop(end);
+    return osc;
+  }
+  function noise(o) {
+    var t = o.t != null ? o.t : now(), dur = o.dur || 0.1, a = o.a || 0.002;
+    var src = ctx.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
+    var f = ctx.createBiquadFilter(); f.type = o.type || 'bandpass'; f.Q.value = o.q || 1;
+    f.frequency.setValueAtTime(o.f || 2000, t);
+    if (o.f2) f.frequency.exponentialRampToValueAtTime(o.f2, t + (o.ft || dur));
+    var g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t);
+    if (o.lin) { g.gain.linearRampToValueAtTime(o.gain, t + a); g.gain.linearRampToValueAtTime(0.0001, t + dur); }
+    else { g.gain.linearRampToValueAtTime(o.gain || 0.2, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); }
+    src.connect(f); f.connect(g);
+    var dest = o.dest || sfx;
+    if (o.pan != null && ctx.createStereoPanner) { var p = ctx.createStereoPanner(); p.pan.setValueAtTime(o.pan, t); if (o.pan2 != null) p.pan.linearRampToValueAtTime(o.pan2, t + dur); g.connect(p); p.connect(dest); }
+    else g.connect(dest);
+    if (o.send) { var sg = ctx.createGain(); sg.gain.value = o.send; g.connect(sg); sg.connect(revIn); }
+    src.start(t, Math.random() * 0.5); src.stop(t + dur + 0.02);
+  }
+  // inharmonic metal: partial ratios of a struck plate/bar
+  function clang(t, f, gain, dur, dest, send, pan) {
+    var R = [1, 2.76, 5.4, 8.93, 13.3], A = [1, 0.55, 0.35, 0.2, 0.1];
+    for (var i = 0; i < R.length; i++) tone({ t: t, f: f * R[i], type: 'sine', gain: gain * A[i], dur: dur / (1 + i * 0.6), dest: dest, send: i === 0 ? (send == null ? 0.4 : send) : 0, pan: pan });
+    noise({ t: t, dur: 0.03, gain: gain * 0.8, type: 'highpass', f: 3500, dest: dest, pan: pan });
+  }
+  function ting(t, f, gain, dur, dest, pan) {
+    tone({ t: t, f: f, type: 'sine', gain: gain, dur: dur, dest: dest, send: 0.45, pan: pan });
+    tone({ t: t, f: f * 2.4, type: 'sine', gain: gain * 0.4, dur: dur * 0.5, dest: dest, pan: pan });
+    tone({ t: t, f: f * 4.1, type: 'sine', gain: gain * 0.18, dur: dur * 0.25, dest: dest, pan: pan });
+  }
+  function brass(t, f, dur, gain, dest, send) {
+    var g = ctx.createGain(), fl = ctx.createBiquadFilter();
+    fl.type = 'lowpass'; fl.Q.value = 2;
+    fl.frequency.setValueAtTime(600, t); fl.frequency.exponentialRampToValueAtTime(3600, t + 0.06); fl.frequency.exponentialRampToValueAtTime(1400, t + 0.35);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(gain, t + 0.03);
+    g.gain.setTargetAtTime(gain * 0.7, t + 0.05, 0.1); g.gain.setValueAtTime(gain * 0.7, t + dur); g.gain.linearRampToValueAtTime(0.0001, t + dur + 0.2);
+    fl.connect(g); g.connect(dest || sfx);
+    if (send !== 0) { var sg = ctx.createGain(); sg.gain.value = send || 0.3; g.connect(sg); sg.connect(revIn); }
+    [-8, 8].forEach(function (dt) { var o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; o.detune.value = dt; o.connect(fl); o.start(t); o.stop(t + dur + 0.25); });
+  }
+  function kick(t, dest, gain, long) {
+    tone({ t: t, f: 150, f2: 40, glide: 0.12, type: 'sine', gain: gain || 0.9, dur: long ? 0.9 : 0.34, dest: dest });
+    noise({ t: t, dur: 0.012, gain: 0.12, type: 'highpass', f: 3000, dest: dest });
+  }
+  function crash(t, gain, dur) {
+    noise({ t: t, dur: dur || 1.4, gain: gain || 0.2, type: 'highpass', f: 5200, q: 0.5, send: 0.5 });
+    noise({ t: t, dur: (dur || 1.4) * 0.5, gain: (gain || 0.2) * 0.5, type: 'bandpass', f: 3200, q: 0.8 });
+  }
+  // electric buzz: square wave jumping between random pitches, through a bandpass
+  function buzz(t, dur, gain, base, dest) {
+    var o = ctx.createOscillator(); o.type = 'square';
+    var f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1800; f.Q.value = 1.2;
+    var g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(gain, t + 0.005);
+    for (var k = 0; k < dur / 0.018; k++) {
+      var tt = t + k * 0.018; o.frequency.setValueAtTime(base * (0.5 + Math.random() * 2.5), tt);
+      g.gain.setValueAtTime(gain * (0.3 + Math.random() * 0.7), tt);
+    }
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(f); f.connect(g); g.connect(dest || sfx);
+    o.start(t); o.stop(t + dur + 0.02);
+  }
+
+  /* ---------------------------------------------------------- magnetic hum (persistent) */
+  var humLevel = 0;
+  function buildHum() {
+    humGain = ctx.createGain(); humGain.gain.value = 0;
+    var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 420; lp.Q.value = 3;
+    humGain.connect(master);
+    lp.connect(humGain);
+    var car = ctx.createOscillator(); car.type = 'sawtooth'; car.frequency.value = 55;
+    var car2 = ctx.createOscillator(); car2.type = 'sine'; car2.frequency.value = 110.4;
+    var mod = ctx.createOscillator(); mod.frequency.value = 82.5;              // FM 3:2 -> grainy transformer hum
+    var mg = ctx.createGain(); mg.gain.value = 26; mod.connect(mg); mg.connect(car.frequency); mg.connect(car2.frequency);
+    var lfo = ctx.createOscillator(); lfo.frequency.value = 0.35;             // slow wobble on the filter
+    var lg = ctx.createGain(); lg.gain.value = 120; lfo.connect(lg); lg.connect(lp.frequency);
+    var c2g = ctx.createGain(); c2g.gain.value = 0.6;
+    car.connect(lp); car2.connect(c2g); c2g.connect(lp);
+    [car, car2, mod, lfo].forEach(function (o) { o.start(); });
+    humGain._lp = lp;
+  }
+  function humTo(level, secs) {
+    humLevel = level;
+    var g = [0.035, 0.11, 0.17, 0.24][Math.max(0, Math.min(3, level))], t = now();
+    humGain.gain.cancelScheduledValues(t); humGain.gain.setTargetAtTime(g, t, (secs || 0.4) / 3);
+    humGain._lp.frequency.setTargetAtTime([380, 620, 900, 1300][Math.max(0, Math.min(3, level))], t, (secs || 0.4) / 3);
+  }
+
+  /* ---------------------------------------------------------- scheduler: music + spin + arc */
+  var seq = { next: 0, step: 0, bar: 0 };
+  var spin = { on: false, next: 0, n: 0 };
+  var arc = { on: false, next: 0 };
+  var tease = { on: false, osc: null, g: null };
+  function ensureTimer() { if (!timer) timer = setInterval(service, 25); }
+  function service() {
+    if (!ctx) return;
+    var ahead = ctx.currentTime + 0.14;
+    if (music) {
+      if (seq.next < ctx.currentTime) seq.next = ctx.currentTime + 0.05;
+      while (seq.next < ahead) { try { playStep(seq.step, seq.bar, seq.next); } catch (e) { } seq.next += S16; seq.step++; if (seq.step >= 16) { seq.step = 0; seq.bar = (seq.bar + 1) % 8; } }
+    }
+    if (spin.on) while (spin.next < ahead) { try { spinTick(spin.next, spin.n++); } catch (e) { } spin.next += 0.07; }
+    if (arc.on) while (arc.next < ahead) { try { arcTick(arc.next); } catch (e) { } arc.next += 0.03 + Math.random() * 0.07; }
+  }
+
+  // C - Am - F - G / C - Em - F - G (upbeat major), bass root + chord tones
+  var PROG = [[36, 60, 64, 67], [33, 57, 60, 64], [29, 57, 60, 65], [31, 59, 62, 67], [36, 60, 64, 67], [28, 59, 64, 67], [29, 57, 60, 65], [31, 59, 62, 65]];
+  var ARP = [0, 1, 2, 3, 2, 1, 2, 3];
+  function playStep(st, bar, t) {
+    var ch = PROG[bar], vol = 1;
+    if (st % 4 === 0) kick(t, musIn, 0.55);
+    if (st % 4 === 2) noise({ t: t, dur: 0.05, gain: 0.07, type: 'highpass', f: 7000, dest: musIn });
+    if (st % 2 === 1) noise({ t: t, dur: 0.025, gain: 0.035, type: 'highpass', f: 9000, dest: musIn });
+    if (st === 4 || st === 12) {                                            // snare = clap + metal plate
+      noise({ t: t, dur: 0.12, gain: 0.16, type: 'bandpass', f: 1800, q: 0.8, dest: musIn, send: 0.2 });
+      tone({ t: t, f: 210, f2: 150, type: 'triangle', gain: 0.1, dur: 0.1, dest: musIn });
+    }
+    if (st === 14) ting(t, 2093, 0.035, 0.35, musIn);                       // anvil ting on the "and" of 4
+    // bass: root on 8ths with octave pop
+    if (st % 2 === 0) {
+      var m = ch[0] + (st % 8 === 6 ? 12 : 0);
+      tone({ t: t, f: mtof(m), type: 'sawtooth', gain: 0.13 * vol, dur: S16 * 1.6, a: 0.004, s: 0.6, d: 0.05, r: 0.03, dest: musIn, filter: { type: 'lowpass', f: 1300, f2: 260, ft: 0.12, q: 6 } });
+      tone({ t: t, f: mtof(m), type: 'sine', gain: 0.12 * vol, dur: S16 * 1.6, a: 0.004, s: 0.8, d: 0.05, r: 0.03, dest: musIn });
+    }
+    // plucked arpeggio (bell-ish FM pluck)
+    var note = ch[1 + (ARP[st % 8] % 3)] + 12 + (st >= 8 && ARP[st % 8] === 3 ? 7 : 0);
+    tone({ t: t, f: mtof(note), type: 'sine', gain: 0.045, dur: 0.22, dest: musIn, fm: { ratio: 3.5, index: 1.4 }, send: 0.15, pan: st % 2 ? 0.3 : -0.3 });
+    // chord stabs on the offbeats of beats 2 and 4
+    if (st === 6 || st === 14) ch.slice(1).forEach(function (n) {
+      tone({ t: t, f: mtof(n), type: 'sawtooth', gain: 0.028, dur: 0.16, dest: musIn, filter: { type: 'lowpass', f: 2600, f2: 700, ft: 0.15, q: 2 }, send: 0.2 });
+    });
+    // ratchet ticks at the end of every 4th bar (mechanical flavour)
+    if (bar % 4 === 3 && st >= 12) noise({ t: t, dur: 0.02, gain: 0.05, type: 'bandpass', f: 4200, q: 6, dest: musIn });
+  }
+  function spinTick(t, n) {
+    noise({ t: t, dur: 0.03, gain: 0.05, type: 'bandpass', f: 2600 + (n % 3) * 500, q: 4 });
+    if (n % 2 === 0) tone({ t: t, f: 180, type: 'triangle', gain: 0.03, dur: 0.04 });
+  }
+  function arcTick(t) {
+    var r = Math.random();
+    noise({ t: t, dur: 0.01 + Math.random() * 0.03, gain: 0.05 + r * 0.12, type: 'highpass', f: 2500 + r * 5000, pan: Math.random() * 1.6 - 0.8 });
+    if (r > 0.6) buzz(t, 0.04 + Math.random() * 0.05, 0.05, 120 + Math.random() * 300);
+  }
+
+  /* ---------------------------------------------------------- API */
+  var API = {
+    unlock: function () {
+      if (!AC) return;
+      try {
+        if (!ctx) build();
+        if (ctx.state === 'suspended') ctx.resume();
+        unlocked = true;
+        musGain.gain.setTargetAtTime(music && !ducked ? 0.42 : 0, now(), 0.4);
+        humTo(0, 1.5);
+        seq.next = now() + 0.1; ensureTimer();
+      } catch (e) { }
+    },
+    isUnlocked: function () { return unlocked; },
+    setMuted: function (b) { muted = !!b; if (master) master.gain.setTargetAtTime(muted ? 0 : volume, now(), 0.03); },
+    isMuted: function () { return muted; },
+    setVolume: function (v) { volume = Math.max(0, Math.min(1, v)); if (master && !muted) master.gain.setTargetAtTime(volume, now(), 0.03); },
+    setMusic: function (b) { music = !!b; if (musGain) musGain.gain.setTargetAtTime(music && !ducked ? 0.42 : 0, now(), 0.2); },
+    musicOn: function () { return music; },
+    duck: safe(function (on) { ducked = !!on; musGain.gain.setTargetAtTime(music ? (on ? 0.14 : 0.42) : 0, now(), 0.25); }),
+    hum: safe(function (level, secs) { humTo(level, secs); }),
+    click: safe(function () { tone({ f: 1500, f2: 900, type: 'triangle', gain: 0.08, dur: 0.05 }); }),
+    spinStart: safe(function () {
+      var t = now();
+      noise({ t: t, dur: 0.35, gain: 0.12, type: 'bandpass', f: 500, f2: 2600, q: 1.2 });
+      tone({ t: t, f: 220, f2: 440, type: 'triangle', gain: 0.06, dur: 0.25 });
+      spin.on = true; spin.next = t + 0.05; spin.n = 0; ensureTimer();
+    }),
+    spinStop: safe(function () { spin.on = false; }),
+    reelStop: safe(function (i) {
+      var t = now(), p = (i - 2) * 0.35;
+      tone({ t: t, f: 120 - i * 6, f2: 55, glide: 0.08, type: 'sine', gain: 0.4, dur: 0.16, pan: p });
+      noise({ t: t, dur: 0.05, gain: 0.14, type: 'bandpass', f: 1300 + i * 150, q: 2, pan: p });
+      tone({ t: t, f: 660 + i * 70, type: 'triangle', gain: 0.03, dur: 0.06, pan: p });
+      if (i === 4) spin.on = false;
+    }),
+    metalLand: safe(function (style, col) {
+      var t = now() + 0.02, p = col != null ? (col - 2) * 0.35 : 0;
+      if (style === 1) clang(t, 520, 0.07, 0.5, null, 0.3, p);
+      else if (style === 2) ting(t, 1567, 0.08, 0.7, null, p);
+      else { ting(t, 2093, 0.09, 0.9, null, p); ting(t + 0.06, 3136, 0.05, 0.7, null, p); }
+    }),
+    magnetLand: safe(function (k) {
+      var t = now();
+      kick(t, sfx, 0.7);
+      clang(t, 98, 0.18, 0.9, null, 0.45);
+      noise({ t: t, dur: 0.4, gain: 0.08, type: 'bandpass', f: 300, f2: 1400, q: 2 });
+      tone({ t: t + 0.02, f: 55 * (1 + k * 0.5), f2: 110 * (1 + k * 0.5), glide: 0.5, type: 'sawtooth', gain: 0.07, dur: 0.6, filter: { type: 'lowpass', f: 300, f2: 1500, ft: 0.5 } });
+      humTo(k, 0.5);
+    }),
+    teaseStart: safe(function () {
+      if (tease.on) return; tease.on = true;
+      var t = now(), o = ctx.createOscillator(), g = ctx.createGain(), f = ctx.createBiquadFilter();
+      o.type = 'sawtooth'; o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(440, t + 2.6);
+      f.type = 'bandpass'; f.Q.value = 4; f.frequency.setValueAtTime(400, t); f.frequency.exponentialRampToValueAtTime(2400, t + 2.6);
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.09, t + 0.3);
+      o.connect(f); f.connect(g); g.connect(sfx); o.start(t); tease.osc = o; tease.g = g;
+    }),
+    teaseStop: safe(function () {
+      if (!tease.on) return; tease.on = false;
+      var t = now(); tease.g.gain.cancelScheduledValues(t); tease.g.gain.setTargetAtTime(0.0001, t, 0.05); tease.osc.stop(t + 0.3);
+    }),
+    peel: safe(function (style) {
+      var t = now();
+      noise({ t: t, dur: 0.16, gain: 0.14, type: 'bandpass', f: 1200, f2: 5200, q: 3 });           // tearing foil
+      tone({ t: t, f: [0, 900, 1300, 1700][style || 1], f2: [0, 1800, 2600, 3400][style || 1], type: 'triangle', gain: 0.04, dur: 0.14 });
+      noise({ t: t + 0.05, dur: 0.35, gain: 0.07, type: 'bandpass', f: 600, f2: 3000, q: 1.5, send: 0.2 });   // whoosh toward the magnet
+    }),
+    suck: safe(function (i, style) {
+      var t = now(), up = Math.pow(2, Math.min(i, 14) / 12);
+      clang(t, (style === 3 ? 330 : style === 2 ? 262 : 196) * up, 0.12, 0.7, null, 0.4);
+      kick(t, sfx, 0.25);
+      tone({ t: t, f: 880 * up, type: 'sine', gain: 0.05, dur: 0.25, send: 0.3 });
+    }),
+    zap: safe(function () {
+      var t = now();
+      buzz(t, 0.35, 0.12, 180);
+      noise({ t: t, dur: 0.3, gain: 0.2, type: 'highpass', f: 2000, f2: 8000, q: 0.7 });
+      tone({ t: t, f: 1400, f2: 120, glide: 0.3, type: 'square', gain: 0.05, dur: 0.32, filter: { type: 'lowpass', f: 4000 } });
+    }),
+    arcStart: safe(function () { if (!arc.on) { arc.on = true; arc.next = now() + 0.02; ensureTimer(); } }),
+    arcStop: safe(function () { arc.on = false; }),
+    pullIn: safe(function (i) {
+      var t = now(), p = i % 2 ? 0.7 : -0.7;
+      noise({ t: t, dur: 0.5, gain: 0.16, type: 'bandpass', f: 300, f2: 3600, q: 2, pan: p, pan2: 0, send: 0.2 });
+      tone({ t: t, f: 200, f2: 900, type: 'sawtooth', gain: 0.03, dur: 0.45, filter: { type: 'lowpass', f: 1200 } });
+    }),
+    syncBeam: safe(function () {
+      var t = now();
+      [0, 0.12, 0.24].forEach(function (d, k) { buzz(t + d, 0.2, 0.1, 150 + k * 60); clang(t + d, 196 * Math.pow(2, k * 4 / 12), 0.1, 0.6); });
+      tone({ t: t + 0.3, f: 110, f2: 880, glide: 1.4, type: 'sawtooth', gain: 0.1, dur: 1.6, filter: { type: 'lowpass', f: 400, f2: 5000, ft: 1.4, q: 5 }, send: 0.3 });
+      humTo(3, 0.3);
+    }),
+    platinumCharge: safe(function (sec) {
+      var t = now(), d = sec || 2;
+      tone({ t: t, f: 80, f2: 640, glide: d, type: 'sawtooth', gain: 0.1, dur: d, filter: { type: 'lowpass', f: 300, f2: 6000, ft: d, q: 8 }, send: 0.3 });
+      tone({ t: t, f: 81, f2: 648, glide: d, type: 'square', gain: 0.04, dur: d, filter: { type: 'lowpass', f: 300, f2: 4000, ft: d, q: 4 } });
+      noise({ t: t, dur: d, gain: 0.12, type: 'bandpass', f: 400, f2: 8000, ft: d, q: 1.2, lin: true, a: d * 0.9 });
+      for (var k = 0; k < 10; k++) buzz(t + d * k / 10, 0.06, 0.04 + k * 0.006, 200 + k * 60);
+    }),
+    platinumFanfare: safe(function () {
+      var t = now();
+      kick(t, sfx, 1, true); crash(t, 0.26, 2.4);
+      clang(t, 65.4, 0.3, 2.2, null, 0.6);                          // anvil / steel beam hit
+      clang(t + 0.02, 130.8, 0.16, 1.6, null, 0.5);
+      // heavy industrial brass: Cm - Ab - Bb - C (major) with a steel-bell top line
+      var chords = [[48, 55, 60, 63], [44, 51, 56, 60], [46, 53, 58, 62], [48, 55, 60, 64, 67]];
+      var times = [0, 0.42, 0.84, 1.26], lens = [0.36, 0.36, 0.36, 1.6];
+      chords.forEach(function (ch, i) {
+        ch.forEach(function (n) { brass(t + times[i], mtof(n), lens[i], 0.05, sfx, 0.35); });
+        kick(t + times[i], sfx, 0.6);
+        clang(t + times[i], mtof(ch[ch.length - 1] + 12), 0.06, 0.8);
+      });
+      [72, 76, 79, 84].forEach(function (n, i) { ting(t + 1.26 + i * 0.09, mtof(n + 12), 0.07, 1.2); });
+      crash(t + 1.26, 0.22, 2.4);
+    }),
+    buy: safe(function (n) {                       // buy confirmed: coin ting + one magnetic clunk per bought magnet
+      var t = now();
+      ting(t, 1568, 0.08, 0.6); ting(t + 0.07, 2349, 0.06, 0.6);
+      for (var k = 0; k < (n || 1); k++) { kick(t + 0.18 + k * 0.16, sfx, 0.5); clang(t + 0.18 + k * 0.16, 98 * Math.pow(2, k * 5 / 12), 0.12, 0.7); }
+      tone({ t: t + 0.18, f: 110, f2: 440 * (n || 1), glide: 0.5, type: 'sawtooth', gain: 0.05, dur: 0.6, filter: { type: 'lowpass', f: 400, f2: 3000, ft: 0.5 } });
+    }),
+    platTick: safe(function () { noise({ dur: 0.02, gain: 0.05, type: 'bandpass', f: 3800, q: 5 }); tone({ f: 1600, type: 'square', gain: 0.012, dur: 0.02, filter: { type: 'lowpass', f: 3000 } }); }),
+    platLand: safe(function () { var t = now(); ting(t, 1760, 0.07, 0.8); ting(t + 0.05, 2637, 0.045, 0.7); clang(t, 220, 0.05, 0.5); }),
+    lineWin: safe(function (level) {
+      var t = now(), seqs = [[72, 76, 79], [72, 76, 79, 84], [72, 76, 79, 84, 88]][Math.max(0, Math.min(2, (level || 1) - 1))];
+      seqs.forEach(function (n, i) { tone({ t: t + i * 0.08, f: mtof(n), type: 'triangle', gain: 0.1, dur: 0.3, send: 0.3 }); ting(t + i * 0.08, mtof(n + 12), 0.03, 0.3); });
+    }),
+    countTick: safe(function () { tone({ f: 2200 + Math.random() * 300, type: 'sine', gain: 0.025, dur: 0.035 }); }),
+    bigWin: safe(function (level) {
+      var t = now(), L = level || 1;
+      kick(t, sfx, 0.9, true); crash(t, 0.2, 1.8);
+      var notes = [60, 64, 67, 72, 76, 79, 84].slice(0, 4 + Math.min(3, L));
+      notes.forEach(function (n, i) { brass(t + i * 0.1, mtof(n), 0.2 + (i === notes.length - 1 ? 0.8 : 0), 0.045); ting(t + i * 0.1, mtof(n + 24), 0.04, 0.5); });
+      clang(t + notes.length * 0.1, 130.8, 0.12, 1.4);
+    }),
+    maxWin: safe(function () {
+      API.platinumFanfare();
+      var t = now() + 1.9;
+      [84, 88, 91, 96].forEach(function (n, i) { ting(t + i * 0.12, mtof(n), 0.08, 1.4); });
+      crash(t + 0.5, 0.25, 2.6);
+    }),
+    _ctx: function () { return ctx; }
+  };
+  G.MAG_AUDIO = API;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>/* ---- engine.js ---- */
+/* Magneto2026 -- JS round engine (demo mirror of the Python game(), SPEC rev 3: sculpt re-roll before the dial).
+ * Reads every math number from MAG_CONFIG (config.js). Rules:
+ *   weighted reelset, uniform stops, forward strip reading (strip[s..s+2]),
+ *   10 left-to-right lines, style-blind (match on base = id % 20), magnet (id 10) breaks lines;
+ *   magnets on columns 1..3: M = 1 suck on-screen metals, M = 2 + K off-screen metals (magnet B),
+ *   M = 3 on-screen metals + the round's platinum value P; round cap maxWin (9999x).
+ *   P is persistent: storageData.platinum in -> this round's P; next P drawn at the end -> storageData out.
+ * Works in the browser (window.MAG_ENGINE) and in Node (module.exports).
+ * The demo mirrors the RULES and the RNG draw ORDER of SPEC §5, not the Python RNG stream. */
+(function (root) {
+  "use strict";
+
+  /* ---------- RNG: sfc32 seeded from a string/number; default crypto ---------- */
+  function hashSeed(seed) {
+    var s = String(seed), h1 = 1779033703, h2 = 3144134277, h3 = 1013904242, h4 = 2773480762;
+    for (var i = 0; i < s.length; i++) {
+      var k = s.charCodeAt(i);
+      h1 = h2 ^ Math.imul(h1 ^ k, 597399067); h2 = h3 ^ Math.imul(h2 ^ k, 2869860233);
+      h3 = h4 ^ Math.imul(h3 ^ k, 951274213); h4 = h1 ^ Math.imul(h4 ^ k, 2716044179);
+    }
+    h1 = Math.imul(h3 ^ (h1 >>> 18), 597399067); h2 = Math.imul(h4 ^ (h2 >>> 22), 2869860233);
+    h3 = Math.imul(h1 ^ (h3 >>> 17), 951274213); h4 = Math.imul(h2 ^ (h4 >>> 19), 2716044179);
+    return [(h1 ^ h2 ^ h3 ^ h4) >>> 0, (h2 ^ h1) >>> 0, (h3 ^ h1) >>> 0, (h4 ^ h1) >>> 0];
+  }
+  function makeRng(seed) {
+    if (seed === undefined || seed === null || seed === "") {
+      var a = new Uint32Array(4);
+      if (typeof crypto !== "undefined" && crypto.getRandomValues) crypto.getRandomValues(a);
+      else for (var q = 0; q < 4; q++) a[q] = (Math.random() * 4294967296) >>> 0;
+      seed = a.join("-");
+    }
+    var s = hashSeed(seed), a0 = s[0], b = s[1], c = s[2], d = s[3];
+    function next() {
+      a0 >>>= 0; b >>>= 0; c >>>= 0; d >>>= 0;
+      var t = (a0 + b) | 0; a0 = b ^ (b >>> 9); b = (c + (c << 3)) | 0;
+      c = (c << 21) | (c >>> 11); d = (d + 1) | 0; t = (t + d) | 0; c = (c + t) | 0;
+      return (t >>> 0) / 4294967296;
+    }
+    for (var w = 0; w < 12; w++) next();
+    next.int = function (n) { return Math.floor(next() * n); };
+    next.seed = String(seed);
+    return next;
+  }
+  function weighted(rng, weights) {
+    var tot = 0, i;
+    for (i = 0; i < weights.length; i++) tot += weights[i];
+    var r = rng() * tot;
+    for (i = 0; i < weights.length; i++) { r -= weights[i]; if (r < 0 && weights[i] > 0) return i; }
+    for (i = weights.length - 1; i >= 0; i--) if (weights[i] > 0) return i;
+    return 0;
+  }
+  // round to 2 decimals (all pays are multiples of 0.2; avoid float dust in sums)
+  function r2(x) { return Math.round(x * 100 + 1e-9) / 100; }
+
+  function Engine(cfg) {
+    this.cfg = cfg;
+    this.R = cfg.rows; this.C = cfg.reels; this.MAG = cfg.magnetId;
+    this.pay = cfg.paytable.map(function (p) { return { 2: +p["2"] || 0, 3: +p["3"] || 0, 4: +p["4"] || 0, 5: +p["5"] || 0 }; });
+    var self = this;
+    // per reelset & column: stops showing a magnet / not showing a magnet (for QA forcing only)
+    this.magStops = cfg.reelsets.map(function (rs) {
+      return rs.map(function (S) {
+        var L = S.length, yes = [], no = [];
+        for (var s = 0; s < L; s++) {
+          var m = false;
+          for (var r = 0; r < self.R; r++) if (S[(s + r) % L] === self.MAG) m = true;
+          (m ? yes : no).push(s);
+        }
+        return { yes: yes, no: no };
+      });
+    });
+  }
+  Engine.prototype.base = function (id) { return id === this.MAG ? -1 : id % 20; };
+  Engine.prototype.style = function (id) { return id === this.MAG ? -1 : Math.floor(id / 20); };
+  Engine.prototype.metalValue = function (id) {
+    var t = this.style(id), b = this.base(id);
+    return t >= 1 ? this.pay[b][t + 2] : 0;
+  };
+
+  /* Platinum draw: tier by weight, then uniform integer in [lo, hi]. */
+  Engine.prototype.drawPlatinum = function (rng) {
+    var T = this.cfg.platinumTiers, t = T[weighted(rng, T.map(function (x) { return x[2]; }))];
+    return t[0] + rng.int(t[1] - t[0] + 1);
+  };
+  Engine.prototype.validPlatinum = function (p) {
+    return typeof p === "number" && isFinite(p) && Math.floor(p) === p && p >= 100 && p <= 9999;
+  };
+
+  /* Stops + face. force (QA only): {magnets: 0..3, minMetals: n}. */
+  Engine.prototype.roll = function (rng, force) {
+    var cfg = this.cfg, R = this.R, C = this.C;
+    var rsIdx = weighted(rng, cfg.reelsetWeights), rs = cfg.reelsets[rsIdx];
+    var stops = new Array(C), face = [], r, c;
+    for (r = 0; r < R; r++) face.push(new Array(C));
+    var want = force && force.magnets != null ? force.magnets : null;
+    var cols = cfg.magnetColumns;
+    var magCols = want != null ? cols.slice(0, want) : null;      // forced: leftmost `want` magnet columns
+    for (c = 0; c < C; c++) {
+      var S = rs[c], L = S.length, s = rng.int(L);
+      if (magCols && cols.indexOf(c) >= 0) {
+        var ms = this.magStops[rsIdx][c], pool = magCols.indexOf(c) >= 0 ? ms.yes : ms.no;
+        if (pool.length) s = pool[rng.int(pool.length)];
+      }
+      stops[c] = s;
+      for (r = 0; r < R; r++) face[r][c] = S[(s + r) % L];
+    }
+    return { reelset: rsIdx, stops: stops, face: face };
+  };
+
+  /* Evaluate a face: lines (style-blind) + magnet feature. P = this round's platinum. */
+  Engine.prototype.evaluate = function (rng, roll, P, force) {
+    var cfg = this.cfg, R = this.R, C = this.C, MAG = this.MAG, self = this, face = roll.face, r, c;
+    // ---- lines ----
+    var wins = [], lineTotal = 0;
+    for (var l = 0; l < cfg.lines.length; l++) {
+      var ln = cfg.lines[l], first = face[ln[0]][0];
+      if (first === MAG) continue;
+      var b = this.base(first), cnt = 0, pos = [];
+      for (c = 0; c < C; c++) {
+        var cell = face[ln[c]][c];
+        if (cell !== MAG && this.base(cell) === b) { cnt++; pos.push([ln[c], c]); } else break;
+      }
+      if (cnt >= 3 || (cnt === 2 && this.pay[b][2] > 0)) {        // rev 4: Seven pays 2 of a kind
+        var x = this.pay[b][cnt];
+        if (x > 0) { wins.push({ winlineId: l + 1, base: b, count: cnt, x: x, positions: pos }); lineTotal = r2(lineTotal + x); }
+      }
+    }
+    // ---- magnets ----
+    var positions = [];
+    for (c = 0; c < C; c++) for (r = 0; r < R; r++) if (face[r][c] === MAG) positions.push([r, c]);
+    var M = positions.length;
+    var magnet = { count: M, positions: positions, sucked: [], offscreen: [], faceAfter: face.map(function (row) { return row.slice(); }),
+                   magnetWin: 0, platinumWin: 0, platinum: P, nextPlatinum: null };
+    if (M >= 1) {
+      var mw = 0;
+      for (r = 0; r < R; r++) for (c = 0; c < C; c++) {
+        var id = face[r][c];
+        if (id === MAG || this.style(id) < 1) continue;
+        var v = this.metalValue(id);
+        magnet.sucked.push({ pos: [r, c], id: id, base: this.base(id), style: this.style(id), value: v });
+        magnet.faceAfter[r][c] = this.base(id);
+        mw = r2(mw + v);
+      }
+      if (M === 2) {
+        var K = cfg.offscreenCounts[weighted(rng, cfg.offscreenCountWeights)];
+        if (force && force.offscreen != null) K = force.offscreen;
+        for (var k = 0; k < K; k++) {
+          var bb = weighted(rng, cfg.offscreenSymbolWeights), tt = 1 + weighted(rng, cfg.offscreenStyleWeights);
+          var oid = tt * 20 + bb, ov = this.pay[bb][tt + 2];
+          magnet.offscreen.push({ id: oid, base: bb, style: tt, value: ov });
+          mw = r2(mw + ov);
+        }
+      }
+      if (M === 3) { magnet.platinumWin = P; mw = r2(mw + P); }
+      magnet.magnetWin = mw;
+    }
+    var raw = r2(lineTotal + magnet.magnetWin);
+    magnet.capped = raw > cfg.maxWin;
+    return { reelset: roll.reelset, stops: roll.stops, face: face, wins: wins, lineWin: lineTotal,
+             magnet: magnet, rawWin: raw, win: Math.min(raw, cfg.maxWin) };
+  };
+
+  /* One undialled round in bet units. QA force extras: minMetals (on-screen metal count), minLine (line win x, M = 0). */
+  Engine.prototype.play = function (rng, P, force) {
+    var tries = 0, roll, res;
+    for (;;) {
+      roll = this.roll(rng, force); tries++;
+      if (force && force.minMetals && tries < 400 && this.countMetals(roll.face) < force.minMetals) continue;
+      res = this.evaluate(rng, roll, P, force);
+      if (force && force.minLine && tries < 4000 && (res.lineWin < force.minLine || res.magnet.count)) continue;
+      return res;
+    }
+  };
+  Engine.prototype.countMetals = function (face) {
+    var n = 0, self = this;
+    face.forEach(function (row) { row.forEach(function (id) { if (self.style(id) >= 1) n++; }); });
+    return n;
+  };
+
+  /* Sculpted round (mirror of Magneto2026._spin_base_with_operators, rev 3): the raw round, then ONE
+   * re-roll (same P) with probability sculpt.q3 if M = 3, else with sculpt.qBig if win >= threshold.
+   * One rng() draw, only when the round is eligible (same draw order as Python). QA-forced rounds skip it. */
+  Engine.prototype.sculptedPlay = function (rng, P, force) {
+    var res = this.play(rng, P, force), sc = this.cfg.sculpt;
+    if (force || !sc) { res.sculpt = { respun: false }; return res; }
+    var M = res.magnet.count, p = 0, trigger = "";
+    if (M === 3) { p = sc.q3; trigger = "M3"; }
+    else if (res.win >= sc.threshold) { p = sc.qBig; trigger = "bigWin"; }
+    if (p > 0 && rng() < p) {
+      var first = { win: res.win, magnets: M };
+      res = this.play(rng, P, null);
+      res.sculpt = { respun: true, trigger: trigger, first: first };
+      return res;
+    }
+    res.sculpt = { respun: false };
+    return res;
+  };
+
+  /* ---------- Buy (SPEC section 8): MAGNET1 / MAGNET2 / MAGNET3 ---------- */
+  Engine.prototype.buyOption = function (code) {
+    var opts = (this.cfg.buy && this.cfg.buy.options) || [];
+    for (var i = 0; i < opts.length; i++) if (opts[i].code === code) return opts[i];
+    throw new Error("Unknown buyFeatureCode: " + code);
+  };
+  /* Exact E[round win | buy] (rev 4: fixed for all options, MAGNET3 with P drawn after purchase). */
+  Engine.prototype.buyEv = function (code, platinum) { return this.buyOption(code).ev; };
+  /* Fixed price in x total bet at rtpVersion: ev / (v / 100), rounded UP to a multiple of cfg.buy.rounding
+   * (same float ops as Python). `platinum` is ignored (rev 4), kept for the signature. */
+  Engine.prototype.buyPrice = function (code, platinum, rtpVersion) {
+    var v = Number(rtpVersion || this.cfg.buy.rtpVersionBase), step = this.cfg.buy.rounding;
+    var units = Math.ceil(this.buyEv(code, platinum) * 100.0 / v / step - 1e-9);
+    return units / Math.round(1 / step);
+  };
+  Engine.prototype.buyCost = function (price, bet) {
+    var k = Math.round(1 / this.cfg.buy.rounding), units = Math.round(price * k);
+    return Math.floor((units * bet * 2 + k) / (2 * k));         // = Math.round(price * bet), integer-exact
+  };
+  /* Exact sample conditioned on M = k (mirror of Magneto2026.roll_with_magnets): reelset, one draw for the
+   * set of magnet reels (weights = products of magnet / non-magnet stop counts, combinations order), then
+   * columns 0..4: uniform stop, inside the magnet / non-magnet stops for the magnet columns. */
+  Engine.prototype.rollWithMagnets = function (rng, k) {
+    var cfg = this.cfg, R = this.R, C = this.C, cols = cfg.magnetColumns;
+    var rsIdx = weighted(rng, cfg.reelsetWeights), rs = cfg.reelsets[rsIdx], ms = this.magStops[rsIdx];
+    var subsets = [];
+    (function rec(start, acc) {
+      if (acc.length === k) { subsets.push(acc.slice()); return; }
+      for (var i = start; i < cols.length; i++) { acc.push(cols[i]); rec(i + 1, acc); acc.pop(); }
+    })(0, []);
+    var weights = subsets.map(function (sub) {
+      var w = 1;
+      cols.forEach(function (c) { w *= sub.indexOf(c) >= 0 ? ms[c].yes.length : ms[c].no.length; });
+      return w;
+    });
+    var chosen = subsets[weighted(rng, weights)];
+    var stops = new Array(C), face = [], r, c;
+    for (r = 0; r < R; r++) face.push(new Array(C));
+    for (c = 0; c < C; c++) {
+      var S = rs[c], L = S.length, s;
+      if (cols.indexOf(c) >= 0) {
+        var pool = chosen.indexOf(c) >= 0 ? ms[c].yes : ms[c].no;
+        s = pool[rng.int(pool.length)];
+      } else s = rng.int(L);
+      stops[c] = s;
+      for (r = 0; r < R; r++) face[r][c] = S[(s + r) % L];
+    }
+    return { reelset: rsIdx, stops: stops, face: face };
+  };
+
+  /* Core respin dial (mirror of SlotBase.respin, mmh = 0) on the SCULPTED round win. */
+  Engine.prototype.respin = function (win, rtp, rng) {
+    var hf0 = this.cfg.respin.hf0, basic = this.cfg.respin.basicRtp;
+    var w = (1.0 / hf0) * (1 - rtp / basic), p;
+    if (rtp <= basic && win !== 0) p = w;
+    else if (rtp > basic && win === 0) p = -w;
+    else return false;
+    return rng() < p;
+  };
+
+  /* Hidden column (nearmissrows = 1): strip[s-1] .. strip[s+R] per column, column-major (core ravel order F). */
+  Engine.prototype.hiddenSymbols = function (res) {
+    var rs = this.cfg.reelsets[res.reelset], out = [];
+    for (var c = 0; c < this.C; c++) {
+      var S = rs[c], L = S.length, s = res.stops[c];
+      out.push(S[(s - 1 + L) % L]);
+      for (var r = 0; r < this.R; r++) out.push(res.face[r][c]);
+      out.push(S[(s + this.R) % L]);
+    }
+    return out;
+  };
+
+  /* Server-shaped response like Magneto2026.game(); money = x * betAmount (cents).
+   * request.storageData = {platinum: P} from the previous round (missing/invalid -> drawn first). */
+  Engine.prototype.game = function (request, rng, force) {
+    var cfg = this.cfg, bet = Math.round(request.betAmount || 100), rtpV = Number(request.rtpVersion || 96);
+    force = force || null;
+    var sd = request.storageData || {}, P = sd.platinum, buy = null;
+    var isBuy = request.method === "buyfeature";
+    if (isBuy) this.buyOption(request.buyFeatureCode);                // unknown code -> throws before any draw
+    if (!this.validPlatinum(P)) P = this.drawPlatinum(rng);          // SPEC §5 step 1
+    var res;
+    if (isBuy) {                                                      // SPEC §8: exactly k magnets, no sculpt, no dial
+      var code = request.buyFeatureCode, opt = this.buyOption(code), price = this.buyPrice(code, null, rtpV);
+      var Pround = P;
+      if (opt.magnets === 3) Pround = this.drawPlatinum(rng);          // rev 4: MAGNET3 draws its own P
+      res = this.evaluate(rng, this.rollWithMagnets(rng, opt.magnets), Pround, null);
+      res.sculpt = { respun: false };
+      buy = { code: code, magnets: opt.magnets, price: price, cost: this.buyCost(price, bet) };
+      if (opt.magnets === 3) buy.platinumDrawn = Pround;
+    } else {
+      res = this.sculptedPlay(rng, P, force);                         // steps 2-3 + sculpt re-roll
+      if (!force && this.respin(res.win, rtpV / 100, rng)) { res = this.sculptedPlay(rng, P, null); res.respun = true; }   // step 4 (dial)
+    }
+    var nextP = this.drawPlatinum(rng);                               // step 5
+    res.magnet.nextPlatinum = nextP;
+
+    var H = this.R + 2, cap = cfg.maxWin * bet, remaining = cap, acc = 0;
+    var idx = function (p) { return p[1] * H + p[0] + 1; };
+    var winnings = res.wins.map(function (w) {
+      var amt = Math.min(Math.round(w.x * bet + 1e-9), remaining); remaining -= amt; acc += amt;
+      return { winLine: w.winlineId, winAmount: amt, symbol: w.base,
+               positions: w.positions.map(idx).sort(function (a, b) { return a - b; }) };
+    });
+    var mg = res.magnet;
+    if (mg.count >= 1 && mg.magnetWin > 0) {
+      var amt = Math.min(Math.round(mg.magnetWin * bet + 1e-9), remaining); remaining -= amt; acc += amt;
+      var mpos = mg.positions.concat(mg.sucked.map(function (s) { return s.pos; }));
+      winnings.push({ winLine: 0, winAmount: amt, symbol: this.MAG,
+                      positions: mpos.map(idx).sort(function (a, b) { return a - b; }) });
+    }
+    var details = { reelset: res.reelset, stops: res.stops, magnet: mg, sculpt: res.sculpt };
+    if (buy) details.buy = buy;
+    if (res.respun) details.respin = true;
+    var state = { stateCode: "SPIN", symbols: this.hiddenSymbols(res), winnings: winnings,
+                  winAmount: acc, winAmountAccumulated: acc, finalState: "true", details: details };
+    var out = { rtpVersion: rtpV, betAmount: bet, totalWinAmount: acc, states: [state],
+                extraData: { mmhEnabled: "false", winCapEnabled: "false" }, mmh: 0, winCapValue: null,
+                storageData: { platinum: nextP } };
+    if (buy) { out.debitAmount = buy.cost; out.buyFeature = buy.code; }
+    if (acc !== 0) out.nextAction = ["COLLECT"];
+    Object.defineProperty(out, "_play", { value: res, enumerable: false });   // presentation helper (not serialised)
+    return out;
+  };
+
+  var api = { Engine: Engine, makeRng: makeRng, weighted: weighted,
+              create: function (cfg) { return new Engine(cfg); } };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  if (typeof window !== "undefined") window.MAG_ENGINE = api;
+  else if (root) root.MAG_ENGINE = api;
+})(typeof globalThis !== "undefined" ? globalThis : this);
+
+</script>
+<script>/* ---- game.js ---- */
+/* Magneto 2026 -- page / game client.
+ * Reads math only from MAG_CONFIG (config.js); rules live in engine.js (MAG_ENGINE);
+ * art from MAG_ART (art.js), sound from MAG_AUDIO (audio.js).
+ * Every round is decided first by the engine (server-shaped JSON, SPEC §6); everything after only animates that object.
+ * The platinum value is carried between rounds exactly like storageData (st.storage -> request.storageData). */
+(() => {
+"use strict";
+const CFG = window.MAG_CONFIG;
+const ENG = window.MAG_ENGINE.create(CFG);
+const BUYCFG = CFG.buy && Array.isArray(CFG.buy.options) ? CFG.buy : null;   // buy magnets (optional until the engine side lands)
+const buyReady = !!(BUYCFG && typeof ENG.buyPrice === "function");
+const m3cfg = BUYCFG ? BUYCFG.options.find((o) => o.magnets === 3) : null;
+const M3_FIXED = !!(m3cfg && typeof m3cfg.price === "number");          // rev 4: fixed price, platinum drawn after purchase
+const PT = CFG.platinumTiers, PLO = Math.min(...PT.map((t) => t[0])), PHI = Math.max(...PT.map((t) => t[1]));
+const ART = window.MAG_ART;
+const A = (name, ...args) => {        // guarded audio call
+  const au = window.MAG_AUDIO;
+  if (!au || typeof au[name] !== "function") return;
+  try { return au[name](...args); } catch (e) { /* audio must never break the game */ }
+};
+const symSVG = (id) => { try { return ART.symbol(id) || ""; } catch (e) { return ""; } };
+
+/* ===================== constants, params, helpers ===================== */
+const Q = new URLSearchParams(location.search);
+const SEED = Q.get("seed"), RTPV = Number(Q.get("rtp") || 96);
+const NAMES = CFG.symbols, MAG = CFG.magnetId, NL = CFG.lines.length, NR = CFG.rows, NC = CFG.reels;
+const STY = ["normal", "bronze", "silver", "gold"], STC = ["", "br", "si", "go"];
+const LCOL = ["#ff3b6b", "#ffd23a", "#34f5c5", "#3ab4ff", "#c45bff", "#ff8a2a", "#8cff5a", "#ff5ad8", "#5ae0ff", "#f2f5ff"];
+const BETS = [10, 20, 40, 50, 100, 200, 400, 500, 1000, 2000, 5000, 10000];   // cents, total bet
+const BIG_X = 20, CELL = 140, KEY = "mag2026";
+const $ = (id) => document.getElementById(id);
+const fmt = (c) => (c / 100).toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
+const cred = (c) => Math.round(c).toLocaleString("de-DE");
+const xfmt = (x) => x.toLocaleString("en-US", { maximumFractionDigits: 2 }) + "×";
+const RM = matchMedia("(prefers-reduced-motion:reduce)");
+const rng = window.MAG_ENGINE.makeRng(SEED);
+const base = (id) => (id === MAG ? -1 : id % 20), style = (id) => (id === MAG ? -1 : Math.floor(id / 20));
+
+const st = { bal: 500000, betIdx: 4, pending: 0, phase: "idle", auto: 0, turbo: Q.get("turbo") === "1",
+  muted: Q.get("sound") === "0", music: true, round: null, force: null, maxHit: false, rounds: 0, storage: null, shownP: null };
+try {
+  const sv = JSON.parse(localStorage.getItem(KEY) || "null");
+  if (sv && !SEED) {
+    if (sv.bal > 0) st.bal = sv.bal;
+    st.betIdx = Math.min(BETS.length - 1, Math.max(0, sv.betIdx ?? 4));
+    if (sv.storage && ENG.validPlatinum(sv.storage.platinum)) st.storage = sv.storage;
+    if (sv.music === false) st.music = false;
+  }
+} catch (e) {}
+if (!st.storage) st.storage = { platinum: ENG.drawPlatinum(rng) };   // "fresh session": server would draw P first
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ bal: st.bal + st.pending, betIdx: st.betIdx, storage: st.storage, music: st.music })); } catch (e) {} };
+const bet = () => BETS[st.betIdx], cap = () => CFG.maxWin * bet();
+
+/* ---- skippable waits / animations ---- */
+let ff = false;
+const waiters = new Set(), anims = new Set();
+function wait(ms) {
+  if (ff) ms = Math.min(ms, 20); else if (st.turbo) ms *= 0.55;
+  return new Promise((res) => { const w = { res, t: setTimeout(() => { waiters.delete(w); res(); }, ms) }; waiters.add(w); });
+}
+function skip() {
+  if (ff) return; ff = true;
+  waiters.forEach((w) => { clearTimeout(w.t); w.res(); }); waiters.clear();
+  anims.forEach((a) => { try { a.finish(); } catch (e) {} }); anims.clear();
+}
+function track(a) { anims.add(a); a.finished.catch(() => {}).then(() => anims.delete(a)); if (ff) { try { a.finish(); } catch (e) {} } return a; }
+const T = (ms) => (st.turbo ? ms * 0.55 : ms);
+const sleepRaw = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/* ===================== static build ===================== */
+$("title").innerHTML = ART.logo;
+$("mpArt").innerHTML = ART.magnet; $("mrArt").innerHTML = ART.magnet;
+$("mtB").innerHTML = symSVG(20); $("mtS").innerHTML = symSVG(40); $("mtG").innerHTML = symSVG(60);
+$("maxX").textContent = xfmt(CFG.maxWin);
+$("pbFrame").innerHTML = ART.bannerFrame(488, 100);
+$("buyBtnIc").innerHTML = ART.magnet;
+// line badges: left = start row of each line, right = end row; up to 4 per row band, 34 px apart
+function badgeLayout(colIdx) {
+  const pos = {};
+  for (let r = 0; r < NR; r++) {
+    const ls = CFG.lines.map((ln, i) => (ln[colIdx] === r ? i + 1 : 0)).filter(Boolean);
+    ls.forEach((n, k) => { pos[n] = r * CELL + 70 + (k - (ls.length - 1) / 2) * 34; });
+  }
+  return pos;
+}
+const BYL = badgeLayout(0), BYR = badgeLayout(NC - 1);
+[["badgesL", BYL], ["badgesR", BYR]].forEach(([id, Y]) => {
+  $(id).innerHTML = Object.keys(Y).map((n) => `<div class="badge b${n}" style="top:${Y[n] - 15}px;background:${LCOL[n - 1]};color:${LCOL[n - 1]}"><span style="color:#0a0a0a">${n}</span><i class="ar"></i></div>`).join("");
+});
+
+/* ===================== reels ===================== */
+const reels = [];
+for (let c = 0; c < NC; c++) {
+  const el = document.createElement("div"); el.className = "reel" + (CFG.magnetColumns.includes(c) ? " mcol" : ""); el.style.left = c * CELL + "px";
+  const strip = document.createElement("div"); strip.className = "strip"; el.appendChild(strip);
+  $("window").appendChild(el);
+  reels.push({ el, strip, items: [], cells: [] });
+}
+let curSet = 0;
+const stripOf = (c, set = curSet) => CFG.reelsets[set][c];
+function itemAt(c, p, set = curSet) { const S = stripOf(c, set), L = S.length; return { sym: S[((p % L) + L) % L] }; }
+function renderStrip(c, items, y) {
+  const R = reels[c]; R.items = items;
+  R.strip.innerHTML = items.map((it) => `<div class="cell">${symSVG(it.sym)}</div>`).join("");
+  R.cells = [...R.strip.querySelectorAll(".cell")];
+  R.strip.style.transform = `translateY(${y}px)`;
+}
+const cellEl = (c, r) => reels[c].cells[r + 1];
+function setStatic(c, stop, set) { renderStrip(c, [-1, 0, 1, 2, 3].map((d) => itemAt(c, stop + d, set)), -CELL); }
+function setCellSym(c, r, sym) { reels[c].items[r + 1].sym = sym; const el = cellEl(c, r); el.className = "cell"; el.innerHTML = symSVG(sym); }
+for (let c = 0; c < NC; c++) {        // initial screen: random stops without a magnet
+  const S = stripOf(c); let s;
+  do { s = Math.floor(Math.random() * S.length); } while ([0, 1, 2].some((d) => S[(s + d) % S.length] === MAG));
+  setStatic(c, s, 0);
+}
+
+const ctl = { slam: false };
+function spinReel(c, stop, set, dur, fill, onStop) {
+  return new Promise((res) => {
+    const R = reels[c];
+    const A1 = []; for (let k = -1; k < fill + 4; k++) A1.push(itemAt(c, stop + k, set));
+    const B = R.items.slice(1).map((o) => ({ ...o }));
+    const items = A1.concat(B), from = -A1.length * CELL, to = -CELL;
+    renderStrip(c, items, from);
+    R.el.classList.add("blur");
+    let p = 0, last = performance.now(), slammed = false; const t0 = last;
+    const ease = (t) => { const s = 0.7; t = t - 1; return t * t * ((s + 1) * t + s) + 1; };   // easeOutBack bounce
+    const f = (now) => {
+      const dt = Math.min(50, now - last); last = now;
+      const want = dur();                                   // duration may be extended (magnet tease)
+      if (ctl.slam && !slammed) slammed = true;
+      const speed = slammed ? Math.max(1 / want, (1 - p) / (140 + c * 45)) : 1 / want;
+      p = Math.min(1, p + dt * speed);
+      const y = from + (to - from) * ease(p);
+      R.strip.style.transform = `translateY(${y}px)`;
+      if (p > 0.78) R.el.classList.remove("blur");
+      if (p < 1) requestAnimationFrame(f);
+      else { setStatic(c, stop, set); A("reelStop", c); onStop && onStop(c); res(); }
+    };
+    requestAnimationFrame(f);
+  });
+}
+
+/* ===================== stage fit ===================== */
+let lastPort = null, scale = 1, port = false;
+function fit() {
+  const w = $("wrap"), W = w.clientWidth, H = w.clientHeight; port = H > W * 1.05;
+  const dw = port ? 720 : 1280, dh = port ? Math.round(Math.min(1720, Math.max(1280, 720 * H / W))) : 720, s = Math.min(W / dw, H / dh); scale = s;
+  const S = $("stage"); S.style.setProperty("--ex", (dh - (port ? 1280 : 720)) + "px"); S.classList.toggle("port", port); S.classList.toggle("land", !port);
+  S.style.width = dw + "px"; S.style.height = dh + "px";
+  S.style.transform = `translate(${(W - dw * s) / 2}px,${(H - dh * s) / 2}px) scale(${s})`;
+  const key = port + ":" + dh;
+  if (key !== lastPort) {
+    lastPort = key;
+    for (const id of ["sparkles", "bokeh"]) { $(id).width = dw; $(id).height = dh; }
+    $("zap").setAttribute("viewBox", `0 0 ${dw} ${dh}`);
+    $("bg").innerHTML = ART.background(dw, dh, port);
+    $("pbFrame").innerHTML = port ? ART.bannerFrame(520, 80) : ART.bannerFrame(488, 100);
+    initBokeh(dw, dh);
+  }
+}
+const stagePt = (el, fx = 0.5, fy = 0.5) => {
+  const r = el.getBoundingClientRect(), s = $("stage").getBoundingClientRect();
+  return [(r.left + r.width * fx - s.left) / scale, (r.top + r.height * fy - s.top) / scale];
+};
+const cellSize = () => CELL * (port ? 0.819 : 1);
+const tick = () => { const d = new Date(); $("clock").textContent = `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")} | MAGNETO 2026 | DEMO`; };
+
+/* ===================== floating metal flakes (canvas) + particles ===================== */
+const bk = $("bokeh").getContext("2d"); let dots = [], bkRun = false;
+const BKC = ["106,216,255", "60,140,255", "255,176,74", "220,235,255"];
+function initBokeh(W, H) { dots = Array.from({ length: 24 }, () => ({ x: Math.random() * W, y: Math.random() * H, r: 16 + Math.random() * 50, vx: (Math.random() - 0.5) * 0.25, vy: -0.08 - Math.random() * 0.2, c: BKC[Math.floor(Math.random() * BKC.length)], ph: Math.random() * 6.28 })); drawBokeh(0); startBokeh(); }
+let field = 0;      // 0..1 -- magnetic field strength pulls flakes to the centre during features
+function drawBokeh(t) {
+  const cv = $("bokeh"), W = cv.width, H = cv.height;
+  bk.clearRect(0, 0, W, H); bk.globalCompositeOperation = "lighter";
+  for (const d of dots) {
+    d.x += d.vx + (W / 2 - d.x) * 0.004 * field; d.y += d.vy + (H * 0.45 - d.y) * 0.004 * field;
+    if (d.y < -d.r) { d.y = H + d.r; d.x = Math.random() * W; } if (d.x < -d.r) d.x = W + d.r; if (d.x > W + d.r) d.x = -d.r;
+    if (field > 0.5 && Math.hypot(d.x - W / 2, d.y - H * 0.45) < 40) { d.x = Math.random() < 0.5 ? -d.r : W + d.r; d.y = Math.random() * H; }
+    const a = (0.08 + field * 0.12) * (0.6 + 0.4 * Math.sin(t / 900 + d.ph));
+    const g = bk.createRadialGradient(d.x, d.y, 0, d.x, d.y, d.r); g.addColorStop(0, `rgba(${d.c},${a})`); g.addColorStop(1, `rgba(${d.c},0)`);
+    bk.fillStyle = g; bk.fillRect(d.x - d.r, d.y - d.r, d.r * 2, d.r * 2);
+  }
+  bk.globalCompositeOperation = "source-over";
+}
+function bokehLoop(t) { if (RM.matches || document.hidden) { bkRun = false; return; } drawBokeh(t); requestAnimationFrame(bokehLoop); }
+function startBokeh() { if (!bkRun && !RM.matches) { bkRun = true; requestAnimationFrame(bokehLoop); } }
+document.addEventListener("visibilitychange", () => { if (!document.hidden) startBokeh(); });
+
+const parts = []; let partRun = false;
+const HUE = { 0: [200, 190, 45], 1: [28, 22, 38], 2: [205, 210, 0], 3: [45, 50, 40], plat: [210, 200, 0] };
+function addPart(p) { parts.push(p); if (!partRun) { partRun = true; requestAnimationFrame(stepParts); } }
+function burst(n, x, y, spread = 400, hues = [200, 190, 45, 0], star = true) {
+  const cv = $("sparkles"); x ??= cv.width / 2; y ??= cv.height * 0.45;
+  for (let i = 0; i < n; i++) addPart({ x: x + (Math.random() - 0.5) * spread, y: y + (Math.random() - 0.5) * spread * 0.5, vx: (Math.random() - 0.5) * 9, vy: -Math.random() * 10 - 3, g: 0.28, life: 60 + Math.random() * 40, r: 3 + Math.random() * 5, h: hues[Math.floor(Math.random() * hues.length)], star, sat: hues === HUE.plat || hues === HUE[2] ? 30 : 100 });
+}
+function sparkAt(x, y, hues, n = 2, sat = 100) {
+  for (let i = 0; i < n; i++) addPart({ x, y, vx: (Math.random() - 0.5) * 2.4, vy: (Math.random() - 0.5) * 2.4, g: 0.05, life: 16 + Math.random() * 16, r: 1.6 + Math.random() * 2.2, h: hues[Math.floor(Math.random() * hues.length)], star: Math.random() < 0.25, sat });
+}
+function stepParts() {
+  const cv = $("sparkles"), c = cv.getContext("2d"); c.clearRect(0, 0, cv.width, cv.height);
+  c.globalCompositeOperation = "lighter";
+  for (let i = parts.length - 1; i >= 0; i--) {
+    const p = parts[i]; p.x += p.vx; p.y += p.vy; p.vy += p.g; p.life--; if (p.life <= 0) { parts.splice(i, 1); continue; }
+    c.globalAlpha = Math.min(1, p.life / 20); c.fillStyle = `hsl(${p.h},${p.sat}%,${65 + Math.random() * 25}%)`; c.beginPath();
+    if (p.star) for (let k = 0; k < 5; k++) { const a = k * 1.2566 - 1.5708, b = a + 0.6283; c.lineTo(p.x + Math.cos(a) * p.r * 2, p.y + Math.sin(a) * p.r * 2); c.lineTo(p.x + Math.cos(b) * p.r * 0.8, p.y + Math.sin(b) * p.r * 0.8); }
+    else c.arc(p.x, p.y, p.r, 0, 6.2832);
+    c.fill();
+  }
+  c.globalAlpha = 1; c.globalCompositeOperation = "source-over";
+  if (parts.length) requestAnimationFrame(stepParts); else partRun = false;
+}
+
+/* ===================== electric arcs / beams (SVG, stage coordinates) ===================== */
+const zapEls = new Set(); let zapTimer = null;
+$("zap").innerHTML = `<defs><filter id="zglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter></defs>`;
+function jag(x1, y1, x2, y2, seg, amp) {
+  const pts = [[x1, y1]], dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L;
+  for (let i = 1; i < seg; i++) { const t = i / seg, o = (Math.random() - 0.5) * 2 * amp * Math.sin(Math.PI * t); pts.push([x1 + dx * t + nx * o, y1 + dy * t + ny * o]); }
+  pts.push([x2, y2]); return pts.map((p) => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ");
+}
+function addArc(get, color = "#6ae0ff", width = 3, amp = 26) {
+  const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+  g.innerHTML = `<polyline class="arc" stroke="${color}" stroke-width="${width * 4}" opacity=".55" filter="url(#zglow)"/><polyline class="arc" stroke="${color}" stroke-width="${width}"/><polyline class="arc" stroke="#fff" stroke-width="${Math.max(1, width / 2.5)}"/>`;
+  g._upd = () => { const [x1, y1, x2, y2] = get(); const L = Math.hypot(x2 - x1, y2 - y1); const p = jag(x1, y1, x2, y2, Math.max(4, Math.round(L / 34)), amp); g.querySelectorAll("polyline").forEach((pl) => pl.setAttribute("points", p)); };
+  g._upd(); $("zap").appendChild(g); zapEls.add(g);
+  if (!zapTimer) zapTimer = setInterval(() => zapEls.forEach((e) => e._upd && e._upd()), 60);
+  return g;
+}
+function addBeam(pts, color = "#e8f6ff") {
+  const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+  const d = "M" + pts.map((p) => p.map((v) => v.toFixed(1)).join(" ")).join(" L");
+  g.innerHTML = `<path class="beam" d="${d}" stroke="#6ae0ff" stroke-width="34" opacity=".35" filter="url(#zglow)"/><path class="beam" d="${d}" stroke="${color}" stroke-width="10" opacity=".9"/><path class="beam" d="${d}" stroke="#fff" stroke-width="3" stroke-dasharray="14 18"><animate attributeName="stroke-dashoffset" from="0" to="-64" dur=".35s" repeatCount="indefinite"/></path>`;
+  $("zap").appendChild(g); zapEls.add(g); return g;
+}
+function clearZap() { zapEls.forEach((e) => e.remove()); zapEls.clear(); if (zapTimer) { clearInterval(zapTimer); zapTimer = null; } }
+
+/* ===================== UI state ===================== */
+function render() {
+  $("balVal").textContent = fmt(st.bal); $("balCr").textContent = cred(st.bal);
+  $("betVal").textContent = fmt(bet()); $("betCr").textContent = cred(bet());
+  const busy = st.phase !== "idle" && st.phase !== "win";
+  $("betMinus").disabled = busy || st.auto > 0 || st.betIdx === 0;
+  $("betPlus").disabled = busy || st.auto > 0 || st.betIdx === BETS.length - 1;
+  const sb = $("spinBtn");
+  sb.classList.toggle("busy", busy && st.auto === 0); sb.classList.toggle("auto", st.auto > 0);
+  $("spinCount").textContent = st.auto > 0 ? (st.auto === Infinity ? "∞" : st.auto) : "";
+  sb.setAttribute("aria-label", st.auto > 0 ? "Stop autoplay" : busy ? (st.phase === "spin" ? "Stop reels" : "Skip") : "Spin");
+  $("autoBtn").classList.toggle("on", st.auto > 0);
+  $("turboBtn").setAttribute("aria-pressed", String(st.turbo)); $("tTurbo").setAttribute("aria-pressed", String(st.turbo));
+  $("tSound").setAttribute("aria-pressed", String(!st.muted)); $("tMusic").setAttribute("aria-pressed", String(st.music));
+  $("muteBtn").setAttribute("aria-pressed", String(st.muted));
+  $("muteBtn").setAttribute("aria-label", st.muted ? "Unmute sound" : "Mute sound");
+  $("muteBtn").innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#f4f8fc"/>${st.muted ? '<path d="M16 9l5 6M21 9l-5 6" stroke="#ff6b6b" stroke-width="2.4" stroke-linecap="round"/>' : '<path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="#f4f8fc" stroke-width="2" stroke-linecap="round"/>'}</svg>`;
+  $("msg").classList.toggle("tap", st.phase === "win" && st.pending > 0 && st.auto === 0);
+  renderPays(); renderBuy(); save();
+}
+function msg(a, b = "", win = false) { $("msg1").textContent = a; $("msg2").textContent = b; $("msg").classList.toggle("win", win); }
+
+/* ===================== platinum banner ===================== */
+const pfmt = (p) => p.toLocaleString("en-US") + "×";
+const rollRng = Object.assign(() => Math.random(), { int: (k) => Math.floor(Math.random() * k) });   // cosmetic only (banner roll)
+let plTok = 0;
+function setPlat(p, keepRoll) { if (!keepRoll) { plTok++; $("platBanner").classList.remove("roll"); } st.shownP = p; $("platVal").textContent = pfmt(p); if (buyReady && $("buyCards")) renderBuy(); $("platBanner").setAttribute("aria-label", `Platinum prize ${pfmt(p)} for three magnets`); }
+async function rollPlat(to, ms) {            // the banner visibly changes every game: slot-style roll to the new value
+  const b = $("platBanner");
+  if (ff || RM.matches) { setPlat(to); return; }
+  const tok = ++plTok;
+  b.classList.remove("idle", "land"); b.classList.add("roll");
+  const T0 = performance.now(), dur = (ms || 720) * (st.turbo ? 0.55 : 1); let lastTick = 0;
+  await new Promise((res) => {
+    const f = (n) => {
+      if (tok !== plTok) { res(); return; }
+      const t = Math.min(1, (n - T0) / dur);
+      if (t < 1) {
+        $("platVal").textContent = pfmt(ENG.drawPlatinum(rollRng));
+        if (n - lastTick > 60) { lastTick = n; A("platTick"); }
+        requestAnimationFrame(f);
+      } else res();
+    };
+    requestAnimationFrame(f);
+  });
+  if (tok !== plTok) return;
+  b.classList.remove("roll"); setPlat(to, true); void b.offsetWidth; b.classList.add("land", "idle"); A("platLand");
+}
+setPlat(st.storage.platinum); $("platBanner").classList.add("idle");
+
+/* ===================== win lines ===================== */
+let showTok = 0;
+const posRC = (p) => [(p - 1) % (NR + 2) - 1, Math.floor((p - 1) / (NR + 2))];   // flat index -> [row, col]
+function clearWin() {
+  showTok++; $("lines").innerHTML = ""; $("window").classList.remove("dim");
+  document.querySelectorAll(".cell.hit").forEach((c) => c.classList.remove("hit"));
+  document.querySelectorAll(".badge.on").forEach((b) => b.classList.remove("on"));
+}
+function drawLines(ws, animate = true) {
+  const svg = $("lines"); svg.innerHTML = ""; $("window").classList.add("dim");
+  document.querySelectorAll(".cell.hit").forEach((c) => c.classList.remove("hit"));
+  document.querySelectorAll(".badge.on").forEach((b) => b.classList.remove("on"));
+  for (const w of ws) {
+    if (w.mag) { for (const [r, c] of w.pos) cellEl(c, r)?.classList.add("hit"); continue; }
+    const ln = CFG.lines[w.n - 1], col = LCOL[w.n - 1];
+    const pts = [[-30, BYL[w.n]], ...ln.map((r, c) => [c * CELL + 70, r * CELL + 70]), [730, BYR[w.n]]];
+    const run = pts.slice(0, w.pos.length + 1);
+    let len = 0; for (let i = 1; i < run.length; i++) len += Math.hypot(run[i][0] - run[i - 1][0], run[i][1] - run[i - 1][1]);
+    const P = (a) => a.map((p) => p.join(",")).join(" ");
+    svg.insertAdjacentHTML("beforeend",
+      `<polyline points="${P(pts)}" fill="none" stroke="${col}" stroke-width="3" stroke-dasharray="6 7" stroke-linejoin="round" opacity=".55"/>` +
+      `<polyline points="${P(run)}" fill="none" stroke="#000" stroke-width="13" stroke-linejoin="round" stroke-linecap="round" opacity=".5" class="${animate ? "run" : ""}" style="--len:${len.toFixed(1)}"/>` +
+      `<polyline points="${P(run)}" fill="none" stroke="${col}" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" class="${animate ? "run" : ""}" style="--len:${len.toFixed(1)}"/>` +
+      run.slice(1).map((p) => `<circle cx="${p[0]}" cy="${p[1]}" r="7" fill="${col}" stroke="#000" stroke-width="2"/>`).join(""));
+    for (const [r, c] of w.pos) cellEl(c, r)?.classList.add("hit");
+    $("badgesL").querySelector(".b" + w.n)?.classList.add("on");
+    if (w.pos.length === NC) $("badgesR").querySelector(".b" + w.n)?.classList.add("on");
+  }
+}
+function winText(w) {
+  if (w.mag) return `Magnets · ${w.metals} metal${w.metals === 1 ? "" : "s"}${w.plat ? " + platinum" : ""} · ${fmt(w.amt)}`;
+  return `Line ${w.n} · ${w.pos.length} ${NAMES[w.sym]} · ${fmt(w.amt)}`;
+}
+async function cycleWins(wins, tok) {
+  if (wins.length > 1) { drawLines(wins.filter((w) => !w.mag), false); await sleepRaw(1300); }
+  while (tok === showTok) {
+    for (const w of wins) {
+      if (tok !== showTok) return;
+      drawLines([w]); msg(fmt(st.pending), st.maxHit ? `MAX WIN · ${winText(w)}` : winText(w), true);
+      await sleepRaw(1400);
+    }
+  }
+}
+function rollup(el, from, to, ms) {
+  return new Promise((r) => {
+    if (ff) { el.textContent = fmt(to); r(); return; }
+    const t0 = performance.now(); let lastTick = 0;
+    const f = (n) => {
+      const t = ff ? 1 : Math.min(1, (n - t0) / ms); el.textContent = fmt(Math.round(from + (to - from) * t));
+      if (n - lastTick > 70 && t < 1) { lastTick = n; A("countTick"); }
+      if (t < 1) requestAnimationFrame(f); else r();
+    };
+    requestAnimationFrame(f);
+  });
+}
+async function bigWin(amt, sub, plat) {
+  const ov = $("bigOv"); ov.hidden = false; const x = amt / bet();
+  ov.classList.toggle("plat", !!plat && !st.maxHit); ov.classList.toggle("max", st.maxHit);
+  const lvl = st.maxHit ? 4 : x >= 200 ? 3 : x >= 50 ? 2 : 1;
+  $("bigTitle").textContent = st.maxHit ? "MAX WIN" : plat ? "PLATINUM WIN" : ["", "BIG WIN", "MEGA WIN", "EPIC WIN"][lvl];
+  $("bigSub").textContent = st.maxHit ? `${xfmt(CFG.maxWin)} total bet · round capped` : sub || "";
+  if (st.maxHit) A("maxWin"); else if (!plat) A("bigWin", lvl);
+  const hues = plat || st.maxHit ? HUE.plat : [45, 200, 0, 30];
+  burst(st.maxHit ? 170 : 90, undefined, undefined, 400, hues);
+  if (st.maxHit || plat) { setTimeout(() => burst(110, 300, 300, 400, hues), 500); setTimeout(() => burst(110, $("sparkles").width - 300, 300, 400, hues), 900); }
+  const el = $("bigAmt"), ms = Math.min(6000, 1500 + x * 14);
+  await rollup(el, 0, amt, ms);
+  await wait(st.maxHit ? 2600 : 1500); ov.hidden = true;
+}
+$("bigOv").addEventListener("click", () => skip());
+
+/* ===================== magnet feature ===================== */
+const counter = { cents: 0, max: Infinity };
+function showCounter(lab = "MAGNET WIN") { counter.cents = 0; $("mcLab").textContent = lab; $("mcVal").textContent = fmt(0); $("magCounter").classList.remove("plat"); $("magCounter").classList.add("show"); }
+function addCounter(cents) {
+  counter.cents += cents; $("mcVal").textContent = fmt(Math.min(counter.cents, counter.max));
+  const m = $("magCounter"); m.classList.remove("bump"); void m.offsetWidth; m.classList.add("bump");
+}
+function hideCounter() { $("magCounter").classList.remove("show", "plat"); }
+const cents = (x) => Math.round(x * bet() + 1e-9);
+const magCenter = (pos) => stagePt(cellEl(pos[1], pos[0]), 0.5, 0.42);
+
+// flight path: quadratic bezier with a lift; returns point at t
+function bez(p0, p1, p2, t) { const u = 1 - t; return [u * u * p0[0] + 2 * u * t * p1[0] + t * t * p2[0], u * u * p0[1] + 2 * u * t * p1[1] + t * t * p2[1]]; }
+function runTrail(dur, posAt, hues, sat) {
+  if (ff || RM.matches) return;
+  const t0 = performance.now();
+  const f = (n) => { if (ff) return; const t = (n - t0) / dur; if (t >= 1) return; const p = posAt(t); if (p) sparkAt(p[0], p[1], hues, 2, sat); requestAnimationFrame(f); };
+  requestAnimationFrame(f);
+}
+function floatTag(text, cls, x, y, dy = -60, dur = 900) {
+  if (ff) return;
+  const tg = document.createElement("div"); tg.className = "vtag " + cls; tg.textContent = text; $("fly").appendChild(tg);
+  const w = tg.offsetWidth, h = tg.offsetHeight;
+  track(tg.animate([{ transform: `translate(${x - w / 2}px,${y - h / 2}px) scale(.6)`, opacity: 0 }, { transform: `translate(${x - w / 2}px,${y - h / 2 - 16}px) scale(1.1)`, opacity: 1, offset: 0.2 },
+    { transform: `translate(${x - w / 2}px,${y - h / 2 + dy * 0.6}px) scale(1)`, opacity: 1, offset: 0.7 },
+    { transform: `translate(${x - w / 2}px,${y - h / 2 + dy}px) scale(1)`, opacity: 0 }], { duration: dur, easing: "ease-out", fill: "forwards" })).finished.catch(() => {}).then(() => tg.remove());
+}
+
+// one on-screen metal: plating peels off, flies along a curve (trail + sparks) into magnet `to`, fruit revealed underneath
+function suckOne(s, to, i) {
+  return new Promise((res) => {
+    const [r, c] = s.pos, el = cellEl(c, r);
+    const finish = () => {
+      A("suck", i, s.style); addCounter(cents(s.value));
+      const mc = cellEl(to[1], to[0]); mc.classList.remove("gulp"); void mc.offsetWidth; mc.classList.add("gulp");
+      if (!ff) { const [mx, my] = magCenter(to); burst(10, mx, my, 30, HUE[s.style], false); }
+      res();
+    };
+    if (ff) { setCellSym(c, r, s.base); finish(); return; }
+    const [x, y] = stagePt(el), cs = cellSize() * 0.92, [tx, ty] = magCenter(to);
+    const pc = document.createElement("div"); pc.className = "piece m" + s.style; pc.style.width = pc.style.height = cs + "px";
+    pc.innerHTML = symSVG(s.id); $("fly").appendChild(pc);
+    // reveal the normal fruit underneath
+    setCellSym(c, r, s.base); el.classList.add("reveal");
+    A("peel", s.style);
+    floatTag("+" + fmt(cents(s.value)), STC[s.style], x, s.pos[0] === 0 ? y - cs * 0.08 : y - cs * 0.42, -40, 1100);
+    const p0 = [x, y - 16], side = (tx - x) || (Math.random() - 0.5) * 80;
+    const p1 = [(x + tx) / 2 - side * 0.25, Math.min(y, ty) - 110 - Math.abs(tx - x) * 0.15], p2 = [tx, ty];
+    const dur = st.turbo ? 520 : 860, peelF = 0.24, K = 18, kf = [];
+    kf.push({ transform: `translate(${x - cs / 2}px,${y - cs / 2}px) perspective(500px) rotateX(0deg) scale(1)`, opacity: 1, offset: 0 });
+    kf.push({ transform: `translate(${x - cs / 2}px,${y - cs / 2 - 16}px) perspective(500px) rotateX(38deg) rotateZ(-10deg) scale(1.08)`, opacity: 1, offset: peelF });
+    for (let k = 1; k <= K; k++) {
+      const t = k / K, [px, py] = bez(p0, p1, p2, t * t);
+      kf.push({ transform: `translate(${px - cs / 2}px,${py - cs / 2}px) perspective(500px) rotateX(${38 - 38 * t}deg) rotateZ(${-10 + 400 * t * t}deg) scale(${1.08 - 0.82 * t})`, opacity: k === K ? 0.3 : 1, offset: peelF + (1 - peelF) * t });
+    }
+    const a = track(pc.animate(kf, { duration: dur, easing: "linear", fill: "forwards" }));
+    runTrail(dur, (t) => (t < peelF ? null : bez(p0, p1, p2, Math.pow((t - peelF) / (1 - peelF), 2))), HUE[s.style], s.style === 2 ? 25 : 100);
+    a.finished.catch(() => {}).then(() => { pc.remove(); finish(); });
+  });
+}
+// one off-screen metal: comes in from outside the stage edges with its value, into magnet B
+function pullOne(o, to, k) {
+  return new Promise((res) => {
+    const finish = () => {
+      A("suck", 6 + k, o.style); addCounter(cents(o.value));
+      const mc = cellEl(to[1], to[0]); mc.classList.remove("gulp"); void mc.offsetWidth; mc.classList.add("gulp");
+      if (!ff) { const [mx, my] = magCenter(to); burst(14, mx, my, 30, HUE[o.style], false); }
+      res();
+    };
+    if (ff) { finish(); return; }
+    const W = $("sparkles").width, H = $("sparkles").height, [tx, ty] = magCenter(to), cs = cellSize() * 0.8;
+    const edges = port ? [[-cs, ty - 60], [W + cs, ty - 40], [-cs, ty + 260], [W + cs, ty + 240], [W * 0.3, -cs]] : [[-cs, 170], [W + cs, 220], [W * 0.18, -cs], [W * 0.82, -cs], [-cs, 520]];
+    const [sx, sy] = edges[k % edges.length];
+    const pc = document.createElement("div"); pc.className = "piece m" + o.style; pc.style.width = pc.style.height = cs + "px";
+    pc.innerHTML = symSVG(o.id) + `<div class="vtag ${STC[o.style]}" style="position:absolute;left:50%;top:100%;transform:translate(-50%,-30%)">+${fmt(cents(o.value))}</div>`;
+    $("fly").appendChild(pc);
+    A("pullIn", k);
+    const p0 = [sx, sy], p1 = [(sx + tx) / 2 + (sy < 0 ? (k % 2 ? 160 : -160) : 0), Math.min(sy, ty) - 60 + (sy < 0 ? 200 : 0)], p2 = [tx, ty];
+    const dur = st.turbo ? 700 : 1150, K = 20, kf = [];
+    for (let i = 0; i <= K; i++) {
+      const t = i / K, e = t < 0.6 ? t * 0.55 / 0.6 : 0.55 + (t - 0.6) / 0.4 * 0.45, [px, py] = bez(p0, p1, p2, e);
+      kf.push({ transform: `translate(${px - cs / 2}px,${py - cs / 2}px) rotate(${(k % 2 ? 1 : -1) * 30 * Math.sin(t * 9)}deg) scale(${t < 0.7 ? 1 : 1 - (t - 0.7) / 0.3 * 0.75})`, opacity: i === K ? 0.3 : 1 });
+    }
+    const a = track(pc.animate(kf, { duration: dur, easing: "linear", fill: "forwards" }));
+    runTrail(dur, (t) => { const e = t < 0.6 ? t * 0.55 / 0.6 : 0.55 + (t - 0.6) / 0.4 * 0.45; return bez(p0, p1, p2, e); }, [195, 205, 190], 100);
+    const arc = addArc(() => { const r = pc.getBoundingClientRect(), s = $("stage").getBoundingClientRect(); return [tx, ty, (r.left + r.width / 2 - s.left) / scale, (r.top + r.height / 2 - s.top) / scale]; }, "#6ae0ff", 2, 14);
+    a.finished.catch(() => {}).then(() => { pc.remove(); arc.remove(); zapEls.delete(arc); finish(); });
+  });
+}
+async function magnetFeature(mg, paid) {
+  st.phase = "feature"; render();
+  const M = mg.count, mags = mg.positions.slice().sort((a, b) => a[1] - b[1]);
+  A("duck", true); field = 0.6; $("magPlaque").classList.add("hot"); $("msg").classList.add("mag");
+  mags.forEach(([r, c]) => cellEl(c, r).classList.add("mag"));
+  showCounter(); counter.max = paid;
+  const sucked = mg.sucked.slice().sort((a, b) => a.pos[1] - b.pos[1] || a.pos[0] - b.pos[0]);
+  let beamG = null;
+  if (M === 3) {
+    msg("MAGNETS IN SYNC!", "Three magnets · platinum power", false);
+    mags.forEach(([r, c]) => cellEl(c, r).classList.add("sync"));
+    A("syncBeam");
+    if (!ff) {
+      const pts = mags.map(magCenter);
+      beamG = addBeam(pts);
+      for (let k = 0; k < pts.length - 1; k++) addArc(() => [...pts[k], ...pts[k + 1]], "#cfe8ff", 3, 30);
+      $("flash").classList.remove("go"); void $("flash").offsetWidth; $("flash").classList.add("go");
+      pts.forEach(([x, y]) => burst(20, x, y, 40, HUE.plat, true));
+    }
+    await wait(1100);
+  } else {
+    msg(M === 2 ? "DOUBLE MAGNET!" : "MAGNET!", sucked.length ? `sucks ${sucked.length} metal fruit` : "no metal on screen", false);
+    mags.forEach(([r, c]) => cellEl(c, r).classList.add("pull"));
+    await wait(600);
+  }
+  // ---- on-screen metals (M=1/2: magnet A = leftmost; M=3: nearest magnet) ----
+  const A0 = mags[0];
+  const nearest = (p) => (M === 3 ? mags.reduce((b, m) => (Math.abs(m[1] - p[1]) + Math.abs(m[0] - p[0]) * 0.5 < Math.abs(b[1] - p[1]) + Math.abs(b[0] - p[0]) * 0.5 ? m : b), mags[0]) : A0);
+  if (sucked.length) {
+    if (M < 3) msg("MAGNET!", `${sucked.length} metal fruit`, false);
+    const gap = T(Math.max(120, 300 - sucked.length * 14));
+    const jobs = sucked.map((s, i) => new Promise((res) => {
+      const go = () => suckOne(s, nearest(s.pos), i).then(res);
+      if (ff || i === 0) go(); else wait(gap * i).then(go);
+    }));
+    await Promise.all(jobs);
+    await wait(350);
+  }
+  // ---- second magnet: intensify + pull K metals from outside ----
+  if (M === 2) {
+    const Bm = mags[1], bEl = cellEl(Bm[1], Bm[0]);
+    bEl.classList.remove("pull"); bEl.classList.add("charged");
+    msg("SUPER MAGNET!", `pulls ${mg.offscreen.length} metals from outside`, false);
+    A("zap"); A("arcStart"); A("hum", 3, 0.3); field = 1;
+    if (!ff) {
+      const [bx, by] = magCenter(Bm), W = $("sparkles").width, H = $("sparkles").height;
+      const targets = [[0, by - 120], [W, by - 80], [bx - 200, 0], [bx + 220, 0], [0, by + 160], [W, by + 200]];
+      targets.forEach((t) => addArc(() => [bx, by, t[0] + (Math.random() - 0.5) * 60, t[1] + (Math.random() - 0.5) * 60], "#3ad8ff", 2.6, 40));
+      burst(30, bx, by, 50, [195, 200, 210], true);
+    }
+    await wait(900);
+    const gap = T(420);
+    const jobs = mg.offscreen.map((o, k) => new Promise((res) => {
+      const go = () => pullOne(o, Bm, k).then(res);
+      if (ff || k === 0) go(); else wait(gap * k).then(go);
+    }));
+    await Promise.all(jobs);
+    A("arcStop"); clearZap(); bEl.classList.remove("charged"); bEl.classList.add("pull");
+    await wait(400);
+  }
+  // ---- three magnets: platinum banner charges and pays ----
+  if (M === 3) {
+    const b = $("platBanner");
+    msg("PLATINUM CHARGING…", pfmt(mg.platinum), false);
+    b.classList.remove("idle"); b.classList.add("charge"); A("platinumCharge", st.turbo ? 1.2 : 2.2);
+    if (!ff) {
+      const [bx, by] = stagePt(b, 0.5, 0.55), pts = mags.map(magCenter);
+      pts.forEach((p) => addArc(() => [...p, bx + (Math.random() - 0.5) * 200, by], "#e8f6ff", 2.4, 36));
+      for (let k = 0; k < 18; k++) setTimeout(() => {
+        if (ff) return; const p = pts[k % 3], o = document.createElement("div"); o.className = "orb"; $("fly").appendChild(o);
+        track(o.animate([{ transform: `translate(${p[0]}px,${p[1]}px) scale(1)` }, { transform: `translate(${bx + (Math.random() - 0.5) * 240}px,${by}px) scale(.5)`, opacity: 0.6 }], { duration: 520, easing: "ease-in", fill: "forwards" })).finished.catch(() => {}).then(() => o.remove());
+      }, k * T(110));
+    }
+    await wait(2200);
+    clearZap(); if (beamG) beamG = null;
+    b.classList.remove("charge"); b.classList.add("won");
+    $("flash").classList.remove("go"); void $("flash").offsetWidth; $("flash").classList.add("go");
+    A("platinumFanfare");
+    msg("PLATINUM WON!", pfmt(mg.platinum) + " total bet", true);
+    if (!ff) {
+      const [bx, by] = stagePt(b, 0.5, 0.5), [cx, cy] = stagePt($("magCounter"));
+      burst(80, bx, by, 300, HUE.plat);
+      const tg = document.createElement("div"); tg.className = "vtag pt"; tg.textContent = "+" + pfmt(mg.platinum); $("fly").appendChild(tg);
+      const w = tg.offsetWidth, h = tg.offsetHeight;
+      await track(tg.animate([{ transform: `translate(${bx - w / 2}px,${by - h / 2}px) scale(.6)` }, { transform: `translate(${bx - w / 2}px,${by - h / 2 + 30}px) scale(1.5)`, offset: 0.35 },
+        { transform: `translate(${cx - w / 2}px,${cy - h / 2}px) scale(.7)`, opacity: 0.4 }], { duration: st.turbo ? 700 : 1300, easing: "ease-in-out", fill: "forwards" })).finished.catch(() => {});
+      tg.remove();
+    }
+    $("magCounter").classList.add("plat"); $("mcLab").textContent = "MAGNET + PLATINUM";
+    addCounter(cents(mg.platinum)); A("suck", 12, 3);
+    await wait(900);
+    b.classList.remove("won");
+  }
+  clearZap(); field = 0;
+  mags.forEach(([r, c]) => cellEl(c, r).classList.remove("pull", "charged", "sync"));
+  $("magPlaque").classList.remove("hot"); $("msg").classList.remove("mag");
+  A("hum", M >= 1 ? 1 : 0, 1.2); A("duck", false);
+  // the counter shows Σ values * bet; the round's magnet winning (after the cap) is what gets paid
+  return counter.cents;
+}
+
+/* ===================== round JSON drawer ===================== */
+let jsonOn = false; try { jsonOn = localStorage.getItem(KEY + ".json") === "1"; } catch (e) {}
+const escH = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const prettyJSON = (o) => JSON.stringify(o, null, 2).replace(/\[\s+([^\[\]{}]*?)\s+\]/g, (m, a) => "[" + a.replace(/\s*\n\s*/g, " ") + "]");
+const hlJSON = (line) => escH(line).replace(/("(?:\\.|[^"\\])*")(\s*:)?|\b(true|false|null)\b|-?\b\d+(?:\.\d+)?\b/g, (m, s, c, b) => s ? (c ? `<span class="jk">${s}</span>${c}` : `<span class="js">${s}</span>`) : b ? `<span class="jb">${m}</span>` : `<span class="jn">${m}</span>`);
+let lastJSON = "";
+function showJSON(round) {
+  lastJSON = prettyJSON(round); let k = 0;
+  const chips = [];
+  const mark = (name, l) => { chips.push(name); return `<span class="jst" id="jst${k++}">${hlJSON(l)}</span>`; };
+  $("jsonPre").innerHTML = lastJSON.split("\n").map((l) => {
+    if (/"stateCode":/.test(l)) return mark(round.states[0].stateCode, l);
+    if (/^\s*"magnet":/.test(l)) return mark("magnet", l);
+    if (/^\s*"winnings":/.test(l)) return mark("winnings", l);
+    if (/^\s*"storageData":/.test(l)) return mark("storageData", l);
+    if (/^\s*"buy":/.test(l)) return mark("buy", l);
+    return hlJSON(l);
+  }).join("\n");
+  $("jsonChips").innerHTML = chips.map((s, i) => `<button class="jchip" data-i="${i}">${s}</button>`).join("");
+  const mg = round.states[0].details.magnet;
+  $("jsonMeta").textContent = `round #${st.rounds} · bet ${round.betAmount} · win ${round.totalWinAmount} · M=${mg.count}${mg.count ? ` · metals ${mg.sucked.length}${mg.offscreen.length ? "+" + mg.offscreen.length : ""}` : ""} · P ${mg.platinum} → next ${mg.nextPlatinum}${round.states[0].details.respin ? " · dial respin" : ""}${round.states[0].details.buy ? ` · BUY ${round.states[0].details.buy.code} cost ${round.states[0].details.buy.cost}` : ""}${SEED ? ` · seed ${SEED}` : ""}`;
+  $("jsonPre").scrollTop = 0;
+}
+$("jsonChips").onclick = (e) => {
+  const b = e.target.closest(".jchip"); if (!b) return; const el = $("jst" + b.dataset.i), pre = $("jsonPre");
+  if (el) pre.scrollTo({ top: Math.max(0, el.offsetTop - pre.offsetTop - 34), behavior: RM.matches ? "auto" : "smooth" });
+};
+function setJson(on) {
+  jsonOn = on; $("jsonDrawer").hidden = !on; $("jsonBtn").setAttribute("aria-pressed", String(on)); $("stage").dataset.json = on ? "on" : "off";
+  try { localStorage.setItem(KEY + ".json", on ? "1" : "0"); } catch (e) {}
+}
+$("jsonBtn").onclick = () => { A("click"); setJson(!jsonOn); };
+$("jsonClose").onclick = () => setJson(false);
+$("jsonCopy").onclick = async () => {
+  let ok = false;
+  try { await navigator.clipboard.writeText(lastJSON); ok = true; } catch (e) {}
+  if (!ok) { const r = document.createRange(); r.selectNodeContents($("jsonPre")); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); try { ok = document.execCommand("copy"); } catch (e) {} }
+  const b = $("jsonCopy"); b.textContent = ok ? "Copied" : "Selected"; setTimeout(() => (b.textContent = "Copy"), 1400);
+};
+$("jsonPre").textContent = `// storageData carried into the next request:\n${JSON.stringify({ storageData: st.storage })}`;
+
+/* ===================== info panel ===================== */
+function renderPays() {
+  $("payGrid").innerHTML = NAMES.map((name, b) => {
+    const p = CFG.paytable[b];
+    const rows = [5, 4, 3, 2].filter((k) => +p[k] > 0).map((k) => `<tr><td class="k">${k}×</td><td>${fmt(Math.round(p[k] * bet()))}</td><td class="xb">${xfmt(+p[k])} bet</td></tr>`).join("");
+    return `<div class="payrow">${symSVG(b)}<div><div class="pn">${name}</div><table>${rows}</table></div></div>`;
+  }).join("");
+  $("metalRule").innerHTML = [1, 2, 3].map((t) => `<div class="mcard"><div class="ms">${symSVG(t * 20)}${symSVG(t * 20 + 6)}</div><b class="${STC[t]}">${STY[t].toUpperCase()}</b>
+    <span>pays the fruit's <b style="display:inline;font:900 14px var(--ui)">${t + 2} of a kind</b><br>Seven ${fmt(Math.round(CFG.paytable[0][t + 2] * bet()))} · Cherry ${fmt(Math.round(CFG.paytable[6][t + 2] * bet()))}</span></div>`).join("");
+}
+const MINK = NAMES.filter((n, b) => +CFG.paytable[b]["2"] > 0);   // fruits that pay 2 of a kind (rev 4: Seven)
+(function buildInfo() {
+  $("lineGrid").innerHTML = CFG.lines.map((ln, k) => `<div class="mini" style="color:${LCOL[k]}">LINE ${k + 1}<div class="g">${[0, 1, 2].map((r) => ln.map((rr) => `<i style="${rr === r ? `background:${LCOL[k]}` : ""}"></i>`).join("")).join("")}</div></div>`).join("");
+  const oc = CFG.offscreenCounts;
+  $("magRules").innerHTML = `<ul>
+    <li>The <b>Magnet</b> lands only on reels 2, 3 and 4, at most one per reel. It does not pay on lines and breaks any line it is on.</li>
+    <li><b>1 magnet</b>: it sucks every bronze, silver and gold fruit on the screen and pays each one's metal value. The plating comes off and the fruit stays as a normal fruit.</li>
+    <li><b>2 magnets</b>: the left magnet sucks the screen as above; the second magnet intensifies and pulls <b>${Math.min(...oc)}–${Math.max(...oc)} extra metal fruit from outside the screen</b>, each paid by its metal value.</li>
+    <li><b>3 magnets</b>: the magnets work in sync. They suck the metal fruit on the screen and win the <b>Platinum prize</b> shown at the top.</li>
+    <li>Line wins and magnet wins are added; lines are not changed by the magnets (lines are style-blind).</li></ul>`;
+  const T = CFG.platinumTiers, tw = T.reduce((a, t) => a + t[2], 0);
+  const EP = T.reduce((a, t) => a + t[2] / tw * (t[0] + t[1]) / 2, 0);
+  $("platRules").innerHTML = `<p>The banner on top shows this game's <b>Platinum prize</b> between <b>${xfmt(T[0][0])}</b> and <b>${xfmt(T[T.length - 1][1])}</b> the total bet. It is decided before the spin and changes after every game. Three magnets win it in full (subject to the round cap). Average prize ≈ ${xfmt(Math.round(EP))}.</p>
+    <div class="facts" style="margin-top:10px">${T.map((t) => `<div class="fact"><b>${t[0] === t[1] ? xfmt(t[0]) : t[0].toLocaleString("en-US") + "–" + xfmt(t[1])}</b><span>${(t[2] / tw * 100).toFixed(t[2] / tw < 0.01 ? 1 : 0)}% of games</span></div>`).join("")}</div>`;
+  $("buyRules").innerHTML = !buyReady ? `<p>Buying magnets is not available in this build.</p>` : `<p>The <b>BUY</b> button next to the spin button starts a round that is guaranteed to have <b>1, 2 or 3 magnets</b> and then plays out normally (all line wins, metal values, off-screen metals and the platinum prize count).</p>
+    <ul><li>Prices are fair: each buy option returns the same theoretical RTP as the base game (${RTPV}%). The price is that option's average round win divided by the RTP.</li>
+    ${M3_FIXED ? `<li>All three options have <b>fixed prices</b> in total-bet units. With <b>3 magnets</b> the platinum prize is <b>drawn after you buy</b> (${PLO.toLocaleString("en-US")}×–${PHI.toLocaleString("en-US")}×, same odds as the banner); the banner rolls to the drawn value while the reels spin. The banner value shown before buying does not apply to a bought round.</li>`
+      : `<li>1 and 2 magnets have fixed prices in total-bet units. The <b>3-magnet price follows the platinum value</b> shown on the banner, so it changes every game (a bigger platinum prize costs more).</li>`}
+    <li>The cost is debited when you buy; the platinum value continues to the next game as usual.</li></ul>`;
+  $("rulesText").innerHTML = `<ul>
+    <li>${NL} fixed lines on ${NC} reels × ${NR} rows, paid left to right starting on reel 1, 3 or more of the same fruit in a row${MINK.length ? ` (${MINK.join(", ")}: already 2 in a row)` : ""}. Only the highest win per line is paid; wins on different lines are added.</li>
+    <li>Every fruit comes in four styles: normal, bronze, silver and gold. <b>For line wins the style does not matter.</b></li>
+    <li>Metal value: bronze = the fruit's 3-of-a-kind pay, silver = its 4-of-a-kind pay, gold = its 5-of-a-kind pay. Metal values are only paid when a magnet sucks the fruit.</li>
+    <li>Wins are shown in total bet units multiplied by the total bet.</li>
+    <li>Maximum win per round is <b>${xfmt(CFG.maxWin)}</b> the total bet; when reached the round ends with MAX WIN.</li>
+    <li>Malfunction voids all pays and plays.</li></ul>`;
+  const t1 = Math.max(...T.map((t) => t[1]));
+  $("facts").innerHTML = [[RTPV.toFixed(2) + "%", "Theoretical RTP"], [xfmt(CFG.maxWin), "Max win · bet"], [`${NC}×${NR} · ${NL}`, "Reels · lines"], [`${T[0][0]}–${t1.toLocaleString("en-US")}×`, "Platinum prize"]]
+    .map(([b, s]) => `<div class="fact"><b>${b}</b><span>${s}</span></div>`).join("");
+  if (CFG._prototype) $("fineTxt").textContent += " Math: hand-made client prototype config (not the certified strips).";
+})();
+
+/* ===================== main spin ===================== */
+function collect() { if (st.pending > 0) { st.bal += st.pending; st.pending = 0; } clearWin(); hideCounter(); st.phase = "idle"; render(); }
+async function spin(buyCode) {
+  if (st.phase === "win") collect();
+  if (st.phase !== "idle") return;
+  const bo = buyCode ? buyOpt(buyCode) : null;
+  if (buyCode && (!bo || bo.cost == null)) { msg("Buy unavailable", ""); return; }
+  const cost = bo ? bo.cost : bet();
+  if (st.bal < cost) {
+    if (st.bal < BETS[0]) { st.bal = 500000; msg("Demo balance topped up", "5.000,00 €"); render(); return; }
+    msg("Lower your bet", "Balance too low"); st.auto = 0; render(); return;
+  }
+  const force = bo ? null : st.force; st.force = null;
+  const req = bo ? { method: "buyfeature", buyFeatureCode: bo.code, betAmount: bet(), rtpVersion: RTPV, storageData: st.storage }
+                 : { betAmount: bet(), rtpVersion: RTPV, storageData: st.storage };
+  let round;
+  try {
+    if (force && force.twoSevens) {           // dev force: retry until a 2-of-a-kind (Seven) line win appears
+      const f2 = { magnets: 0, minLine: 0.4 };
+      for (let i = 0; i < 4000; i++) { round = ENG.game(req, rng, f2); if (round.states[0].winnings.some((w) => w.winLine > 0 && w.positions.length === 2)) break; }
+    } else round = ENG.game(req, rng, force);
+  }
+  catch (e) { console.warn("buy failed", e); msg("Buy unavailable", String(e.message || e).slice(0, 60)); render(); return; }
+  const debit = bo ? ((round.states[0].details.buy && round.states[0].details.buy.cost) ?? cost) : cost;   // the server's debit wins
+  st.bal -= debit; ff = false; ctl.slam = false;
+  // rev 4: a MAGNET3 buy draws its own platinum after purchase (details.buy.platinumDrawn = details.magnet.platinum)
+  const pBuy = bo && round.states[0].details.buy && round.states[0].details.buy.platinumDrawn != null ? round.states[0].details.magnet.platinum : null;
+  setPlat(st.storage.platinum);          // cancels a running banner roll; a normal round uses this P
+  clearWin(); hideCounter(); clearZap(); st.phase = "spin"; st.maxHit = false; render();
+  if (bo) {
+    A("buy", bo.magnets);
+    if (pBuy != null) {
+      msg("3 magnets bought!", `cost ${fmt(debit)} · drawing the platinum prize…`);
+      rollPlat(pBuy, 1500).then(() => { if (st.phase === "spin") msg("Platinum drawn!", `${pfmt(pBuy)} for the three magnets`); });
+    } else msg(`${bo.magnets} magnet${bo.magnets > 1 ? "s" : ""} bought!`, `cost ${fmt(debit)}${bo.magnets === 3 ? " · platinum " + pfmt(st.storage.platinum) : ""}`);
+  }
+  else msg("Good luck!", `Platinum ${pfmt(st.storage.platinum)} on 3 magnets`);
+  st.round = round; st.rounds++; st.storage = round.storageData; showJSON(round);
+  window.__MAG.lastRound = round;
+  const S = round.states[0], det = S.details, mg = det.magnet, face = round._play.face;
+  A("spinStart");
+  const Tb = st.turbo, base0 = Tb ? 300 : 650, gap = Tb ? 90 : 210, fill = Tb ? 7 : 14;
+  // magnet anticipation: magnets on reels 2 and 3 -> reel 4 spins longer with a tease
+  const magCol = (c) => face.some((row) => row[c] === MAG);
+  const tease = magCol(1) && magCol(2);
+  const dur = Array.from({ length: NC }, (_, c) => base0 + c * gap + (tease && c === 3 ? (Tb ? 900 : 1800) : 0) + (tease && c === 4 ? (Tb ? 900 : 1800) : 0));
+  let landed = 0;
+  const onStop = (c) => {
+    const col = face.map((row) => row[c]);
+    if (col.includes(MAG)) { landed++; const r = col.indexOf(MAG); const el = cellEl(c, r); el.classList.add("mag", "land"); A("magnetLand", landed); if (!ff) { const [x, y] = stagePt(el); burst(18, x, y, 40, [195, 205, 0], true); } }
+    const ms = Math.max(...col.map((id) => (id === MAG ? 0 : style(id))));
+    if (ms > 0) A("metalLand", ms, c);
+    if (tease && c === 2) { reels[3].el.classList.add("tease"); A("teaseStart"); msg("MAGNET?", "one more for PLATINUM…"); }
+    if (tease && c === 3) { reels[3].el.classList.remove("tease"); A("teaseStop"); }
+  };
+  await Promise.all(det.stops.map((s, c) => spinReel(c, s, det.reelset, () => (ctl.slam ? base0 : dur[c]), fill + c * (Tb ? 2 : 4), onStop)));
+  reels.forEach((R) => R.el.classList.remove("tease")); A("teaseStop");
+  curSet = det.reelset; A("spinStop");
+  st.phase = "present"; render();
+  const total = round.totalWinAmount;
+  st.maxHit = total >= cap();
+  const magPaid = (S.winnings.find((w) => w.winLine === 0) || { winAmount: 0 }).winAmount;
+  if (pBuy != null && st.shownP !== pBuy) setPlat(pBuy);
+  if (mg.count >= 1) await magnetFeature(mg, magPaid);
+  const lineWins = S.winnings.filter((w) => w.winLine > 0).map((w) => ({ n: w.winLine, pos: w.positions.map(posRC), sym: w.symbol, amt: w.winAmount }));
+  const magW = S.winnings.find((w) => w.winLine === 0);
+  const wins = lineWins.concat(magW ? [{ mag: true, pos: magW.positions.map(posRC), amt: magW.winAmount, metals: mg.sucked.length + mg.offscreen.length, plat: mg.platinumWin > 0 }] : []);
+  if (!total) {
+    st.phase = "idle";
+    msg(st.auto ? "Good luck!" : "Press Spin To Start", mg.count ? "No metal fruit for the magnet" : "");
+    render(); rollPlat(st.storage.platinum); return;
+  }
+  st.pending = total;
+  if (lineWins.length) { drawLines(lineWins); }
+  const x = total / bet();
+  if (lineWins.length) A("lineWin", x >= BIG_X ? 3 : x >= 5 ? 2 : 1);
+  msg(fmt(0), wins.length > 1 ? `${wins.length} wins${magW ? " · lines + magnets" : ""}` : winText(wins[0]), true);
+  await rollup($("msg1"), 0, total, x >= 5 ? 1100 : 500);
+  await wait(250);
+  if (total >= BIG_X * bet()) await bigWin(total, mg.platinumWin ? `Platinum ${pfmt(mg.platinumWin)} + metals` : mg.count ? "Magnet win" : "", mg.platinumWin > 0);
+  st.phase = "win"; render();
+  msg(fmt(st.pending), st.maxHit ? "MAX WIN" : wins.length > 1 ? `${wins.length} wins` : winText(wins[0]), true);
+  rollPlat(st.storage.platinum);
+  const tok = ++showTok; cycleWins(wins, tok);
+}
+
+/* ===================== buy magnets ===================== */
+// Contract: MAG_CONFIG.buy.options[{code, magnets, price}], ENG.buyPrice(code, platinum, rtpVersion) -> x bet,
+// ENG.game({method:"buyfeature", buyFeatureCode, ...}) -> details.buy {code, magnets, price, cost}.
+// Until both exist the BUY button is disabled ("buy unavailable").
+const BUY_TXT = { 1: ["1 MAGNET", "One magnet sucks every metal fruit on the screen."],
+                  2: ["2 MAGNETS", "Screen metals are sucked, then 3–5 more are pulled in from outside."],
+                  3: ["3 MAGNETS + PLATINUM", M3_FIXED ? `Screen metals plus a platinum prize drawn after purchase (${PLO.toLocaleString("en-US")}×–${PHI.toLocaleString("en-US")}×).` : "Magnets in sync: screen metals plus the platinum prize."] };
+function buyOpt(code) {
+  if (!buyReady) return null;
+  const o = BUYCFG.options.find((x) => x.code === code); if (!o) return null;
+  let price = null;
+  try { price = ENG.buyPrice(o.code, st.storage.platinum, RTPV); } catch (e) { price = null; }
+  if (!(typeof price === "number" && isFinite(price) && price > 0)) price = null;
+  return { code: o.code, magnets: o.magnets, price, cost: price == null ? null : (typeof ENG.buyCost === "function" ? ENG.buyCost(price, bet()) : Math.round(price * bet() + 1e-9)) };
+}
+const pxfmt = (x) => x.toLocaleString("de-DE", { maximumFractionDigits: 2 }) + "× bet";
+function buyArt(n) {
+  return `<div class="ba-mags n${n}">${Array.from({ length: n }, () => `<i>${ART.magnet}</i>`).join("")}</div>` +
+    (n === 3 ? `<div class="ba-plat${M3_FIXED ? " mys" : ""}"><span>PLATINUM</span><b class="${M3_FIXED ? "bq" : "bplat"}">${M3_FIXED ? "?" : pfmt(st.storage.platinum)}</b></div>` : "");
+}
+function buildBuyPanel() {
+  if (!buyReady) return;
+  $("buyCards").innerHTML = BUYCFG.options.map((o) => `<div class="bcard m${o.magnets}" data-code="${o.code}">
+      <div class="bc-art">${buyArt(o.magnets)}</div>
+      <div class="bc-h">${(BUY_TXT[o.magnets] || [o.code])[0]}</div>
+      <div class="bc-d">${(BUY_TXT[o.magnets] || ["", ""])[1]}</div>
+      <div class="bc-p"><b class="bcost"></b><span class="bx"></span></div>
+      <button class="btn bc-go" data-code="${o.code}"></button></div>`).join("");
+  $("buyCards").onclick = (e) => {
+    const b = e.target.closest(".bc-go"); if (!b || b.disabled) return;
+    A("click"); $("buyOv").hidden = true; spin(b.dataset.code);
+  };
+}
+function renderBuy() {
+  const btn = $("buyBtn"), busy = st.phase !== "idle" && st.phase !== "win";
+  if (!buyReady) {
+    btn.disabled = true; $("buyBtnSub").textContent = "buy unavailable";
+    btn.setAttribute("aria-label", "Buy magnets (unavailable)"); return;
+  }
+  const opts = BUYCFG.options.map((o) => buyOpt(o.code)), avail = opts.filter((o) => o && o.cost != null);
+  const minCost = avail.length ? Math.min(...avail.map((o) => o.cost)) : null;
+  btn.disabled = busy || st.auto > 0 || minCost == null || st.bal + st.pending < minCost;
+  $("buyBtnSub").textContent = minCost == null ? "buy unavailable" : "from " + fmt(minCost);
+  btn.setAttribute("aria-label", minCost == null ? "Buy magnets (unavailable)" : `Buy magnets from ${fmt(minCost)}`);
+  if ($("buyOv").hidden) return;
+  document.querySelectorAll("#buyCards .bcard").forEach((card) => {
+    const o = buyOpt(card.dataset.code), go = card.querySelector(".bc-go");
+    const pl = card.querySelector(".bplat"); if (pl) pl.textContent = pfmt(st.storage.platinum);
+    if (!o || o.cost == null) { card.querySelector(".bcost").textContent = "—"; card.querySelector(".bx").textContent = "unavailable"; go.textContent = "UNAVAILABLE"; go.disabled = true; card.classList.add("off"); return; }
+    const short = st.bal + st.pending < o.cost;
+    card.querySelector(".bcost").textContent = fmt(o.cost);
+    card.querySelector(".bx").textContent = pxfmt(o.price);
+    go.textContent = short ? "BALANCE TOO LOW" : "BUY FOR " + fmt(o.cost);
+    go.disabled = short || busy || st.auto > 0; card.classList.toggle("off", go.disabled);
+  });
+  $("buyFoot").textContent = M3_FIXED ? `Bet ${fmt(bet())} · prices at ${RTPV}% RTP · fixed prices · the 3-magnet platinum prize is drawn after you buy`
+    : `Bet ${fmt(bet())} · prices at ${RTPV}% RTP · the 3-magnet price follows the platinum value (now ${pfmt(st.storage.platinum)})`;
+}
+$("buyBtn").onclick = () => {
+  A("click"); if (!buyReady || st.auto > 0 || (st.phase !== "idle" && st.phase !== "win")) return;
+  if (st.phase === "win") collect();
+  $("buyOv").hidden = false; renderBuy();
+};
+buildBuyPanel();
+
+/* ===================== autoplay ===================== */
+$("autoChoices").innerHTML = [10, 25, 50, 100, Infinity].map((n) => `<button class="btn" data-n="${n}">${n === Infinity ? "∞" : n}</button>`).join("");
+$("autoChoices").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; st.auto = Number(b.dataset.n); $("autoOv").hidden = true; render(); runAuto(); };
+async function runAuto() {
+  while (st.auto > 0) {
+    if (st.phase === "win") { await sleepRaw(st.turbo ? 450 : 1100); collect(); }
+    if (st.phase !== "idle" || st.auto <= 0) break;
+    if (st.auto !== Infinity) st.auto--; render(); await spin();
+    if (st.bal < bet() && st.phase === "idle") { st.auto = 0; break; }
+    await sleepRaw(st.turbo ? 100 : 300);
+  }
+  render();
+}
+$("autoBtn").onclick = () => { A("click"); if (st.auto > 0) { st.auto = 0; render(); } else if (st.phase === "idle" || st.phase === "win") $("autoOv").hidden = false; };
+
+/* ===================== controls ===================== */
+let unlocked = false;
+function unlock() { if (unlocked) return; unlocked = true; A("unlock"); A("setMuted", st.muted); A("setMusic", st.music); }
+document.addEventListener("pointerdown", unlock, { capture: true });
+document.addEventListener("keydown", unlock, { capture: true });
+function pressSpin() {
+  if (st.auto > 0) { st.auto = 0; render(); return; }
+  if (st.phase === "spin") { ctl.slam = true; return; }
+  if (st.phase === "present" || st.phase === "feature") { skip(); return; }
+  A("click"); spin();
+}
+$("spinBtn").onclick = pressSpin;
+$("msg").onclick = () => { if (st.phase === "win" && st.pending > 0 && st.auto === 0) { const a = st.pending; collect(); msg(`Collected ${fmt(a)}`, ""); } };
+$("betMinus").onclick = () => { if (st.betIdx > 0) { A("click"); if (st.phase === "win") collect(); st.betIdx--; render(); } };
+$("betPlus").onclick = () => { if (st.betIdx < BETS.length - 1) { A("click"); if (st.phase === "win") collect(); st.betIdx++; render(); } };
+$("menuBtn").onclick = () => { A("click"); $("info").hidden = false; };
+document.querySelectorAll("[data-close]").forEach((b) => (b.onclick = () => { $(b.dataset.close).hidden = true; }));
+const setTurbo = (v) => { st.turbo = v; render(); };
+const setMuted = (v) => { st.muted = v; A("setMuted", v); render(); };
+$("turboBtn").onclick = () => { A("click"); setTurbo(!st.turbo); };
+$("tTurbo").onclick = () => setTurbo(!st.turbo);
+$("muteBtn").onclick = () => setMuted(!st.muted);
+$("tSound").onclick = () => setMuted(!st.muted);
+$("tMusic").onclick = () => { st.music = !st.music; A("setMusic", st.music); render(); };
+$("tReset").onclick = () => { if (st.phase !== "idle" && st.phase !== "win") return; clearWin(); hideCounter(); st.pending = 0; st.phase = "idle"; st.bal = 500000; render(); msg("Balance reset", "5.000,00 €"); $("info").hidden = true; };
+const modal = () => ["info", "autoOv", "buyOv"].some((id) => !$(id).hidden);
+addEventListener("keydown", (e) => {
+  if (e.code === "Space" && !e.repeat) { if (modal()) return; e.preventDefault(); pressSpin(); }
+  if (e.key === "Escape") ["info", "autoOv", "buyOv"].forEach((id) => ($(id).hidden = true));
+});
+// dev / force buttons (hidden behind the small DEV toggle; ?qa=1 opens them)
+const setDev = (on) => { $("qaBar").hidden = !on; $("devBtn").setAttribute("aria-pressed", String(on)); };
+$("devBtn").onclick = () => setDev($("qaBar").hidden);
+if (Q.get("qa") === "1") setDev(true);
+function forced(f, plat) {
+  if (st.phase === "win") collect(); if (st.phase !== "idle") return;
+  if (plat) { st.storage = { platinum: plat }; setPlat(plat); }
+  st.force = f; spin();
+}
+$("qaM1").onclick = () => forced({ magnets: 1, minMetals: 5 });
+$("qaM2").onclick = () => forced({ magnets: 2, minMetals: 4 });
+$("qaM3").onclick = () => forced({ magnets: 3, minMetals: 4 });
+$("qaMax").onclick = () => forced({ magnets: 3, minMetals: 4 }, CFG.maxWin);
+$("qaLine").onclick = () => forced({ magnets: 0, minLine: 2 });
+$("qa7").onclick = () => forced({ twoSevens: true });
+
+/* ===================== QA hook (read-only helpers for automated checks) ===================== */
+window.__MAG = {
+  st, lastRound: null,
+  get phase() { return st.phase; },
+  shownWin: () => $("msg1").textContent,
+  shownPlatinum: () => st.shownP,
+  fmt,
+  face: () => [0, 1, 2].map((r) => reels.map((R) => R.items[r + 1].sym)),
+  spin: () => pressSpin(),
+  skip: () => skip(),
+  force: (f, plat) => forced(f, plat),
+  buy: (code) => { if (st.phase === "win") collect(); return spin(code); },
+  buyOpt: (code) => buyOpt(code), buyReady,
+};
+
+addEventListener("resize", fit); fit(); tick(); setInterval(tick, 1000);
+if (st.muted) A("setMuted", true);
+render(); msg("Press Spin To Start", `${NL} lines · magnets suck metal fruit`);
+})();
+
+</script>
+</body>
+</html>
+
+<a href="../../index.html" style="position:fixed;z-index:2147483647;left:50%;transform:translateX(-50%);top:calc(4px + env(safe-area-inset-top,0px));font:600 11px/1 system-ui,sans-serif;padding:6px 9px;border-radius:999px;background:rgba(20,24,32,.72);color:#fff;text-decoration:none;opacity:.75" aria-label="Back to all games">&#8592; All games</a></body></html>

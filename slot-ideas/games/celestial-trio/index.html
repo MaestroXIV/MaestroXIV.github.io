@@ -1,0 +1,1567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Celestial Trio - demo</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#05041a;overflow:hidden;font-family:"Trebuchet MS","Segoe UI",Arial,sans-serif;color:#e9e6ff;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;cursor:pointer}
+svg{display:block}
+#stage{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;overflow:hidden;background:#0a0a2e}
+body.p #stage{width:600px;height:1300px}
+#bg{position:absolute;inset:0;pointer-events:none}
+#bg svg{width:100%;height:100%}
+.abs{position:absolute}
+/* header */
+#title{position:absolute;left:24px;top:8px;font-size:30px;letter-spacing:6px;font-weight:700;color:#ffe9a8;text-shadow:0 2px 0 #5a3a00,0 0 18px rgba(255,214,102,.5);font-family:Georgia,"Times New Roman",serif;pointer-events:none;white-space:nowrap}
+#title small{display:block;font-size:11px;letter-spacing:3px;color:#9fdcff;text-shadow:none;margin-top:-4px}
+#topBtns{position:absolute;right:14px;top:10px;display:flex;gap:8px;z-index:30;align-items:center}
+.tbtn{background:rgba(12,10,52,.78);border:1px solid #8fd8ff77;border-radius:8px;padding:6px 12px;font-size:14px;white-space:nowrap}
+.tbtn.on{background:#3b52c4;border-color:#d6ecff}
+.seg{display:flex;border:1px solid #8fd8ff77;border-radius:8px;overflow:hidden;background:rgba(12,10,52,.78)}
+.seg button{background:transparent;border:0;padding:6px 11px;font-size:14px}
+.seg button.on{background:#3b52c4;color:#fff}
+body.p #title{left:0;right:0;text-align:center;font-size:26px;top:6px}
+body.p #title small{display:none}
+body.p #topBtns{left:8px;right:8px;top:46px;justify-content:center;flex-wrap:wrap;gap:6px}
+body.p .tbtn,body.p .seg button{padding:6px 9px;font-size:13px}
+/* cards */
+.card{position:absolute;border-radius:16px;background:linear-gradient(180deg,rgba(40,30,110,.72),rgba(14,10,52,.82));border:2px solid rgba(143,216,255,.38);box-shadow:0 6px 24px rgba(0,0,20,.5)}
+.card .k{font-size:11px;letter-spacing:3px;color:#9fdcff;text-align:center;margin-top:8px}
+#meterCard{left:940px;top:56px;width:320px;height:108px}
+#meterStars{display:flex;justify-content:center;gap:14px;margin-top:4px}
+#meterStars .ms{width:50px;height:50px;transition:transform .3s,filter .3s;filter:grayscale(.2) brightness(.8)}
+#meterStars .ms.lit{filter:drop-shadow(0 0 10px #ffe9a8) brightness(1.15)}
+#meterStars .ms.flash{animation:flash .6s 3}
+@keyframes flash{50%{transform:scale(1.35)}}
+#meterCard .sub{font-size:11px;text-align:center;opacity:.7;margin-top:2px}
+#multCard{left:940px;top:172px;width:320px;height:76px}
+#multV{font-size:42px;font-weight:800;color:#ffe9a8;text-align:center;line-height:42px;margin-top:2px;text-shadow:0 0 14px rgba(255,200,80,.6);font-family:Georgia,serif}
+#multV.bump{animation:bump .4s}
+@keyframes bump{40%{transform:scale(1.35);color:#fff}}
+#fsCard{left:940px;top:256px;width:320px;height:70px;display:none;border-color:#ffd86bcc}
+#fsCard .big{font-size:22px;font-weight:800;text-align:center;color:#fff3c0;margin-top:2px}
+#fsCard .sub{font-size:12px;text-align:center;opacity:.85}
+body.p #meterCard{left:14px;top:92px;width:286px;height:96px}
+body.p #multCard{left:308px;top:92px;width:278px;height:96px}
+body.p #multV{font-size:46px;line-height:50px;margin-top:10px}
+body.p #fsCard{left:14px;top:196px;width:572px;height:44px}
+body.p #fsCard .big{font-size:18px;display:inline}
+body.p #fsCard .sub{display:inline;margin-left:12px}
+body.p #fsCard .k{display:none}
+/* guardians */
+.guard{position:absolute;width:320px;height:262px}
+.guard .pt{position:absolute;width:200px;height:260px;transition:filter .4s,transform .4s;filter:brightness(.8)}
+.guard.hot .pt,.guard.chosen .pt{filter:brightness(1.3) drop-shadow(0 0 16px var(--gc))}
+.guard.hot .pt{animation:gbounce .8s}
+@keyframes gbounce{30%{transform:scale(1.06) translateY(-8px)}}
+.guard .gi{position:absolute;width:112px;top:60px}
+.guard .gi svg{width:60px;height:60px;margin-bottom:4px}
+.guard .gi b{display:block;font-size:14px;letter-spacing:2px;color:var(--gc)}
+.guard .gi span{font-size:12px;opacity:.85;line-height:1.25;display:block;margin-top:2px}
+#gFox{left:20px;top:56px;--gc:#ffb36b}#gOwl{left:20px;top:326px;--gc:#7fe6ff}#gStag{left:940px;top:336px;--gc:#e46bff}
+#gFox .pt,#gOwl .pt{left:0}#gFox .gi,#gOwl .gi{left:206px}
+#gStag .pt{left:120px}#gStag .gi{left:0;text-align:right}
+body.p .guard{width:186px;height:250px}
+body.p #gFox{left:8px;top:818px}body.p #gOwl{left:207px;top:818px}body.p #gStag{left:406px;top:818px}
+body.p .guard .pt{left:18px!important;width:150px;height:195px;top:0}
+body.p .guard .gi{left:0!important;top:198px;width:186px;text-align:center;display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
+body.p .guard .gi svg{width:30px;height:30px;margin:0}
+body.p .guard .gi span{display:none}
+body.p .guard .gi b{display:inline}
+/* board */
+#frame{position:absolute;left:360px;top:38px;width:560px;height:560px}
+body.p #frame{left:20px;top:246px}
+#frame>svg{position:absolute;inset:0;width:560px;height:560px}
+#board{position:absolute;left:14px;top:14px;width:532px;height:532px;overflow:hidden;border-radius:6px}
+#fx{position:absolute;left:14px;top:14px;width:532px;height:532px;pointer-events:none;overflow:visible;z-index:6}
+.cell{position:absolute;width:106.4px;height:106.4px;padding:5px;will-change:transform}
+.cell svg{width:100%;height:100%;filter:drop-shadow(0 3px 3px rgba(0,0,10,.5))}
+.cell.win svg{animation:cwin .35s ease-in-out infinite alternate}
+.cell.gwin svg{animation:gwin .35s ease-in-out infinite alternate}
+.cell.pwin svg{animation:pwin .35s ease-in-out infinite alternate}
+@keyframes gwin{from{filter:drop-shadow(0 0 3px #7fe6ff)}to{filter:drop-shadow(0 0 16px #ff5fd8) drop-shadow(0 0 8px #7fe6ff) brightness(1.35)}}
+@keyframes pwin{from{filter:drop-shadow(0 0 3px #fff)}to{filter:drop-shadow(0 0 18px #fff) drop-shadow(0 0 10px #ffe36b) brightness(1.5)}}
+.pop.gp{color:#bff6ff;text-shadow:0 2px 3px #000,0 0 12px #ff3fd0;font-size:22px}.pop.pp{color:#fff;text-shadow:0 2px 3px #000,0 0 14px #ffe36b;font-size:22px}
+.cell.pulse svg{animation:cwin .25s ease-in-out infinite alternate}
+@keyframes cwin{from{filter:drop-shadow(0 0 2px #fff)}to{filter:drop-shadow(0 0 14px #ffe36b) brightness(1.35)}}
+.pop{position:absolute;font-weight:800;font-size:26px;color:#fff3a0;text-shadow:0 2px 3px #000,0 0 10px #ffa200;pointer-events:none;z-index:8;white-space:nowrap}
+.sweep{position:absolute;inset:0;mix-blend-mode:screen;background:linear-gradient(105deg,transparent 25%,rgba(255,154,58,.55) 40%,rgba(127,240,200,.6) 50%,rgba(183,155,255,.55) 60%,transparent 75%)}
+.burst{position:absolute;left:50%;top:50%;width:80px;height:80px;margin:-40px 0 0 -40px;border-radius:50%;background:radial-gradient(circle,#fff 0,#ffd0ff 25%,rgba(228,107,255,.7) 50%,transparent 70%)}
+.starfx{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px}
+.ptc{position:absolute;width:18px;height:18px}
+#banner{position:absolute;left:0;top:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:40}
+#banner .bn{opacity:0;text-align:center;font-size:40px;font-weight:800;letter-spacing:3px;color:#fff3c0;text-shadow:0 4px 0 #5a3a00,0 0 30px #ffb300;font-family:Georgia,serif;padding:10px 0;width:130%;white-space:nowrap;line-height:1.15;
+  background:linear-gradient(90deg,transparent,rgba(6,4,40,.85) 18%,rgba(6,4,40,.85) 82%,transparent)}
+#banner .bt{display:inline-block}#banner .bs{display:inline-block}#banner .bn small{display:block;font-size:20px;letter-spacing:2px;color:#cfeaff;text-shadow:0 2px 4px #000;font-family:"Trebuchet MS",sans-serif}
+#pwr{position:absolute;left:50%;top:50%;width:150px;height:150px;margin:-75px 0 0 -75px;opacity:0;z-index:7;pointer-events:none}
+#pwr svg{width:150px;height:150px;filter:drop-shadow(0 0 20px #fff)}
+/* HUD */
+#bar{position:absolute;left:0;top:618px;width:1280px;height:80px;background:linear-gradient(180deg,rgba(6,4,30,.2),rgba(6,4,30,.92));display:flex;align-items:center;justify-content:center;gap:12px;z-index:30}
+.pbox{background:rgba(10,8,46,.85);border:1px solid #8fd8ff55;border-radius:12px;padding:4px 14px;min-width:130px;text-align:center}
+.pbox .k{font-size:11px;letter-spacing:2px;opacity:.7}.pbox .v{font-size:24px;font-weight:700;color:#fff3c0}
+.betbox{display:flex;align-items:center;gap:6px;justify-content:center}
+.sq{width:32px;height:32px;border-radius:50%;border:2px solid #9fdcff;background:#2a2a8a;font-size:22px;line-height:1;padding:0}
+.sq:disabled{opacity:.35}
+#spin{width:92px;height:92px;border-radius:50%;border:4px solid #ffe9a8;background:radial-gradient(circle at 35% 30%,#9fe9ff,#4a58e0 55%,#1c1a70);font-size:21px;font-weight:800;letter-spacing:1px;box-shadow:0 0 20px rgba(130,200,255,.6),inset 0 -8px 14px rgba(0,0,40,.5);color:#fff;margin-top:-12px;flex:none}
+#spin:not(:disabled):hover{transform:scale(1.04)}
+#spin.skip{background:radial-gradient(circle at 35% 30%,#ffe9a8,#e08a2a 55%,#7a3a10)}
+.mbtn{background:rgba(24,20,90,.88);border:2px solid #8fd8ff;border-radius:12px;padding:8px 12px;min-width:84px;font-weight:700;font-size:14px}
+.mbtn.on{background:#3b52c4;border-color:#fff1b0}
+.mbtn:disabled{opacity:.4;cursor:default}
+#sess{position:absolute;left:0;top:698px;width:1280px;height:22px;background:rgba(3,2,20,.95);font-size:12px;display:flex;align-items:center;gap:16px;padding:0 14px;z-index:30;color:#bcd8ff;white-space:nowrap;overflow:hidden}
+#sess b{color:#fff3c0;font-weight:700}
+#sess button{padding:1px 8px;font-size:11px;margin-left:auto}
+body.p #bar{left:0;top:1044px;width:600px;height:214px;display:grid;grid-template-columns:1fr 1.25fr 1fr;grid-template-rows:60px 104px 40px;grid-template-areas:"bal bet win" "turbo spin auto" "buy buy buy";gap:8px;padding:6px 14px;align-content:center;justify-items:stretch}
+body.p #pBal{grid-area:bal}body.p #pBet{grid-area:bet}body.p #pWin{grid-area:win}body.p #bTurbo{grid-area:turbo}body.p #spin{grid-area:spin;justify-self:center;margin:0;width:100px;height:100px}body.p #bAuto{grid-area:auto}body.p #bBuy{grid-area:buy}
+body.p .pbox{min-width:0;padding:4px 6px}body.p .pbox .v{font-size:20px}
+body.p #sess{top:1262px;width:600px;height:38px;flex-wrap:wrap;gap:0 8px;white-space:normal;font-size:10px;line-height:1.3;padding:3px 8px;align-content:center;overflow:hidden}body.p #sess button{padding:0 6px;font-size:10px;margin-left:auto}
+/* modals */
+.modal{position:absolute;inset:0;z-index:60;background:rgba(4,3,24,.8);display:none;align-items:center;justify-content:center}
+.mcard{background:linear-gradient(180deg,#2a2478,#120e44);border:3px solid #d7b45a;border-radius:18px;padding:18px 24px;width:min(1040px,94%);max-height:94%;overflow:auto;box-shadow:0 0 40px #000;user-select:text;-webkit-user-select:text}
+.mcard h2{margin:0 0 12px;font-family:Georgia,serif;color:#ffe9a8;letter-spacing:3px;font-size:24px}
+.mcard .row{display:flex;justify-content:flex-end;gap:10px;margin-top:10px}
+.buyrow{display:flex;gap:14px;flex-wrap:wrap}
+.buyc{flex:1;min-width:200px;background:rgba(6,4,34,.7);border:2px solid #8fd8ff55;border-radius:14px;padding:12px;text-align:center}
+.buyc svg{width:78px;height:78px;margin:0 auto}.buyc h3{margin:4px 0;letter-spacing:2px;font-size:16px}.buyc p{font-size:13px;opacity:.85;min-height:56px;margin:4px 0 8px}
+.buyc .pr{font-size:24px;font-weight:800;color:#fff3c0;margin-bottom:8px}
+.forcegrp{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.fbtn{padding:8px 12px;border-radius:9px;border:2px solid #8fd8ff88;background:rgba(8,6,40,.85);font-size:13px}
+.fbtn:hover{background:#3b52c4}
+.chooseRow{display:flex;gap:16px}
+.chc{flex:1;background:rgba(6,4,34,.75);border:2px solid #8fd8ff66;border-radius:16px;padding:12px;text-align:center;cursor:pointer;transition:transform .2s,border-color .2s}
+.chc:hover{transform:translateY(-6px);border-color:#ffe9a8}
+.chc svg.gd{width:130px;height:169px;margin:0 auto}
+.chc h3{margin:6px 0 2px;letter-spacing:3px;font-size:18px}.chc .sp{font-size:30px;font-weight:800;color:#fff3c0}.chc .ex{font-size:14px;color:#bfe9ff}
+.chc .pw{display:flex;align-items:center;gap:8px;justify-content:center;margin-top:6px;font-size:12px;opacity:.9}.chc .pw svg{width:34px;height:34px}
+body.p .chooseRow{flex-direction:column;gap:8px}body.p .chc{display:flex;align-items:center;gap:14px;padding:10px 16px;text-align:left}body.p .chc>div{padding:2px 6px}body.p .chc h3{font-size:16px}body.p .chc .sp{font-size:24px}body.p .chc svg.gd{width:70px;height:91px;margin:0;flex:none}body.p .chc>div{flex:1}
+body.p .buyc{min-width:100%}
+table.pt{border-collapse:collapse;width:100%;font-size:14px}table.pt td,table.pt th{padding:3px 8px;border-bottom:1px solid #8fd8ff22;text-align:center}table.pt td:first-child{text-align:left}
+table.pt svg{width:34px;height:34px;display:inline-block;vertical-align:middle;margin-right:8px}
+.rules{font-size:14px;line-height:1.45}.rules h3{margin:12px 0 4px;color:#ffe9a8;font-size:15px;letter-spacing:2px}.rules ul{margin:0;padding-left:18px}
+.rcols{display:flex;gap:24px;flex-wrap:wrap}.rcols>div{flex:1;min-width:280px}
+#simBar{height:12px;background:rgba(0,0,0,.5);border-radius:6px;overflow:hidden;margin:8px 0}#simBar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7fe6ff,#ffe9a8)}
+#simOut{font:12px/1.35 Consolas,Menlo,monospace;color:#cfeaff;white-space:pre-wrap;margin:0;min-height:60px}
+body.p #simOut{font-size:10.5px}
+/* json drawer (outside stage) */
+#json{position:fixed;right:0;top:0;bottom:0;width:360px;z-index:100;background:rgba(4,3,24,.9);border-left:2px solid #8fd8ff;display:none;flex-direction:column}
+body.p #json{left:0;right:0;width:auto;top:auto;bottom:0;height:36vh;border-left:0;border-top:2px solid #8fd8ff}
+#toast{position:fixed;left:50%;bottom:70px;transform:translateX(-50%);background:rgba(20,16,80,.95);border:1px solid #8fd8ff;border-radius:10px;padding:8px 18px;z-index:200;opacity:0;transition:opacity .3s;pointer-events:none;font-size:14px}
+#json .jh{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:#17124f;font-size:13px;gap:8px}
+#json pre{flex:1;margin:0;padding:10px 12px;overflow:auto;font:11px/1.35 Consolas,Menlo,monospace;color:#cfeaff;white-space:pre;user-select:text;-webkit-user-select:text}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="bg"></div>
+  <div id="title">CELESTIAL TRIO<small>CONSTELLATION GUARDIANS - DEMO</small></div>
+  <div id="topBtns">
+    <div class="seg" id="rtpSel"><button data-r="86">86</button><button data-r="96" class="on">96</button><button data-r="99">99</button></div>
+    <button class="tbtn" id="bRules">Rules</button><button class="tbtn" id="bSim">Simulator</button><button class="tbtn" id="bForce">Force</button>
+    <button class="tbtn" id="bJson">{ } JSON</button><button class="tbtn on" id="bSound">Sound: on</button>
+  </div>
+  <div class="card" id="meterCard"><div class="k" id="meterK">CONSTELLATION METER</div><div id="meterStars"></div><div class="sub" id="meterSub">3 stars = Constellation Re-spin</div></div>
+  <div class="card" id="multCard"><div class="k">MULTIPLIER</div><div id="multV">x1</div></div>
+  <div class="card" id="fsCard"><div class="k">CLEAR SKY FREE SPINS</div><div class="big" id="fsBig"></div><div class="sub" id="fsSub"></div></div>
+  <div class="guard" id="gFox"><div class="pt" data-g="FOX"></div><div class="gi"></div></div>
+  <div class="guard" id="gOwl"><div class="pt" data-g="OWL"></div><div class="gi"></div></div>
+  <div class="guard" id="gStag"><div class="pt" data-g="STAG"></div><div class="gi"></div></div>
+  <div id="frame"><div id="frameArt"></div><div id="board"></div><div id="fx"><div id="pwr"></div><div id="banner"></div></div></div>
+  <div id="bar">
+    <div class="pbox" id="pBal"><div class="k">BALANCE</div><div class="v" id="vBal">0</div></div>
+    <div class="pbox" id="pBet"><div class="k">BET</div><div class="betbox"><button class="sq" id="betM">-</button><div class="v" id="vBet" style="min-width:64px">1.00</div><button class="sq" id="betP">+</button></div></div>
+    <button class="mbtn" id="bBuy">BUY BONUS</button>
+    <button class="mbtn" id="bTurbo">TURBO</button>
+    <button id="spin">SPIN</button>
+    <button class="mbtn" id="bAuto">AUTO off</button>
+    <div class="pbox" id="pWin" style="min-width:200px"><div class="k">WIN</div><div class="v" id="vWin">0.00</div></div>
+  </div>
+  <div id="sess"></div>
+  <div class="modal" id="buyModal"><div class="mcard"><h2>BUY BONUS</h2><div class="buyrow" id="buyRow"></div><div class="row"><button class="mbtn" data-close="buyModal">CLOSE</button></div></div></div>
+  <div class="modal" id="forceModal"><div class="mcard"><h2>FORCE OUTCOME (dev)</h2><p style="margin:0 0 10px;font-size:13px;opacity:.8">Plays one forced round now (natural engine, rejection sampling). Forced rounds are marked in the JSON, cost nothing and are excluded from session stats.</p><div class="forcegrp" id="forceBody"></div><div class="row"><button class="mbtn" data-close="forceModal">CLOSE</button></div></div></div>
+  <div class="modal" id="chooseModal"><div class="mcard"><h2 style="text-align:center">CLEAR SKY! CHOOSE YOUR FREE SPINS</h2><div class="chooseRow" id="chooseRow"></div></div></div>
+  <div class="modal" id="rulesModal"><div class="mcard"><h2>RULES &amp; PAYTABLE</h2><div class="rules" id="rulesBody"></div><div class="row"><button class="mbtn" data-close="rulesModal">CLOSE</button></div></div></div>
+  <div class="modal" id="simModal"><div class="mcard"><h2>SIMULATOR</h2>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="mbtn" id="sim100k">RUN 100k</button><button class="mbtn" id="sim1m">RUN 1M</button><button class="mbtn" id="simStop" disabled>STOP</button><span id="simInfo" style="font-size:13px;opacity:.85"></span></div>
+    <div id="simBar"><i></i></div><pre id="simOut">Runs the engine headless at the selected RTP version (seeded, chunked). Buys are simulated separately (n/10 per buy, min 20k).</pre>
+    <div class="row"><button class="mbtn" data-close="simModal">CLOSE</button></div></div></div>
+</div>
+<div id="json"><div class="jh"><span id="jmeta">last round JSON</span><span><button class="tbtn" id="jCopy">copy</button> <button class="tbtn" id="jClose">x</button></span></div><pre id="jpre">(no round yet)</pre></div>
+
+<script>/* Celestial Trio - demo engine (SPEC v0.1). Pure functions of an RNG, no DOM, all numbers from params.
+   Browser: window.CTEngine = { create, mulberry32 }.  Node: module.exports = { create, mulberry32, ...default API }.
+   API (from create(params) or the node default export):
+     spin(rtpVersion, rng, opts)      -> response; stops at FS_CHOICE unless opts.choice ('A'|'B'|'C') or opts.auto (uniform draw)
+     resume(resp, choice, rng)        -> appends the free spins to a response waiting at FS_CHOICE
+     buy(key, rtpVersion, rng, opts)  -> keys 'RESPIN' | 'FS_A' | 'FS_B' | 'FS_C' (any case)
+     force(key, rtpVersion, rng, opts)-> SPEC section 13 keys, rejection sampling on the natural engine
+     simulate(n, seed, opts)          -> report table; newSim(seed, rtp) for chunked runs
+   Money is integer ticks (hundredths of the total bet) internally; JSON carries ticks/100. */
+(function (root) {
+  'use strict';
+  var NC = 25, EMPTY = -1, WILD = 7, NK = 7;
+  var PNAME = { A: 'AURORA', B: 'STARFALL', C: 'SUPERNOVA' };
+
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      var t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  function cumOf(ws) { var c = [], t = 0; for (var i = 0; i < ws.length; i++) { t += +ws[i]; c.push(t); } return c; }
+  function pickCum(cum, rng) {
+    var x = rng() * cum[cum.length - 1];
+    for (var i = 0; i < cum.length; i++) if (x < cum[i]) return i;
+    return cum.length - 1;
+  }
+  function sortedKeys(obj) {
+    return Object.keys(obj).filter(function (k) { return +obj[k] > 0; }).sort(function (a, b) {
+      var na = +a, nb = +b; if (!isNaN(na) && !isNaN(nb)) return na - nb; return a < b ? -1 : a > b ? 1 : 0;
+    });
+  }
+  function wtab(obj) { var keys = sortedKeys(obj); return { keys: keys, cum: cumOf(keys.map(function (k) { return obj[k]; })) }; }
+  function r2(x) { return Math.round(x * 100) / 100; }
+
+  function create(P) {
+    var CAP = P.capTicks, MCAP = P.multCap, MAXFS = P.maxFreeSpins, PAYT = P.payTicks;
+    var BASECLR = P.baseClearTicks || 0, FSCLR = P.fsClearTicks || 0, PPOW = P.pPower;
+    var GAME = 'celestial_trio';
+    var TB = {};
+    Object.keys(P.tables).forEach(function (name) {
+      var t = P.tables[name], s = wtab(t.palSize);
+      TB[name] = { sizes: s.keys.map(Number), sizeCum: s.cum, member: t.member.map(Number), cell: t.cell.map(Number) };
+    });
+    var PP = wtab(P.powerPick), SF = wtab(P.starfallN);
+    var LINES = [], c, r;
+    for (c = 0; c < 5; c++) { var a = []; for (r = 0; r < 5; r++) a.push(c * 5 + r); LINES.push({ cells: a, dir: 'column', index: c }); }
+    for (r = 0; r < 5; r++) { var b = []; for (c = 0; c < 5; c++) b.push(c * 5 + r); LINES.push({ cells: b, dir: 'row', index: r }); }
+    var roundCounter = 0;
+
+    function tableFor(key) { return TB['FS_' + key] || TB.FS; }
+
+    // ---------- drops (SPEC 4) ----------
+    function drawGrid(T, rng, g) {
+      var m = T.sizes[pickCum(T.sizeCum, rng)], avail = [0, 1, 2, 3, 4, 5, 6], pal = [], i, j;
+      for (i = 0; i < m; i++) {
+        var tot = 0; for (j = 0; j < avail.length; j++) tot += T.member[avail[j]];
+        var x = rng() * tot, acc = 0, pick = avail.length - 1;
+        for (j = 0; j < avail.length; j++) { acc += T.member[avail[j]]; if (x < acc) { pick = j; break; } }
+        pal.push(avail.splice(pick, 1)[0]);
+      }
+      var cum = cumOf(pal.map(function (k) { return T.cell[k]; })), top = cum[cum.length - 1];
+      for (i = 0; i < NC; i++) {
+        var y = rng() * top, p = pal.length - 1;
+        for (j = 0; j < pal.length; j++) if (y < cum[j]) { p = j; break; }
+        g[i] = pal[p];
+      }
+    }
+    function rowsOf(g) {
+      var out = [];
+      for (var r = 0; r < 5; r++) { var row = []; for (var c = 0; c < 5; c++) { var v = g[c * 5 + r]; row.push(v < 0 ? null : v); } out.push(row); }
+      return out;
+    }
+    function gravity(g) {
+      for (var c = 0; c < 5; c++) {
+        var keep = [], r;
+        for (r = 0; r < 5; r++) if (g[c * 5 + r] !== EMPTY) keep.push(g[c * 5 + r]);
+        var e = 5 - keep.length;
+        for (r = 0; r < 5; r++) g[c * 5 + r] = r < e ? EMPTY : keep[r - e];
+      }
+    }
+    function isClear(g) { for (var i = 0; i < NC; i++) if (g[i] >= 0 && g[i] < NK) return false; return true; }
+    function kindsPresent(g) { var seen = [false, false, false, false, false, false, false], out = [], i; for (i = 0; i < NC; i++) if (g[i] >= 0 && g[i] < NK) seen[g[i]] = true; for (i = 0; i < NK; i++) if (seen[i]) out.push(i); return out; }
+    function pos(i) { return { row: i % 5, reel: (i / 5) | 0 }; }
+
+    // ---------- runs (SPEC v0.3 section 2) ----------
+    // Returns the PAID runs: {type:'kind'|'guardian'|'polaris', sym, n, line, start, kinds}.  sym: kind id, 8 (ANY guardian), 7 (Polaris).
+    var RANK = { kind: 0, guardian: 1, polaris: 2 };
+    function findRuns(g) {
+      var out = [];
+      for (var li = 0; li < 10; li++) {
+        var cells = LINES[li].cells, vs = [g[cells[0]], g[cells[1]], g[cells[2]], g[cells[3]], g[cells[4]]], mask = 0, q;
+        for (q = 0; q < 5; q++) if (vs[q] >= 0 && vs[q] < NK) mask |= 1 << vs[q];
+        var wm = 0; for (q = 0; q < 5; q++) if (vs[q] === WILD) wm++;
+        if (!mask && wm < 3) continue;
+        var kr = [], gs = [], ps = [], k, i, j, s;
+        for (k = 0; k < NK; k++) {                                // kind runs
+          if (!(mask & (1 << k))) continue;
+          i = 0;
+          while (i < 5) {
+            j = i; var has = false;
+            while (j < 5) { s = vs[j]; if (s === k) has = true; else if (s !== WILD) break; j++; }
+            if (has && j - i >= 3) kr.push({ k: k, start: i, n: j - i, paid: true });
+            i = j > i ? j : i + 1;
+          }
+        }
+        i = 0;                                                    // guardian segments: maximal {0,1,2,W}, >= 2 different guardians
+        while (i < 5) {
+          j = i; var gm = 0;
+          while (j < 5 && (vs[j] === WILD || (vs[j] >= 0 && vs[j] < 3))) { if (vs[j] !== WILD) gm |= 1 << vs[j]; j++; }
+          if (j - i >= 3 && (gm & (gm - 1))) gs.push({ start: i, n: j - i, kinds: gm, paid: false });
+          i = j > i ? j : i + 1;
+        }
+        i = 0;                                                    // Polaris-only segments
+        while (i < 5) {
+          j = i; while (j < 5 && vs[j] === WILD) j++;
+          if (j - i >= 3) ps.push({ start: i, n: j - i });
+          i = j > i ? j : i + 1;
+        }
+        gs.forEach(function (G) {                                 // highest win per guardian segment, tie -> guardian
+          var sum = 0, inside = [];
+          kr.forEach(function (R) { if (R.k < 3 && R.start >= G.start && R.start + R.n <= G.start + G.n) { inside.push(R); sum += PAYT[R.k][R.n]; } });
+          if (PAYT[8][G.n] >= sum) { G.paid = true; inside.forEach(function (R) { R.paid = false; }); }
+        });
+        var runs = [];
+        kr.forEach(function (R) { if (R.paid) runs.push({ type: 'kind', sym: R.k, n: R.n, line: li, start: R.start }); });
+        gs.forEach(function (G) {
+          if (!G.paid) return;
+          var kk = []; for (k = 0; k < 3; k++) if (G.kinds & (1 << k)) kk.push(k);
+          runs.push({ type: 'guardian', sym: 8, n: G.n, line: li, start: G.start, kinds: kk });
+        });
+        ps.forEach(function (Pq) {
+          var covered = kr.some(function (R) { return R.start <= Pq.start && R.start + R.n >= Pq.start + Pq.n; }) ||
+            gs.some(function (G) { return G.start <= Pq.start && G.start + G.n >= Pq.start + Pq.n; });
+          if (!covered) runs.push({ type: 'polaris', sym: 7, n: Pq.n, line: li, start: Pq.start });
+        });
+        runs.sort(function (a, b) { return a.start - b.start || RANK[a.type] - RANK[b.type] || a.sym - b.sym; });
+        for (i = 0; i < runs.length; i++) out.push(runs[i]);
+      }
+      return out;
+    }
+
+    // ---------- powers (SPEC 6) ----------
+    function applyPower(p, g, rng) {
+      var step = { type: 'POWER', power: PNAME[p] }, ks, i;
+      if (p === 'A') {
+        ks = kindsPresent(g);
+        if (ks.length < 2) { step.from = null; step.to = null; }
+        else {
+          var a = ks.splice(Math.floor(rng() * ks.length), 1)[0], b = ks[Math.floor(rng() * ks.length)];
+          for (i = 0; i < NC; i++) if (g[i] === a) g[i] = b;
+          step.from = a; step.to = b;
+        }
+      } else if (p === 'B') {
+        var cells = [];
+        for (i = 0; i < NC; i++) if (g[i] >= 0 && g[i] < NK) cells.push(i);
+        var n = cells.length ? +SF.keys[pickCum(SF.cum, rng)] : 0;   // no count draw when nothing is present
+        step.positions = [];
+        for (var t = 0; t < n && cells.length; t++) {
+          var idx = cells.splice(Math.floor(rng() * cells.length), 1)[0];
+          g[idx] = WILD; step.positions.push(pos(idx));
+        }
+      } else {
+        ks = kindsPresent(g); step.kinds = [];
+        for (var u = 0; u < 2 && ks.length; u++) {
+          var kk = ks.splice(Math.floor(rng() * ks.length), 1)[0];
+          for (i = 0; i < NC; i++) if (g[i] === kk) g[i] = EMPTY;
+          step.kinds.push(kk);
+        }
+        gravity(g);
+      }
+      step.symbols = rowsOf(g);
+      return step;
+    }
+
+    // ---------- money / cap ----------
+    function addCapped(ctx, t) {
+      if (ctx.total + t >= CAP) { t = CAP - ctx.total; ctx.total = CAP; ctx.capped = true; return t; }
+      ctx.total += t; return t;
+    }
+
+    // ---------- resolve (SPEC 5) ----------
+    // st: {M, meter, ticks}; queue: array of 'A'|'B'|'C'; steps: array or null; fired: [a,b,c] counters or null
+    function resolve(g, st, queue, gated, ctx, steps, fired) {
+      var first = true, i, j;
+      for (;;) {
+        var runs = findRuns(g);
+        if (runs.length) {
+          if (first && gated) queue.length = 0;
+          first = false;
+          var sum = 0, rinfo = [], wilds = [], seen = {};
+          for (i = 0; i < runs.length; i++) {
+            var R = runs[i], L = LINES[R.line], cells = L.cells.slice(R.start, R.start + R.n), hasW = false;
+            sum += PAYT[R.sym][R.n] * st.M;
+            if (R.type === 'guardian' || (R.type === 'kind' && R.sym < 3)) st.meter += R.n - 2;
+            for (j = 0; j < cells.length; j++) if (g[cells[j]] === WILD) hasW = true;
+            rinfo.push({ R: R, L: L, cells: cells });
+            if (R.type !== 'polaris' && !hasW) { var wc = cells[R.n >> 1]; if (!seen[wc]) { seen[wc] = 1; wilds.push(wc); } }
+          }
+          var added = addCapped(ctx, sum); st.ticks += added;
+          if (steps) {
+            var winnings = rinfo.map(function (x) {
+              var w = { symbolId: x.R.sym, runType: x.R.type, count: x.R.n, direction: x.L.dir, index: x.L.index, positions: x.cells.map(pos),
+                pay: PAYT[x.R.sym][x.R.n] / 100, winAmount: PAYT[x.R.sym][x.R.n] * st.M / 100 };
+              if (x.R.type === 'guardian') w.kinds = x.R.kinds;
+              return w;
+            });
+            steps.push({ type: 'WIN', multiplier: st.M, winAmount: added / 100, meter: st.meter, winnings: winnings, wildsCreated: ctx.capped ? [] : wilds.map(pos) });
+          }
+          if (ctx.capped) return;
+          for (i = 0; i < rinfo.length; i++) for (j = 0; j < rinfo[i].cells.length; j++) g[rinfo[i].cells[j]] = EMPTY;
+          for (i = 0; i < wilds.length; i++) g[wilds[i]] = WILD;
+          gravity(g);
+          st.M = Math.min(MCAP, st.M + 1);
+          if (steps) steps.push({ type: 'DROP', multiplier: st.M, symbols: rowsOf(g) });
+        } else if (queue.length) {
+          first = false;
+          var p = queue.shift();
+          if (fired) fired[p === 'A' ? 0 : p === 'B' ? 1 : 2]++;
+          var ps = applyPower(p, g, ctx.rng);
+          if (steps) steps.push(ps);
+        } else return;
+      }
+    }
+
+    function mkState(states, code, orig, steps, g, st, ctx, extra) {
+      var o = { stateId: states.length, stateCode: code, originalSymbols: orig, steps: steps, finalSymbols: rowsOf(g),
+        cleared: !!extra.cleared, meter: st.meter, multiplier: st.M, winAmount: (st.ticks + (extra.clearTicks || 0)) / 100,
+        winAmountAccumulated: ctx.total / 100, finalState: 'false' };
+      if (extra.clearTicks) o.clearPrize = extra.clearTicks / 100;
+      for (var k in (extra.add || {})) o[k] = extra.add[k];
+      states.push(o);
+    }
+
+    // ---------- pre-choice part: SPIN + optional RESPIN (SPEC 7, 8) ----------
+    function playPre(rng, ctx, states) {
+      ctx.total = 0; ctx.capped = false; ctx.rng = rng;
+      if (states) states.length = 0;
+      var out = { base: 0, respin: 0, clear: 0, fsTrig: false, respinTrig: false, fired: [0, 0, 0] };
+      var g = new Int8Array(NC), st = { M: 1, meter: 0, ticks: 0 }, queue = [];
+      drawGrid(TB.BASE, rng, g);
+      var u = rng();
+      if (u < PPOW) queue.push(PP.keys[pickCum(PP.cum, rng)]);
+      var orig = states ? rowsOf(g) : null, steps = states ? [] : null;
+      resolve(g, st, queue, true, ctx, steps, out.fired);
+      var cleared = !ctx.capped && isClear(g), ct = cleared ? addCapped(ctx, BASECLR) : 0;
+      out.base = st.ticks; out.clear += ct;
+      if (states) mkState(states, 'SPIN', orig, steps, g, st, ctx, { cleared: cleared, clearTicks: ct });
+      if (cleared) { out.fsTrig = true; return out; }
+      if (st.meter >= 3 && !ctx.capped) {
+        out.respinTrig = true;
+        g = new Int8Array(NC); st = { M: 1, meter: 0, ticks: 0 };
+        drawGrid(TB.RESPIN, rng, g);
+        orig = states ? rowsOf(g) : null; steps = states ? [] : null;
+        resolve(g, st, ['A', 'B', 'C'], false, ctx, steps, null);
+        cleared = !ctx.capped && isClear(g); ct = cleared ? addCapped(ctx, BASECLR) : 0;
+        out.respin = st.ticks; out.clear += ct;
+        if (states) mkState(states, 'RESPIN', orig, steps, g, st, ctx, { cleared: cleared, clearTicks: ct });
+        if (cleared) out.fsTrig = true;
+      }
+      return out;
+    }
+
+    // ---------- free spins (SPEC 9) ----------
+    function playFS(key, rng, ctx, states) {
+      ctx.rng = rng;
+      var opt = P.fsOptions[key], T = tableFor(key), M = 1, left = opt.spins, idx = 0;
+      var out = { ticks: 0, clear: 0, spins: 0, clears: 0 };
+      while (left > 0 && !ctx.capped) {
+        idx++; left--;
+        var g = new Int8Array(NC), st = { M: M, meter: 0, ticks: 0 };
+        drawGrid(T, rng, g);
+        var orig = states ? rowsOf(g) : null, steps = states ? [] : null;
+        resolve(g, st, [key], true, ctx, steps, null);
+        M = st.M;
+        var extra = 0;
+        if (st.meter >= 3 && !ctx.capped) { extra = Math.max(0, Math.min(opt.extra, MAXFS - (idx + left))); left += extra; }
+        var cleared = !ctx.capped && isClear(g), cp = cleared ? addCapped(ctx, FSCLR) : 0;
+        out.ticks += st.ticks; out.clear += cp; out.spins++; if (cleared) out.clears++;
+        if (states) mkState(states, 'FREE_SPIN', orig, steps, g, st, ctx, { cleared: cleared, clearTicks: cp,
+          add: { choice: key, spinIndex: idx, spinsLeft: left, spinsAwarded: extra, clearPrize: cp / 100 } });
+      }
+      return out;
+    }
+
+    function choiceState(states, ctx) {
+      states.push({ stateId: states.length, stateCode: 'FS_CHOICE',
+        options: ['A', 'B', 'C'].map(function (k) { return { key: k, spins: P.fsOptions[k].spins, extra: P.fsOptions[k].extra }; }),
+        winAmount: 0, winAmountAccumulated: ctx.total / 100, finalState: 'false' });
+    }
+    function autoChoice(rng) { var u = rng(); return u < 1 / 3 ? 'A' : u < 2 / 3 ? 'B' : 'C'; }
+    function dialOf(rtp) { var d = (P.dial && P.dial[String(rtp)]); if (!d || typeof d !== 'object') d = { mode: 'none', q: 0 }; return { mode: d.mode, q: +d.q || 0 }; }
+
+    // ---------- rounds ----------
+    // rec: true -> build JSON states.  Returns {ctx, pre, fs, choice, pending, states, kind}
+    function runRound(kind, key, rtp, rng, opts, rec) {
+      opts = opts || {};
+      var ctx = { total: 0, capped: false, rng: rng }, states = rec ? [] : null, pre = null, fs = null, choice = null, pending = false;
+      if (kind === 'spin') {
+        pre = playPre(rng, ctx, states);
+        var d = dialOf(rtp);
+        if (d.q > 0 && d.mode !== 'none') {
+          var u = rng(), win = ctx.total > 0 || pre.fsTrig, elig = d.mode === 'down' ? win : d.mode === 'up' ? !win : false;
+          if (elig && u < d.q) pre = playPre(rng, ctx, states);
+        }
+      } else if (kind === 'respin') {
+        ctx.rng = rng;
+        pre = { base: 0, respin: 0, clear: 0, fsTrig: false, respinTrig: true, fired: [0, 0, 0] };
+        var g = new Int8Array(NC), st = { M: 1, meter: 0, ticks: 0 };
+        if (states) states.push({ stateId: 0, stateCode: 'BUY', buyKey: 'RESPIN', price: price(rtp, 'RESPIN'), winAmount: 0, winAmountAccumulated: 0, finalState: 'false' });
+        drawGrid(TB.RESPIN, rng, g);
+        var orig = states ? rowsOf(g) : null, steps = states ? [] : null;
+        resolve(g, st, ['A', 'B', 'C'], false, ctx, steps, null);
+        var cl = !ctx.capped && isClear(g), ct = cl ? addCapped(ctx, BASECLR) : 0;
+        pre.respin = st.ticks; pre.clear = ct; pre.fsTrig = cl;
+        if (states) mkState(states, 'RESPIN', orig, steps, g, st, ctx, { cleared: cl, clearTicks: ct });
+      } else { // fs buy
+        if (states) states.push({ stateId: 0, stateCode: 'BUY', buyKey: 'FS_' + key, price: price(rtp, 'FS_' + key), winAmount: 0, winAmountAccumulated: 0, finalState: 'false' });
+        pre = { base: 0, respin: 0, clear: 0, fsTrig: true, respinTrig: false, fired: [0, 0, 0] };
+        choice = key;
+      }
+      if (pre.fsTrig && !ctx.capped) {
+        if (!choice) choice = opts.choice || (opts.auto ? autoChoice(rng) : null);
+        if (kind !== 'fs' && states) choiceState(states, ctx);
+        if (choice) fs = playFS(choice, rng, ctx, states); else pending = true;
+      }
+      return { ctx: ctx, pre: pre, fs: fs, choice: choice, pending: pending, states: states, kind: kind };
+    }
+    function price(rtp, key) {                                // tolerant of key case in params.buyPrices
+      var t = P.buyPrices && P.buyPrices[String(rtp)]; if (!t) return null;
+      var c = buyKind(key).canon, alts = [c, c.toLowerCase(), c === 'RESPIN' ? 'respin' : 'fs_' + c.slice(3)];
+      for (var i = 0; i < alts.length; i++) if (t[alts[i]] != null) return t[alts[i]];
+      return null;
+    }
+
+    function finalize(states, pending) {
+      for (var i = 0; i < states.length; i++) states[i].finalState = 'false';
+      if (!pending && states.length) states[states.length - 1].finalState = 'true';
+    }
+    function wrap(res, rtp, opts) {
+      var bet = (opts && opts.bet) || 1;
+      finalize(res.states, res.pending);
+      var x = res.ctx.total / 100;
+      return { roundId: 'CT-' + ('000000' + (++roundCounter)).slice(-6), gameId: GAME, rtpVersion: rtp, bet: bet,
+        totalWin: r2(x * bet), totalWinX: x, capped: res.ctx.capped, forced: null, states: res.states, storageData: {} };
+    }
+
+    function spin(rtp, rng, opts) { return wrap(runRound('spin', null, rtp, rng, opts, true), rtp, opts); }
+    function resume(resp, choice, rng) {
+      var last = resp.states[resp.states.length - 1];
+      if (!last || last.stateCode !== 'FS_CHOICE') throw new Error('response is not waiting at FS_CHOICE');
+      var ctx = { total: Math.round(resp.totalWinX * 100), capped: resp.capped, rng: rng };
+      playFS(choice, rng, ctx, resp.states);
+      finalize(resp.states, false);
+      resp.totalWinX = ctx.total / 100; resp.totalWin = r2(resp.totalWinX * resp.bet); resp.capped = ctx.capped;
+      return resp;
+    }
+    function buyKind(key) {                                   // canonical keys: RESPIN, FS_A, FS_B, FS_C (any case accepted)
+      var k = String(key).toUpperCase();
+      if (k === 'RESPIN') return { kind: 'respin', key: 'RESPIN', canon: 'RESPIN' };
+      var m = /^FS_([ABC])$/.exec(k);
+      if (m) return { kind: 'fs', key: m[1], canon: k };
+      throw new Error('unknown buy key ' + key);
+    }
+    function buy(key, rtp, rng, opts) {
+      var bk = buyKind(key), resp = wrap(runRound(bk.kind, bk.key, rtp, rng, opts, true), rtp, opts);
+      return resp;
+    }
+
+    // ---------- forces (SPEC 13) ----------
+    var FORCE_KEYS = ['power_A', 'power_B', 'power_C', 'respin', 'clear', 'fs_A', 'fs_B', 'fs_C'];
+    function force(key, rtp, rng, opts) {
+      if (FORCE_KEYS.indexOf(key) < 0) throw new Error('unknown force key ' + key);
+      var pred;
+      if (key.indexOf('power_') === 0) { var pn = PNAME[key.slice(6)]; pred = function (r) { return r.states[0].steps.some(function (s) { return s.type === 'POWER' && s.power === pn; }); }; }
+      else if (key === 'respin') pred = function (r) { return r.states.some(function (s) { return s.stateCode === 'RESPIN'; }); };
+      else pred = function (r) { return r.states[r.states.length - 1].stateCode === 'FS_CHOICE'; };
+      var o = Object.assign({}, opts || {}); delete o.choice; delete o.auto;
+      for (var t = 0; t < 200000; t++) {
+        var r = spin('natural', rng, o);                       // forced rounds use the natural law, never the dial
+        if (!pred(r)) continue;
+        r.rtpVersion = rtp;
+        if (key.indexOf('fs_') === 0) resume(r, key.slice(3), rng);
+        else if (opts && opts.choice && r.states[r.states.length - 1].stateCode === 'FS_CHOICE') resume(r, opts.choice, rng);
+        r.forced = key; r.forceTries = t + 1;
+        return r;
+      }
+      throw new Error('force ' + key + ': no match in 200000 tries');
+    }
+
+    // ---------- simulation ----------
+    function newSim(seed, rtp) {
+      var rng = mulberry32(seed), a = {
+        n: 0, sum: 0, sumsq: 0, hits: 0, base: 0, respin: 0, fs: 0, clear: 0, maxWin: 0, capHits: 0,
+        powN: [0, 0, 0], powSum: [0, 0, 0], respN: 0, respSum: 0, fsN: 0, fsSum: 0, fsSpins: 0, fsClears: 0,
+        chN: { A: 0, B: 0, C: 0 }, chSum: { A: 0, B: 0, C: 0 }, chSq: { A: 0, B: 0, C: 0 }, fsSq: 0
+      }, buys = {};
+      function run(n) {
+        for (var i = 0; i < n; i++) {
+          var res = runRound('spin', null, rtp, rng, { auto: true }, false), pre = res.pre, fs = res.fs;
+          var fsT = fs ? fs.ticks + fs.clear : 0, tot = res.ctx.total / 100;
+          a.n++; a.sum += tot; a.sumsq += tot * tot; if (tot > 0) a.hits++;
+          a.base += pre.base / 100; a.respin += pre.respin / 100; a.fs += fs ? fs.ticks / 100 : 0;
+          a.clear += (pre.clear + (fs ? fs.clear : 0)) / 100;
+          if (tot > a.maxWin) a.maxWin = tot; if (res.ctx.capped) a.capHits++;
+          for (var p = 0; p < 3; p++) if (pre.fired[p]) { a.powN[p]++; a.powSum[p] += pre.base / 100; }
+          if (pre.respinTrig) { a.respN++; a.respSum += (pre.respin) / 100; }
+          if (fs) {
+            var f = fsT / 100; a.fsN++; a.fsSum += f; a.fsSq += f * f; a.fsSpins += fs.spins; a.fsClears += fs.clears;
+            a.chN[res.choice]++; a.chSum[res.choice] += f; a.chSq[res.choice] += f * f;
+          }
+        }
+      }
+      function runBuy(key, n) {
+        var bk = buyKind(key); key = bk.canon; var b = buys[key] || (buys[key] = { n: 0, sum: 0, sumsq: 0 });
+        for (var i = 0; i < n; i++) {
+          var res = runRound(bk.kind, bk.key, rtp, rng, { auto: true }, false), x = res.ctx.total / 100;
+          b.n++; b.sum += x; b.sumsq += x * x;
+        }
+      }
+      function report() {
+        var n = a.n, mean = a.sum / n, sd = Math.sqrt(Math.max(0, a.sumsq / n - mean * mean));
+        var inN = function (c) { return c ? n / c : null; };
+        var rep = { n: n, rtpVersion: rtp, rtp: mean, ci95: 1.96 * sd / Math.sqrt(n), hit: a.hits / n, sd: sd,
+          split: { base: a.base / n, respin: a.respin / n, fs: a.fs / n, clear: a.clear / n },
+          power: {}, respin: { count: a.respN, oneIn: inN(a.respN), mean: a.respN ? a.respSum / a.respN : 0 },
+          fs: { count: a.fsN, oneIn: inN(a.fsN), mean: a.fsN ? a.fsSum / a.fsN : 0, meanSpins: a.fsN ? a.fsSpins / a.fsN : 0,
+            clearCount: a.fsClears, clearOneIn: inN(a.fsClears), clearPerFsRound: a.fsN ? a.fsClears / a.fsN : 0, byChoice: {} },
+          maxWin: a.maxWin, capHits: a.capHits, buy: {} };
+        ['A', 'B', 'C'].forEach(function (k, i) {
+          rep.power[PNAME[k]] = { count: a.powN[i], oneIn: inN(a.powN[i]), mean: a.powN[i] ? a.powSum[i] / a.powN[i] : 0 };
+        });
+        ['A', 'B', 'C'].forEach(function (k) {
+          var c = a.chN[k]; rep.fs.byChoice[k] = { count: c, mean: c ? a.chSum[k] / c : 0, oneIn: inN(c) };
+        });
+        Object.keys(buys).forEach(function (k) {
+          var b = buys[k], m = b.sum / b.n, s = Math.sqrt(Math.max(0, b.sumsq / b.n - m * m)), pr = price(rtp, k);
+          rep.buy[k] = { n: b.n, mean: m, price: pr, rtp: pr ? m / pr : null, ci95: pr ? 1.96 * s / Math.sqrt(b.n) / pr : null };
+        });
+        return rep;
+      }
+      return { run: run, runBuy: runBuy, report: report };
+    }
+    function simulate(n, seed, opts) {
+      opts = opts || {};
+      var s = newSim(seed, opts.rtpVersion || 96);
+      s.run(n);
+      if (opts.buys !== false) {
+        var bn = opts.buyN || Math.max(20000, Math.round(n / 10));
+        ['RESPIN', 'FS_A', 'FS_B', 'FS_C'].forEach(function (k) { s.runBuy(k, bn); });
+      }
+      return s.report();
+    }
+
+    function idleGrid() {                                    // display only: a BASE drop with no run, fixed seeds
+      for (var sd = 20261110; ; sd++) { var g = new Int8Array(NC); drawGrid(TB.BASE, mulberry32(sd), g); if (!findRuns(g).length) return rowsOf(g); }
+    }
+    return { P: P, idleGrid: idleGrid, spin: spin, resume: resume, buy: buy, force: force, simulate: simulate, newSim: newSim, findRuns: findRuns,
+      FORCE_KEYS: FORCE_KEYS, BUY_KEYS: ['RESPIN', 'FS_A', 'FS_B', 'FS_C'], price: price,
+      lines: LINES, rowsOf: rowsOf, constants: { rows: 5, reels: 5, wild: WILD, multCap: MCAP, maxFreeSpins: MAXFS, capTicks: CAP } };
+  }
+
+  var api = { create: create, mulberry32: mulberry32 };
+  if (typeof module !== 'undefined' && module.exports) {
+    var P0 = null; try { P0 = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, 'params.json'), 'utf8')); } catch (e) {}
+    if (P0) { var E0 = create(P0); Object.keys(E0).forEach(function (k) { api[k] = E0[k]; }); }
+    module.exports = api;
+  } else root.CTEngine = api;
+})(typeof window !== 'undefined' ? window : this);
+</script>
+<script>// Celestial Trio art. Plain JS, no assets. Global: ART.
+// DEFS HANDLING: every SVG string is fully self-contained. All gradient/clip/filter ids are unique
+// per asset kind with a "ct-" prefix (ct-s{id}-*, ct-bg-*, ct-fr-*, ct-p{name}-*, ct-g{key}-*, ct-m{0|1}-*),
+// so 25 inline copies of the same symbol share identical ids that resolve to identical definitions (safe).
+// No ART.defs() is needed. Root <svg> has no width/height: size it with CSS (viewBox only).
+const ART = (() => {
+  
+  const star = (x, y, r, c) => `<circle cx="${x}" cy="${y}" r="${r * 2.1}" fill="${c}" opacity=".28"/><circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/>`;
+  const line = (d, c, w = 2) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w * 3}" opacity=".22" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const svg = (vb, body, defs = '') => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}"><defs>${defs}</defs>${body}</svg>`;
+  const sparkle = (x, y, r, c = '#fff') => `<path d="M${x},${y - r}L${x + r * .22},${y - r * .22}L${x + r},${y}L${x + r * .22},${y + r * .22}L${x},${y + r}L${x - r * .22},${y + r * .22}L${x - r},${y}L${x - r * .22},${y - r * .22}Z" fill="${c}"/>`;
+  const goldGrad = id => `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff4b8"/><stop offset=".45" stop-color="#e0a93c"/><stop offset="1" stop-color="#8a5a16"/></linearGradient>`;
+
+  // ---------- tiles ----------
+  function tile(p, top, bot, accent, high) {
+    const defs = `<linearGradient id="${p}bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${top}"/><stop offset="1" stop-color="${bot}"/></linearGradient>
+<radialGradient id="${p}hl" cx=".22" cy=".15" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".30"/><stop offset=".5" stop-color="#fff" stop-opacity=".04"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></radialGradient>` + goldGrad(p + 'rim');
+    const body = high
+      ? `<rect x="3" y="3" width="94" height="94" rx="17" fill="url(#${p}bg)" stroke="url(#${p}rim)" stroke-width="3.6"/><rect x="3" y="3" width="94" height="94" rx="17" fill="url(#${p}hl)"/><rect x="7.5" y="7.5" width="85" height="85" rx="13.5" fill="none" stroke="${accent}" stroke-opacity=".55" stroke-width="1"/><rect x="5" y="5" width="90" height="90" rx="15.5" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width=".8"/>`
+      : `<rect x="3" y="3" width="94" height="94" rx="17" fill="url(#${p}bg)" stroke="${accent}" stroke-opacity=".5" stroke-width="1.6"/><rect x="3" y="3" width="94" height="94" rx="17" fill="url(#${p}hl)"/>`;
+    return { defs, body };
+  }
+  const corner = (c) => `<g opacity=".8">${[[15, 15], [85, 15], [15, 85], [85, 85]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.1" fill="${c}"/>`).join('')}</g>`;
+
+  const fox = c => `<polygon points="26,20 40,38 60,38 74,20 82,58 50,84 18,58" fill="${c}" opacity=".24"/>
+${line('M26,20L40,38L60,38L74,20L82,58L50,84L18,58Z', c, 2)}
+${line('M18,58L36,58L50,50L64,58L82,58M50,50L50,84M26,20L18,58M74,20L82,58', c, 1.4)}
+${star(26, 20, 3.4, c)}${star(74, 20, 3.4, c)}${star(36, 58, 3.6, c)}${star(64, 58, 3.6, c)}${star(50, 84, 4, c)}${star(50, 50, 2.6, c)}${star(18, 58, 2.6, c)}${star(82, 58, 2.6, c)}`;
+  const owl = c => `<polygon points="28,16 42,30 58,30 72,16 82,48 74,80 50,90 26,80 18,48" fill="${c}" opacity=".22"/>
+${line('M28,16L42,30L58,30L72,16L82,48L74,80L50,90L26,80L18,48Z', c, 2)}
+<circle cx="37" cy="50" r="11" fill="${c}" fill-opacity=".18" stroke="${c}" stroke-width="2"/><circle cx="63" cy="50" r="11" fill="${c}" fill-opacity=".18" stroke="${c}" stroke-width="2"/>
+${line('M42,30L50,42L58,30M50,58L44,68L50,76L56,68ZM30,80L40,68M70,80L60,68', c, 1.4)}
+${star(37, 50, 3.6, c)}${star(63, 50, 3.6, c)}${star(28, 16, 3.2, c)}${star(72, 16, 3.2, c)}${star(50, 90, 3.2, c)}${star(50, 58, 2.4, c)}${star(18, 48, 2.4, c)}${star(82, 48, 2.4, c)}`;
+  const stag = c => {
+    const L = 'M42,40L38,26L28,13M38,26L25,27M33,19L21,17M38,26L41,11';
+    const R = 'M58,40L62,26L72,13M62,26L75,27M67,19L79,17M62,26L59,11';
+    return `<polygon points="40,40 60,40 66,62 50,88 34,62" fill="${c}" opacity=".26"/>
+${line('M40,40L60,40L66,62L50,88L34,62Z', c, 2)}${line(L, c, 1.8)}${line(R, c, 1.8)}
+${line('M40,40L26,46L34,55L40,50M60,40L74,46L66,55L60,50M50,52L50,88M34,62L42,56L50,52L58,56L66,62', c, 1.4)}
+${star(28, 13, 3, c)}${star(72, 13, 3, c)}${star(21, 17, 2.4, c)}${star(79, 17, 2.4, c)}${star(25, 27, 2.4, c)}${star(75, 27, 2.4, c)}${star(41, 11, 2.4, c)}${star(59, 11, 2.4, c)}${star(38, 26, 2.6, c)}${star(62, 26, 2.6, c)}${star(42, 56, 3, c)}${star(58, 56, 3, c)}${star(50, 88, 3.8, c)}${star(26, 46, 2.2, c)}${star(74, 46, 2.2, c)}`;
+  };
+
+  function symbol(id) {
+    const p = `ct-s${id}-`;
+    let t, b = '', d = '';
+    switch (id) {
+      case 0: t = tile(p, '#8a4520', '#2a0e2e', '#ffa63a', 1); b = corner('#ffcf8a') + fox('#ffa63a'); break;
+      case 1: t = tile(p, '#1f6b84', '#10153a', '#7fe6ff', 1); b = corner('#bff3ff') + owl('#7fe6ff'); break;
+      case 2: t = tile(p, '#7a2f8f', '#190d3c', '#e46bff', 1); b = corner('#f2b0ff') + stag('#e46bff'); break;
+      case 3: {
+        t = tile(p, '#1c5a68', '#0d1233', '#f0c850', 0);
+        d = `<radialGradient id="${p}sp" cx=".32" cy=".28" r=".8"><stop offset="0" stop-color="#fff2a8"/><stop offset=".5" stop-color="#e0a83a"/><stop offset="1" stop-color="#7a4a14"/></radialGradient>
+<linearGradient id="${p}rg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9a6a1e"/><stop offset=".5" stop-color="#ffe9a0"/><stop offset="1" stop-color="#b8802a"/></linearGradient>
+<clipPath id="${p}cp"><circle cx="50" cy="50" r="23"/></clipPath>`;
+        b = `<g transform="rotate(-22 50 50)"><ellipse cx="50" cy="50" rx="42" ry="12" fill="none" stroke="url(#${p}rg)" stroke-width="6.5"/><ellipse cx="50" cy="50" rx="42" ry="12" fill="none" stroke="#fff6c8" stroke-width=".8" opacity=".7"/></g>
+<circle cx="50" cy="50" r="23" fill="url(#${p}sp)"/><g clip-path="url(#${p}cp)"><path d="M24,42Q50,50 76,38M24,54Q50,62 76,50M26,65Q50,72 74,60" fill="none" stroke="#7a4a14" stroke-opacity=".45" stroke-width="3"/><circle cx="60" cy="62" r="26" fill="#000" opacity=".22"/></g><ellipse cx="42" cy="40" rx="8" ry="5" fill="#fff" opacity=".35" transform="rotate(-30 42 40)"/>
+<g transform="rotate(-22 50 50)"><path d="M8,50A42,12 0 0 0 92,50" fill="none" stroke="url(#${p}rg)" stroke-width="6.5"/><path d="M8,50A42,12 0 0 0 92,50" fill="none" stroke="#fff6c8" stroke-width=".8" opacity=".7"/></g>
+<circle cx="20" cy="22" r="1.4" fill="#fff"/><circle cx="82" cy="80" r="1.4" fill="#fff"/>${sparkle(80, 22, 5, '#ffe9a0')}`;
+        break;
+      }
+      case 4: {
+        t = tile(p, '#2a4a8a', '#0b1030', '#bfe0ff', 0);
+        d = `<linearGradient id="${p}tl" x1="1" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#e8f6ff"/><stop offset=".5" stop-color="#6fb4ff" stop-opacity=".7"/><stop offset="1" stop-color="#3a60d0" stop-opacity="0"/></linearGradient>
+<radialGradient id="${p}hd" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#cfeaff"/><stop offset="1" stop-color="#6aa8f0"/></radialGradient>`;
+        b = `<path d="M80,50C58,46 36,30 10,8C30,34 46,58 50,80Z" fill="url(#${p}tl)"/><path d="M76,58C58,52 38,40 18,22C36,42 48,60 56,76Z" fill="#fff" opacity=".3"/><path d="M70,66C54,56 40,46 26,34" stroke="#fff" stroke-width="1.4" fill="none" opacity=".8" stroke-linecap="round"/>
+<circle cx="66" cy="66" r="20" fill="#9fd0ff" opacity=".28"/><circle cx="66" cy="66" r="13.5" fill="url(#${p}hd)"/>${sparkle(84, 30, 5)}${sparkle(24, 70, 4, '#cfeaff')}<circle cx="86" cy="52" r="1.3" fill="#fff"/><circle cx="40" cy="88" r="1.3" fill="#fff"/>`;
+        break;
+      }
+      case 5: {
+        t = tile(p, '#6a1c4a', '#160a30', '#ff7088', 0);
+        d = `<filter id="${p}bl" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6"/></filter>`;
+        b = `<g filter="url(#${p}bl)"><ellipse cx="38" cy="58" rx="26" ry="18" fill="#ff5a78"/><ellipse cx="64" cy="44" rx="26" ry="17" fill="#c23aa8"/><ellipse cx="50" cy="66" rx="24" ry="13" fill="#ff9a60"/><ellipse cx="60" cy="30" rx="16" ry="10" fill="#7a4adf"/></g>
+<path d="M18,62C30,40 52,70 66,46C74,34 82,42 84,50" fill="none" stroke="#ffd0d8" stroke-width="1.6" opacity=".75" stroke-linecap="round"/><path d="M26,72C44,58 56,78 78,62" fill="none" stroke="#ffe0a0" stroke-width="1.2" opacity=".6" stroke-linecap="round"/>
+<circle cx="30" cy="30" r="1.5" fill="#fff"/><circle cx="76" cy="24" r="1.2" fill="#fff"/><circle cx="48" cy="48" r="1.6" fill="#fff"/><circle cx="82" cy="72" r="1.4" fill="#fff"/><circle cx="22" cy="80" r="1.2" fill="#fff"/>${sparkle(58, 58, 5, '#fff2e0')}`;
+        break;
+      }
+      case 6: {
+        t = tile(p, '#17604a', '#0a1430', '#6dffb0', 0);
+        d = `<linearGradient id="${p}cg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b8ffd8"/><stop offset="1" stop-color="#0f8a58"/></linearGradient>`;
+        const O = '50,50';
+        b = `<polygon points="50,10 72,30 72,70 50,90 28,70 28,30" fill="#2fdc8a" opacity=".25" transform="translate(0,0) scale(1)" stroke="#6dffb0" stroke-opacity=".35" stroke-width="5"/>
+<polygon points="28,30 50,10 50,50" fill="#c9ffe4"/><polygon points="50,10 72,30 50,50" fill="#7cf0b4"/><polygon points="72,30 72,70 50,50" fill="#34c27c"/><polygon points="72,70 50,90 50,50" fill="#118556"/><polygon points="50,90 28,70 50,50" fill="#1aa468"/><polygon points="28,70 28,30 50,50" fill="#56e098"/>
+<path d="M50,10L72,30L72,70L50,90L28,70L28,30ZM28,30L50,50L72,30M50,50L50,90M28,70L50,50L72,70" fill="none" stroke="#eafff4" stroke-opacity=".8" stroke-width="1.2" stroke-linejoin="round"/>${sparkle(38, 26, 6)}<circle cx="84" cy="20" r="1.4" fill="#fff"/><circle cx="16" cy="84" r="1.4" fill="#fff"/>`;
+        break;
+      }
+      default: {
+        t = tile(p, '#3a2a8a', '#0e0a30', '#ffdc70', 1);
+        d = `<radialGradient id="${p}ha" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff6c0" stop-opacity=".95"/><stop offset=".35" stop-color="#ffd060" stop-opacity=".45"/><stop offset="1" stop-color="#ffd060" stop-opacity="0"/></radialGradient>
+<linearGradient id="${p}st" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#ffeaa0"/><stop offset="1" stop-color="#f0b030"/></linearGradient>`;
+        b = `<circle cx="50" cy="44" r="42" fill="url(#${p}ha)"/><g transform="rotate(45 50 44)"><path d="M50,24L53,41L70,44L53,47L50,64L47,47L30,44L47,41Z" fill="#ffe9a0" opacity=".7"/></g>
+<path d="M50,6L56.5,37.5L90,44L56.5,50.5L50,82L43.5,50.5L10,44L43.5,37.5Z" fill="url(#${p}st)" stroke="#fff" stroke-width=".8"/><circle cx="50" cy="44" r="4" fill="#fff"/>
+<text x="50" y="94" text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-weight="bold" font-size="10.5" letter-spacing="2.2" fill="#ffe9a0" stroke="#5a3a08" stroke-width=".5" paint-order="stroke">WILD</text>${corner('#ffe9a0')}`;
+      }
+    }
+    return svg('0 0 100 100', t.body + b, t.defs + d);
+  }
+
+  // ---------- background ----------
+  function background() {
+    let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    let stars = '';
+    for (let i = 0; i < 260; i++) {
+      const x = (rnd() * 1280).toFixed(1), y = (rnd() * 520).toFixed(1), r = (0.4 + rnd() * rnd() * 1.6).toFixed(2), o = (0.25 + rnd() * 0.6).toFixed(2);
+      stars += `<circle cx="${x}" cy="${y}" r="${r}" fill="${rnd() < .15 ? '#ffe9b0' : rnd() < .3 ? '#bfeaff' : '#fff'}" opacity="${o}"/>`;
+    }
+    const cons = [[[90, 90], [170, 140], [250, 110], [310, 190], [220, 230]], [[960, 70], [1040, 120], [1110, 90], [1180, 160], [1120, 230], [1040, 200]], [[60, 400], [130, 360], [200, 400], [260, 350]], [[1150, 380], [1210, 330], [1250, 400]]];
+    let cl = '';
+    cons.forEach(c => { cl += `<polyline points="${c.map(p => p.join(',')).join(' ')}" fill="none" stroke="#9fdcff" stroke-width="1" opacity=".22"/>` + c.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="2.4" fill="#cfeaff" opacity=".6"/>`).join(''); });
+    const defs = `<linearGradient id="ct-bg-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a0824"/><stop offset=".55" stop-color="#241a5c"/><stop offset="1" stop-color="#4a2a7a"/></linearGradient>
+<linearGradient id="ct-bg-au" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2af0c0" stop-opacity="0"/><stop offset=".3" stop-color="#3ad8d0" stop-opacity=".5"/><stop offset=".6" stop-color="#7a6aff" stop-opacity=".45"/><stop offset="1" stop-color="#d060ff" stop-opacity="0"/></linearGradient>
+<filter id="ct-bg-bl" x="-10%" y="-50%" width="120%" height="200%"><feGaussianBlur stdDeviation="22"/></filter>
+<linearGradient id="ct-bg-m1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2c78"/><stop offset="1" stop-color="#1a1244"/></linearGradient>
+<linearGradient id="ct-bg-m2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#140e34"/><stop offset="1" stop-color="#07051a"/></linearGradient>`;
+    const body = `<rect width="1280" height="720" fill="url(#ct-bg-sky)"/>${stars}${cl}
+<g filter="url(#ct-bg-bl)"><path d="M-40,250C200,120 380,330 620,200C860,70 1040,260 1320,150L1320,230C1040,350 860,170 620,300C380,430 200,230 -40,350Z" fill="url(#ct-bg-au)"/></g>
+<path d="M0,520L120,450L210,500L340,400L450,480L560,430L680,510L800,440L930,500L1060,420L1160,480L1280,430L1280,720L0,720Z" fill="url(#ct-bg-m1)"/>
+<path d="M0,600L110,560L220,590L330,540L420,580L520,560L640,610L760,570L880,600L1000,550L1120,590L1280,540L1280,720L0,720Z" fill="url(#ct-bg-m2)"/>
+<g transform="translate(1060,420)"><path d="M-30,10L-26,-16L26,-16L30,10Z" fill="#0c0824"/><path d="M-24,-16A24,22 0 0 1 24,-16Z" fill="#1c1450"/><rect x="-3" y="-38" width="6" height="22" fill="#0c0824" opacity=".9"/><rect x="-8" y="-6" width="5" height="7" fill="#ffd77a" opacity=".85"/><path d="M-24,-16A24,22 0 0 1 24,-16" fill="none" stroke="#6a5ac0" stroke-width="1" opacity=".6"/></g>
+<rect y="640" width="1280" height="80" fill="#07051a" opacity=".35"/>`;
+    return svg('0 0 1280 720', body, defs);
+  }
+
+  function frame() {
+    const defs = goldGrad('ct-fr-g').replace('x2="1" y2="1"', 'x2="1" y2="1"') + `<linearGradient id="ct-fr-p" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1a1448" stop-opacity=".78"/><stop offset="1" stop-color="#07051c" stop-opacity=".86"/></linearGradient>`;
+    let g = '';
+    for (let i = 1; i < 5; i++) { const v = (14 + 532 * i / 5).toFixed(1); g += `<path d="M${v},14V546M14,${v}H546" stroke="#9fdcff" stroke-opacity=".16" stroke-width="1"/>`; }
+    const body = `<rect x="2" y="2" width="556" height="556" rx="18" fill="none" stroke="url(#ct-fr-g)" stroke-width="4"/><rect x="7" y="7" width="546" height="546" rx="14" fill="url(#ct-fr-p)" stroke="#9fdcff" stroke-opacity=".35" stroke-width="1"/>${g}
+<rect x="14" y="14" width="532" height="532" rx="6" fill="none" stroke="#ffe9a0" stroke-opacity=".3" stroke-width="1"/>${[[10, 10], [550, 10], [10, 550], [550, 550]].map(([x, y]) => star(x, y, 3.2, '#ffd060')).join('')}`;
+    return svg('0 0 560 560', body, defs);
+  }
+
+  function powerIcon(name) {
+    const p = 'ct-p' + name.toLowerCase() + '-';
+    const cols = { AURORA: ['#ff9a3a', '#ffd070', '#5a2410'], STARFALL: ['#7fe6ff', '#d8f8ff', '#0e4a68'], SUPERNOVA: ['#e46bff', '#ffd0ff', '#3a1060'] }[name] || ['#fff', '#fff', '#222'];
+    const defs = `<radialGradient id="${p}bg" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="${cols[2]}"/><stop offset="1" stop-color="#0a0824"/></radialGradient>` + goldGrad(p + 'rim');
+    let art = '';
+    if (name === 'AURORA') {
+      art = `${line('M20,78C36,50 50,86 62,56S88,48 100,34', cols[0], 4)}${line('M18,66C34,38 50,74 64,44S88,36 102,22', cols[1], 2.6)}${line('M24,90C40,66 54,96 68,70S90,66 98,56', '#ff6a50', 2.6)}${star(34, 28, 2.4, cols[1])}${star(86, 90, 2, cols[1])}${star(92, 24, 2.2, cols[1])}`;
+    } else if (name === 'STARFALL') {
+      const f = (x, y, r) => `<path d="M${x},${y}L${x - r * 3.2},${y - r * 3.2}" stroke="${cols[0]}" stroke-width="${r * .9}" stroke-linecap="round" opacity=".7"/><path d="M${x},${y}L${x - r * 3.2},${y - r * 3.2}" stroke="#fff" stroke-width="${r * .35}" stroke-linecap="round"/>${sparkle(x, y, r * 1.9, '#fff')}`;
+      art = f(84, 52, 8) + f(62, 82, 6) + f(98, 84, 4.4) + star(30, 30, 2, '#cfeaff') + star(52, 26, 1.6, '#cfeaff');
+    } else {
+      let rays = '';
+      for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6, r1 = 18, r2 = i % 2 ? 34 : 46; rays += `<path d="M${(60 + Math.cos(a - .12) * r1).toFixed(1)},${(60 + Math.sin(a - .12) * r1).toFixed(1)}L${(60 + Math.cos(a) * r2).toFixed(1)},${(60 + Math.sin(a) * r2).toFixed(1)}L${(60 + Math.cos(a + .12) * r1).toFixed(1)},${(60 + Math.sin(a + .12) * r1).toFixed(1)}Z" fill="${i % 2 ? cols[0] : cols[1]}"/>`; }
+      art = `<circle cx="60" cy="60" r="40" fill="none" stroke="${cols[0]}" stroke-width="1.5" opacity=".6" stroke-dasharray="3 4"/>${rays}<circle cx="60" cy="60" r="15" fill="#fff"/><circle cx="60" cy="60" r="22" fill="${cols[0]}" opacity=".3"/>`;
+    }
+    return svg('0 0 120 120', `<circle cx="60" cy="60" r="56" fill="url(#${p}bg)" stroke="url(#${p}rim)" stroke-width="4"/><circle cx="60" cy="60" r="50" fill="none" stroke="${cols[0]}" stroke-opacity=".5"/>${art}`, defs);
+  }
+
+  function guardian(key) {
+    const k = key.toUpperCase(), p = 'ct-g' + k.toLowerCase() + '-';
+    const o = { FOX: ['#ffa63a', fox, '#5a2410', 'M62,142L40,196L70,226L100,206L130,226L160,196L138,142M70,226L66,246M130,226L134,246M160,196C184,200 190,170 178,150'], OWL: ['#7fe6ff', owl, '#0e4a68', 'M52,160L36,206L70,226L100,236L130,226L164,206L148,160M70,226L66,246M130,226L134,246M52,176L100,206L148,176'], STAG: ['#e46bff', stag, '#3a1060', 'M72,160L52,206L72,230L100,222L128,230L148,206L128,160M76,230L72,250M124,230L128,250M72,160L100,200L128,160'] }[k] || ['#fff', fox, '#222', ''];
+    const [c, fn, deep, bodyPath] = o;
+    const defs = `<radialGradient id="${p}gl" cx=".5" cy=".42" r=".6"><stop offset="0" stop-color="${c}" stop-opacity=".4"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient><linearGradient id="${p}bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${deep}"/><stop offset="1" stop-color="#0a0824"/></linearGradient>` + goldGrad(p + 'rim');
+    let s = 11; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647; let dots = '';
+    for (let i = 0; i < 24; i++) dots += `<circle cx="${(10 + rnd() * 180).toFixed(0)}" cy="${(10 + rnd() * 240).toFixed(0)}" r="${(.6 + rnd()).toFixed(1)}" fill="#fff" opacity="${(.3 + rnd() * .5).toFixed(2)}"/>`;
+    const sx = 1.55, tx = (200 - 100 * sx) / 2;
+    const body = `<rect x="2" y="2" width="196" height="256" rx="16" fill="url(#${p}bg)" fill-opacity=".85" stroke="url(#${p}rim)" stroke-width="3"/><rect x="2" y="2" width="196" height="256" rx="16" fill="url(#${p}gl)"/>${dots}
+<g opacity=".7">${line(bodyPath, c, 1.4)}${[[40, 196], [160, 196], [70, 226], [130, 226], [100, 236], [66, 246], [134, 246]].map(([x, y]) => star(x, y, 2.4, c)).join('')}</g>
+<g transform="translate(${tx},12) scale(${sx})">${fn(c)}</g>`;
+    return svg('0 0 200 260', body, defs);
+  }
+
+  function meterStar(lit) {
+    const p = 'ct-m' + (lit ? 1 : 0) + '-';
+    const P = 'M24,3L30,17.5L45.5,18.6L33.7,28.7L37.4,43.8L24,35.7L10.6,43.8L14.3,28.7L2.5,18.6L18,17.5Z';
+    if (!lit) return svg('0 0 48 48', `<path d="${P}" fill="#14103a" fill-opacity=".6" stroke="#6a78b0" stroke-opacity=".7" stroke-width="1.8" stroke-linejoin="round"/>`);
+    const defs = `<linearGradient id="${p}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffbe0"/><stop offset=".5" stop-color="#ffd860"/><stop offset="1" stop-color="#e08a20"/></linearGradient><radialGradient id="${p}h" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffe080" stop-opacity=".8"/><stop offset="1" stop-color="#ffe080" stop-opacity="0"/></radialGradient>`;
+    return svg('0 0 48 48', `<circle cx="24" cy="24" r="23" fill="url(#${p}h)"/><path d="${P}" fill="url(#${p}g)" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/>`, defs);
+  }
+
+  return { symbol, background, frame, powerIcon, guardian, meterStar };
+})();
+</script>
+<script>/* Celestial Trio - procedural Web Audio sound. No files. Global: SFX */
+const SFX = (function () {
+  'use strict';
+  var G = typeof globalThis !== 'undefined' ? globalThis : (typeof window !== 'undefined' ? window : {});
+  var S = null;            // {ac, master, sfx, rev, noise, offline}
+  var on = true, ambOn = false, amb = null, live = null;
+  var PENT = [0, 2, 4, 7, 9];
+
+  function mtof(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+  function pent(root, i) { return root + 12 * Math.floor(i / 5) + PENT[((i % 5) + 5) % 5]; }
+  function rnd(a, b) { return a + Math.random() * (b - a); }
+
+  function build(ac, offline) {
+    var s = { ac: ac, offline: !!offline };
+    var comp = ac.createDynamicsCompressor();
+    comp.threshold.value = -14; comp.knee.value = 12; comp.ratio.value = 6;
+    comp.attack.value = 0.004; comp.release.value = 0.2;
+    s.master = ac.createGain(); s.master.gain.value = 0.8;
+    s.master.connect(comp); comp.connect(ac.destination);
+    // space reverb: procedural decaying stereo IR plus soft feedback delay
+    var len = Math.floor(ac.sampleRate * 2.2), ir = ac.createBuffer(2, len, ac.sampleRate);
+    for (var c = 0; c < 2; c++) {
+      var d = ir.getChannelData(c), lp = 0;
+      for (var i = 0; i < len; i++) {
+        lp += (Math.random() * 2 - 1 - lp) * 0.45;           // darkish noise
+        d[i] = lp * Math.pow(1 - i / len, 3) * (i < 400 ? i / 400 : 1);
+      }
+    }
+    s.rev = ac.createConvolver(); s.rev.buffer = ir;
+    var rg = ac.createGain(); rg.gain.value = 0.35; s.rev.connect(rg); rg.connect(s.master);
+    var dl = ac.createDelay(1), fb = ac.createGain(), df = ac.createBiquadFilter(), dg = ac.createGain();
+    dl.delayTime.value = 0.31; fb.gain.value = 0.32; df.type = 'lowpass'; df.frequency.value = 3200; dg.gain.value = 0.22;
+    dl.connect(df); df.connect(fb); fb.connect(dl); df.connect(dg); dg.connect(s.master);
+    s.send = ac.createGain(); s.send.gain.value = 1; s.send.connect(s.rev); s.send.connect(dl);
+    s.nbuf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate);
+    var nd = s.nbuf.getChannelData(0); for (var k = 0; k < nd.length; k++) nd[k] = Math.random() * 2 - 1;
+    newBus(s);
+    return s;
+  }
+  function newBus(s) {
+    if (s.sfx) { try { s.sfx.disconnect(); } catch (e) {} }
+    s.sfx = s.ac.createGain(); s.sfx.gain.value = 0.75;
+    s.sfx.connect(s.master);
+    var w = s.ac.createGain(); w.gain.value = 0.4; s.sfx.connect(w); w.connect(s.send);
+  }
+
+  // ---- primitives (all take absolute-from-now offset `w` seconds) ----
+  function tone(f, dur, type, vol, w, o) {
+    o = o || {}; if (f > 16000) return;
+    var ac = S.ac, t = ac.currentTime + (w || 0), os = ac.createOscillator(), g = ac.createGain();
+    os.type = type || 'sine'; os.frequency.setValueAtTime(f, t);
+    if (o.to) os.frequency.exponentialRampToValueAtTime(Math.max(20, o.to), t + dur);
+    if (o.det) os.detune.value = o.det;
+    var a = o.atk || 0.008;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), t + a);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    os.connect(g); g.connect(o.bus || S.sfx);
+    os.start(t); os.stop(t + dur + 0.05);
+  }
+  function bell(f, dur, vol, w) {          // glassy: fundamental + inharmonic partials
+    tone(f, dur, 'sine', vol, w);
+    tone(f * 2.76, dur * 0.45, 'sine', vol * 0.3, w);
+    tone(f * 5.4, dur * 0.2, 'sine', vol * 0.12, w);
+  }
+  function celesta(f, dur, vol, w) {
+    tone(f, dur, 'sine', vol, w);
+    tone(f * 4, dur * 0.3, 'sine', vol * 0.25, w);
+    tone(f * 2, dur * 0.5, 'triangle', vol * 0.2, w);
+  }
+  function air(dur, f0, f1, vol, w, q) {   // filtered noise, band-pass sweep (soft, no harsh hiss)
+    var ac = S.ac, t = ac.currentTime + (w || 0), n = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+    n.buffer = S.nbuf; n.loop = true; f.type = 'bandpass'; f.Q.value = q || 3;
+    f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + dur * 0.4);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    n.connect(f); f.connect(g); g.connect(S.sfx);
+    n.start(t, Math.random()); n.stop(t + dur + 0.05);
+  }
+  function sparkles(n, span, root, vol, w, down) {
+    for (var i = 0; i < n; i++) {
+      var k = down ? n - 1 - i : i, m = pent(root, Math.floor(k * 0.9) + Math.floor(rnd(0, 3)));
+      bell(mtof(m), 0.5, vol * rnd(0.6, 1), w + (i / n) * span + rnd(0, 0.03));
+    }
+  }
+  function pad(freqs, dur, vol, w, lpFrom, lpTo) {
+    var ac = S.ac, t = ac.currentTime + (w || 0), g = ac.createGain(), f = ac.createBiquadFilter();
+    f.type = 'lowpass'; f.frequency.setValueAtTime(lpFrom, t); f.frequency.exponentialRampToValueAtTime(lpTo, t + dur * 0.7);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + dur * 0.4);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    f.connect(g); g.connect(S.sfx);
+    freqs.forEach(function (fr, i) {
+      [-9, 0, 9].forEach(function (d) {
+        var o = ac.createOscillator(); o.type = i % 2 ? 'triangle' : 'sawtooth'; o.frequency.value = fr; o.detune.value = d + rnd(-2, 2);
+        var og = ac.createGain(); og.gain.value = 0.33 / freqs.length; o.connect(og); og.connect(f);
+        o.start(t); o.stop(t + dur + 0.05);
+      });
+    });
+  }
+
+  // ---- sound definitions ----
+  var DEF = {
+    click: function () { tone(1800, 0.06, 'sine', 0.3, 0, { to: 1200, atk: 0.002 }); tone(900, 0.05, 'triangle', 0.15, 0); },
+    spin: function () {
+      air(0.4, 800, 5000, 0.18, 0, 2);
+      for (var i = 0; i < 5; i++) bell(mtof(pent(72, i * 1 + 2)), 0.25, 0.07, i * 0.07);
+      tone(300, 0.4, 'sine', 0.08, 0, { to: 1200 });
+    },
+    land: function () { var f = mtof(pent(84, Math.floor(rnd(0, 5)))) * rnd(0.98, 1.02); bell(f, 0.25, 0.24, 0); tone(f / 2, 0.1, 'sine', 0.12, 0); },
+    drop: function (o) {
+      var d = Math.max(1, Math.min(20, (o && o.depth) || 1)), f = mtof(67 + Math.min(12, d * 0.6));
+      tone(f * 1.5, 0.28, 'triangle', 0.26, 0, { to: f * 0.7, atk: 0.004 });
+      tone(f * 3, 0.12, 'sine', 0.1, 0, { to: f });
+    },
+    win: function (o) {
+      var t = Math.max(1, Math.min(4, Math.round((o && o.tier) || 1))), n = 3 + t * 2, step = 0.075 - t * 0.006, root = 72 + (t - 1) * 2;
+      for (var i = 0; i < n; i++) celesta(mtof(pent(root, i)), 0.5 + t * 0.1, 0.13 + t * 0.01, i * step);
+      if (t >= 3) { pad([mtof(root - 12), mtof(root - 5)], 1.2, 0.1, 0, 800, 2500); }
+      if (t >= 4) sparkles(10, 0.6, root + 12, 0.07, n * step * 0.5);
+      bell(mtof(pent(root, n)), 0.9 + t * 0.2, 0.12, n * step);
+    },
+    wildForm: function () { sparkles(9, 0.35, 84, 0.1, 0); tone(1500, 0.3, 'sine', 0.07, 0, { to: 3500 }); },
+    meter: function (o) {
+      var n = Math.max(1, Math.min(3, Math.round((o && o.n) || 1))), m = [76, 79, 83][n - 1];
+      bell(mtof(m), 0.9, 0.2, 0); bell(mtof(m + 12), 0.6, 0.07, 0.02);
+      if (n === 3) tone(mtof(m - 12), 0.8, 'sine', 0.12, 0);
+    },
+    power_aurora: function () {
+      pad([mtof(57), mtof(64), mtof(69)], 1.8, 0.16, 0, 300, 3500);
+      tone(400, 1.6, 'sine', 0.07, 0, { to: 1600, det: 15 }); tone(400, 1.6, 'sine', 0.07, 0, { to: 1600, det: -15 });
+      sparkles(6, 1.0, 81, 0.06, 0.6);
+    },
+    power_starfall: function () {
+      sparkles(12, 0.9, 86, 0.1, 0, true);
+      for (var i = 0; i < 4; i++) { var w = 0.15 + i * 0.22; tone(150 - i * 12, 0.25, 'sine', 0.2, w, { to: 60, atk: 0.004 }); bell(mtof(pent(69, 4 - i)), 0.5, 0.08, w); }
+    },
+    power_supernova: function () {
+      pad([mtof(33), mtof(40), mtof(45)], 1.1, 0.2, 0, 150, 1200);
+      tone(60, 1.0, 'sine', 0.25, 0, { to: 120, atk: 0.5 });
+      air(1.0, 200, 1500, 0.12, 0, 1);
+      var w = 1.05;
+      [57, 64, 69, 76, 81].forEach(function (m, i) { celesta(mtof(m + 12), 1.4, 0.13, w + i * 0.025); });
+      tone(45, 0.6, 'sine', 0.3, w, { to: 30, atk: 0.005 }); sparkles(8, 0.5, 84, 0.07, w + 0.1);
+    },
+    respin: function () { [74, 79, 83].forEach(function (m, i) { bell(mtof(m), 0.7, 0.18, i * 0.14); }); bell(mtof(86), 0.9, 0.1, 0.45); },
+    clear: function () {
+      pad([mtof(48), mtof(55), mtof(60), mtof(64)], 2.5, 0.26, 0, 500, 4500);
+      [60, 64, 67, 72, 76].forEach(function (m, i) { celesta(mtof(m), 1.8, 0.14, i * 0.06); });
+      tone(mtof(36), 1.8, 'sine', 0.22, 0);
+      sparkles(18, 1.7, 84, 0.07, 0.5);
+    },
+    fsStart: function () {
+      pad([mtof(53), mtof(60)], 1.6, 0.14, 0, 400, 3000);
+      for (var i = 0; i < 7; i++) celesta(mtof(pent(72, i)), 0.6, 0.12, i * 0.09);
+      bell(mtof(88), 1.2, 0.12, 0.7);
+    },
+    fsSpin: function () { air(0.3, 1200, 5500, 0.1, 0, 3); bell(mtof(pent(79, Math.floor(rnd(0, 5)))), 0.3, 0.09, 0.2); },
+    fsEnd: function () {
+      [79, 76, 72, 67].forEach(function (m, i) { celesta(mtof(m), 1.0, 0.13, i * 0.16); });
+      pad([mtof(48), mtof(55)], 1.5, 0.1, 0.2, 1500, 300);
+    },
+    bigWin: function () {
+      pad([mtof(48), mtof(55), mtof(60), mtof(64)], 3, 0.22, 0, 500, 5000);
+      for (var r = 0; r < 4; r++) for (var i = 0; i < 8; i++) celesta(mtof(pent(69 + r * 2, i)), 0.6, 0.1, r * 0.55 + i * 0.06);
+      [60, 64, 67, 72].forEach(function (m, i) { bell(mtof(m + 12), 1.8, 0.12, 2.0 + i * 0.05); });
+      tone(mtof(36), 1.2, 'sine', 0.25, 2.0);
+      sparkles(16, 2.2, 84, 0.06, 0.6);
+    },
+    buy: function () {
+      [88, 95].forEach(function (m, i) { bell(mtof(m), 0.55, 0.15, i * 0.09); });
+      tone(mtof(95), 0.2, 'square', 0.04, 0.09); bell(mtof(100), 0.4, 0.06, 0.2);
+    }
+  };
+
+  function ensure() {
+    if (S) return true;
+    var AC = G.AudioContext || G.webkitAudioContext;
+    if (!AC) return false;
+    try { S = build(new AC({ latencyHint: 'interactive' }), false); } catch (e) { S = null; return false; }
+    S.master.gain.value = on ? 0.8 : 0;
+    return true;
+  }
+  function init() {
+    try {
+      if (!ensure()) return false;
+      if (S.ac.state === 'suspended' && S.ac.resume) { var p = S.ac.resume(); if (p && p.catch) p.catch(function () {}); }
+      if (ambOn && on && !amb) startAmb();
+      return true;
+    } catch (e) { return false; }
+  }
+  function play(name, opts) {
+    try {
+      if (!on || !DEF[name]) return;
+      if (!S && !ensure()) return;
+      if (S.ac.state === 'suspended') init();
+      DEF[name](opts || {});
+    } catch (e) {}
+  }
+  function setOn(v) {
+    on = !!v;
+    try {
+      if (S && !S.offline) {
+        if (!on) { S.master.gain.cancelScheduledValues(0); S.master.gain.value = 0; newBus(S); stopAmb(true); }
+        else { S.master.gain.value = 0.8; if (ambOn) startAmb(); }
+      }
+    } catch (e) {}
+  }
+  function startAmb() {
+    if (!S || amb || !on) return;
+    var ac = S.ac, t = ac.currentTime, g = ac.createGain(), f = ac.createBiquadFilter(), lfo = ac.createOscillator(), lg = ac.createGain(), oscs = [];
+    f.type = 'lowpass'; f.frequency.value = 700; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.05, t + 3);
+    lfo.frequency.value = 0.07; lg.gain.value = 300; lfo.connect(lg); lg.connect(f.frequency); lfo.start(t);
+    [45, 52, 57, 64].forEach(function (m, i) {
+      [-7, 6].forEach(function (d) {
+        var o = ac.createOscillator(), og = ac.createGain(); o.type = 'sine'; o.frequency.value = mtof(m); o.detune.value = d;
+        og.gain.value = 0.2; var l2 = ac.createOscillator(), l2g = ac.createGain(); l2.frequency.value = 0.05 + i * 0.031; l2g.gain.value = 0.12;
+        l2.connect(l2g); l2g.connect(og.gain); l2.start(t); oscs.push(l2);
+        o.connect(og); og.connect(f); o.start(t); oscs.push(o);
+      });
+    });
+    f.connect(g); g.connect(S.master); var w = ac.createGain(); w.gain.value = 0.6; g.connect(w); w.connect(S.send);
+    amb = { g: g, oscs: oscs.concat([lfo]) };
+  }
+  function stopAmb(now) {
+    if (!amb) return;
+    var a = amb; amb = null;
+    try {
+      var t = S.ac.currentTime;
+      a.g.gain.cancelScheduledValues(t); a.g.gain.setValueAtTime(a.g.gain.value, t);
+      a.g.gain.linearRampToValueAtTime(0.0001, t + (now ? 0.03 : 1.5));
+      a.oscs.forEach(function (o) { try { o.stop(t + (now ? 0.05 : 1.6)); } catch (e) {} });
+    } catch (e) {}
+  }
+  function ambient(v) {
+    ambOn = !!v;
+    if (!ambOn) stopAmb(false); else if (S && on) startAmb();
+  }
+
+  // testing: render one sound offline, return {peak, nan, length}
+  function renderOffline(name, opts, secs) {
+    var OAC = G.OfflineAudioContext || G.webkitOfflineAudioContext;
+    if (!OAC || !DEF[name]) return Promise.reject(new Error('unsupported'));
+    var sr = 44100, ac = new OAC(2, Math.floor(sr * (secs || 5)), sr), saved = S;
+    S = build(ac, true);
+    try { DEF[name](opts || {}); } finally { S = saved; }
+    return ac.startRendering().then(function (buf) {
+      var peak = 0, nan = false;
+      for (var c = 0; c < buf.numberOfChannels; c++) {
+        var d = buf.getChannelData(c);
+        for (var i = 0; i < d.length; i++) { var v = d[i]; if (v !== v || !isFinite(v)) { nan = true; break; } var a = Math.abs(v); if (a > peak) peak = a; }
+      }
+      return { name: name, peak: peak, nan: nan };
+    });
+  }
+
+  return {
+    init: init, setOn: setOn, isOn: function () { return on; }, play: play, ambient: ambient,
+    names: Object.keys(DEF), _renderOffline: renderOffline
+  };
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports = SFX;
+</script>
+<script>window.CT_PARAMS={"version":"0.4-cal","grid":{"reels":5,"rows":5},"symbols":[{"id":0,"key":"FOX","name":"Fox","role":"high","power":"AURORA"},{"id":1,"key":"OWL","name":"Owl","role":"high","power":"STARFALL"},{"id":2,"key":"STAG","name":"Stag","role":"high","power":"SUPERNOVA"},{"id":3,"key":"PLANET","name":"Ringed Planet","role":"low"},{"id":4,"key":"COMET","name":"Comet","role":"low"},{"id":5,"key":"NEBULA","name":"Nebula","role":"low"},{"id":6,"key":"CRYSTAL","name":"Star Crystal","role":"low"},{"id":7,"key":"POLARIS","name":"Polaris","role":"wild"}],"payTicks":[[0,0,0,30,100,1000],[0,0,0,30,100,1000],[0,0,0,30,100,1000],[0,0,0,15,30,300],[0,0,0,15,30,300],[0,0,0,10,20,200],[0,0,0,10,20,200],[0,0,0,100,300,5000],[0,0,0,20,50,500]],"tables":{"BASE":{"palSize":{"7":1},"member":[1,1,1,1,1,1,1],"cell":[0.29,0.29,0.29,1,1,1,1]},"RESPIN":{"palSize":{"5":1,"6":1},"member":[1,1,1,1,1,1,1],"cell":[0.8,0.8,0.8,1,1,1,1]},"FS_A":{"palSize":{"5":12,"6":1},"member":[1,1,1,1,1,1,1],"cell":[0.278,0.278,0.278,1,1,1,1]},"FS_B":{"palSize":{"4":1,"5":9},"member":[1,1,1,1,1,1,1],"cell":[0.278,0.278,0.278,1,1,1,1]},"FS_C":{"palSize":{"5":1,"6":1},"member":[1,1,1,1,1,1,1],"cell":[0.278,0.278,0.278,1,1,1,1]}},"pPower":0.18,"powerPick":{"A":1,"B":1,"C":1},"starfallN":{"1":1,"2":1},"fsOptions":{"A":{"spins":4,"extra":4},"B":{"spins":5,"extra":3},"C":{"spins":8,"extra":2}},"maxFreeSpins":20,"multCap":20,"capTicks":500000,"baseClearTicks":0,"fsClearTicks":10000,"dial":{"86":{"mode":"down","q":0.3508},"96":{"mode":"none","q":0},"99":{"mode":"up","q":0.0997},"natural":96.12},"buyPrices":{"86":{"RESPIN":24,"FS_A":90.5,"FS_B":92.5,"FS_C":93},"96":{"RESPIN":21.5,"FS_A":81,"FS_B":83,"FS_C":83.5},"99":{"RESPIN":21,"FS_A":78.5,"FS_B":80.5,"FS_C":81}}};</script>
+<script>
+(function () {
+'use strict';
+var P = window.CT_PARAMS, E = CTEngine.create(P);
+var rng = CTEngine.mulberry32((Date.now() ^ (Math.random() * 4294967296)) >>> 0);
+function $(s, r) { return (r || document).querySelector(s); }
+function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+function H(html) { var t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstChild; }
+function sfx(n, o) { try { SFX.play(n, o); } catch (e) {} }
+
+/* ---------------- constants from engine/params ---------------- */
+var CS = 532 / 5;                        // cell size
+var PW = ['AURORA', 'STARFALL', 'SUPERNOVA'], PK = { A: 'AURORA', B: 'STARFALL', C: 'SUPERNOVA' }, GOF = { A: 'FOX', B: 'OWL', C: 'STAG' };
+var PDESC = { AURORA: 'Turns every symbol of one kind into another kind.', STARFALL: 'Drops 1-2 Polaris wilds onto the grid.', SUPERNOVA: 'Blasts away two kinds of symbols.' };
+var GNAME = { FOX: 'Fox', OWL: 'Owl', STAG: 'Stag' }, GPOW = { FOX: 'AURORA', OWL: 'STARFALL', STAG: 'SUPERNOVA' }, GID = { FOX: 'gFox', OWL: 'gOwl', STAG: 'gStag' };
+var SNAME = {}; P.symbols.forEach(function (s) { SNAME[s.id] = s.name; });
+var BETS = [0.2, 0.5, 1, 2, 5, 10, 20];
+
+/* ---------------- state ---------------- */
+var betIdx = 2, bet = BETS[betIdx], balance = 1000, rtpV = 96;
+var busy = false, turbo = false, skipping = false, speedMul = 1, autoLeft = 0, autoIdx = 0, autoOpts = [0, 10, 25, 50, 100, 1000];
+var lastResp = null, jsonOpen = false, mismatch = 0, autoChoiceHook = null, round = 0;
+var S = newSession();
+function newSession() { return { spins: 0, bet: 0, win: 0, hits: 0, best: 0, respin: 0, fs: 0, clear: 0, power: 0 }; }
+try { jsonOpen = localStorage.getItem('ct_json') === '1'; } catch (e) {}
+
+/* ---------------- helpers ---------------- */
+function spd() { return (skipping ? 0.04 : turbo ? 0.4 : 1) * speedMul; }
+function wait(ms) { return new Promise(function (r) { setTimeout(r, Math.max(0, ms * spd())); }); }
+function money(x) { var n = x * bet, a = Math.abs(n); return a >= 1000 ? n.toFixed(0) : a >= 100 ? n.toFixed(1) : n.toFixed(2); }
+function m2(n) { return n.toFixed(2); }
+function anim(el, kf, ms, o) { var a = el.animate(kf, Object.assign({ duration: Math.max(1, ms * spd()), fill: 'forwards', easing: 'ease-out' }, o || {})); return a.finished.catch(function () {}); }
+var stage = $('#stage'), scale = 1;
+function fit() {
+  var p = window.innerHeight > window.innerWidth * 1.05;
+  document.body.classList.toggle('p', p);
+  var w = p ? 600 : 1280, h = p ? 1300 : 720, aw = window.innerWidth, ah = window.innerHeight;
+  if (jsonOpen) { if (p) ah = window.innerHeight * 0.64; else aw = window.innerWidth - 360; }
+  scale = Math.min(aw / w, ah / h);
+  stage.style.transform = 'scale(' + scale + ')';
+  stage.style.left = ((aw - w * scale) / 2) + 'px'; stage.style.top = (p && jsonOpen ? 0 : (ah - h * scale) / 2) + 'px';
+}
+window.addEventListener('resize', fit); fit();
+
+/* ---------------- static art ---------------- */
+(function () {
+  $('#bg').innerHTML = ART.background(); var bs = $('#bg svg'); bs.setAttribute('preserveAspectRatio', 'xMidYMid slice');
+  $('#frameArt').innerHTML = ART.frame();
+  $$('.guard').forEach(function (g) {
+    var n = $('.pt', g).dataset.g; $('.pt', g).innerHTML = ART.guardian(n);
+    $('.gi', g).innerHTML = ART.powerIcon(GPOW[n]) + '<b>' + GPOW[n] + '</b><span>' + GNAME[n] + ': ' + PDESC[GPOW[n]] + '</span>';
+  });
+  var ms = ''; for (var i = 0; i < 3; i++) ms += '<div class="ms" data-i="' + i + '">' + ART.meterStar(false) + '</div>';
+  $('#meterStars').innerHTML = ms;
+  $('#pwr').innerHTML = '';
+})();
+
+/* ---------------- board ---------------- */
+var grid = new Array(25), board = $('#board'), fx = $('#fx');
+for (var gi = 0; gi < 25; gi++) grid[gi] = null;
+function idx(reel, row) { return reel * 5 + row; }
+function makeCell(sym, reel, row) {
+  var el = document.createElement('div'); el.className = 'cell'; el.innerHTML = ART.symbol(sym); el._sym = sym;
+  el.style.left = (reel * CS) + 'px'; el.style.top = (row * CS) + 'px'; el._r = row; el._c = reel;
+  board.appendChild(el); grid[idx(reel, row)] = el; return el;
+}
+function clearBoard() { grid.forEach(function (el, i) { if (el) el.remove(); grid[i] = null; }); fx.querySelectorAll('.pop,.sweep,.burst,.starfx,.ptc').forEach(function (e) { e.remove(); }); }
+function setBoard(rows) {
+  clearBoard();
+  for (var r = 0; r < 5; r++) for (var c = 0; c < 5; c++) if (rows[r][c] !== null) makeCell(rows[r][c], c, r);
+}
+function setSym(el, sym) { el._sym = sym; el.innerHTML = ART.symbol(sym); }
+function verify(rows, tag) {
+  var bad = false;
+  for (var r = 0; r < 5; r++) for (var c = 0; c < 5; c++) { var el = grid[idx(c, r)], v = rows[r][c]; if ((el ? el._sym : null) !== v) bad = true; }
+  if (bad) { mismatch++; setBoard(rows); window.__ctMismatch = (window.__ctMismatch || []).concat([tag]); }
+}
+async function dropIn(rows) {
+  clearBoard(); var ps = [];
+  for (var c = 0; c < 5; c++) for (var r = 4; r >= 0; r--) {
+    var el = makeCell(rows[r][c], c, r), dist = 640 + (4 - r) * 40;
+    el.style.opacity = 0;
+    ps.push((function (el, c, r, dist) {
+      return wait(c * 80 + (4 - r) * 25).then(function () { el.style.opacity = 1; return anim(el, [{ transform: 'translateY(' + (-dist) + 'px)' }, { transform: 'translateY(8px)', offset: .8 }, { transform: 'translateY(0)' }], 420, { easing: 'cubic-bezier(.5,0,.8,.6)', fill: 'none' }); });
+    })(el, c, r, dist));
+  }
+  await Promise.all(ps); sfx('land');
+}
+async function settle(rows) {
+  var ps = [], bad = false, maxd = 0;
+  for (var c = 0; c < 5; c++) {
+    var els = [], tgt = [], r;
+    for (r = 0; r < 5; r++) { var el = grid[idx(c, r)]; if (el) els.push(el); if (rows[r][c] !== null) tgt.push(r); }
+    if (els.length !== tgt.length) { bad = true; break; }
+    for (r = 0; r < 5; r++) grid[idx(c, r)] = null;
+    for (var i = 0; i < els.length; i++) {
+      var e = els[i], nr = tgt[i], d = nr - e._r; grid[idx(c, nr)] = e;
+      if (d !== 0) { e._r = nr; e.style.top = (nr * CS) + 'px'; maxd = Math.max(maxd, d); ps.push(anim(e, [{ transform: 'translateY(' + (-d * CS) + 'px)' }, { transform: 'translateY(5px)', offset: .85 }, { transform: 'translateY(0)' }], 150 + 90 * d, { easing: 'cubic-bezier(.5,0,.9,.6)', fill: 'none' })); }
+    }
+  }
+  if (bad) { mismatch++; setBoard(rows); return; }
+  await Promise.all(ps); verify(rows, 'settle');
+}
+function cellAt(p) { return grid[idx(p.reel, p.row)]; }
+function cellXY(p) { return { x: p.reel * CS + CS / 2, y: p.row * CS + CS / 2 }; }
+function pop(text, x, y, cls) {
+  var e = H('<div class="pop ' + (cls || '') + '" style="left:' + x + 'px;top:' + y + 'px">' + text + '</div>'); fx.appendChild(e);
+  anim(e, [{ transform: 'translate(-50%,0) scale(.6)', opacity: 0 }, { transform: 'translate(-50%,-14px) scale(1.15)', opacity: 1, offset: .25 }, { transform: 'translate(-50%,-60px) scale(1)', opacity: 0 }], 1100).then(function () { e.remove(); });
+}
+function banner(text, sub, ms) {
+  var b = $('#banner'), e = H('<div class="bn"><span class="bt">' + text + '</span>' + (sub ? '<small><span class="bs">' + sub + '</span></small>' : '') + '</div>'); b.appendChild(e);
+  var t1 = e.querySelector('.bt'), t2 = e.querySelector('.bs'), avail = 500;
+  if (t1.offsetWidth > avail) e.style.fontSize = Math.max(14, Math.floor(40 * avail / t1.offsetWidth)) + 'px';
+  if (t2 && t2.offsetWidth > avail) e.querySelector('small').style.fontSize = Math.max(10, Math.floor(20 * avail / t2.offsetWidth)) + 'px';
+  return anim(e, [{ opacity: 0, transform: 'scale(.5)' }, { opacity: 1, transform: 'scale(1.05)', offset: .18 }, { opacity: 1, transform: 'scale(1)', offset: .82 }, { opacity: 0, transform: 'scale(1.1)' }], ms || 1400, { easing: 'linear' }).then(function () { e.remove(); });
+}
+function powerShow(name) {
+  var p = $('#pwr'); p.innerHTML = ART.powerIcon(name);
+  return anim(p, [{ opacity: 0, transform: 'scale(.3) rotate(-30deg)' }, { opacity: 1, transform: 'scale(1.15) rotate(0)', offset: .35 }, { opacity: 1, transform: 'scale(1)', offset: .75 }, { opacity: 0, transform: 'scale(1.5)' }], 1000, { easing: 'ease-out' });
+}
+function guardHot(name, on) { var g = $('#' + GID[name]); g.classList.remove('hot'); if (on) { void g.offsetWidth; g.classList.add('hot'); } }
+function particles(n, x, y) {
+  for (var i = 0; i < n; i++) {
+    var p = H('<div class="ptc">' + ART.meterStar(true) + '</div>'); p.style.left = x + 'px'; p.style.top = y + 'px'; fx.appendChild(p);
+    var a = Math.random() * 6.283, d = 80 + Math.random() * 220;
+    anim(p, [{ transform: 'translate(0,0) scale(.4)', opacity: 1 }, { transform: 'translate(' + Math.cos(a) * d + 'px,' + (Math.sin(a) * d + 60) + 'px) scale(1.2) rotate(180deg)', opacity: 0 }], 900 + Math.random() * 600).then((function (p) { return function () { p.remove(); }; })(p));
+  }
+}
+
+/* ---------------- HUD ---------------- */
+function setBal() { $('#vBal').textContent = m2(balance); }
+function setWinNum(x) { $('#vWin').textContent = m2(x); }
+function setMeter(n, quiet) {
+  var cur = $$('#meterStars .ms.lit').length, v = Math.min(3, n);
+  $$('#meterStars .ms').forEach(function (e, i) {
+    var lit = i < v; if (lit === e.classList.contains('lit')) return;
+    e.classList.toggle('lit', lit); e.innerHTML = ART.meterStar(lit);
+    if (lit && !quiet) { e.classList.remove('flash'); void e.offsetWidth; e.classList.add('flash'); }
+  });
+  if (!quiet && v > cur) sfx('meter', { n: v });
+}
+function setMult(m, bump) {
+  var el = $('#multV'); el.textContent = 'x' + m;
+  if (bump) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
+}
+function fsPanel(on, big, sub, chosen) {
+  $('#fsCard').style.display = on ? 'block' : 'none';
+  if (on) { $('#fsBig').textContent = big; $('#fsSub').textContent = sub; }
+  $$('.guard').forEach(function (g) { g.classList.remove('chosen'); });
+  if (on && chosen) $('#' + GID[GOF[chosen]]).classList.add('chosen');
+  $('#meterK').textContent = on ? 'EXTRA SPINS METER' : 'CONSTELLATION METER';
+  $('#meterSub').textContent = on ? '3 stars = extra free spins' : '3 stars = Constellation Re-spin';
+}
+function updateUI() {
+  $('#vBet').textContent = m2(bet); setBal();
+  $('#spin').textContent = busy ? 'SKIP' : 'SPIN'; $('#spin').classList.toggle('skip', busy);
+  $('#betM').disabled = busy || betIdx === 0; $('#betP').disabled = busy || betIdx === BETS.length - 1;
+  $('#bBuy').disabled = busy; $('#bForce').disabled = busy; $$('#rtpSel button').forEach(function (b) { b.disabled = busy; });
+  $('#bTurbo').classList.toggle('on', turbo);
+  $('#bAuto').textContent = 'AUTO ' + (autoIdx ? (autoOpts[autoIdx] >= 1000 ? 'inf' : autoLeft) : 'off'); $('#bAuto').classList.toggle('on', autoIdx > 0);
+}
+function updSess() {
+  var rtp = S.bet > 0 ? (100 * S.win / S.bet).toFixed(1) + '%' : '-', hit = S.spins ? (100 * S.hits / S.spins).toFixed(1) + '%' : '-';
+  $('#sess').innerHTML = 'Spins <b>' + S.spins + '</b> Bet <b>' + m2(S.bet) + '</b> Win <b>' + m2(S.win) + '</b> RTP <b>' + rtp + '</b> Hit <b>' + hit + '</b> Best <b>' + S.best.toFixed(1) + 'x</b>' +
+    ' Powers <b>' + S.power + '</b> Re-spins <b>' + S.respin + '</b> Free spins <b>' + S.fs + '</b> <button class="tbtn" id="sessReset">Reset session</button>';
+  $('#sessReset').onclick = function () { S = newSession(); balance = 1000; setBal(); updSess(); };
+}
+function showJSON(R) {
+  lastResp = R;
+  var txt = JSON.stringify(R, null, 1);
+  $('#jmeta').textContent = R.roundId + ' | RTP ' + R.rtpVersion + ' | ' + R.states.length + ' states | total ' + R.totalWinX + 'x' + (R.forced ? ' | FORCED ' + R.forced : '') + (R.capped ? ' | CAPPED' : '') + ' | ' + (txt.length / 1024).toFixed(1) + ' KB';
+  if (jsonOpen) $('#jpre').textContent = txt; else $('#jpre')._pending = txt;
+}
+function setJsonOpen(v) {
+  jsonOpen = v; $('#json').style.display = v ? 'flex' : 'none'; $('#bJson').classList.toggle('on', v); fit();
+  try { localStorage.setItem('ct_json', v ? '1' : '0'); } catch (e) {}
+  if (v && lastResp) $('#jpre').textContent = JSON.stringify(lastResp, null, 1);
+}
+
+/* ---------------- playback of one state ---------------- */
+function tierOf(x) { return x >= 20 ? 4 : x >= 5 ? 3 : x >= 1 ? 2 : 1; }
+async function playPower(st) {
+  var name = st.power, gname = { AURORA: 'FOX', STARFALL: 'OWL', SUPERNOVA: 'STAG' }[name];
+  guardHot(gname, true); sfx('power_' + name.toLowerCase());
+  powerShow(name); await wait(450);
+  var i, ps;
+  if (name === 'AURORA') {
+    var sw = H('<div class="sweep"></div>'); fx.appendChild(sw);
+    var pr = anim(sw, [{ transform: 'translateX(-100%)', opacity: 1 }, { transform: 'translateX(100%)', opacity: 1 }], 900, { easing: 'ease-in-out' });
+    if (st.from !== null) {
+      var srcs = grid.filter(function (e) { return e && e._sym === st.from; });
+      srcs.forEach(function (e) { e.classList.add('pulse'); }); await wait(400);
+      await Promise.all(srcs.map(function (e, k) {
+        return wait(k * 50).then(function () { return anim(e, [{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], 200).then(function () { setSym(e, st.to); e.classList.remove('pulse'); return anim(e, [{ transform: 'scaleX(0)' }, { transform: 'scaleX(1.15)', offset: .7 }, { transform: 'scaleX(1)' }], 260, { fill: 'none' }); }); });
+      }));
+      srcs.forEach(function (e) { e.style.transform = ''; });
+    } else { pop('no change', 266, 266); await wait(500); }
+    await pr; sw.remove();
+  } else if (name === 'STARFALL') {
+    await Promise.all(st.positions.map(function (p, k) {
+      return wait(k * 260).then(function () {
+        var xy = cellXY(p), s = H('<div class="starfx">' + ART.meterStar(true) + '</div>'); s.style.left = xy.x + 'px'; s.style.top = '-40px'; fx.appendChild(s);
+        sfx('wildForm');
+        return anim(s, [{ transform: 'translateY(0) scale(.7) rotate(0)', opacity: 1 }, { transform: 'translateY(' + (xy.y + 40) + 'px) scale(1.2) rotate(240deg)', opacity: 1 }], 520, { easing: 'cubic-bezier(.4,0,.9,.7)' }).then(function () {
+          s.remove(); var el = cellAt(p); if (el) { setSym(el, 7); anim(el, [{ transform: 'scale(.4)' }, { transform: 'scale(1.3)', offset: .6 }, { transform: 'scale(1)' }], 380, { fill: 'none' }); }
+          particles(8, xy.x, xy.y);
+        });
+      });
+    }));
+    await wait(300);
+  } else {
+    var b = H('<div class="burst"></div>'); fx.appendChild(b);
+    var bp = anim(b, [{ transform: 'scale(.2)', opacity: 1 }, { transform: 'scale(9)', opacity: 0 }], 800);
+    var dead = grid.filter(function (e) { return e && st.kinds.indexOf(e._sym) >= 0; });
+    dead.forEach(function (e) { e.classList.add('pulse'); }); await wait(350);
+    await Promise.all(dead.map(function (e, k) { return wait(k * 30).then(function () { grid[idx(e._c, e._r)] = null; particles(2, e._c * CS + CS / 2, e._r * CS + CS / 2); return anim(e, [{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(1.5)', opacity: 0 }], 260).then(function () { e.remove(); }); }); }));
+    await bp; b.remove();
+    await settle(st.symbols);
+  }
+  verify(st.symbols, 'power ' + name);
+  guardHot(gname, false); await wait(200);
+}
+async function playStep(st, ctx) {
+  if (st.type === 'POWER') { ctx.powers++; await playPower(st); return; }
+  if (st.type === 'WIN') {
+    var seen = {}, cells = [], cls = {};
+    st.winnings.forEach(function (w) { w.positions.forEach(function (p) { var k = p.row * 5 + p.reel; if (!seen[k]) { seen[k] = 1; cells.push(p); } if (w.runType === 'guardian') cls[k] = 'gwin'; else if (w.runType === 'polaris' && !cls[k]) cls[k] = 'pwin'; }); });
+    cells.forEach(function (p) { var e = cellAt(p); if (e) e.classList.add(cls[p.row * 5 + p.reel] || 'win'); });
+    sfx('win', { tier: tierOf(st.winAmount) });
+    st.winnings.forEach(function (w) {
+      var mid = cellXY(w.positions[Math.floor(w.positions.length / 2)]);
+      pop((w.runType === 'guardian' ? 'ANY GUARDIAN ' : w.runType === 'polaris' ? 'POLARIS ' : '') + '+' + money(w.winAmount), mid.x, mid.y - 20, w.runType === 'guardian' ? 'gp' : w.runType === 'polaris' ? 'pp' : '');
+    });
+    ctx.win += st.winAmount; setWinNum(ctx.base + ctx.win * bet);
+    setMeter(st.meter); await wait(650);
+    await Promise.all(cells.map(function (p, k) {
+      var e = cellAt(p); if (!e) return Promise.resolve(); grid[idx(p.reel, p.row)] = null;
+      return wait(k * 20).then(function () { return anim(e, [{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(1.3)', opacity: .8, offset: .4 }, { transform: 'scale(0)', opacity: 0 }], 300).then(function () { e.remove(); }); });
+    }));
+    if (st.wildsCreated.length) {
+      sfx('wildForm');
+      st.wildsCreated.forEach(function (p) { var e = makeCell(7, p.reel, p.row); e._r = p.row; anim(e, [{ transform: 'scale(0) rotate(-90deg)', opacity: 0 }, { transform: 'scale(1.35) rotate(0)', opacity: 1, offset: .6 }, { transform: 'scale(1)', opacity: 1 }], 420, { fill: 'none' }); var xy = cellXY(p); particles(6, xy.x, xy.y); });
+      await wait(450);
+    }
+    return;
+  }
+  if (st.type === 'DROP') {
+    setMult(st.multiplier, true); sfx('drop', { depth: st.multiplier });
+    await settle(st.symbols); await wait(120);
+  }
+}
+async function playGrid(s, ctx, states, si) {
+  var code = s.stateCode, startM = 1;
+  if (code === 'FREE_SPIN') { for (var k = si - 1; k >= 0; k--) if (states[k].stateCode === 'FREE_SPIN') { startM = states[k].multiplier; break; } }
+  setMeter(0, true); setMult(startM, false);
+  if (code === 'FREE_SPIN') {
+    fsPanel(true, 'SPIN ' + s.spinIndex + ' / ' + (s.spinIndex + s.spinsLeft - s.spinsAwarded), 'spins left after this one: ' + (s.spinsLeft - s.spinsAwarded), s.choice);
+    sfx('fsSpin');
+  } else sfx('spin');
+  await dropIn(s.originalSymbols); await wait(150);
+  for (var i = 0; i < s.steps.length; i++) await playStep(s.steps[i], ctx);
+  verify(s.finalSymbols, 'final ' + code);
+  if (code !== 'FREE_SPIN' && s.steps.some(function (t) { return t.type === 'POWER'; })) ctx.statPower = true;
+  if (s.cleared) {
+    sfx('clear'); particles(40, 266, 266);
+    var prize = s.clearPrize || 0;
+    if (prize) { ctx.win += prize; setWinNum(ctx.base + ctx.win * bet); await banner('CLEAR SKY!', '+' + prize + 'x total bet', 1700); }
+    else await banner('CLEAR SKY!', code === 'FREE_SPIN' ? '' : 'Free spins unlocked', 1700);
+  }
+  if (code === 'FREE_SPIN' && s.spinsAwarded > 0) {
+    sfx('meter', { n: 3 }); await banner('+' + s.spinsAwarded + ' FREE SPINS', 'Constellation complete', 1200);
+    fsPanel(true, 'SPIN ' + s.spinIndex + ' / ' + (s.spinIndex + s.spinsLeft), 'spins left: ' + s.spinsLeft, s.choice);
+  }
+  await wait(250);
+}
+function chooseFS(resp) {
+  return new Promise(function (res) {
+    if (autoChoiceHook) { var h = autoChoiceHook === 'rand' ? 'ABC'[Math.floor(Math.random() * 3)] : autoChoiceHook; res(h); return; }
+    var o = resp.states[resp.states.length - 1].options, row = $('#chooseRow');
+    row.innerHTML = o.map(function (op) {
+      var gn = GOF[op.key];
+      return '<div class="chc" data-k="' + op.key + '">' + ART.guardian(gn).replace('<svg', '<svg class="gd"') + '<div><h3>' + GNAME[gn].toUpperCase() + '</h3><div class="sp">' + op.spins + ' SPINS</div><div class="ex">+' + op.extra + ' on full meter</div>' +
+        '<div class="pw">' + ART.powerIcon(PK[op.key]) + '<span>' + PK[op.key] + ' each spin</span></div></div></div>';
+    }).join('');
+    $('#chooseModal').style.display = 'flex';
+    var done = false;
+    $$('.chc', row).forEach(function (c) { c.onclick = function () { if (done) return; done = true; $('#chooseModal').style.display = 'none'; sfx('click'); res(c.dataset.k); }; });
+    if (autoLeft > 0 || autoIdx) setTimeout(function () { if (!done) { done = true; $('#chooseModal').style.display = 'none'; res('ABC'[Math.floor(Math.random() * 3)]); } }, 1500 * spd());
+  });
+}
+async function playResponse(resp) {
+  var ctx = { win: 0, base: 0, powers: 0, statPower: false }, si = 0, inFS = false;
+  setMeter(0, true); setMult(1, false); fsPanel(false); clearBoard();
+  while (si < resp.states.length) {
+    var s = resp.states[si];
+    if (s.stateCode === 'BUY') { sfx('buy'); await banner(s.buyKey === 'RESPIN' ? 'CONSTELLATION RE-SPIN' : 'CLEAR SKY ' + PK[s.buyKey.slice(3)], 'Bonus bought', 1100); }
+    else if (s.stateCode === 'SPIN') await playGrid(s, ctx, resp.states, si);
+    else if (s.stateCode === 'RESPIN') {
+      sfx('respin'); setMeter(3, true); await banner('CONSTELLATION RE-SPIN', 'Aurora, Starfall and Supernova will help', 1500); setMeter(0, true);
+      await playGrid(s, ctx, resp.states, si);
+    } else if (s.stateCode === 'FS_CHOICE') {
+      var isLast = si === resp.states.length - 1;
+      if (isLast && s.finalState === 'false') {
+        var ch = await chooseFS(resp); E.resume(resp, ch, rng); showJSON(resp);
+      }
+      inFS = true; sfx('fsStart'); await banner('CLEAR SKY FREE SPINS', PK[ch || (resp.states[si + 1] && resp.states[si + 1].choice)] || '', 1300);
+    } else if (s.stateCode === 'FREE_SPIN') await playGrid(s, ctx, resp.states, si);
+    si++;
+  }
+  if (inFS) { sfx('fsEnd'); await banner('FREE SPINS COMPLETE', 'Total ' + money(resp.states[resp.states.length - 1].winAmountAccumulated), 1500); fsPanel(false); }
+  return ctx;
+}
+
+/* ---------------- round flow ---------------- */
+async function runRound(spec) {
+  if (busy) return null; busy = true; skipping = false; updateUI();
+  var price = 0, key = spec.key;
+  if (spec.type === 'spin') price = bet; else if (spec.type === 'buy') { var bp = E.price(rtpV, key); price = bp == null ? 0 : bp * bet; }
+  if (balance + 1e-9 < price) { banner('NOT ENOUGH BALANCE', '', 1200); autoLeft = 0; autoIdx = 0; busy = false; updateUI(); return null; }
+  var R = null;
+  try {
+    balance -= price; setBal(); setWinNum(0);
+    var o = { bet: bet };
+    R = spec.type === 'replay' ? spec.resp : spec.type === 'spin' ? E.spin(rtpV, rng, o) : spec.type === 'buy' ? E.buy(key, rtpV, rng, o) : E.force(key, rtpV, rng, o);
+    showJSON(R);
+    var ctx = await playResponse(R);
+    var total = R.totalWinX; showJSON(R);
+    balance += (spec.type === 'force' || spec.type === 'replay') ? 0 : total * bet; setBal(); setWinNum(total * bet);
+    if (R.capped) await banner('MAX WIN', 'Win capped at ' + (P.capTicks / 100) + 'x', 1600);
+    else if (total >= 15 && !R.states.some(function (s) { return s.stateCode === 'FREE_SPIN'; })) { sfx('bigWin'); await banner(total >= 100 ? 'EPIC WIN' : total >= 40 ? 'MEGA WIN' : 'BIG WIN', m2(total * bet), 1500); }
+    else if (total >= 40) { sfx('bigWin'); await banner(total >= 200 ? 'EPIC WIN' : 'MEGA WIN', m2(total * bet), 1500); }
+    if (spec.type !== 'force' && spec.type !== 'replay') {
+      S.spins++; S.bet += price; S.win += total * bet; if (total > 0) S.hits++; S.best = Math.max(S.best, total);
+      if (R.states.some(function (s) { return s.stateCode === 'RESPIN'; })) S.respin++;
+      if (R.states.some(function (s) { return s.stateCode === 'FREE_SPIN'; })) S.fs++;
+      if (ctx.statPower) S.power++; updSess();
+    }
+  } catch (e) { console.error(e); } finally { busy = false; skipping = false; fsPanel(false); updateUI(); }
+  round++;
+  return R;
+}
+async function autoLoop() {
+  while (autoIdx && autoLeft > 0) {
+    if (busy) { await new Promise(function (r) { setTimeout(r, 100); }); continue; }
+    var r = await runRound({ type: 'spin' }); if (!r) break;
+    if (autoOpts[autoIdx] < 1000) autoLeft--; updateUI();
+    if (autoOpts[autoIdx] < 1000 && autoLeft <= 0) { autoIdx = 0; updateUI(); break; }
+    await wait(300);
+  }
+}
+
+/* ---------------- controls ---------------- */
+function doSpin() { if (busy) { skipping = true; updateUI(); return; } if (autoIdx) { autoIdx = 0; autoLeft = 0; updateUI(); return; } runRound({ type: 'spin' }); }
+$('#spin').onclick = function () { SFX.init(); sfx('click'); doSpin(); };
+document.addEventListener('keydown', function (e) {
+  if (e.code === 'Space' && !/input|textarea/i.test(e.target.tagName) && !$$('.modal').some(function (m) { return m.style.display === 'flex'; })) { e.preventDefault(); SFX.init(); doSpin(); }
+});
+var firstGesture = function () { try { SFX.init(); } catch (e) {} document.removeEventListener('pointerdown', firstGesture); };
+document.addEventListener('pointerdown', firstGesture);
+$('#betM').onclick = function () { if (betIdx > 0) { betIdx--; bet = BETS[betIdx]; sfx('click'); updateUI(); } };
+$('#betP').onclick = function () { if (betIdx < BETS.length - 1) { betIdx++; bet = BETS[betIdx]; sfx('click'); updateUI(); } };
+$('#bTurbo').onclick = function () { turbo = !turbo; sfx('click'); updateUI(); };
+$('#bAuto').onclick = function () { sfx('click'); autoIdx = (autoIdx + 1) % autoOpts.length; autoLeft = autoOpts[autoIdx]; updateUI(); if (autoIdx) autoLoop(); };
+$('#bSound').onclick = function () { SFX.init(); SFX.setOn(!SFX.isOn()); this.textContent = 'Sound: ' + (SFX.isOn() ? 'on' : 'off'); this.classList.toggle('on', SFX.isOn()); if (SFX.isOn()) sfx('click'); };
+$('#bJson').onclick = function () { setJsonOpen(!jsonOpen); };
+$('#jClose').onclick = function () { setJsonOpen(false); };
+function toast(msg) { var t = document.getElementById('toast'); if (!t) { t = document.createElement('div'); t.id = 'toast'; document.body.appendChild(t); } t.textContent = msg; t.style.opacity = 1; clearTimeout(t._h); t._h = setTimeout(function () { t.style.opacity = 0; }, 1600); }
+function copyText(t) {
+  var fallback = function () {
+    try { var ta = document.createElement('textarea'); ta.value = t; ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0'; document.body.appendChild(ta); ta.select(); var ok = document.execCommand('copy'); ta.remove(); toast(ok ? 'copied' : 'copy failed'); } catch (e) { toast('copy failed'); }
+  };
+  try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function () { toast('copied'); }).catch(fallback); else fallback(); } catch (e) { fallback(); }
+}
+$('#jCopy').onclick = function () { copyText(lastResp ? JSON.stringify(lastResp, null, 1) : ''); };
+$$('[data-close]').forEach(function (b) { b.onclick = function () { sfx('click'); $('#' + b.dataset.close).style.display = 'none'; if (b.dataset.close === 'simModal') simStop = true; }; });
+$$('#rtpSel button').forEach(function (b) { b.onclick = function () { rtpV = +b.dataset.r; $$('#rtpSel button').forEach(function (x) { x.classList.toggle('on', x === b); }); sfx('click'); }; });
+
+/* buy */
+var BUYS = [
+  { key: 'RESPIN', name: 'CONSTELLATION RE-SPIN', icon: 'AURORA', desc: 'One free re-spin: Aurora, Starfall and Supernova help in turn. Clear the sky and the free spins open.' },
+  { key: 'FS_A', name: 'CLEAR SKY - AURORA', icon: 'AURORA', desc: P.fsOptions.A.spins + ' free spins, Aurora each spin, +' + P.fsOptions.A.extra + ' spins on a full meter.' },
+  { key: 'FS_B', name: 'CLEAR SKY - STARFALL', icon: 'STARFALL', desc: P.fsOptions.B.spins + ' free spins, Starfall each spin, +' + P.fsOptions.B.extra + ' spins on a full meter.' },
+  { key: 'FS_C', name: 'CLEAR SKY - SUPERNOVA', icon: 'SUPERNOVA', desc: P.fsOptions.C.spins + ' free spins, Supernova each spin, +' + P.fsOptions.C.extra + ' spins on a full meter.' }
+];
+function buildBuy() {
+  $('#buyRow').innerHTML = BUYS.map(function (b) {
+    var pr = E.price(rtpV, b.key), txt = pr == null ? '—' : m2(pr * bet), dis = busy || (pr != null && balance < pr * bet);
+    return '<div class="buyc">' + ART.powerIcon(b.icon) + '<h3>' + b.name + '</h3><p>' + b.desc + '</p><div class="pr">' + txt + '</div><button class="mbtn" data-b="' + b.key + '"' + (dis ? ' disabled' : '') + '>' + (pr == null ? 'PLAY (no price set)' : 'BUY') + '</button></div>';
+  }).join('');
+  $$('#buyRow button').forEach(function (bt) { bt.onclick = function () { $('#buyModal').style.display = 'none'; sfx('click'); runRound({ type: 'buy', key: bt.dataset.b }); }; });
+}
+$('#bBuy').onclick = function () { sfx('click'); buildBuy(); $('#buyModal').style.display = 'flex'; };
+/* force */
+var FLAB = { power_A: 'Aurora fires (base spin)', power_B: 'Starfall fires (base spin)', power_C: 'Supernova fires (base spin)', respin: 'Constellation Re-spin', clear: 'Clear Sky (choice screen)', fs_A: 'Free spins: Aurora', fs_B: 'Free spins: Starfall', fs_C: 'Free spins: Supernova' };
+$('#forceBody').innerHTML = E.FORCE_KEYS.map(function (k) { return '<button class="fbtn" data-f="' + k + '">' + FLAB[k] + '<br><small style="opacity:.6">' + k + '</small></button>'; }).join('');
+$$('#forceBody .fbtn').forEach(function (b) { b.onclick = function () { $('#forceModal').style.display = 'none'; sfx('click'); runRound({ type: 'force', key: b.dataset.f }); }; });
+$('#bForce').onclick = function () { sfx('click'); $('#forceModal').style.display = 'flex'; };
+
+/* rules */
+function buildRules() {
+  var rows = '', k;
+  for (k = 0; k < 7; k++) rows += '<tr><td>' + ART.symbol(k) + SNAME[k] + '</td>' + [3, 4, 5].map(function (n) { return '<td>' + (P.payTicks[k][n] / 100) + 'x</td>'; }).join('') + '</tr>';
+  var fsr = ['A', 'B', 'C'].map(function (x) { return '<tr><td>' + PK[x] + ' (' + GNAME[GOF[x]] + ')</td><td>' + P.fsOptions[x].spins + '</td><td>+' + P.fsOptions[x].extra + '</td></tr>'; }).join('');
+  $('#rulesBody').innerHTML = '<div class="rcols"><div><h3>PAYTABLE (x total bet, before multiplier)</h3><table class="pt"><tr><th></th><th>3</th><th>4</th><th>5</th></tr>' + rows + '<tr><td>' + ART.symbol(7) + 'Polaris (wild)</td>' + [3, 4, 5].map(function (n) { return '<td>' + (P.payTicks[7][n] / 100) + 'x</td>'; }).join('') + '</tr><tr><td>' + ART.symbol(0) + 'Any guardian (mixed Fox / Owl / Stag)</td>' + [3, 4, 5].map(function (n) { return '<td>' + (P.payTicks[8][n] / 100) + 'x</td>'; }).join('') + '</tr></table><p style="font-size:12px;opacity:.8;margin:4px 0">Polaris pays on its own only for a pure Polaris run that no symbol run covers; elsewhere it substitutes.</p>' +
+    '<h3>FREE SPIN CHOICES</h3><table class="pt"><tr><th></th><th>Spins</th><th>Extra on full meter</th></tr>' + fsr + '</table></div><div><h3>HOW IT WINS</h3><ul>' +
+    '<li>5x5 grid. 3, 4 or 5 matching symbols in a row or a column pay. Polaris wild counts as any symbol; a run needs at least one real symbol.</li>' +
+    '<li>Mixed guardians (Fox, Owl, Stag with Polaris) pay as "Any guardian" when the run holds at least two different guardians. Inside one such run the better of Any-guardian pay and the separate guardian-run pays is paid (tie: Any guardian). Low symbols never mix.</li>' +
+    '<li>Winning symbols vanish, columns drop, nothing refills. Polaris appears at the middle of a winning symbol or guardian run that had no Polaris.</li>' +
+    '<li>Every winning drop raises the multiplier by 1, up to x' + P.multCap + '. All wins pay at the current multiplier.</li></ul>' +
+    '<h3>GUARDIAN POWERS</h3><ul><li><b>Aurora</b> (Fox): one symbol kind turns into another.</li><li><b>Starfall</b> (Owl): 1 or 2 symbols turn into Polaris.</li><li><b>Supernova</b> (Stag): two symbol kinds are removed.</li>' +
+    '<li>In the base game a power appears with ' + Math.round(P.pPower * 100) + '% chance and acts only when the first drop has no win.</li></ul>' +
+    '<h3>CONSTELLATION METER</h3><ul><li>Winning guardian runs (single guardian or mixed) light stars: 3 / 4 / 5 symbols = 1 / 2 / 3 stars; Polaris runs do not. Three stars start the Constellation Re-spin: all three powers act in turn whenever no win is available.</li></ul>' +
+    '<h3>CLEAR SKY FREE SPINS</h3><ul><li>Clear all 25 symbols to open the free spins and choose a guardian. Multiplier carries between spins; a full meter adds spins (max ' + P.maxFreeSpins + ' in total). Clearing the grid in free spins pays ' + (P.fsClearTicks / 100) + 'x total bet.</li></ul>' +
+    '<h3>LIMITS</h3><ul><li>Maximum win per round: ' + (P.capTicks / 100) + 'x total bet. RTP versions 86 / 96 / 99 differ in how rounds are re-drawn.</li></ul></div></div>';
+}
+buildRules();
+$('#bRules').onclick = function () { sfx('click'); $('#rulesModal').style.display = 'flex'; };
+
+/* simulator */
+var simStop = false, simRunning = false;
+function fmtSim(rep) {
+  var f = function (x, d) { return x == null ? '-' : x.toFixed(d == null ? 2 : d); }, pc = function (x) { return f(100 * x, 2) + '%'; }, o = [];
+  o.push('RTP v' + rep.rtpVersion + '   n = ' + rep.n.toLocaleString());
+  o.push('RTP ' + pc(rep.rtp) + ' +/- ' + pc(rep.ci95) + ' (95%)   hit ' + pc(rep.hit) + '   SD ' + f(rep.sd) + 'x');
+  o.push('split  base ' + pc(rep.split.base) + '  re-spin ' + pc(rep.split.respin) + '  free spins ' + pc(rep.split.fs) + '  clear ' + pc(rep.split.clear));
+  Object.keys(rep.power).forEach(function (k) { o.push(('power ' + k).padEnd(18) + '1 in ' + f(rep.power[k].oneIn, 1) + '   mean ' + f(rep.power[k].mean) + 'x'); });
+  o.push('re-spin'.padEnd(18) + '1 in ' + f(rep.respin.oneIn, 1) + '   mean ' + f(rep.respin.mean) + 'x');
+  o.push('free spins'.padEnd(18) + '1 in ' + f(rep.fs.oneIn, 1) + '   mean ' + f(rep.fs.mean) + 'x   mean spins ' + f(rep.fs.meanSpins));
+  ['A', 'B', 'C'].forEach(function (k) { o.push(('  ' + PK[k]).padEnd(18) + 'n=' + rep.fs.byChoice[k].count + '   mean ' + f(rep.fs.byChoice[k].mean) + 'x'); });
+  o.push('fs clear (100x)'.padEnd(18) + rep.fs.clearCount + ' hits, 1 in ' + f(rep.fs.clearOneIn, 0) + ' rounds, ' + f(rep.fs.clearPerFsRound, 4) + ' per fs round');
+  o.push('max win ' + f(rep.maxWin) + 'x   cap hits ' + rep.capHits);
+  Object.keys(rep.buy).forEach(function (k) { var b = rep.buy[k]; o.push(('buy ' + k).padEnd(18) + 'n=' + b.n + '  mean ' + f(b.mean) + 'x  price ' + (b.price == null ? '(unset)' : b.price) + '  RTP ' + (b.rtp == null ? '-' : pc(b.rtp) + ' +/- ' + pc(b.ci95))); });
+  return o.join('\n');
+}
+async function runSim(n) {
+  if (simRunning) return; simRunning = true; simStop = false; $('#sim100k').disabled = $('#sim1m').disabled = true; $('#simStop').disabled = false;
+  var sim = E.newSim((Date.now() & 0x7fffffff) >>> 0, rtpV), bn = Math.max(20000, Math.round(n / 10)), total = n + 4 * bn, done = 0, chunk = 20000, t0 = Date.now();
+  var tick = function () { $('#simBar i').style.width = (100 * done / total) + '%'; $('#simInfo').textContent = 'running ' + done.toLocaleString() + ' / ' + total.toLocaleString() + ' (' + ((Date.now() - t0) / 1000).toFixed(1) + ' s)'; };
+  var yieldUI = function () { return new Promise(function (r) { setTimeout(r, 0); }); };
+  while (done < n && !simStop) { var c = Math.min(chunk, n - done); sim.run(c); done += c; tick(); $('#simOut').textContent = fmtSim(sim.report()) + '\n(running, buys pending)'; await yieldUI(); }
+  var keys = E.BUY_KEYS;
+  for (var ki = 0; ki < keys.length && !simStop; ki++) { var left = bn; while (left > 0 && !simStop) { var c2 = Math.min(10000, left); sim.runBuy(keys[ki], c2); left -= c2; done += c2; tick(); await yieldUI(); } }
+  var rep = sim.report(); $('#simOut').textContent = fmtSim(rep) + (simStop ? '\n(stopped early)' : '');
+  $('#simInfo').textContent = (simStop ? 'stopped' : 'done') + ' in ' + ((Date.now() - t0) / 1000).toFixed(1) + ' s'; if (!simStop) $('#simBar i').style.width = '100%';
+  window.__lastSim = rep; simRunning = false; $('#sim100k').disabled = $('#sim1m').disabled = false; $('#simStop').disabled = true;
+}
+$('#bSim').onclick = function () { sfx('click'); $('#simModal').style.display = 'flex'; };
+$('#sim100k').onclick = function () { runSim(100000); };
+$('#sim1m').onclick = function () { runSim(1000000); };
+$('#simStop').onclick = function () { simStop = true; };
+
+/* ---------------- init ---------------- */
+setBal(); setWinNum(0); updateUI(); updSess(); setBoard(E.idleGrid()); setJsonOpen(jsonOpen);
+window.CT = {
+  E: E, rng: function () { return rng; }, runRound: runRound,
+  replay: function (resp) { return runRound({ type: 'replay', resp: resp }); },
+  force: function (k) { return runRound({ type: 'force', key: k }); }, buy: function (k) { return runRound({ type: 'buy', key: k }); }, spin: function () { return runRound({ type: 'spin' }); },
+  setSpeed: function (v) { speedMul = v; }, setTurbo: function (v) { turbo = v; updateUI(); }, autoChoice: function (v) { autoChoiceHook = v; },
+  state: function () { return { busy: busy, balance: balance, bet: bet, mismatch: mismatch, round: round, session: S }; }, last: function () { return lastResp; },
+  setRtp: function (v) { var b = $('#rtpSel button[data-r="' + v + '"]'); if (b) b.click(); }, setBet: function (i) { betIdx = i; bet = BETS[i]; updateUI(); }
+};
+var hm = /force=([A-Za-z_]+)/.exec(location.hash || '');
+if (hm && E.FORCE_KEYS.indexOf(hm[1]) >= 0) setTimeout(function () { runRound({ type: 'force', key: hm[1] }); }, 700);
+})();
+</script>
+</body>
+</html>

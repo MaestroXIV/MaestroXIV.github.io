@@ -1,0 +1,1559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Tomb Ledger - demo</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#0b0608;overflow:hidden;font-family:"Trebuchet MS","Segoe UI",Arial,sans-serif;color:#f6e7c4;user-select:none;touch-action:manipulation}
+button,select{font:inherit;color:inherit;cursor:pointer}
+#stage{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;overflow:hidden;background:#1a0f14}
+#stage.p{width:720px;height:1280px;--dy:0px}
+#bg{position:absolute;left:0;top:0;width:1280px;height:720px;pointer-events:none}
+#stage.p #bg{transform-origin:0 0}
+#bgdim{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,rgba(120,40,160,0) 30%,rgba(60,10,90,.55));opacity:0;transition:opacity .8s}
+#stage.feat #bgdim{opacity:1}
+.abs{position:absolute}
+.gold{color:#ffe08a;text-shadow:0 2px 0 #5a3408}
+/* header */
+#logo{position:absolute;left:470px;top:-2px;width:290px;height:68px;pointer-events:none}
+#logo svg{width:100%;height:100%}
+#stage.p #logo{left:170px;top:2px;width:380px;height:89px}
+#sess{position:absolute;left:10px;top:6px;width:456px;height:54px;font-size:11px;overflow:hidden;line-height:1.35;display:flex;flex-direction:column;justify-content:center;gap:3px}
+#sess .row{display:flex;gap:12px;white-space:nowrap}#sess b{color:#ffe08a}
+#hist{display:flex;align-items:flex-end;gap:2px;height:14px;overflow:hidden}
+#hist i{display:block;width:5px;background:#6a4a3a;border-radius:1px}
+#stage.p #sess{left:12px;top:160px;width:696px;height:48px;font-size:17px}
+#stage.p #hist{height:18px}#stage.p #hist i{width:7px}
+#topBtns{position:absolute;right:8px;top:14px;display:flex;gap:5px;z-index:30}
+#stage.p #topBtns{right:0;left:0;top:96px;justify-content:center;flex-wrap:wrap}
+.tbtn{background:rgba(26,12,16,.8);border:1px solid #d8a850aa;border-radius:8px;padding:6px 9px;font-size:13px;color:#ffe9b8}
+.tbtn.on{background:#8a5a14;border-color:#ffe08a}
+#stage.p .tbtn{font-size:20px;padding:10px 14px;border-radius:10px}
+/* side panels */
+.panel{position:absolute;background:rgba(18,8,12,.78);border:2px solid #b8883a;border-radius:12px;padding:10px 12px;z-index:5}
+.panel h4{margin:0 0 6px;font-size:12px;letter-spacing:2px;color:#e0b868;font-weight:700}
+#fpanel{left:18px;top:92px;width:212px;height:330px}
+#rpanel{left:1050px;top:92px;width:212px;height:330px;font-size:13px}
+#fpanel .isym{width:96px;height:96px;margin:2px auto 6px;display:block;filter:drop-shadow(0 3px 6px #000)}
+#fpanel .isym.q{opacity:.35}#fpanel .isym:not([src]),#fpanel .isym[src='']{visibility:hidden}
+.kv{display:flex;justify-content:space-between;align-items:baseline;margin:5px 0;font-size:13px}.kv b{font-size:22px;color:#ffe9a8}
+#rpanel table{width:100%;border-collapse:collapse;font-size:13px}#rpanel td{padding:2px 0}#rpanel td:last-child{text-align:right;color:#ffe9a8}
+#stage.p #fpanel{left:18px;top:calc(668px + var(--dy) * .5);width:333px;height:132px;display:grid;grid-template-columns:96px 1fr;gap:4px 10px;align-items:center}
+#stage.p #fpanel h4{grid-column:1/3;margin:0}
+#stage.p #fpanel .isym{width:84px;height:84px;margin:0}
+#stage.p #rpanel{left:369px;top:calc(668px + var(--dy) * .5);width:333px;height:132px;font-size:15px;overflow:hidden}
+#stage.p .kv{font-size:16px}#stage.p .kv span{font-size:13px}#rpanel .pl{display:none}#stage.p #rpanel .pl{display:block;margin-top:4px}#stage.p #rpanel table{display:none}#stage.p .kv b{font-size:24px}
+/* reels */
+#frame{position:absolute;left:245px;top:80px;width:790px;height:400px;border-radius:16px;padding:20px 20px;
+  background:linear-gradient(135deg,#f0d080 0%,#a8782a 30%,#f6dc90 52%,#8a5c18 78%,#e8c470 100%);
+  box-shadow:0 10px 40px rgba(0,0,0,.7),inset 0 0 0 3px #5a3408,inset 0 0 20px rgba(0,0,0,.45)}
+#stage.feat #frame{box-shadow:0 0 50px 8px rgba(255,190,60,.7),0 10px 40px rgba(0,0,0,.7),inset 0 0 0 3px #5a3408}
+#stage.p #frame{left:30px;top:calc(215px + var(--dy) * .25);width:660px;height:376px;padding:20px 20px 20px 20px}
+#reels{position:relative;display:flex;width:750px;height:360px;background:linear-gradient(180deg,#26161a,#3a2226 50%,#26161a);border-radius:6px;box-shadow:inset 0 0 24px rgba(0,0,0,.85);overflow:hidden}
+#stage.p #reels{width:620px;height:336px}
+.reel{position:relative;width:150px;height:360px;overflow:hidden;border-right:2px solid rgba(255,220,150,.18)}
+#stage.p .reel{width:124px;height:336px}
+.reel:last-child{border-right:none}
+.strip{position:absolute;left:0;top:0;width:100%;will-change:transform}
+.cell{position:relative;width:150px;height:120px;display:flex;align-items:center;justify-content:center}
+#stage.p .cell{width:124px;height:112px}
+.cell .sym{width:108px;height:108px;pointer-events:none;filter:drop-shadow(0 3px 3px rgba(0,0,0,.5))}
+#stage.p .cell .sym{width:98px;height:98px}
+.strip.moving .sym{filter:blur(1.4px)}
+.cell.win .sym{animation:cwin .45s ease-in-out infinite alternate}
+.cell.dim .sym{opacity:.45}
+@keyframes cwin{from{filter:drop-shadow(0 0 3px #fff)}to{filter:drop-shadow(0 0 14px #ffd23c) brightness(1.3)}}
+.expcol{position:absolute;left:0;top:0;width:100%;height:100%;z-index:4;background:linear-gradient(90deg,rgba(255,220,120,.25),rgba(255,220,120,.05),rgba(255,220,120,.25));box-shadow:inset 0 0 30px #ffcf5a;display:flex;flex-direction:column}
+.expcol .cell{flex:none}
+#lineOv{position:absolute;left:20px;top:20px;width:750px;height:360px;pointer-events:none;z-index:6}
+#stage.p #lineOv{width:620px;height:336px}
+#winline{position:absolute;left:245px;top:486px;width:790px;height:34px;text-align:center;font-size:20px;color:#ffe9a8;text-shadow:0 2px 3px #000;pointer-events:none}
+#stage.p #winline{left:30px;top:calc(598px + var(--dy) * .25);width:660px;font-size:22px}
+#banner{position:absolute;left:0;top:250px;width:1280px;text-align:center;font-size:58px;font-weight:800;letter-spacing:4px;pointer-events:none;opacity:0;z-index:40;
+  color:#fff0b8;text-shadow:0 4px 0 #5a3408,0 0 30px #ff9a00;font-family:Georgia,serif;background:linear-gradient(90deg,transparent,rgba(20,6,10,.85) 18%,rgba(20,6,10,.85) 82%,transparent);padding:10px 0}
+#banner small{display:block;font-size:24px;letter-spacing:2px;color:#ffe0a0;text-shadow:0 2px 4px #000;font-family:"Trebuchet MS",sans-serif}
+#stage.p #banner{width:720px;top:calc(420px + var(--dy) * .25);font-size:40px;letter-spacing:2px}#stage.p #banner small{font-size:20px}
+#intro{position:absolute;left:380px;top:110px;width:520px;height:390px;z-index:42;display:none;pointer-events:none}
+#intro .book{width:520px;height:390px}
+#intro .isl{position:absolute;left:195px;top:130px;width:130px;height:130px}
+#intro .cap{position:absolute;left:0;right:0;top:-34px;text-align:center;font-family:Georgia,serif;font-size:30px;letter-spacing:3px;color:#ffe9a8;text-shadow:0 3px 0 #5a3408,0 0 20px #ff9a00}
+#stage.p #intro{left:100px;top:calc(250px + var(--dy) * .25)}
+.pop{position:absolute;font-weight:800;font-size:28px;color:#fff0a0;text-shadow:0 2px 3px #000,0 0 10px #ff9a00;pointer-events:none;z-index:50;white-space:nowrap}
+/* bar */
+#bar{position:absolute;left:0;top:560px;width:1280px;height:160px;background:linear-gradient(180deg,rgba(14,6,8,.1),rgba(14,6,8,.93));display:flex;align-items:center;justify-content:center;gap:14px;z-index:30}
+.pbox{background:rgba(20,10,12,.85);border:1px solid #d8a85088;border-radius:12px;padding:6px 14px;min-width:130px;text-align:center}
+.pbox .k{font-size:11px;letter-spacing:2px;opacity:.7}.pbox .v{font-size:26px;font-weight:700;color:#ffe9a8}
+.betbox{display:flex;align-items:center;justify-content:center;gap:6px}
+.sq{width:36px;height:36px;border-radius:50%;border:2px solid #e0b868;background:#4a2a10;font-size:22px;line-height:1;padding:0;color:#ffe9a8}
+.sq:disabled{opacity:.35}
+#spin{width:120px;height:120px;border-radius:50%;border:4px solid #ffe08a;background:radial-gradient(circle at 35% 30%,#ffd070,#c0701c 55%,#5a2a08);font-size:24px;font-weight:800;letter-spacing:1px;box-shadow:0 0 20px rgba(255,180,60,.55),inset 0 -8px 14px rgba(40,10,0,.5);color:#fff}
+#spin:disabled{filter:grayscale(.7) brightness(.7);cursor:default}
+.mbtn{background:rgba(60,30,14,.9);border:2px solid #d8a850;border-radius:12px;padding:10px 14px;min-width:84px;font-weight:700;font-size:14px;color:#ffe9b8}
+.mbtn.on{background:#8a5a14;border-color:#fff1b0}
+.mbtn:disabled{opacity:.4;cursor:default}
+#bBuy small{display:block;font-size:12px;color:#ffe08a}
+#stage.p #bar{top:auto;bottom:0;width:720px;height:470px;display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-rows:96px 150px 150px;grid-template-areas:"bal bet win" "buy spin auto" "force spin turbo";gap:10px 14px;padding:10px 24px;align-content:start;justify-items:stretch;align-items:stretch;background:linear-gradient(180deg,rgba(14,6,8,.2),rgba(14,6,8,.95))}
+#stage.p #bar>*{min-width:0}
+#stage.p #spin{grid-area:spin;width:210px;height:210px;justify-self:center;align-self:center;font-size:34px;margin-top:-30px}
+#stage.p .pbox .v{font-size:30px}#stage.p .pbox .k{font-size:15px}
+#stage.p .mbtn{font-size:22px;padding:6px}
+#stage.p .sq{width:52px;height:52px;font-size:32px}
+#boxBal{grid-area:bal}#boxBet{grid-area:bet}#boxWin{grid-area:win}#bBuy{grid-area:buy}#bAuto{grid-area:auto}#bTurbo{grid-area:turbo}#forceWrap{grid-area:force;display:flex;flex-direction:column}#forceWrap button{flex:1}
+#forceChip{font-size:11px;color:#ffe08a;text-align:center;min-height:14px}
+/* modals */
+.modal{position:absolute;inset:0;z-index:60;background:rgba(10,4,6,.82);display:none;align-items:center;justify-content:center}
+.mcard{background:linear-gradient(180deg,#3a2216,#1c0e10);border:3px solid #d8a850;border-radius:16px;padding:18px 24px;width:1140px;max-width:1220px;max-height:680px;overflow:auto;box-shadow:0 0 40px #000;user-select:text}
+#stage.p .mcard{width:680px;max-height:1200px}
+.mcard h2{margin:0 0 10px;font-family:Georgia,serif;color:#ffe08a;letter-spacing:3px;font-size:24px}
+.mcard h3{margin:14px 0 6px;color:#e0b868;letter-spacing:2px;font-size:15px}
+.mcard p,.mcard li{font-size:14px;line-height:1.45;margin:4px 0}
+.mcard table{border-collapse:collapse;font-size:13px}.mcard th,.mcard td{padding:3px 10px;text-align:right;border-bottom:1px solid #6a4a3a55}
+.mcard th:first-child,.mcard td:first-child{text-align:left}.mcard th{color:#e0b868;font-weight:700}
+.mcard .row{display:flex;justify-content:flex-end;gap:10px;margin-top:12px}
+.mcard td img{width:34px;height:34px;vertical-align:middle}
+.cols{display:flex;gap:28px;flex-wrap:wrap}
+.lg{display:flex;flex-wrap:wrap;gap:8px}.lg .l{width:64px;text-align:center;font-size:11px}.lg svg{display:block;margin:0 auto 2px;background:#2a1a1a;border-radius:4px}
+.forcegrp{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.fbtn{padding:9px 14px;border-radius:9px;border:2px solid #d8a85088;background:rgba(40,20,10,.85);font-size:14px;color:#ffe9b8}
+#stage.p .fbtn{font-size:20px;padding:12px 16px}
+.mcard input,.mcard select{background:#2a1a12;border:1px solid #d8a850;border-radius:6px;color:#ffe9b8;padding:5px 8px;font-size:14px}
+.sim td{font-variant-numeric:tabular-nums}
+#simBar{height:8px;background:#2a1a12;border-radius:4px;overflow:hidden;margin:8px 0}#simBar i{display:block;height:100%;width:0;background:#e0a838}
+/* gamble */
+#gambleCard{width:560px;text-align:center}
+#gambleCard .gc{display:flex;gap:14px;align-items:center;justify-content:center;margin:10px 0}
+.pcard{width:86px;height:120px;border-radius:8px;background:#f6f0e0;color:#222;display:flex;align-items:center;justify-content:center;font-size:54px;border:3px solid #8a5a14}
+.pcard.back{background:repeating-linear-gradient(45deg,#7a2e12 0 8px,#5a1e0a 8px 16px);color:transparent}
+.pcard.red{color:#c4161c}
+#gambleCard .btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0}
+#gambleCard .out{font-size:12px;letter-spacing:2px;color:#e0b868}
+/* json drawer */
+#json{position:fixed;right:0;top:0;bottom:0;width:420px;max-width:100vw;z-index:100;background:rgba(14,6,8,.97);border-left:2px solid #d8a850;display:none;flex-direction:column}
+#json .jh{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:#3a2216;font-size:13px;gap:8px}
+#json pre{flex:1;margin:0;padding:10px 12px;overflow:auto;font:11px/1.35 Consolas,Menlo,monospace;color:#ffe0a0;white-space:pre-wrap;word-break:break-all;overflow-wrap:anywhere;user-select:text}
+#json.sheet{left:0;right:0;top:auto;width:auto;max-width:none;border-left:none;border-top:2px solid #d8a850}
+.reel.antic{box-shadow:inset 0 0 40px 6px #ffd23c,0 0 24px 4px #ffb000;animation:antic .35s ease-in-out infinite alternate;z-index:3}
+@keyframes antic{from{filter:brightness(1)}to{filter:brightness(1.35)}}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="bg"></div><div id="bgdim"></div>
+  <div id="logo"></div>
+  <div id="sess"><div class="row" id="sessRow"></div><div id="hist"></div></div>
+  <div id="topBtns">
+    <button class="tbtn" id="bRtp">RTP 96</button><button class="tbtn" id="bSound">Sound: off</button><button class="tbtn" id="bRules">Rules</button>
+    <button class="tbtn" id="bSim">Simulator</button><button class="tbtn" id="bJson">{ } JSON</button><button class="tbtn" id="bGamble">Gamble: off</button>
+  </div>
+  <div class="panel" id="fpanel"><h4>LEDGER SPINS</h4>
+    <img class="isym q" id="isym" alt="">
+    <div><div class="kv"><span>SPIN</span><b id="fsIdx">-</b></div><div class="kv"><span>LEFT</span><b id="fsLeft">-</b></div><div class="kv"><span>FEATURE WIN</span><b id="fsWin">0.00</b></div></div>
+  </div>
+  <div class="panel" id="rpanel"><h4>INSCRIBED SYMBOL</h4><div id="rinfo">Chosen when Ledger Spins start. Expands to full columns when it lands on enough reels.</div></div>
+  <div id="frame"><div id="reels"></div><svg id="lineOv" viewBox="0 0 750 360"></svg></div>
+  <div id="winline"></div>
+  <div id="banner"></div>
+  <div id="intro"><div class="cap">LEDGER SPINS</div><div class="book" id="introBook"></div><img class="isl" id="introSym" alt=""></div>
+  <div id="bar">
+    <div class="pbox" id="boxBal"><div class="k">BALANCE</div><div class="v" id="vBal">0</div></div>
+    <div class="pbox" id="boxBet"><div class="k">BET</div><div class="betbox"><button class="sq" id="betM">-</button><div class="v" id="vBet" style="min-width:70px">1.00</div><button class="sq" id="betP">+</button></div></div>
+    <button class="mbtn" id="bBuy">BUY<br>LEDGER<small id="buyPrice"></small></button>
+    <button id="spin">SPIN</button>
+    <button class="mbtn" id="bTurbo">TURBO</button>
+    <button class="mbtn" id="bAuto">AUTO<br>off</button>
+    <div id="forceWrap"><button class="mbtn" id="bForce">FORCE</button><div id="forceChip"></div></div>
+    <div class="pbox" id="boxWin"><div class="k" id="winK">LAST WIN</div><div class="v" id="vWin">0.00</div></div>
+  </div>
+  <div class="modal" id="rulesModal"><div class="mcard"><h2>RULES &amp; PAYTABLE</h2><div id="rulesBody"></div><div class="row"><button class="mbtn" data-close="rulesModal">CLOSE</button></div></div></div>
+  <div class="modal" id="buyModal"><div class="mcard" style="width:560px"><h2>BUY LEDGER SPINS</h2><div id="buyBody"></div><div class="row"><button class="mbtn" data-close="buyModal">CANCEL</button><button class="mbtn on" id="buyGo">BUY</button></div></div></div>
+  <div class="modal" id="forceModal"><div class="mcard" style="width:760px"><h2>FORCE (demo only, outside every statistic)</h2><div id="forceBody"></div><div class="row"><button class="mbtn" data-close="forceModal">CLOSE</button></div></div></div>
+  <div class="modal" id="simModal"><div class="mcard"><h2>SIMULATOR</h2><div id="simBody"></div><div class="row"><button class="mbtn" data-close="simModal">CLOSE</button></div></div></div>
+  <div class="modal" id="gambleModal"><div class="mcard" id="gambleCard"><h2>GAMBLE</h2><div class="out">OUTSIDE RTP - NOT PART OF ANY STATISTIC</div>
+    <div class="gc"><div class="pcard back" id="gcard">?</div><div style="text-align:left"><div>AMOUNT <b class="gold" id="gAmt" style="font-size:26px">0</b></div><div>WIN x2 <span id="gx2"></span></div><div>WIN x4 <span id="gx4"></span></div><div>STEP <span id="gStep">0/5</span></div></div></div>
+    <div class="btns" id="gBtns"></div><div class="row" style="justify-content:center"><button class="mbtn on" id="gCollect">COLLECT</button></div></div></div>
+</div>
+<div id="json"><div class="jh"><span id="jmeta">last round JSON</span><span><button class="tbtn" id="jCopy">copy</button> <button class="tbtn" id="jClose">x</button></span></div><pre id="jpre">(no round yet)</pre></div>
+<script>/* Tomb Ledger - demo engine. Implements SPEC.md purely from params.json (no math numbers in this file).
+   Browser: window.TLEngine. Node: module.exports.
+
+   API
+     const E = TLEngine.create(params);
+     TLEngine.mulberry32(seed)                 seedable generator () => [0,1)
+     E.spin(rtpVersion, rng, opts) -> SPEC section 12 JSON (+ "steps" per state)
+         opts.bet    total bet in money units (default 100; amounts are x bet * bet)
+         opts.buy    'BUY_LEDGER'
+         opts.force  one of E.FORCES: fs_1..fs_9, exp3_q, exp4_q, exp5_q, retrigger, fullscreen
+         opts.script test hook: {base:{set,stops}, special, free:[{set,stops},...]} overrides draws (no dial)
+     E.gamble(rng, amount, choice, opts) -> {win, card, amount, ...}; outside all RTP
+     E.simulate(n, seed, rtpVersion, opts) -> result table (forces are ignored); E.simulator(...) for chunked runs
+     E.formatTable(results) -> text table
+     E.evalLines(visible15) / E.price(v) / E.constants
+   All internal amounts are in x total bet; JSON amounts are x bet * opts.bet. */
+(function (root) {
+  'use strict';
+  var REELS = 5, ROWS = 3, GW = 5, GH = 5;      // JSON grid: 5 rows x 5 reels, rows 0 and 4 hidden
+
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      var t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  function cumOf(ws) { var c = new Float64Array(ws.length), t = 0; for (var i = 0; i < ws.length; i++) { t += +ws[i]; c[i] = t; } return c; }
+  function pickCum(c, rng) {
+    var x = rng() * c[c.length - 1], lo = 0, hi = c.length - 1;
+    while (lo < hi) { var m = (lo + hi) >> 1; if (c[m] > x) hi = m; else lo = m + 1; }
+    return lo;
+  }
+  function r6(x) { return Math.round(x * 1e6) / 1e6; }
+
+  // pay arrays are "by count": length 6 = index is the count; 5 = counts 1..5; 4 = counts 2..5; 3 = counts 3..5.
+  function byCount(arr) {
+    var out = [0, 0, 0, 0, 0, 0], n = arr.length;
+    for (var c = 0; c <= 5; c++) {
+      var i = n === 6 ? c : n === 5 ? c - 1 : n === 4 ? c - 2 : n === 3 ? c - 3 : -1;
+      out[c] = (i >= 0 && i < n) ? +arr[i] || 0 : 0;
+    }
+    return out;
+  }
+  function create(P) {
+    var cap = +P.cap, FS = +P.fsSpins, RULE = P.expansionRule === 'replace' ? 'replace' : 'additive';
+    var RETRIG = +(P.fsRetrigger || P.fsSpins);
+    var NL = P.lines.length;
+    // ---- pays ----
+    var PAY = []; for (var s = 0; s <= 9; s++) PAY[s] = byCount((P.pays && (P.pays[s] || P.pays[String(s)])) || []);
+    var SCAT = (function () {
+      var sp = P.scatterPay, a = [0, 0, 0, 0, 0, 0];
+      if (Array.isArray(sp)) return byCount(sp);
+      Object.keys(sp || {}).forEach(function (k) { a[+k] = +sp[k]; }); return a;
+    })();
+    var THR = (function () {
+      var t = P.thresholds, a = new Array(10).fill(99);
+      if (Array.isArray(t)) { for (var i = 0; i < t.length; i++) a[t.length === 9 ? i + 1 : i] = +t[i]; }
+      else if (t && (t.high != null || t.low != null)) { for (var s = 1; s <= 9; s++) a[s] = s <= 4 ? +t.high : +t.low; }
+      else Object.keys(t || {}).forEach(function (k) { a[+k] = +t[k]; });
+      return a;
+    })();
+    var WL = P.wildLine || {};
+    var LEAD_TOP = WL.leadingWildAsTop != null ? !!WL.leadingWildAsTop : true, ALL_TOP = WL.allWildAsTop != null ? !!WL.allWildAsTop : true;
+    var TOPSYM = typeof WL.leadingWildAsTop === 'number' && WL.leadingWildAsTop > 0 ? WL.leadingWildAsTop : 1;
+    var LROW = P.lines.map(function (L) { return L.slice(); });
+    // ---- reelsets ----
+    function mkSets(grp) {
+      var sets = (grp.reelsets || []).map(function (rs) { return (rs.strips || rs).map(function (st) { return st.slice(); }); });
+      var ws = grp.weights && grp.weights.length ? grp.weights : sets.map(function () { return 1; });
+      return { sets: sets, cum: cumOf(ws), multi: sets.length > 1 };
+    }
+    var BASE = mkSets(P.base), FREE = mkSets(P.free);
+    var SPECIAL = (function () {
+      var w = P.specialWeights, a = [];
+      if (!w) return null;
+      if (Array.isArray(w)) { for (var i = 0; i < w.length; i++) a[w.length === 9 ? i + 1 : i] = +w[i]; }
+      else Object.keys(w).forEach(function (k) { a[+k] = +w[k]; });
+      var l = []; for (var s = 1; s <= 9; s++) l.push(a[s] || 0);
+      var tot = l.reduce(function (x, y) { return x + y; }, 0);
+      return tot > 0 ? cumOf(l) : null;
+    })();
+    var DIAL = P.dial || {}, ACC = DIAL.accept || {}, PRICE = (P.buy && P.buy.price != null) ? P.buy.price : {}, BDIAL = (P.buy && P.buy.dial) || {};
+    var HAS_DIAL = Object.keys(ACC).length > 0;   // a draft params.json may carry an empty dial: then the raw (undialled) game is played for every version
+    function accept(v) { if (!HAS_DIAL) return 1; var a = ACC[String(v)]; if (a == null) throw new Error('no dial.accept for RTP version ' + v); return Math.max(0, Math.min(1, +a)); }
+
+    var E = { P: P, cap: cap, rule: RULE, pays: PAY, scatterPay: SCAT, thresholds: THR, base: BASE, free: FREE };
+    E.FORCES = ['fs_1', 'fs_2', 'fs_3', 'fs_4', 'fs_5', 'fs_6', 'fs_7', 'fs_8', 'fs_9', 'exp3_q', 'exp4_q', 'exp5_q', 'retrigger', 'fullscreen', 'nearmiss'];
+    E.versions = HAS_DIAL ? Object.keys(ACC).map(Number).sort(function (a, b) { return a - b; }) : [86, 96, 99];
+    E.hasDial = HAS_DIAL; E.hasBuy = typeof PRICE === 'number' || Object.keys(PRICE).length > 0;
+    E.price = function (v) { if (typeof PRICE === 'number') return PRICE; var p = PRICE[String(v)]; return p == null ? null : +p; };
+    E.constants = { lines: LROW, fsSpins: FS, retrigger: RETRIG, cap: cap, rule: RULE, leadTop: LEAD_TOP, allTop: ALL_TOP };
+
+    // ---- screen helpers. g = Int8Array(25), row-major 5 rows x 5 reels; rows 1..3 visible ----
+    function fillGrid(strips, stops, g) {
+      for (var r = 0; r < REELS; r++) {
+        var st = strips[r], n = st.length, p = stops[r];
+        for (var j = 0; j < GH; j++) g[j * GW + r] = st[((p + j - 1) % n + n) % n];
+      }
+    }
+    function drawSet(grp, rng) { return grp.multi ? pickCum(grp.cum, rng) : 0; }
+    function drawStops(strips, rng) { var s = new Array(REELS); for (var r = 0; r < REELS; r++) s[r] = Math.floor(rng() * strips[r].length); return s; }
+    function scatterCount(g) { var n = 0; for (var j = 1; j <= 3; j++) for (var r = 0; r < REELS; r++) if (g[j * GW + r] === 0) n++; return n; }
+
+    // line evaluation on the visible rows. Returns total in x bet; pushes win objects when wins != null.
+    var lineSym = new Int8Array(REELS);
+    function evalLines(g, wins) {
+      var total = 0;
+      for (var li = 0; li < NL; li++) {
+        var L = LROW[li], k;
+        for (k = 0; k < REELS; k++) lineSym[k] = g[(L[k] + 1) * GW + k];
+        var w = 0; while (w < REELS && lineSym[w] === 0) w++;      // leading wild run length
+        var t = w < REELS ? lineSym[w] : 0, cnt = 0, sp = 0, sSym = 0;
+        if (w === REELS) { if (ALL_TOP) { sp = PAY[TOPSYM][5]; cnt = 5; sSym = TOPSYM; } }
+        else {
+          cnt = w; while (cnt < REELS && (lineSym[cnt] === t || lineSym[cnt] === 0)) cnt++;
+          sp = PAY[t][cnt]; sSym = t;
+        }
+        var wp = 0;
+        if (LEAD_TOP && w >= 1 && w < REELS) wp = PAY[TOPSYM][w];
+        var sym, c, amt;
+        if (wp > sp) { amt = wp; sym = TOPSYM; c = w; } else { amt = sp; sym = sSym; c = cnt; }
+        if (amt > 0) {
+          total += amt;
+          if (wins) {
+            var pos = []; for (k = 0; k < c; k++) pos.push((L[k] + 1) * GW + k);
+            wins.push({ line: li, sym: sym, count: c, pay: amt, positions: pos });
+          }
+        }
+      }
+      return total;
+    }
+    E.evalLines = function (vis15) {          // vis15: 15 symbols, row-major 3 rows x 5 reels
+      var g = new Int8Array(25); for (var j = 0; j < 3; j++) for (var r = 0; r < REELS; r++) g[(j + 1) * GW + r] = vis15[j * GW + r];
+      var wins = []; var t = evalLines(g, wins); return { total: r6(t), wins: wins, scatter: scatterCount(g) };
+    };
+
+    function reelsWith(g, sym) {            // reels (indices) where sym is visible in rows 1..3
+      var out = [];
+      for (var r = 0; r < REELS; r++) for (var j = 1; j <= 3; j++) if (g[j * GW + r] === sym) { out.push(r); break; }
+      return out;
+    }
+
+    // ---- stop search for forces (never touches strips or pays) ----
+    var cache = {};
+    function stopsList(grp, setIdx, reel, sym, want) {    // stops whose visible 3 rows contain (want) / lack (!want) sym
+      var key = (grp === BASE ? 'b' : 'f') + setIdx + ':' + reel + ':' + sym + ':' + want;
+      if (cache[key]) return cache[key];
+      var st = grp.sets[setIdx][reel], n = st.length, out = [];
+      for (var p = 0; p < n; p++) { var has = st[p] === sym || st[(p + 1) % n] === sym || st[(p + 2) % n] === sym; if (has === want) out.push(p); }
+      return (cache[key] = out);
+    }
+    function shuffle(a, rng) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(rng() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+    // find {set, stops}: `need` reels must show sym; if exact, all other reels must lack it. Tries every set (weighted order).
+    function findScreen(grp, rng, sym, need, exact, maxReel) {
+      var order = []; for (var i = 0; i < grp.sets.length; i++) order.push(i);
+      if (grp.multi) { var first = pickCum(grp.cum, rng); order = [first].concat(order.filter(function (x) { return x !== first; })); }
+      for (var o = 0; o < order.length; o++) {
+        var si = order[o], strips = grp.sets[si];
+        var ok = [], r;
+        for (r = 0; r < REELS; r++) ok.push((maxReel == null || r < maxReel) && stopsList(grp, si, r, sym, true).length > 0);
+        var cand = []; for (r = 0; r < REELS; r++) if (ok[r]) cand.push(r);
+        if (cand.length < need) continue;
+        if (exact) for (r = 0; r < REELS; r++) if (stopsList(grp, si, r, sym, false).length === 0) { cand = []; break; }
+        if (cand.length < need) continue;
+        var chosen = shuffle(cand, rng).slice(0, need), stops = new Array(REELS);
+        for (r = 0; r < REELS; r++) {
+          var lst = chosen.indexOf(r) >= 0 ? stopsList(grp, si, r, sym, true) : exact ? stopsList(grp, si, r, sym, false) : null;
+          stops[r] = lst ? lst[Math.floor(rng() * lst.length)] : Math.floor(rng() * strips[r].length);
+        }
+        return { set: si, stops: stops };
+      }
+      throw new Error('force: no stops found for symbol ' + sym + ' on ' + need + ' reels' + (exact ? ' (exact)' : ''));
+    }
+
+    // ---- the round ----
+    // rec = result accumulator reused by simulate. detail => states array built for JSON.
+    function childWin(g, sym) {      // total win of one free spin (lines + scatter + expansion), x bet
+      var tot = evalLines(g, null), n = scatterCount(g), rs = reelsWith(g, sym);
+      if (n >= 3) tot += SCAT[n];
+      if (rs.length >= THR[sym]) {
+        if (RULE === 'replace') { var tmp = []; evalLines(g, tmp); tot = 0; for (var q = 0; q < tmp.length; q++) if (tmp[q].sym !== sym) tot += tmp[q].pay; if (n >= 3) tot += SCAT[n]; }
+        tot += PAY[sym][rs.length] * NL;
+      }
+      return tot;
+    }
+    var gA = new Int8Array(25), gF = new Int8Array(25), gX = new Int8Array(25);
+    function round(rng, v, o, detail, rec) {
+      o = o || {};
+      var buy = o.buy ? true : false, script = o.script || null, force = o.force || null;
+      var states = detail ? [] : null, acc = 0, capped = false;
+      rec.baseLines = 0; rec.baseScatter = 0; rec.fsWin = 0; rec.triggered = 0; rec.fsPlayed = 0; rec.retriggers = 0;
+      rec.expansions = 0; rec.fsAwarded = 0; rec.capped = 0; rec.special = 0; rec.scatters = 0;
+      var trigger = false, bookCount = 0, special = 0, fsFirst = null, fsSecond = null, forcedKey = null;
+      if (force) {
+        var m = /^fs_([1-9])$/.exec(force);
+        if (m) { special = +m[1]; }
+        else if (/^exp[345]_q$/.test(force)) { special = 1; fsFirst = { sym: 1, need: +force.charAt(3), exact: true }; }
+        else if (force === 'retrigger') { fsSecond = { sym: 0, need: 3, exact: false }; }
+        else if (force === 'nearmiss') { if (buy) throw new Error('nearmiss is a base-spin force'); }
+        else if (force === 'fullscreen') { special = 1; fsFirst = { sym: 1, need: 5, exact: false }; }
+        else throw new Error('unknown force ' + force);
+        forcedKey = force;
+      }
+      var baseSetIdx = 0, baseStops = null, baseWins = null, baseLineX = 0, baseScatX = 0;
+      if (!buy) {
+        if (script && script.base) { baseSetIdx = script.base.set || 0; baseStops = script.base.stops; fillGrid(BASE.sets[baseSetIdx], baseStops, gA); }
+        else if (force) {
+          var sc = force === 'nearmiss' ? findScreen(BASE, rng, 0, 2, true, 3) : findScreen(BASE, rng, 0, 3, false); baseSetIdx = sc.set; baseStops = sc.stops; fillGrid(BASE.sets[baseSetIdx], baseStops, gA);
+        } else {
+          var a = accept(v), guard = 0;
+          for (;;) {
+            baseSetIdx = drawSet(BASE, rng); baseStops = drawStops(BASE.sets[baseSetIdx], rng);
+            fillGrid(BASE.sets[baseSetIdx], baseStops, gA);
+            var tot = evalLines(gA, null), nsc = scatterCount(gA);
+            if (nsc >= 3) tot += SCAT[nsc];
+            if (tot === 0) break;
+            if (rng() < a) break;
+            if (++guard > 5e6) throw new Error('dial rejection loop');
+          }
+        }
+        baseWins = detail ? [] : null;
+        baseLineX = evalLines(gA, baseWins); bookCount = scatterCount(gA);
+        baseScatX = bookCount >= 3 ? SCAT[bookCount] : 0;
+        rec.scatters = bookCount;
+        trigger = bookCount >= 3;
+        acc = baseLineX + baseScatX;
+        if (acc >= cap) { capped = true; }
+      }
+      // paid spin capping: clip proportionally to the total (cap applies to whole round)
+      if (capped) acc = cap;
+      rec.baseLines = capped ? Math.min(baseLineX, cap) : baseLineX; rec.baseScatter = capped ? Math.max(0, cap - rec.baseLines) : baseScatX;
+      var accAmt = 0, bet = o.bet || 100;
+      function amt(x) { return Math.round(x * bet * 1e6) / 1e6; }
+      function winsJson(ws, grid) {
+        return ws.map(function (w) { return { winLine: w.line + 1, winAmount: amt(w.pay), symbol: w.sym, count: w.count, positions: w.positions, grid: grid }; });
+      }
+      function scatJson(n, pay, g) {
+        var pos = []; for (var j = 1; j <= 3; j++) for (var r = 0; r < REELS; r++) if (g[j * GW + r] === 0) pos.push(j * GW + r);
+        return { winLine: 0, winAmount: amt(pay), symbol: 0, count: n, positions: pos, grid: 'original' };
+      }
+      var capNote = null;
+      if (!buy) {
+        if (detail) {
+          var wj = winsJson(baseWins, 'original'); if (baseScatX > 0) wj.push(scatJson(bookCount, baseScatX, gA));
+          var steps = [{ t: 'spin' }];
+          if (baseLineX > 0) steps.push({ t: 'lines', amount: amt(baseLineX) });
+          if (baseScatX > 0) steps.push({ t: 'scatter', count: bookCount, amount: amt(baseScatX) });
+          states.push({ stateCode: 'SPIN', reelset: baseSetIdx, stops: baseStops.slice(), symbols: Array.prototype.slice.call(gA), winnings: wj,
+            winAmount: amt(acc), winAmountAccumulated: amt(acc), finalState: 'false', _x: acc,
+            details: { feature: trigger ? 'FREE_SPINS_TRIGGER' : 'SPIN', bookCount: bookCount, freeSpinIndex: 0, freeSpinsAwarded: trigger ? FS : 0, freeSpinsRemaining: trigger ? FS : 0, expandingSymbol: 0, expandedReels: [] },
+            steps: steps });
+          if (capped) steps.push({ t: 'cap', amount: amt(cap) });
+        }
+      } else {
+        trigger = true;
+      }
+      var played = 0, awarded = 0;
+      if (trigger && !capped) {
+        rec.triggered = 1;
+        if (!special) {
+          if (script && script.special) special = script.special;
+          else special = SPECIAL ? 1 + pickCum(SPECIAL, rng) : 1 + Math.floor(rng() * 9);
+        }
+        rec.special = special;
+        if (detail) {
+          var info = { feature: buy ? 'BUY' : 'FREE_SPINS_TRIGGER', expandingSymbol: special };
+          if (buy) states.push({ stateCode: 'BUY', reelset: 0, stops: [], symbols: [], winnings: [], winAmount: 0, winAmountAccumulated: 0, finalState: 'false', _x: 0,
+            details: { feature: 'BUY', bookCount: 0, freeSpinIndex: 0, freeSpinsAwarded: FS, freeSpinsRemaining: FS, expandingSymbol: special, expandedReels: [] },
+            steps: [{ t: 'buy', price: o.price }, { t: 'reveal', symbol: special, spins: FS }] });
+          else { var ts = states[0]; ts.details.expandingSymbol = special; ts.steps.push({ t: 'reveal', symbol: special, spins: FS }); }
+        }
+        var left = FS; awarded = FS; var idx = 0;
+        while (left > 0 && !capped) {
+          idx++; left--;
+          var fset, fstops, sc2 = null;
+          var scr = script && script.free && script.free[idx - 1];
+          if (scr) { fset = scr.set || 0; fstops = scr.stops; }
+          else if (idx === 1 && fsFirst) { sc2 = findScreen(FREE, rng, fsFirst.sym, fsFirst.need, fsFirst.exact); fset = sc2.set; fstops = sc2.stops; }
+          else if (idx === 2 && fsSecond) { sc2 = findScreen(FREE, rng, fsSecond.sym, fsSecond.need, fsSecond.exact); fset = sc2.set; fstops = sc2.stops; }
+          else {
+            // bought round: each free child is dialed per Inscribed Symbol by repeated rejection (SPEC 9, v0.3); never for forced screens
+            var bd = (buy && !force && BDIAL[String(v)] && BDIAL[String(v)].dial) ? BDIAL[String(v)].dial[special] : null, gd = 0;
+            for (;;) {
+              fset = drawSet(FREE, rng); fstops = drawStops(FREE.sets[fset], rng);
+              if (!bd) break;
+              fillGrid(FREE.sets[fset], fstops, gF);
+              var cw = childWin(gF, special);
+              if ((bd[0] === 'win' ? cw > 0 : cw === 0) && rng() < bd[1]) { if (++gd > 1e6) throw new Error('child dial loop'); continue; }
+              break;
+            }
+          }
+          fillGrid(FREE.sets[fset], fstops, gF);
+          var fw = detail ? [] : null;
+          var lineX = evalLines(gF, fw), n = scatterCount(gF), scX = n >= 3 ? SCAT[n] : 0;
+          var exReels = [], expX = 0, replaced = 0, expWins = null, removed = null;
+          var rs = reelsWith(gF, special);
+          if (rs.length >= THR[special]) {
+            exReels = rs; rec.expansions++;
+            var pp = PAY[special][rs.length]; expX = pp * NL;
+            if (RULE === 'replace') {
+              if (detail) { removed = fw.filter(function (w) { return w.sym === special; }); fw = fw.filter(function (w) { return w.sym !== special; }); lineX = fw.reduce(function (s, w) { return s + w.pay; }, 0); }
+              else { var tmp = []; evalLines(gF, tmp); lineX = 0; for (var q = 0; q < tmp.length; q++) if (tmp[q].sym !== special) lineX += tmp[q].pay; }
+            }
+            if (detail) {
+              expWins = [];
+              for (var li = 0; li < NL; li++) {
+                var pos = []; for (var k = 0; k < rs.length; k++) pos.push((LROW[li][rs[k]] + 1) * GW + rs[k]);
+                expWins.push({ line: li, sym: special, count: rs.length, pay: pp, positions: pos });
+              }
+            }
+          }
+          var spinX = lineX + scX + expX;
+          var before = acc, hitCap = false;
+          if (acc + spinX >= cap) { spinX = cap - acc; acc = cap; capped = true; hitCap = true; } else acc += spinX;
+          rec.fsWin += spinX; rec.fsPlayed++;
+          var retrig = false;
+          if (n >= 3 && !capped) { retrig = true; left += RETRIG; awarded += RETRIG; rec.retriggers++; }
+          if (detail) {
+            var finalS = Array.prototype.slice.call(gF);
+            for (var e = 0; e < exReels.length; e++) for (var jj = 1; jj <= 3; jj++) finalS[jj * GW + exReels[e]] = special;
+            var wl = winsJson(fw, 'original');
+            if (scX > 0) wl.push(scatJson(n, scX, gF));
+            if (expWins) wl = wl.concat(winsJson(expWins, 'transformed'));
+            var st2 = [{ t: 'spin' }];
+            if (lineX > 0) st2.push({ t: 'lines', amount: amt(lineX) });
+            if (scX > 0) st2.push({ t: 'scatter', count: n, amount: amt(scX) });
+            if (exReels.length) st2.push({ t: 'expand', symbol: special, reels: exReels.slice(), count: exReels.length, amount: amt(expX), replacedLines: removed ? removed.map(function (w) { return w.line + 1; }) : [] });
+            if (retrig) st2.push({ t: 'retrigger', add: RETRIG, spinsRemaining: left });
+            if (hitCap) st2.push({ t: 'cap', amount: amt(cap) });
+            states.push({ stateCode: 'FREE_SPIN', reelset: fset, stops: fstops.slice(), symbols: Array.prototype.slice.call(gF), finalSymbols: finalS, winnings: wl,
+              winAmount: amt(spinX), winAmountAccumulated: amt(acc), finalState: 'false', _x: acc,
+              details: { feature: 'FREE_SPIN', bookCount: n, freeSpinIndex: idx, freeSpinsAwarded: awarded, freeSpinsRemaining: capped ? 0 : left, expandingSymbol: special, expandedReels: exReels.slice() },
+              steps: st2 });
+          }
+        }
+        played = idx;
+      }
+      rec.capped = capped ? 1 : 0; rec.total = acc; rec.fsAwarded = awarded;
+      if (detail) {
+        // winAmount per state as differences of the rounded accumulated amounts (keeps JSON exactly consistent)
+        var prev = 0;
+        for (var i = 0; i < states.length; i++) {
+          var S = states[i], a2 = amt(S._x); S.winAmountAccumulated = a2; S.winAmount = r6(a2 - prev); prev = a2; delete S._x;
+          S.finalState = i === states.length - 1 ? 'true' : 'false';
+        }
+        var ed = { expandingSymbol: trigger ? special : 0, freeSpinsAwarded: trigger ? awarded : 0, freeSpinsPlayed: played, buy: buy ? { type: 'BUY_LEDGER', price: amt(o.price) } : null, forced: forcedKey };
+        return { rtpVersion: +v, betAmount: bet, totalWinAmount: amt(acc), capped: !!capped, extraData: ed, states: states };
+      }
+      return null;
+    }
+
+    E.spin = function (v, rng, opts) {
+      opts = opts || {};
+      var o = { buy: opts.buy === 'BUY_LEDGER' || opts.buy === true, force: opts.force || null, script: opts.script || null, bet: opts.bet || 100 };
+      if (o.buy) { var pr = E.price(v); if (pr == null) throw new Error('no buy price for ' + v + ' (draft params without buy.price)'); o.price = pr; }
+      if (o.buy && o.force && !/^(fs_[1-9]|exp[345]_q|retrigger|fullscreen|nearmiss)$/.test(o.force)) throw new Error('unknown force');
+      var rec = {};
+      var R = round(rng, v, o, true, rec);
+      return R;
+    };
+
+    // ---- gamble (outside all RTP) ----
+    // choice: 'red'|'black' (x2, p 1/2) or 'spades'|'hearts'|'clubs'|'diamonds' (x4, p 1/4).
+    // opts: {bet, step} ; refused when the doubled amount would exceed the round cap or step >= maxSteps (default 5).
+    E.gamble = function (rng, amount, choice, opts) {
+      opts = opts || {};
+      var bet = opts.bet || 100, maxSteps = opts.maxSteps || 5, step = opts.step || 0;
+      var mult = (choice === 'red' || choice === 'black') ? 2 : 4;
+      if (step >= maxSteps) return { refused: true, reason: 'step limit', amount: amount };
+      if (amount * mult > cap * bet + 1e-9) return { refused: true, reason: 'cap', amount: amount };
+      var suits = ['spades', 'hearts', 'clubs', 'diamonds'], suit = suits[Math.floor(rng() * 4)];
+      var colour = (suit === 'hearts' || suit === 'diamonds') ? 'red' : 'black';
+      var win = mult === 2 ? colour === choice : suit === choice;
+      return { refused: false, win: win, card: { suit: suit, colour: colour }, multiplier: mult, amount: win ? r6(amount * mult) : 0, step: step + 1, stepsLeft: maxSteps - step - 1 };
+    };
+
+    // ---- simulation (no forces, no gamble) ----
+    E.simulator = function (seed, v, opts) {
+      opts = opts || {};
+      var rng = mulberry32(seed >>> 0), rec = {};
+      var o = { buy: opts.buy === 'BUY_LEDGER' || opts.buy === true, bet: 100 };
+      if (o.buy) o.price = E.price(v);
+      var S = { sqb: 0, sqs: 0, sqf: 0, n: 0, sum: 0, sq: 0, hits: 0, bl: 0, bs: 0, fs: 0, feat: 0, featWin: 0, fsPlayed: 0, retriggers: 0, featRetrig: 0, expansions: 0, capped: 0, max: 0, buyPrice: o.buy ? o.price : null };
+      var sim = {
+        run: function (k) {
+          for (var i = 0; i < k; i++) {
+            round(rng, v, o, false, rec);
+            var t = rec.total; S.n++; S.sum += t; S.sq += t * t;
+            if (t > 0) S.hits++;
+            if (t > S.max) S.max = t;
+            S.bl += rec.baseLines; S.bs += rec.baseScatter; S.fs += rec.fsWin; S.sqb += rec.baseLines * rec.baseLines; S.sqs += rec.baseScatter * rec.baseScatter; S.sqf += rec.fsWin * rec.fsWin;
+            if (rec.triggered) { S.feat++; S.featWin += rec.fsWin; if (rec.retriggers) S.featRetrig++; }
+            S.fsPlayed += rec.fsPlayed; S.retriggers += rec.retriggers; S.expansions += rec.expansions; S.capped += rec.capped;
+          }
+        },
+        result: function () {
+          var n = S.n, mean = S.sum / n, sd = Math.sqrt(Math.max(0, S.sq / n - mean * mean)), ci = 1.96 * sd / Math.sqrt(n);
+          var unit = o.buy ? S.buyPrice : 1;
+          function se(sq, sm) { var m = sm / n; return Math.sqrt(Math.max(0, sq / n - m * m) / n) / unit; }
+          return {
+            se: { lines: se(S.sqb, S.bl), scatter: se(S.sqs, S.bs), fs: se(S.sqf, S.fs), rtp: sd / Math.sqrt(n) / unit },
+            triggers: S.feat, hits: S.hits,
+            rtpVersion: v, rounds: n, buy: o.buy, price: S.buyPrice, meanWin: mean, rtp: mean / unit, ci: ci / unit, sd: sd / unit,
+            hitRate: S.hits / n, baseLines: S.bl / n / unit, baseScatter: S.bs / n / unit, ledgerSpins: S.fs / n / unit,
+            featureOneIn: S.feat ? n / S.feat : Infinity, featureMean: S.feat ? S.featWin / S.feat : 0, features: S.feat,
+            retriggerPerFeature: S.feat ? S.featRetrig / S.feat : 0, retriggerPerSpin: S.fsPlayed ? S.retriggers / S.fsPlayed : 0,
+            expansionRate: S.fsPlayed ? S.expansions / S.fsPlayed : 0, freeSpinsPlayed: S.fsPlayed,
+            capHits: S.capped, max: S.max
+          };
+        }
+      };
+      return sim;
+    };
+    E.simulate = function (n, seed, v, opts) { var s = E.simulator(seed, v, opts); s.run(n); return s.result(); };
+    E.formatTable = function (rs) {
+      if (!Array.isArray(rs)) rs = [rs];
+      var rows = [
+        ['RTP version', function (r) { return r.rtpVersion + (r.buy ? ' (buy)' : ''); }],
+        ['rounds', function (r) { return String(r.rounds); }],
+        ['RTP % (+- 95%)', function (r) { return (r.rtp * 100).toFixed(2) + ' +- ' + (r.ci * 100).toFixed(2); }],
+        ['hit rate %', function (r) { return (r.hitRate * 100).toFixed(2); }],
+        ['SD (x bet)', function (r) { return r.sd.toFixed(2); }],
+        ['base lines %', function (r) { return (r.baseLines * 100).toFixed(2); }],
+        ['base scatter %', function (r) { return (r.baseScatter * 100).toFixed(2); }],
+        ['Ledger Spins %', function (r) { return (r.ledgerSpins * 100).toFixed(2); }],
+        ['Ledger Spins 1 in', function (r) { return r.featureOneIn === Infinity ? '-' : r.featureOneIn.toFixed(1); }],
+        ['Ledger Spins mean (x)', function (r) { return r.featureMean.toFixed(2); }],
+        ['retrigger / feature %', function (r) { return (r.retriggerPerFeature * 100).toFixed(2); }],
+        ['retrigger / free spin %', function (r) { return (r.retriggerPerSpin * 100).toFixed(3); }],
+        ['expansion / free spin %', function (r) { return (r.expansionRate * 100).toFixed(2); }],
+        ['cap hits', function (r) { return String(r.capHits); }],
+        ['max win (x)', function (r) { return r.max.toFixed(1); }]
+      ];
+      var lines = rows.map(function (row) { return pad(row[0], 26) + rs.map(function (r) { return pad(row[1](r), 20); }).join(''); });
+      return lines.join('\n');
+    };
+    function pad(s, n) { s = String(s); while (s.length < n) s += ' '; return s; }
+    return E;
+  }
+
+  var api = { create: create, mulberry32: mulberry32 };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.TLEngine = api;
+})(typeof window !== 'undefined' ? window : this);
+</script>
+<script>(function(){
+"use strict";
+var SERIF="Georgia,'Times New Roman',Times,serif";
+function lg(id,x1,y1,x2,y2,st){var s="";for(var i=0;i<st.length;i++)s+='<stop offset="'+st[i][0]+'" stop-color="'+st[i][1]+'"'+(st[i][2]!=null?' stop-opacity="'+st[i][2]+'"':'')+'/>';return '<linearGradient id="'+id+'" x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'">'+s+'</linearGradient>';}
+function rg(id,cx,cy,r,st){var s="";for(var i=0;i<st.length;i++)s+='<stop offset="'+st[i][0]+'" stop-color="'+st[i][1]+'"'+(st[i][2]!=null?' stop-opacity="'+st[i][2]+'"':'')+'/>';return '<radialGradient id="'+id+'" cx="'+cx+'" cy="'+cy+'" r="'+r+'">'+s+'</radialGradient>';}
+function gold(id){return lg(id,0,0,1,1,[[0,"#fff3b0"],[0.35,"#f2c23c"],[0.7,"#b9801a"],[1,"#6e4208"]]);}
+function svg(vb,defs,body){var p=vb.split(" ");return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+vb+'" width="'+p[2]+'" height="'+p[3]+'"><defs>'+defs+'</defs>'+body+'</svg>';}
+function rnd(seed){var s=seed|0||1;return function(){s=(s*1664525+1013904223)|0;return ((s>>>8)&0xffff)/65536;};}
+function cune(x,y,cols,rows,dx,dy,col,seed,sw){var r=rnd(seed),o="";for(var j=0;j<rows;j++)for(var i=0;i<cols;i++){var q=r();if(q<0.12)continue;var cx=x+i*dx,cy=y+j*dy;
+ if(q<0.45)o+="M"+cx+" "+(cy-1.7)+"L"+(cx+4)+" "+cy+"L"+cx+" "+(cy+1.7)+"ZM"+(cx-2.5)+" "+cy+"H"+cx;
+ else if(q<0.75)o+="M"+(cx-1.7)+" "+cy+"L"+cx+" "+(cy+4)+"L"+(cx+1.7)+" "+cy+"ZM"+cx+" "+(cy-2.5)+"V"+cy;
+ else o+="M"+cx+" "+(cy-3)+"L"+(cx+3.5)+" "+(cy-1)+"L"+cx+" "+(cy+1)+"ZM"+cx+" "+(cy+0.5)+"L"+(cx+3.5)+" "+(cy+2.5)+"L"+cx+" "+(cy+4.5)+"Z";}
+ return '<path d="'+o+'" fill="'+col+'" stroke="'+col+'" stroke-width="'+(sw||0.7)+'" stroke-linejoin="round" stroke-linecap="round"/>';}
+function star8(cx,cy,R,r,fill,extra){var p="";for(var i=0;i<16;i++){var a=Math.PI*i/8-Math.PI/2,rad=i%2?r:R;p+=(i?"L":"M")+(cx+Math.cos(a)*rad).toFixed(2)+" "+(cy+Math.sin(a)*rad).toFixed(2);}return '<path d="'+p+'Z" fill="'+fill+'" '+(extra||"")+'/>';}
+function plaque(id,c1,c2,edge,inner){ // 100x100 rounded tile, light from top-left
+ return {defs:lg(id+"p",0,0,1,1,[[0,c1],[1,c2]])+lg(id+"e",0,0,1,1,edge||[[0,"#fff0a0"],[0.4,"#d9a22a"],[1,"#6a3f08"]]),
+ body:'<rect x="4" y="4" width="92" height="92" rx="14" fill="url(#'+id+'p)"/><rect x="4" y="4" width="92" height="92" rx="14" fill="none" stroke="url(#'+id+'e)" stroke-width="3.2"/><rect x="8.5" y="8.5" width="83" height="83" rx="10.5" fill="none" stroke="'+(inner||"#000")+'" stroke-opacity="0.35" stroke-width="1"/><path d="M12 14Q14 9 24 9H60" fill="none" stroke="#fff" stroke-opacity="0.35" stroke-width="1.6" stroke-linecap="round"/>'};}
+
+/* ---------- 0 Ledger ---------- */
+function s0(){
+ var d=gold("g0")+rg("a0",0.5,0.5,0.5,[[0,"#fff6b8",1],[0.45,"#ffc83a",0.6],[1,"#ff9a10",0]])+lg("c0",0,0,1,1,[[0,"#d98a52"],[0.5,"#a9552a"],[1,"#5e2a14"]])+lg("pg0",0,0,1,0,[[0,"#c47a44"],[1,"#7a3a1c"]])+rg("l0",0.4,0.35,0.7,[[0,"#4f78e0"],[0.6,"#1a3a9a"],[1,"#0a1a55"]])+lg("sp0",0,0,1,0,[[0,"#fff0a0"],[0.5,"#d9a022"],[1,"#7a4a0a"]]);
+ var b='<circle cx="50" cy="50" r="49" fill="url(#a0)"/>';
+ // rays
+ var rays="";for(var i=0;i<12;i++){var a=i*Math.PI/6;rays+="M50 50L"+(50+Math.cos(a-0.09)*49).toFixed(1)+" "+(50+Math.sin(a-0.09)*49).toFixed(1)+"L"+(50+Math.cos(a+0.09)*49).toFixed(1)+" "+(50+Math.sin(a+0.09)*49).toFixed(1)+"Z";}
+ b+='<path d="'+rays+'" fill="#ffe27a" opacity="0.28"/>';
+ // pages thickness
+ b+='<path d="M24 17L84 13Q88 13 88 17V74Q88 78 84 78L24 82Z" fill="url(#pg0)" stroke="#3a1a0a" stroke-width="1.5"/>';
+ b+='<path d="M30 20H84M30 24H85M30 28H85" stroke="#e8b080" stroke-opacity="0.5" stroke-width="0.8"/>';
+ // cover
+ b+='<path d="M14 18Q14 14 18 14L74 14Q80 14 80 20V82Q80 86 74 86L18 86Q14 86 14 82Z" fill="url(#c0)" stroke="#3a1a0a" stroke-width="2"/>';
+ b+='<path d="M18 17H72" stroke="#ffd7a8" stroke-opacity="0.6" stroke-width="1.5" stroke-linecap="round"/>';
+ b+='<rect x="19" y="19" width="56" height="62" rx="2.5" fill="none" stroke="#3a1a0a" stroke-opacity="0.55" stroke-width="1.2"/>';
+ b+=cune(25,26,9,3,5.8,6,"#2c1006",11,0.7);
+ b+=cune(25,69,9,2,5.8,6,"#2c1006",23,0.7);
+ // gold spine bands
+ b+='<path d="M10 14H26V86H10Q6 86 6 82V18Q6 14 10 14Z" fill="url(#g0)" stroke="#4a2a04" stroke-width="1.6"/>';
+ b+='<path d="M10 28H26M10 50H26M10 72H26" stroke="#6a4008" stroke-width="1.3"/>';
+ var rv="";for(var y=22;y<=78;y+=14)rv+='<circle cx="16" cy="'+y+'" r="2.3" fill="#fff0a8" stroke="#6a4008" stroke-width="0.8"/>';b+=rv;
+ // straps
+ b+='<rect x="26" y="22.5" width="54" height="3" fill="url(#g0)" opacity="0.9"/><rect x="26" y="74.5" width="54" height="3" fill="url(#g0)" opacity="0.9"/>';
+ // seal
+ b+='<circle cx="52" cy="50" r="17" fill="#3a2004"/><circle cx="52" cy="50" r="15.5" fill="url(#g0)" stroke="#fff3b0" stroke-width="0.8"/>'+star8(52,50,13,6.2,"#8a5408")+star8(52,50,11,5.2,"url(#g0)")+'<circle cx="52" cy="50" r="5.2" fill="url(#l0)" stroke="#fff0a0" stroke-width="1"/><circle cx="50.6" cy="48.4" r="1.5" fill="#fff" opacity="0.8"/>';
+ b+='<path d="M48 64L44 80L50 76L53 82L55 65Z" fill="#8a1c1c" stroke="#3a0a0a" stroke-width="0.8"/>';
+ b+='<path d="M10 14H78" stroke="#fff" stroke-opacity="0.3" stroke-width="1.2"/>';
+ return svg("0 0 100 100",d,b);}
+
+/* ---------- 1 Scribe-Queen ---------- */
+function s1(){
+ var P=plaque("q1","#2d56b8","#071440");
+ var d=P.defs+gold("g1")+lg("sk1",0,0,1,1,[[0,"#f3c797"],[1,"#c18656"]])+rg("h1",0.5,0.55,0.55,[[0,"#ffe58a",0.75],[1,"#ffc040",0]])+lg("gr1",0,0,1,1,[[0,"#3f68d0"],[1,"#0c1c5a"]]);
+ var b=P.body+'<circle cx="50" cy="50" r="42" fill="url(#h1)"/>';
+ b+=star8(50,46,43,34,"#ffffff",'opacity="0.05"');
+ // garment & collar
+ b+='<path d="M10 94Q14 74 36 70H64Q86 74 90 94Q50 99 10 94Z" fill="url(#gr1)" stroke="#071440" stroke-width="1"/>';
+ b+='<path d="M20 78Q50 100 80 78L74 71Q50 90 26 71Z" fill="url(#g1)" stroke="#5a3606" stroke-width="1"/>';
+ var beads="";for(var i=0;i<7;i++){var t=i/6,x=28+t*44,y=73+Math.sin(t*Math.PI)*12;beads+='<circle cx="'+x.toFixed(1)+'" cy="'+(y+1).toFixed(1)+'" r="2.3" fill="'+(i%2?"#c8321e":"#2f5fd8")+'" stroke="#fff3b0" stroke-width="0.7"/>';}b+=beads;
+ // hair
+ b+='<path d="M24 56Q20 28 50 26Q80 28 76 56L77 70Q66 66 66 54H34Q34 66 23 70Z" fill="#1a0e14"/>';
+ // neck+face
+ b+='<rect x="44" y="58" width="12" height="14" fill="#b87a4c"/><ellipse cx="50" cy="48" rx="14.5" ry="17" fill="url(#sk1)"/>';
+ b+='<path d="M39 44Q43 41.5 47 44Q43 46 39 44ZM53 44Q57 41.5 61 44Q57 46 53 44Z" fill="#fff6e8" stroke="#1a0e14" stroke-width="1"/><circle cx="43" cy="44" r="1.3" fill="#1a0e14"/><circle cx="57" cy="44" r="1.3" fill="#1a0e14"/><path d="M38 41Q43 38.5 47.5 41M52.5 41Q57 38.5 62 41" stroke="#1a0e14" stroke-width="1.3" fill="none" stroke-linecap="round"/><path d="M50 46Q48.5 52 50.5 53" stroke="#a0643a" stroke-width="1" fill="none"/><path d="M45 58Q50 61 55 58Q50 56.5 45 58Z" fill="#b8301e"/>';
+ // earrings
+ b+='<g fill="none" stroke="url(#g1)" stroke-width="2.6"><path d="M32 46A6.5 6.5 0 1 0 31 58"/><path d="M68 46A6.5 6.5 0 1 1 69 58"/></g><circle cx="31" cy="60" r="2" fill="#2f5fd8" stroke="#fff3b0" stroke-width="0.6"/><circle cx="69" cy="60" r="2" fill="#2f5fd8" stroke="#fff3b0" stroke-width="0.6"/>';
+ // headdress band + leaves + comb
+ b+='<path d="M33 38Q50 28 67 38L67 42Q50 33 33 42Z" fill="url(#g1)" stroke="#5a3606" stroke-width="0.8"/>';
+ var lv="";for(var k=0;k<6;k++){var t=k/5,x=36+t*28,y=38-Math.sin(t*Math.PI)*8+1;lv+='<ellipse cx="'+x.toFixed(1)+'" cy="'+(y+5).toFixed(1)+'" rx="2" ry="4.2" fill="url(#g1)" stroke="#5a3606" stroke-width="0.6" transform="rotate('+((t-0.5)*40).toFixed(0)+' '+x.toFixed(1)+' '+(y+5).toFixed(1)+')"/>';}b+=lv;
+ var cb="";for(var m=0;m<5;m++){var a=(m-2)*24*Math.PI/180,bx=50,by=32,L=22,ex=bx+Math.sin(a)*L,ey=by-Math.cos(a)*L;cb+='<path d="M'+bx+' '+by+'L'+ex.toFixed(1)+' '+ey.toFixed(1)+'" stroke="url(#g1)" stroke-width="2.6" stroke-linecap="round"/><circle cx="'+ex.toFixed(1)+'" cy="'+ey.toFixed(1)+'" r="4.6" fill="url(#g1)" stroke="#5a3606" stroke-width="0.8"/><circle cx="'+ex.toFixed(1)+'" cy="'+ey.toFixed(1)+'" r="2" fill="'+(m%2?"#2f5fd8":"#d8321e")+'"/>';}b+=cb;
+ b+='<circle cx="50" cy="34" r="3.2" fill="#d8321e" stroke="#fff3b0" stroke-width="0.8"/>';
+ // stylus + tablet
+ b+='<g transform="rotate(28 78 74)"><rect x="76.2" y="52" width="3.6" height="40" rx="1.5" fill="url(#g1)" stroke="#5a3606" stroke-width="0.8"/><path d="M76.2 52L78 44L79.8 52Z" fill="#fff3b0" stroke="#5a3606" stroke-width="0.7"/></g>';
+ b+='<g transform="rotate(-12 24 82)"><rect x="12" y="73" width="24" height="16" rx="2.5" fill="#c4743c" stroke="#3a1a0a" stroke-width="1.2"/>'+cune(15.5,79,4,2,5,6,"#3a1a0a",5,0.6)+'</g>';
+ return svg("0 0 100 100",d,b);}
+
+/* ---------- 2 Lamassu ---------- */
+function s2(){
+ var P=plaque("q2","#7a2f1e","#240a10");
+ var d=P.defs+gold("g2")+lg("sk2",0,0,1,1,[[0,"#f0d08a"],[0.6,"#c89448"],[1,"#8a5a28"]])+lg("w2",0,0,1,1,[[0,"#fff0b8"],[0.5,"#e0a838"],[1,"#8a5a14"]])+rg("h2",0.5,0.5,0.55,[[0,"#ffd070",0.6],[1,"#ff9030",0]])+lg("bd2",0,0,0,1,[[0,"#3a2012"],[1,"#140806"]]);
+ var b=P.body+'<circle cx="50" cy="46" r="42" fill="url(#h2)"/>';
+ var wing="";for(var i=0;i<6;i++){var ang=-95+i*17;wing+='<ellipse cx="18" cy="66" rx="19" ry="6" transform="rotate('+ang+' 36 66)" fill="url(#w2)" stroke="#5a3408" stroke-width="0.9"/>';}
+ for(var j=0;j<5;j++){var an=-80+j*17;wing+='<ellipse cx="22" cy="66" rx="14" ry="4.6" transform="rotate('+an+' 36 66)" fill="#f6d77e" stroke="#7a4a10" stroke-width="0.6"/>';}
+ b+='<g>'+wing+'</g><g transform="translate(100 0) scale(-1 1)">'+wing+'</g>';
+ // chest
+ b+='<path d="M26 96Q28 76 42 72H58Q72 76 74 96Z" fill="url(#g2)" stroke="#5a3408" stroke-width="1.2"/><path d="M36 82L50 90L64 82M36 88L50 96L64 88" stroke="#6a3c08" stroke-width="1.2" fill="none"/>';
+ // beard
+ b+='<path d="M36 52L64 52L62 82Q50 94 38 82Z" fill="url(#bd2)" stroke="#000" stroke-width="0.8"/>';
+ var cu="";for(var r=0;r<5;r++){var y=60+r*5.4;for(var c=0;c<4;c++){var x=41+c*6;cu+='<circle cx="'+x+'" cy="'+y+'" r="2.1" fill="none" stroke="#c89448" stroke-width="0.9"/>';}}b+=cu;
+ // ears
+ b+='<ellipse cx="30" cy="38" rx="8" ry="4" transform="rotate(-18 30 38)" fill="url(#sk2)" stroke="#5a3408" stroke-width="0.9"/><ellipse cx="70" cy="38" rx="8" ry="4" transform="rotate(18 70 38)" fill="url(#sk2)" stroke="#5a3408" stroke-width="0.9"/>';
+ // face
+ b+='<path d="M35 34Q35 28 50 28Q65 28 65 34L64 50Q62 58 50 59Q38 58 36 50Z" fill="url(#sk2)" stroke="#5a3408" stroke-width="1"/>';
+ b+='<path d="M38 40Q43 36.5 47.5 40Q43 43 38 40ZM52.5 40Q57 36.5 62 40Q57 43 52.5 40Z" fill="#fff6e0" stroke="#140806" stroke-width="1.1"/><circle cx="43" cy="40" r="1.7" fill="#140806"/><circle cx="57" cy="40" r="1.7" fill="#140806"/><path d="M36 36Q43 32 48 36M52 36Q57 32 64 36" stroke="#140806" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M50 40V48" stroke="#8a5a28" stroke-width="1.2"/><path d="M40 52Q50 49 60 52Q50 56 40 52Z" fill="#140806"/><path d="M45 55Q50 58 55 55" stroke="#8a3a2a" stroke-width="1.2" fill="none"/>';
+ // horns + crown
+ b+='<path d="M36 28Q22 28 20 14Q27 22 38 22Z" fill="url(#g2)" stroke="#5a3408" stroke-width="1"/><path d="M64 28Q78 28 80 14Q73 22 62 22Z" fill="url(#g2)" stroke="#5a3408" stroke-width="1"/>';
+ b+='<path d="M35 28L36 18H64L65 28Z" fill="url(#g2)" stroke="#5a3408" stroke-width="1"/><path d="M38 18L39.5 10H60.5L62 18Z" fill="url(#g2)" stroke="#5a3408" stroke-width="1"/><path d="M41 10L42.5 4H57.5L59 10Z" fill="url(#g2)" stroke="#5a3408" stroke-width="1"/>';
+ b+='<path d="M35.5 24H64.5M38.5 14H61.5" stroke="#2f5fd8" stroke-width="2.4"/><circle cx="50" cy="22" r="2.4" fill="#d8321e" stroke="#fff3b0" stroke-width="0.6"/><path d="M42 7H58" stroke="#fff6c0" stroke-width="1"/>';
+ return svg("0 0 100 100",d,b);}
+
+/* ---------- 3 Golden Lyre ---------- */
+function s3(){
+ var P=plaque("q3","#1d7a78","#06282c");
+ var d=P.defs+gold("g3")+lg("gd3",0,0,0,1,[[0,"#ffe680"],[0.5,"#e0a82a"],[1,"#8a5a0c"]])+rg("h3",0.5,0.5,0.55,[[0,"#ffe090",0.55],[1,"#ffb030",0]])+lg("lp3",0,0,1,1,[[0,"#4f78e0"],[1,"#0d2a80"]]);
+ var b=P.body+'<circle cx="52" cy="50" r="42" fill="url(#h3)"/>';
+ // strings
+ var st="";for(var i=0;i<6;i++){var x=40+i*7.2;st+='<path d="M'+x+' 24V68" stroke="#fff6c8" stroke-width="1.1"/>';}b+=st;
+ // posts
+ b+='<path d="M34 70L37 18H43L42 70Z" fill="url(#g3)" stroke="#5a3408" stroke-width="1.2"/><path d="M84 70L79 18H73L76 70Z" fill="url(#g3)" stroke="#5a3408" stroke-width="1.2"/>';
+ // crossbar
+ b+='<rect x="30" y="14" width="58" height="9" rx="4.5" fill="url(#gd3)" stroke="#5a3408" stroke-width="1.2"/><circle cx="31" cy="18.5" r="5.5" fill="url(#lp3)" stroke="#fff0a0" stroke-width="1.2"/><circle cx="87" cy="18.5" r="5.5" fill="url(#lp3)" stroke="#fff0a0" stroke-width="1.2"/><path d="M38 17H80" stroke="#fff" stroke-opacity="0.5" stroke-width="1.2"/>';
+ // soundbox
+ b+='<path d="M24 66H92L86 88Q85 92 80 92H34Q29 92 28 88Z" fill="url(#gd3)" stroke="#5a3408" stroke-width="1.4"/>';
+ var inl="";for(var k=0;k<6;k++){var x2=36+k*9.4;inl+='<rect x="'+x2+'" y="72" width="7" height="6" rx="1" fill="'+(k%2?"#fff4d8":"url(#lp3)")+'" stroke="#5a3408" stroke-width="0.7"/>';}b+=inl;
+ b+='<path d="M30 83H86" stroke="#6a3c08" stroke-width="1"/><path d="M30 68H90" stroke="#fff" stroke-opacity="0.5" stroke-width="1.4"/>';
+ // bull head
+ b+='<path d="M20 66Q8 64 6 48Q14 56 22 56Z" fill="url(#gd3)" stroke="#5a3408" stroke-width="1.1"/><path d="M40 66Q52 64 54 48Q46 56 38 56Z" fill="url(#gd3)" stroke="#5a3408" stroke-width="1.1"/>';
+ b+='<path d="M16 62Q16 54 30 54Q44 54 44 62L41 80Q38 90 30 90Q22 90 19 80Z" fill="url(#g3)" stroke="#5a3408" stroke-width="1.3"/>';
+ b+='<path d="M22 90Q30 100 38 90L36 94Q30 98 24 94Z" fill="url(#lp3)" stroke="#fff0a0" stroke-width="0.8"/>';
+ b+='<ellipse cx="24" cy="66" rx="3" ry="2.2" fill="#fff4d8" stroke="#3a1a04" stroke-width="0.8"/><ellipse cx="36" cy="66" rx="3" ry="2.2" fill="#fff4d8" stroke="#3a1a04" stroke-width="0.8"/><circle cx="24" cy="66" r="1.2" fill="#10285a"/><circle cx="36" cy="66" r="1.2" fill="#10285a"/><ellipse cx="26.5" cy="82" rx="1.3" ry="1.8" fill="#6a3c08"/><ellipse cx="33.5" cy="82" rx="1.3" ry="1.8" fill="#6a3c08"/><path d="M30 55V62" stroke="#fff6c0" stroke-width="1.6"/>';
+ return svg("0 0 100 100",d,b);}
+
+/* ---------- 4 Lapis Bull ---------- */
+function s4(){
+ var P=plaque("q4","#f0d27c","#9a6420");
+ var d=P.defs+gold("g4")+lg("lb4",0,0,1,1,[[0,"#6f98f0"],[0.4,"#2250c8"],[1,"#081a5e"]])+lg("pl4",0,0,0,1,[[0,"#ffe680"],[1,"#8a5a0c"]]);
+ var b=P.body;
+ b+='<ellipse cx="50" cy="88" rx="36" ry="4" fill="#000" opacity="0.25"/>';
+ // tail
+ b+='<path d="M80 44Q90 50 86 66Q85 70 83 64Q86 54 78 50Z" fill="url(#lb4)" stroke="#06143e" stroke-width="1.2"/>';
+ // legs
+ b+='<path d="M28 62L33 62L33 78L27 78Z M38 62L43 62L43 78L37 78Z M62 62L68 62L68 78L61 78Z M72 62L77 62L78 78L72 78Z" fill="url(#lb4)" stroke="#06143e" stroke-width="1.2" stroke-linejoin="round"/>';
+ // body
+ b+='<path d="M14 54Q12 46 18 41L26 38Q32 28 44 32Q60 26 72 34Q84 38 82 54Q82 66 74 66L30 64Q24 64 22 58Q16 60 14 54Z" fill="url(#lb4)" stroke="#06143e" stroke-width="1.6" stroke-linejoin="round"/>';
+ // hump highlight + flecks
+ b+='<path d="M30 36Q42 26 58 32" stroke="#bcd0ff" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.8"/><path d="M26 58Q30 62 36 62" stroke="#0a1a5a" stroke-width="1" fill="none"/>';
+ var fl=[[44,44],[56,40],[64,50],[50,54],[36,48],[72,44],[60,58],[30,52],[68,36],[48,36]];for(var i=0;i<fl.length;i++)b+='<circle cx="'+fl[i][0]+'" cy="'+fl[i][1]+'" r="'+(i%3?0.9:1.4)+'" fill="#ffe27a"/>';
+ // gold shoulder band, nose, eye, horns
+ b+='<path d="M24 40Q22 54 26 60" stroke="url(#g4)" stroke-width="3" fill="none"/><path d="M20 42Q15 48 16 55Q20 58 24 54" fill="#0c2a8a" stroke="#06143e" stroke-width="1"/><circle cx="21" cy="47" r="1.5" fill="#fff0a0"/>';
+ b+='<path d="M24 38Q16 34 18 24Q22 30 30 33Z" fill="url(#g4)" stroke="#5a3408" stroke-width="1"/><path d="M30 36Q36 30 34 22Q31 28 27 33Z" fill="url(#g4)" stroke="#5a3408" stroke-width="1"/>';
+ // base
+ b+='<path d="M12 78H88L84 90Q83 92 80 92H20Q17 92 16 90Z" fill="url(#pl4)" stroke="#4a2a04" stroke-width="1.4"/>'+'<path d="M16 82H84" stroke="#fff6c0" stroke-opacity="0.7" stroke-width="1.2"/>'+cune(22,86,12,1,5.2,0,"#4a2a04",3,0.6);
+ return svg("0 0 100 100",d,b);}
+
+/* ---------- 5-9 cards ---------- */
+function card(n,label,c1,c2,edge,face1,face2,dark,seed,fs){
+ var id="c"+n,P=plaque(id,c1,c2,edge,"#000");
+ var d=P.defs+lg(id+"f",0,0,1,1,[[0,face1],[1,face2]]);
+ var b=P.body;
+ b+=cune(12,15,6,1,5,0,dark,seed,0.6)+cune(54,15,6,1,5,0,dark,seed+1,0.6)+cune(12,86,6,1,5,0,dark,seed+2,0.6)+cune(54,86,6,1,5,0,dark,seed+3,0.6);
+ b+='<path d="M12 21H88M12 80H88" stroke="'+dark+'" stroke-opacity="0.45" stroke-width="1"/>';
+ var y=50+fs*0.36,x=50;
+ var t='font-family="'+SERIF+'" font-weight="900" font-size="'+fs+'" text-anchor="middle"'+(label==="10"?' letter-spacing="-4"':'');
+ b+='<text x="'+(x+1.8)+'" y="'+(y+2.2)+'" '+t+' fill="#000" fill-opacity="0.5">'+label+'</text>';
+ b+='<text x="'+x+'" y="'+y+'" '+t+' fill="url(#'+id+'f)" stroke="'+dark+'" stroke-width="1.4" stroke-linejoin="round">'+label+'</text>';
+ b+='<text x="'+(x-0.8)+'" y="'+(y-0.8)+'" '+t+' fill="none" stroke="#fff" stroke-opacity="0.45" stroke-width="0.6">'+label+'</text>';
+ return svg("0 0 100 100",d,b);}
+function s5(){return card(5,"A","#e08a52","#7a2e12",[[0,"#c9855a"],[1,"#4a1e0c"]],"#fff0d8","#e8b890","#3a1204",31,64);}
+function s6(){return card(6,"K","#2f5fd8","#0a1c64",[[0,"#9ab4ff"],[1,"#1c2f80"]],"#fff6b0","#e0a82a","#030c36",41,64);}
+function s7(){return card(7,"Q","#f2c850","#a8700c",[[0,"#fff6c0"],[1,"#8a5a08"]],"#5a2a0c","#2a1004","#fff0b0",51,60);}
+function s8(){return card(8,"J","#d83a2a","#6a0e14",[[0,"#ff9a80"],[1,"#5a0a10"]],"#fff4e0","#f4c8b0","#3a0408",61,62);}
+function s9(){return card(9,"10","#f6f2e6","#aeb4b8",[[0,"#ffffff"],[1,"#6a7078"]],"#3a5a8a","#1a2f58","#1a2030",71,52);}
+
+var S=[s0,s1,s2,s3,s4,s5,s6,s7,s8,s9],cache={};
+
+/* ---------- background ---------- */
+function bg(){
+ var d=lg("bgw",0,0,0,1,[[0,"#1c1230"],[0.55,"#2a1a22"],[1,"#120a0e"]])+rg("bgt",0.5,0.5,0.5,[[0,"#ffb040",0.55],[0.4,"#e0701c",0.22],[1,"#e0701c",0]])+rg("bgv",0.5,0.5,0.75,[[0,"#000",0],[0.6,"#000",0.25],[1,"#000",0.85]])+rg("bgc",0.5,0.5,0.5,[[0,"#3a2a5a",0.5],[1,"#3a2a5a",0]])+
+ '<pattern id="brk" width="80" height="40" patternUnits="userSpaceOnUse"><rect width="80" height="40" fill="#3a2630"/><rect x="1.5" y="1.5" width="37" height="17" rx="2" fill="#5a3a3a"/><rect x="41.5" y="1.5" width="37" height="17" rx="2" fill="#4e3238"/><rect x="-18.5" y="21.5" width="37" height="17" rx="2" fill="#4e3238"/><rect x="21.5" y="21.5" width="37" height="17" rx="2" fill="#5a3a3a"/><rect x="61.5" y="21.5" width="37" height="17" rx="2" fill="#503438"/><path d="M3 3H37M43 23H77" stroke="#8a6458" stroke-opacity="0.35"/></pattern>'+
+ lg("bgg",0,0,0,1,[[0,"#f0c040"],[1,"#8a5a10"]]);
+ var b='<rect width="1280" height="720" fill="url(#bgw)"/><rect width="1280" height="720" fill="url(#brk)" opacity="0.55"/><rect width="1280" height="720" fill="url(#bgw)" opacity="0.55"/>';
+ // arches / pillars
+ var pil="";[[0,150],[1130,150]].forEach(function(p){pil+='<rect x="'+p[0]+'" y="0" width="150" height="720" fill="#120a10" opacity="0.6"/>';});b+=pil;
+ b+='<path d="M170 720V300Q170 150 340 120Q640 70 940 120Q1110 150 1110 300V720" fill="none" stroke="#6a4a3a" stroke-opacity="0.45" stroke-width="10"/><path d="M200 720V310Q200 180 350 152Q640 108 930 152Q1080 180 1080 310V720" fill="none" stroke="#1a0e14" stroke-opacity="0.5" stroke-width="22"/>';
+ // frieze
+ b+='<rect x="0" y="0" width="1280" height="64" fill="#120a10" opacity="0.8"/><rect x="0" y="62" width="1280" height="4" fill="url(#bgg)" opacity="0.7"/>'+cune(20,20,75,2,17,18,"#c89a58",7,0.9).replace('fill="#c89a58"','fill="#c89a58" opacity="0.45"');
+ // torches
+ [150,1130].forEach(function(x){b+='<circle cx="'+x+'" cy="300" r="330" fill="url(#bgt)"/>';b+='<rect x="'+(x-5)+'" y="318" width="10" height="70" rx="3" fill="#2a1408"/><path d="M'+(x-14)+' 318H'+(x+14)+'L'+(x+9)+' 340H'+(x-9)+'Z" fill="#8a5a14"/><path d="M'+x+' 255Q'+(x+22)+' 292 '+(x+10)+' 314Q'+x+' 322 '+(x-10)+' 314Q'+(x-22)+' 292 '+x+' 255Z" fill="#ff9a20"/><path d="M'+x+' 280Q'+(x+11)+' 298 '+(x+5)+' 312Q'+x+' 316 '+(x-5)+' 312Q'+(x-11)+' 298 '+x+' 280Z" fill="#fff0a0"/>';});
+ // floor
+ b+='<path d="M0 640H1280V720H0Z" fill="#0e0810" opacity="0.8"/><path d="M0 640H1280" stroke="#6a4a3a" stroke-opacity="0.5" stroke-width="2"/>';
+ // shelves of tablets
+ var sh="",r=rnd(99);[[40,200],[40,330],[40,460],[1150,200],[1150,330],[1150,460]].forEach(function(p){for(var i=0;i<3;i++){var w=22+r()*6,h=30+r()*10;sh+='<rect x="'+(p[0]+i*30)+'" y="'+(p[1]+50-h)+'" width="'+w.toFixed(0)+'" height="'+h.toFixed(0)+'" rx="3" fill="#7a4a34" opacity="0.55"/>';}sh+='<rect x="'+(p[0]-6)+'" y="'+(p[1]+50)+'" width="108" height="6" fill="#2a1a1a" opacity="0.8"/>';});b+=sh;
+ // dust
+ var du="",q=rnd(5);for(var k=0;k<50;k++)du+='<circle cx="'+(q()*1280).toFixed(0)+'" cy="'+(q()*720).toFixed(0)+'" r="'+(0.8+q()*1.8).toFixed(1)+'" fill="#ffd890" opacity="'+(0.1+q()*0.3).toFixed(2)+'"/>';b+=du;
+ b+='<ellipse cx="640" cy="380" rx="560" ry="300" fill="url(#bgc)"/><rect width="1280" height="720" fill="url(#bgv)"/>';
+ return svg("0 0 1280 720",d,b);}
+
+/* ---------- logo ---------- */
+function logo(){
+ var d=lg("lo1",0,0,0,1,[[0,"#fff6b8"],[0.3,"#f6c840"],[0.65,"#c98a1c"],[1,"#7a4608"]])+lg("lo2",0,0,1,0,[[0,"#8a5a10"],[0.5,"#f6d060"],[1,"#8a5a10"]]);
+ var b='<path d="M60 112H540" stroke="url(#lo2)" stroke-width="3"/>'+'<path d="M300 104L312 112L300 120L288 112Z" fill="#f6c840" stroke="#5a3408" stroke-width="1.5"/>'+cune(30,112,0,0,0,0,"#000",1)+
+  star8(48,112,9,4,"#f6c840",'stroke="#5a3408" stroke-width="1"')+star8(552,112,9,4,"#f6c840",'stroke="#5a3408" stroke-width="1"');
+ var t='x="300" y="86" text-anchor="middle" font-family="'+SERIF+'" font-weight="900" font-size="84" textLength="572" lengthAdjust="spacingAndGlyphs"';
+ b+='<text '+t+' fill="#1a0a04" stroke="#1a0a04" stroke-width="12" stroke-linejoin="round" transform="translate(0 3)">TOMB LEDGER</text>';
+ b+='<text '+t+' fill="#7a2e12" stroke="#7a2e12" stroke-width="8" stroke-linejoin="round">TOMB LEDGER</text>';
+ b+='<text '+t+' fill="url(#lo1)" stroke="#5a3408" stroke-width="1.5" stroke-linejoin="round">TOMB LEDGER</text>';
+ b+=cune(70,20,22,1,22,0,"#f6c840",17,0.8).replace('/>',' opacity="0.8"/>');
+ return svg("0 0 600 140",d,b);}
+
+/* ---------- ledgerOpen ---------- */
+function ledgerOpen(){
+ var d=gold("go")+lg("lp",0,0,1,1,[[0,"#d98a52"],[1,"#7a3a1c"]])+lg("rp",1,0,0,1,[[0,"#c47a44"],[1,"#6a301a"]])+rg("gl",0.5,0.5,0.5,[[0,"#fff6c0",0.9],[0.5,"#ffc83a",0.4],[1,"#ff9a10",0]])+rg("sl",0.5,0.5,0.6,[[0,"#fff8d0"],[0.6,"#ffd060"],[1,"#d88a20"]]);
+ var b='<ellipse cx="200" cy="150" rx="200" ry="146" fill="url(#gl)"/><ellipse cx="200" cy="284" rx="180" ry="10" fill="#000" opacity="0.35"/>';
+ b+='<path d="M14 54Q106 40 198 62V272Q106 250 14 262Z" fill="url(#lp)" stroke="#2a1006" stroke-width="3" stroke-linejoin="round"/><path d="M386 54Q294 40 202 62V272Q294 250 386 262Z" fill="url(#rp)" stroke="#2a1006" stroke-width="3" stroke-linejoin="round"/>';
+ b+='<path d="M24 62Q106 50 190 70V262Q106 242 24 252Z" fill="none" stroke="#2a1006" stroke-opacity="0.5" stroke-width="2"/><path d="M376 62Q294 50 210 70V262Q294 242 376 252Z" fill="none" stroke="#2a1006" stroke-opacity="0.5" stroke-width="2"/>';
+ b+='<path d="M16 56Q106 42 196 64" fill="none" stroke="#ffd7a8" stroke-opacity="0.6" stroke-width="2"/>';
+ b+='<g transform="rotate(5 80 150)">'+cune(34,92,13,10,11,14,"#2c1006",13,1)+'</g><g transform="rotate(-5 320 150)">'+cune(236,92,13,10,11,14,"#2c1006",29,1)+'</g>';
+ // spine
+ b+='<path d="M190 56H210V276H190Z" fill="url(#go)" stroke="#4a2a04" stroke-width="2.4"/><path d="M190 100H210M190 150H210M190 200H210M190 246H210" stroke="#6a4008" stroke-width="1.6"/>';
+ // corner studs
+ [[28,70],[28,244],[372,70],[372,244]].forEach(function(p){b+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="8" fill="url(#go)" stroke="#4a2a04" stroke-width="1.6"/>'+star8(p[0],p[1],6,2.6,"#7a4608");});
+ // glowing slot
+ b+='<rect x="136" y="82" width="128" height="136" rx="16" fill="#ffd060" opacity="0.45"/><rect x="144" y="90" width="112" height="120" rx="12" fill="url(#sl)" stroke="url(#go)" stroke-width="6"/><rect x="144" y="90" width="112" height="120" rx="12" fill="none" stroke="#5a3408" stroke-width="1.4"/><rect x="152" y="98" width="96" height="104" rx="8" fill="none" stroke="#fff" stroke-opacity="0.55" stroke-width="1.4"/>'+star8(200,150,40,18,"#fff",'opacity="0.2"');
+ return svg("0 0 400 300",d,b);}
+
+window.TL_ART={
+ symbol:function(id){id=id|0;if(id<0||id>9)id=0;return cache[id]||(cache[id]=S[id]());},
+ background:bg(),logo:logo(),ledgerOpen:ledgerOpen()
+};
+})();
+</script>
+<script>/* Tomb Ledger - procedural Sumerian sealed-archive sound (Web Audio only, no files).
+   Exposes window.TLSound. Every method is a no-op before init(), when sound is off,
+   or when no AudioContext exists (e.g. under node). */
+(function (global) {
+  'use strict';
+
+  var REELS = 5;        // the last reel's stop ends the spin texture
+  var SPIN_MAX = 8;     // seconds; safety stop in case reelStop never arrives
+  var on = true;        // user toggle, on by default
+  var ac = null, master = null, sfx = null, noiseBuf = null;
+  var live = [];        // scheduled source nodes, so stopAll can cut them
+  var spin = null;      // { src, lfo, gain, timer } while the spin texture runs
+
+  function ready() { return !!(ac && master && on); }
+  function mtof(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+  function clampInt(v, lo, hi) { v = Math.round(+v); if (!(v >= lo)) v = lo; return v > hi ? hi : v; }
+  function resume() {
+    if (ac.state !== 'suspended') return;
+    var p = ac.resume();
+    if (p && p.catch) p.catch(function () {});
+  }
+  function track(node) {
+    live.push(node);
+    node.onended = function () { var k = live.indexOf(node); if (k >= 0) live.splice(k, 1); };
+  }
+  function env(g, t, peak, dur, attack) {
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(peak, t + (attack || 0.005));
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  }
+
+  // Tone with an optional pitch slide; `when` is seconds from now.
+  function osc(f, dur, type, vol, when, slideTo) {
+    if (!ready()) return;
+    var t = ac.currentTime + (when || 0), o = ac.createOscillator(), g = ac.createGain();
+    o.type = type || 'sine';
+    o.frequency.setValueAtTime(f, t);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+    env(g, t, vol, dur);
+    o.connect(g); g.connect(sfx);
+    o.start(t); o.stop(t + dur + 0.05); track(o);
+  }
+
+  // Filtered noise burst: hiss, whoosh, or the body of a clack.
+  function hiss(dur, freq, vol, when, type, sweepTo, q) {
+    if (!ready()) return;
+    var t = ac.currentTime + (when || 0), s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+    s.buffer = noiseBuf; s.loop = true;
+    f.type = type || 'lowpass'; f.Q.value = q || 1; f.frequency.setValueAtTime(freq, t);
+    if (sweepTo) f.frequency.exponentialRampToValueAtTime(sweepTo, t + dur);
+    env(g, t, vol, dur, Math.min(0.01, dur / 4));
+    s.connect(f); f.connect(g); g.connect(sfx);
+    s.start(t, Math.random()); s.stop(t + dur + 0.05); track(s);
+  }
+
+  // Lyre: a plucked triangle with a quieter octave overtone that dies faster.
+  function pluck(midi, when, vol, dur) {
+    var f = mtof(midi);
+    osc(f, dur, 'triangle', vol, when);
+    osc(f * 2, dur * 0.4, 'sine', vol * 0.2, when);
+  }
+
+  // Frame drum: a pitch-dropping thump with a skin slap on top.
+  function drum(when, vol) {
+    osc(170, 0.28, 'sine', vol, when, 55);
+    hiss(0.05, 1400, vol * 0.4, when, 'bandpass', null, 1.2);
+  }
+
+  // Frame-drum roll: hits accelerate, then one final hit.
+  function roll(start, dur, vol) {
+    var t = start, gap = 0.12;
+    while (t < start + dur && gap > 0.03) {
+      drum(t, vol * (0.6 + 0.4 * (t - start) / dur));
+      t += gap; gap *= 0.9;
+    }
+    drum(t, vol);
+  }
+
+  // Clay-tablet clack: a short bandpassed knock with a hollow tonal body.
+  function clack(freq, vol, when) {
+    hiss(0.05, freq, vol, when, 'bandpass', null, 3);
+    osc(freq * 0.5, 0.06, 'triangle', vol * 0.8, when, freq * 0.35);
+  }
+
+  // Low drone: slow swell, long release.
+  function drone(midi, dur, vol, when) {
+    if (!ready()) return;
+    var t = ac.currentTime + (when || 0), o = ac.createOscillator(), g = ac.createGain();
+    o.type = 'sine'; o.frequency.value = mtof(midi);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + dur * 0.35);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(sfx);
+    o.start(t); o.stop(t + dur + 0.05); track(o);
+  }
+
+  // Spin texture: looped noise through a bandpass, tremolo-rattled by a 11 Hz LFO.
+  function spinStart() {
+    if (!ready() || spin) return;
+    var t = ac.currentTime, src = ac.createBufferSource(), bp = ac.createBiquadFilter();
+    var g = ac.createGain(), lfo = ac.createOscillator(), depth = ac.createGain();
+    src.buffer = noiseBuf; src.loop = true;
+    bp.type = 'bandpass'; bp.frequency.value = 700; bp.Q.value = 1.5;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(0.05, t + 0.15);
+    lfo.frequency.value = 11;
+    depth.gain.value = 0.02;
+    lfo.connect(depth); depth.connect(g.gain);
+    src.connect(bp); bp.connect(g); g.connect(sfx);
+    src.start(t, Math.random()); lfo.start(t);
+    track(src); track(lfo);
+    spin = {
+      src: src, lfo: lfo, gain: g,
+      timer: setTimeout(function () { endSpin(0.1); }, SPIN_MAX * 1000)
+    };
+  }
+
+  function endSpin(fade) {
+    if (!spin) return;
+    var s = spin, t = ac.currentTime, f = fade || 0.1;
+    spin = null;
+    clearTimeout(s.timer);
+    s.gain.gain.cancelScheduledValues(t);
+    s.gain.gain.setTargetAtTime(0, t, f / 3);
+    s.src.stop(t + f + 0.05); s.lfo.stop(t + f + 0.05);
+  }
+
+  function stopAll() {
+    if (spin) { clearTimeout(spin.timer); spin = null; }
+    var nodes = live;
+    live = [];
+    nodes.forEach(function (n) { try { n.stop(); } catch (e) {} });
+  }
+
+  var TLSound = {
+    init: function () {
+      if (ac) { resume(); return true; }
+      var Ctor = global.AudioContext || global.webkitAudioContext;
+      if (!Ctor) return false;
+      var ctx = null;
+      try {
+        ctx = new Ctor();
+        var comp = ctx.createDynamicsCompressor();
+        comp.threshold.value = -16; comp.ratio.value = 4;
+        var m = ctx.createGain(); m.gain.value = on ? 0.9 : 0;
+        m.connect(comp); comp.connect(ctx.destination);
+        var sf = ctx.createGain(); sf.gain.value = 0.8; sf.connect(m);
+        // Reverb send: a decaying noise impulse, like a stone archive hall.
+        var len = Math.floor(ctx.sampleRate * 1.6), ir = ctx.createBuffer(2, len, ctx.sampleRate);
+        for (var c = 0; c < 2; c++) {
+          var d = ir.getChannelData(c);
+          for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+        }
+        var rev = ctx.createConvolver(); rev.buffer = ir;
+        var rg = ctx.createGain(); rg.gain.value = 0.35; rev.connect(rg); rg.connect(m);
+        var send = ctx.createGain(); send.gain.value = 0.3; sf.connect(send); send.connect(rev);
+        var nb = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate), nd = nb.getChannelData(0);
+        for (var k = 0; k < nd.length; k++) nd[k] = Math.random() * 2 - 1;
+        ac = ctx; master = m; sfx = sf; noiseBuf = nb;
+      } catch (e) {
+        if (ctx && ctx.close) { try { ctx.close(); } catch (e2) {} }
+        ac = null; master = null; sfx = null; noiseBuf = null;
+        return false;
+      }
+      resume();
+      return true;
+    },
+
+    setOn: function (b) {
+      on = !!b;
+      if (master) master.gain.setTargetAtTime(on ? 0.9 : 0, ac.currentTime, 0.03);
+      if (!on) stopAll();
+    },
+    isOn: function () { return on; },
+
+    spinStart: function () { spinStart(); },
+    reelStop: function (i) {
+      if (!ready()) return;
+      var k = clampInt(i, 0, REELS - 1);
+      clack(1500 + k * 150, 0.22);
+      if (k === REELS - 1) endSpin(0.12);
+    },
+    stopAll: function () { stopAll(); },
+
+    win: function (tier) {
+      if (!ready()) return;
+      var t = clampInt(tier, 0, 3);
+      var notes = [[69, 72], [69, 72, 76], [67, 71, 74, 79], [67, 71, 74, 79, 83, 86]][t];
+      notes.forEach(function (n, i) { pluck(n, i * 0.09, 0.12 + t * 0.02, 0.9 + t * 0.2); });
+      if (t >= 2) hiss(0.5, 4000, 0.05, 0.1, 'highpass');
+      if (t === 3) drone(38, 2.2, 0.1);
+    },
+    scatter: function (n) {
+      if (!ready()) return;
+      var note = [62, 66, 69, 74, 78][clampInt(n, 1, 5) - 1];   // each Ledger climbs the scale
+      pluck(note, 0, 0.14, 0.9);
+      osc(mtof(note) * 1.5, 0.35, 'sine', 0.04, 0.03);
+    },
+    featureIntro: function () {
+      if (!ready()) return;
+      drone(38, 3.2, 0.1);
+      [50, 57, 62, 66, 69, 74, 78, 81].forEach(function (n, i) { pluck(n, i * 0.11, 0.1, 1.6); });
+      roll(0.9, 1.0, 0.3);
+      [50, 62, 69].forEach(function (n) { pluck(n, 2.1, 0.12, 1.8); });
+    },
+    expand: function () {
+      if (!ready()) return;
+      hiss(0.7, 300, 0.2, 0, 'bandpass', 3200, 2);            // whoosh
+      osc(mtof(91), 1.2, 'sine', 0.08, 0.5);                  // chime
+      osc(mtof(98), 1.0, 'sine', 0.04, 0.5);
+    },
+    retrigger: function () {
+      if (!ready()) return;
+      [76, 83, 88].forEach(function (n, i) {
+        pluck(n, i * 0.05, 0.12, 0.8);
+        osc(mtof(n + 12), 0.4, 'sawtooth', 0.02, i * 0.05);   // bright edge
+      });
+      hiss(0.3, 6000, 0.04, 0, 'highpass');
+    },
+    featureEnd: function () {
+      if (!ready()) return;
+      [74, 71, 69, 66, 62].forEach(function (n, i) { pluck(n, i * 0.13, 0.11, 1.4); });
+      drone(38, 2.5, 0.08, 0.5);
+    },
+    bigWin: function () {
+      if (!ready()) return;
+      drone(38, 3.6, 0.12);
+      roll(0, 1.4, 0.35);
+      [62, 66, 69, 74, 78, 74, 81].forEach(function (n, i) { pluck(n, 1.5 + i * 0.2, 0.13, 1.2); });
+      [50, 62, 69, 74].forEach(function (n) { pluck(n, 2.9, 0.12, 1.0); });
+      drum(2.9, 0.6);
+      hiss(0.5, 5000, 0.05, 2.9, 'highpass');
+    },
+    gambleWin: function () {
+      if (!ready()) return;
+      [76, 81, 88].forEach(function (n, i) { osc(mtof(n), 0.18, 'sine', 0.12, i * 0.08); });
+    },
+    gambleLose: function () {
+      if (!ready()) return;
+      osc(150, 0.5, 'triangle', 0.12, 0, 55);
+      hiss(0.4, 500, 0.08, 0, 'lowpass', 120);
+    },
+    click: function () {
+      if (!ready()) return;
+      clack(2400, 0.07);
+    }
+  };
+
+  // Browsers only allow audio after a gesture, so the first one creates the context.
+  if (global.document && global.document.addEventListener) {
+    var evs = ['pointerdown', 'keydown', 'touchstart'];
+    var unlock = function () {
+      TLSound.init();
+      evs.forEach(function (e) { global.document.removeEventListener(e, unlock, true); });
+    };
+    evs.forEach(function (e) { global.document.addEventListener(e, unlock, true); });
+  }
+
+  global.TLSound = TLSound;
+})(typeof window !== 'undefined' ? window : this);
+</script>
+<script>window.TL_PARAMS={"name":"tomb_ledger","specVersion":"0.3","status":"final","lines":[[1,1,1,1,1],[0,0,0,0,0],[2,2,2,2,2],[0,1,2,1,0],[2,1,0,1,2],[1,0,0,0,1],[1,2,2,2,1],[0,0,1,2,2],[2,2,1,0,0],[1,2,1,0,1]],"pays":{"1":[0,0,1,10,100,500],"2":[0,0,0.5,4,40,200],"3":[0,0,0.5,3,10,75],"4":[0,0,0.5,3,10,75],"5":[0,0,0,0.5,4,15],"6":[0,0,0,0.5,4,15],"7":[0,0,0,0.5,2.5,10],"8":[0,0,0,0.5,2.5,10],"9":[0,0,0,0.5,2.5,10]},"scatterPay":{"3":2,"4":20,"5":200},"thresholds":{"1":2,"2":2,"3":2,"4":2,"5":3,"6":3,"7":3,"8":3,"9":3},"fsSpins":10,"cap":5000,"base":{"weights":[9693,307],"reelsets":[[[5,9,6,7,6,1,9,4,6,8,5,3,9,6,9,5,6,5,7,9,8,6,9,8,9,5,0,8,6,9,7,5,9,5,9,8,9,5,2,9,6,9,8,7,8],[6,9,8,9,7,6,3,9,7,6,7,6,7,9,7,6,7,9,7,6,9,2,9,6,9,6,9,1,7,6,7,6,9,5,6,9,4,9,6,9,6,9,6,0,7],[9,7,8,7,4,5,7,8,4,7,4,8,7,4,7,8,4,2,9,8,5,7,6,7,8,7,1,8,9,7,4,8,9,4,7,4,7,5,0,4,5,7,5,4,3],[0,3,7,8,9,4,8,3,2,8,3,4,8,5,8,3,4,5,4,1,4,8,3,8,3,8,5,8,4,8,3,8,4,8,1,3,4,5,6,3,5,4,5,8,3],[6,2,8,6,2,5,2,6,2,0,6,2,3,6,8,6,5,9,2,6,2,6,7,2,6,5,6,2,1,3,6,2,6,3,6,5,2,5,6,4,5,3,6,3,2]],[[5,6,8,5,8,6,8,5,0,7,6,1,5,9,5,8,5,6,5,6,5,0,8,6,8,6,5,6,5,3,6,5,6,2,6,0,5,6,4,5,8,6,0,5,6],[8,7,9,3,8,9,8,7,6,0,7,9,6,0,4,9,1,6,9,8,9,0,7,6,9,6,7,5,7,6,7,6,4,6,0,9,7,6,9,6,9,7,6,9,2],[1,4,7,8,9,7,9,7,6,7,9,7,9,3,9,7,2,7,8,9,6,7,8,0,7,3,7,0,3,7,9,5,8,2,0,8,5,9,8,7,9,7,0,9,7],[5,9,8,5,8,9,1,5,8,0,9,8,4,3,5,4,8,4,3,5,6,5,0,7,5,9,5,3,5,3,8,5,7,0,5,9,8,2,5,9,0,9,5,9,7],[1,6,2,9,1,9,0,4,6,9,2,9,3,4,9,5,7,5,0,9,8,1,9,5,6,0,9,4,5,9,7,0,3,9,5,4,9,7,2,9,5,6,5,1,2]]]},"free":{"weights":[1],"reelsets":[[[3,0,2,8,1,5,2,4,9,1,7,3,5,6,8,2,3,1,4,2,8,9,4,7,5,6,2,3,8,9,2,8,1,6,1,5,1,5,3,1,7,9,4,9,1],[0,1,8,9,3,4,9,1,2,1,6,5,7,1,2,1,5,6,2,5,3,7,1,3,1,6,2,5,7,1,5,8,1,9,3,9,3,7,9,0,1,5,4,7,3],[5,9,4,5,7,4,1,6,8,3,6,9,5,2,0,4,5,4,5,9,6,8,2,4,5,4,8,7,8,7,9,5,1,5,2,4,2,8,5,3,2,4,6,9,7],[3,1,8,9,6,8,2,5,8,3,5,1,9,6,2,7,6,4,3,8,7,4,9,8,7,6,5,7,9,6,8,0,5,8,4,8,5,8,6,1,4,7,2,6,0],[9,3,7,8,9,6,9,8,9,4,5,3,7,6,9,7,5,3,6,1,7,6,4,6,7,6,4,2,7,6,8,7,2,8,6,9,7,0,9,6,8,6,7,3,7]]]},"specialWeights":[1,1,1,1,1,1,1,1,1],"expansionRule":"additive","wildLine":{"leadingWildAsTop":true,"allWildAsTop":true},"window":"strip[(stop+r)%len] for r=0..2 are the visible rows top to bottom; hidden above = strip[stop-1], hidden below = strip[stop+3]; stops uniform; symbol ids 0 Ledger, 1-9 per SPEC","dial":{"M":0.999177375,"P0":0.7289006052296906,"accept":{"86":0.8183138641902045,"96":0.9469803614836518,"99":0.9874418261299982}},"buy":{"price":109,"dial":{"86":{"c":0.9041221100826146,"dial":{"1":["win",0.27340830466735067],"2":["win",0.28992941858630966],"3":["win",0.28127440355830546],"4":["win",0.31854911719025697],"5":["win",0.24887733595456088],"6":["win",0.2520666087307926],"7":["win",0.25131878661239077],"8":["win",0.24550520060996317],"9":["win",0.2456441802719621]}},"96":{"c":1.0026148580842509,"dial":{"1":["zero",0.009254306557787998],"2":["zero",0.010041841778489694],"3":["zero",0.009624755594570178],"4":["zero",0.01149646858605092],"5":["zero",0.008148864428054261],"6":["zero",0.00828848213029941],"7":["zero",0.008255637751094657],"8":["zero",0.008002525290960556],"9":["zero",0.008008530683013717]}},"99":{"c":1.031911084750973,"dial":{"1":["zero",0.10973096143108121],"2":["zero",0.1190689919349131],"3":["zero",0.11412348168243573],"4":["zero",0.13631691830523535],"5":["zero",0.09662341772214458],"6":["zero",0.09827890477614387],"7":["zero",0.09788945957187717],"8":["zero",0.09488823269147653],"9":["zero",0.0949594403437894]}}},"rtp":{"86":0.86,"96":0.96,"99":0.99},"E_raw":104.3488,"note":"buy from repo v0.3 (SPEC Section 9): one price 109x, per-Inscribed-Symbol child dial; paid-spin dial unchanged"},"measured":{"raw":{"N":300000000,"rtp":0.999177375,"sd":20.341199442612066,"se":0.0011743996973831942,"lo":0.996875551593129,"hi":1.0014791984068712,"lines":0.3058229516666667,"scatter":0.03310171333333333,"fs":0.66025271,"hit":0.2710956566666667,"trig":0.006335556666666666,"trig_n":157.83932693101949,"fs_mean":104.21384335078159,"retrig_per_spin":0.0065021920744025435,"spins_per_feature":10.692315381915927,"exp_per_spin":0.3041334762879683,"exp_mean":25.25585518419897,"t3":0.88941250624123,"t4":0.10373095339688645,"t5":0.006856540361883486,"sym_fs":[351.3604232008288,160.43043068857176,91.1697199270816,94.42675921945782,53.72524427419393,52.27201778181767,46.36319405236914,42.93529809657156,44.75444095885795],"sym_n":[211389,211336,211195,211699,210931,211227,210773,211408,210709],"buckets":[0.7289043433333333,0.2308571,0.029846286666666666,0.0043846833333333335,0.004134496666666667,0.00168062,0.0000843,0.00010439,0.00000378],"maxwin":5000,"cap_per_m":3.78,"rej":0,"seed":20261110},"replaceRaw":{"N":100000000,"rtp":0.985896125,"sd":20.103403164469693,"se":0.002010340316446969,"lo":0.9819558579797639,"hi":0.9898363920202361,"lines":0.305627295,"scatter":0.0331815,"fs":0.64708733,"hit":0.27107744,"trig":0.00633705,"trig_n":157.80213190680206,"fs_mean":102.11176020388035,"retrig_per_spin":0.006436938530892284,"spins_per_feature":10.684902281029817,"exp_per_spin":0.30405654876713833,"exp_mean":25.34221314461407,"t3":0.8889546397771834,"t4":0.10417149935695631,"t5":0.006873860865860297,"sym_fs":[338.915899534038,159.15736584950147,89.04148499524221,92.93825596949085,53.155881227953365,52.45719212243851,46.08482945625803,42.82838760876343,44.628792906259264],"sym_n":[70392,70406,70411,70274,70589,70174,70070,70566,70823],"buckets":[0.72892256,0.2308795,0.029809,0.0043869,0.00415825,0.001659,0.00007677,0.00010418,0.00000384],"maxwin":5000,"cap_per_m":3.84,"rej":0,"seed":20261111},"buy":{"N":40000000,"rtp":104.3668929375,"sd":226.8647930596904,"se":0.03587047334856907,"lo":104.29658680973681,"hi":104.43719906526319,"lines":0,"scatter":0,"fs":104.3668929375,"hit":0.999992425,"trig":1,"trig_n":1,"fs_mean":104.3668929375,"retrig_per_spin":0.006489541347113616,"spins_per_feature":10.690840275,"exp_per_spin":0.30407588331498103,"exp_mean":25.317987805994086,"t3":0,"t4":0,"t5":0,"sym_fs":[352.21240120467485,161.18543705457358,91.24213691323213,94.374387877907,53.71006675771185,52.3193020933103,46.383677124172415,42.86111907819659,44.85747897495003],"sym_n":[4445681,4446161,4447649,4444579,4442483,4441482,4444272,4445373,4442320],"buckets":[0.000007575,0.000076525,0.003717125,0.15362735,0.590547275,0.2243851,0.01060525,0.016417625,0.000616175],"maxwin":5000,"cap_per_m":616.175,"rej":0,"seed":20261112},"versions":{"86":{"N":150000000,"rtp":0.8609639866666666,"sd":18.883487237981136,"se":0.0015418302765803948,"lo":0.857941999324569,"hi":0.8639859740087642,"lines":0.26313802333333336,"scatter":0.028407426666666666,"fs":0.5694185366666666,"hit":0.23339293333333333,"trig":0.005466393333333333,"trig_n":182.93597606709605,"fs_mean":104.16713579581418,"retrig_per_spin":0.006503137908041535,"spins_per_feature":10.69237120392605,"exp_per_spin":0.30403843552397963,"exp_mean":25.24037945706742,"t3":0.8891261636252544,"t4":0.10420155154099169,"t5":0.0066722848337538825,"sym_fs":[350.24587249873423,160.0672140090557,91.29561157796452,95.30905392776648,53.944769608487874,52.61012284094405,46.267070885238674,43.06248769173541,44.98254116355653],"sym_n":[90854,91655,91035,90955,91236,91012,90710,91402,91100],"buckets":[0.7666070666666667,0.19872822,0.025709606666666666,0.00377528,0.00356252,0.0014524266666666667,0.00007299333333333333,0.00008851333333333333,0.0000033733333333333334],"maxwin":5000,"cap_per_m":3.3733333333333335,"rej":7767019,"seed":20261186,"accept":0.8183138641902045,"T":0.86,"price":121.5,"buy_rtp":0.8589867731481481},"96":{"N":150000000,"rtp":0.96245405,"sd":20.182139184188873,"se":0.0016478647639697702,"lo":0.9592242350626192,"hi":0.9656838649373807,"lines":0.2936467,"scatter":0.0316852,"fs":0.63712215,"hit":0.26049952666666665,"trig":0.00608642,"trig_n":164.30019617443423,"fs_mean":104.67929423207731,"retrig_per_spin":0.006486705476173302,"spins_per_feature":10.690255793498752,"exp_per_spin":0.30428754336150876,"exp_mean":25.398213609860367,"t3":0.8899593959448521,"t4":0.10323419459496168,"t5":0.006806409460186229,"sym_fs":[353.42508173704726,162.14501540406036,90.9295773266647,94.34743376992829,53.81551053532724,52.24701197194973,46.58325718145338,42.84002082883025,44.686127998123425],"sym_n":[101851,101272,101970,101238,101041,100819,100676,101782,102314],"buckets":[0.7395004733333334,0.22182387333333334,0.0286837,0.004222473333333333,0.00397236,0.0016119333333333332,0.00008056666666666667,0.00010065333333333333,0.000003966666666666667],"maxwin":5000,"cap_per_m":3.9666666666666672,"rej":2187459,"seed":20261196,"accept":0.9469803614836518,"T":0.96,"price":109,"buy_rtp":0.957494430619266},"99":{"N":150000000,"rtp":0.99274161,"sd":20.403950172718385,"se":0.0016659755553444248,"lo":0.989476297911525,"hi":0.9960069220884751,"lines":0.30300913,"scatter":0.032807413333333334,"fs":0.6569250666666666,"hit":0.2686323,"trig":0.006285666666666667,"trig_n":159.0921143341995,"fs_mean":104.51159781513496,"retrig_per_spin":0.006488060874692237,"spins_per_feature":10.690556292093122,"exp_per_spin":0.30417017912730787,"exp_mean":25.370022156546618,"t3":0.8887373389192342,"t4":0.1045033674497534,"t5":0.0067592936310123565,"sym_fs":[352.6226389034415,161.4813755766518,90.93555050905032,94.72479845457936,53.37049166261476,52.66650850252104,46.32809132350417,42.82662042323209,44.925686676371434],"sym_n":[104983,104916,104803,104567,104889,104322,104858,105096,104416],"buckets":[0.7313677,0.22875335333333333,0.029567826666666668,0.00434974,0.004103133333333333,0.0016666533333333333,0.00008368,0.000104,0.000003913333333333334],"maxwin":5000,"cap_per_m":3.9133333333333336,"rej":513510,"seed":20261199,"accept":0.9874418261299982,"T":0.99,"price":105.5,"buy_rtp":0.9892596486966825}},"exact":{"base":{"lines":0.30571781024979255,"scatter":0.032971630617283955,"hit":0.2710993947703094,"p0":0.7289006052296906,"t3":0.005632574156378601,"t4":0.0006585771193415638,"t5":0.00004267469958847737,"linehit":0.2701775528120714},"free":{"nat":2.0568569154431064,"scat":0.019239506172839507,"r":0.006490864197530864,"f_add":{"1":33.129923582109775,"2":15.065923582109773,"3":8.533248684990431,"4":8.829940043015123,"5":5.0224887398601155,"6":4.893874199393723,"7":4.335081332452709,"8":4.009246856000948,"9":4.196343944859354},"f_rep":{"1":31.91935284661891,"2":14.7462165672577,"3":8.367792936713577,"4":8.713881312130603,"5":4.970628580331589,"6":4.877443969584582,"7":4.320475263594641,"8":3.9928856102558887,"9":4.174495039712781},"pexp":{"1":0.4798301234567901,"2":0.39353679012345677,"3":0.3937119341563786,"4":0.41158057613168725,"5":0.22024691358024692,"6":0.21436444444444444,"7":0.22225514403292182,"8":0.1995610425240055,"9":0.20177704618198444}}},"rounds":{"raw":300000000,"version":150000000,"buy":40000000},"note":"x total bet; dial M from raw long run, P0 exact enumeration"}};</script>
+<script>
+(function () {
+'use strict';
+var P = window.TL_PARAMS, E = TLEngine.create(P), ART = window.TL_ART;
+var NOOP = function () {};
+var SND = window.TLSound || {};
+['init', 'setOn', 'spinStart', 'reelStop', 'stopAll', 'win', 'scatter', 'featureIntro', 'expand', 'retrigger', 'featureEnd', 'bigWin', 'gambleWin', 'gambleLose', 'click'].forEach(function (k) { if (typeof SND[k] !== 'function') SND[k] = NOOP; });
+if (typeof SND.isOn !== 'function') SND.isOn = function () { return false; };
+function snd(k, a) { if (k !== 'click' && navigator.userActivation && !navigator.userActivation.hasBeenActive) return; try { SND[k](a); } catch (e) {} }
+var rng = TLEngine.mulberry32((Date.now() ^ (Math.random() * 4294967296)) >>> 0);
+var NAMES = ['Ledger', 'Scribe-Queen', 'Lamassu', 'Golden Lyre', 'Lapis Bull', 'A', 'K', 'Q', 'J', '10'];
+function $(s, r) { return (r || document).querySelector(s); }
+function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+function H(html) { var t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstChild; }
+
+/* ---------- art ---------- */
+var symURL = {};
+function symSrc(id) {
+  if (!symURL[id]) symURL[id] = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(ART.symbol(id));
+  return symURL[id];
+}
+function symImg(id, cls) { return '<img class="' + (cls || 'sym') + '" src="' + symSrc(id) + '" alt="">'; }
+$('#bg').innerHTML = ART.background;
+$('#logo').innerHTML = ART.logo;
+$('#introBook').innerHTML = '<img src="data:image/svg+xml;charset=utf-8,' + encodeURIComponent(ART.ledgerOpen) + '" width="520" height="390" alt="">';
+
+/* ---------- layout / fit ---------- */
+var stage = $('#stage'), portrait = false, scale = 1, CW = 150, CH = 120, RW = 750, RH = 360;
+function layout() {
+  var p = window.innerHeight > window.innerWidth;
+  var SW = p ? 720 : 1280, SH = p ? Math.max(1280, Math.min(1600, Math.round(720 * window.innerHeight / window.innerWidth))) : 720;
+  var bgk = p ? SH / 720 : 1; $('#bg').style.transform = p ? 'translate(' + (-(1280 * bgk - 720) / 2) + 'px,0) scale(' + bgk + ')' : '';
+  stage.style.height = SH + 'px'; stage.style.setProperty('--dy', (p ? SH - 1280 : 0) + 'px');
+  var side = jsonOpen && !p && window.innerWidth >= 1000, availW = window.innerWidth - (side ? 420 : 0);
+  scale = Math.min(availW / SW, window.innerHeight / SH);
+  stage.style.transform = 'translate(' + ((availW - SW * scale) / 2) + 'px,' + ((window.innerHeight - SH * scale) / 2) + 'px) scale(' + scale + ')';
+  if (p !== portrait || !reelEl.length) {
+    portrait = p; stage.classList.toggle('p', p);
+    CW = p ? 124 : 150; CH = p ? 112 : 120; RW = CW * 5; RH = CH * 3;
+    $('#lineOv').setAttribute('viewBox', '0 0 ' + RW + ' ' + RH);
+    buildReels(screenNow);
+  }
+  placeJson(side);
+}
+function placeJson(side) {
+  var j = $('#json');
+  j.style.display = jsonOpen ? 'flex' : 'none'; $('#bJson').classList.toggle('on', jsonOpen);
+  j.classList.toggle('sheet', !side);
+  if (side) { j.style.bottom = '0'; j.style.height = ''; j.style.maxHeight = ''; }
+  else { var bt = $('#bar').getBoundingClientRect().top; j.style.bottom = Math.max(0, window.innerHeight - bt) + 'px'; j.style.height = Math.min(window.innerHeight * 0.45, bt) + 'px'; j.style.maxHeight = bt + 'px'; }
+}
+var reelEl = [], screenNow = null;
+function buildReels(scr) {
+  var rt = $('#reels'); rt.innerHTML = ''; reelEl = [];
+  scr = scr || randomScreen(); screenNow = scr;
+  for (var r = 0; r < 5; r++) {
+    var d = H('<div class="reel"><div class="strip"></div></div>'); rt.appendChild(d); reelEl.push(d);
+    setStrip(r, [scr[0][r], scr[1][r], scr[2][r]]);
+  }
+}
+function setStrip(r, syms) { var st = $('.strip', reelEl[r]); st.innerHTML = syms.map(function (s) { return '<div class="cell">' + symImg(s) + '</div>'; }).join(''); st.style.transform = ''; st.classList.remove('moving'); }
+function randomScreen() {
+  var sets = E.base.sets[0], scr = [[], [], []];
+  for (var r = 0; r < 5; r++) { var st = sets[r], p = Math.floor(Math.random() * st.length); for (var j = 0; j < 3; j++) scr[j][r] = st[(p + j) % st.length]; }
+  return scr;
+}
+function cellAt(pos) { var row = Math.floor(pos / 5) - 1, r = pos % 5; var st = $('.strip', reelEl[r]); return st.children[row]; }
+
+/* ---------- state ---------- */
+var BETS = [20, 50, 100, 200, 500, 1000], betIdx = 2, bet = BETS[betIdx];
+var balance = 100000, version = E.versions.indexOf(96) >= 0 ? 96 : E.versions[0];
+var turbo = false, skipping = false, busy = false, autoLeft = 0, gambleOn = false, forceKey = null, lastR = null, jsonOpen = false;
+try { jsonOpen = localStorage.getItem('tl_json_open') === '1'; } catch (e) {}
+var sess = { spins: 0, wag: 0, won: 0, feats: 0, best: 0, hist: [] };
+function spd() { return skipping ? 0.04 : turbo ? 0.35 : 1; }
+function wait(ms) { return new Promise(function (r) { setTimeout(r, Math.max(0, ms * spd())); }); }
+function fmt(c) { return (c / 100).toFixed(2); }
+function xfmt(x) { return String(+(+x).toFixed(x >= 100 ? 0 : x >= 10 ? 1 : 2)); }
+function anim(el, kf, ms, o) {
+  var a = el.animate(kf, Object.assign({ duration: Math.max(1, ms * spd()), fill: 'none', easing: 'ease-out' }, o || {}));
+  return a.finished.catch(function () {});
+}
+function countUp(el, from, to, ms) {
+  return new Promise(function (res) {
+    var n = Math.max(1, Math.round(ms * spd() / 30)), i = 0;
+    (function step() { i++; el.textContent = fmt(from + (to - from) * i / n); if (i >= n) res(); else setTimeout(step, 30); })();
+  });
+}
+function pop(text, x, y) {
+  var e = H('<div class="pop">' + text + '</div>'); e.style.left = x + 'px'; e.style.top = y + 'px'; stage.appendChild(e);
+  anim(e, [{ transform: 'translate(-50%,0) scale(.6)', opacity: 0 }, { transform: 'translate(-50%,-14px) scale(1.15)', opacity: 1, offset: .25 }, { transform: 'translate(-50%,-50px) scale(1)', opacity: 0 }], 1100, { fill: 'forwards' }).then(function () { e.remove(); });
+}
+function frameOrigin() { var f = $('#frame'); return { x: f.offsetLeft + 20, y: f.offsetTop + 20 }; }
+function banner(text, sub, ms) {
+  var b = $('#banner'); b.innerHTML = text + (sub ? '<small>' + sub + '</small>' : '');
+  return anim(b, [{ opacity: 0, transform: 'scale(.5)' }, { opacity: 1, transform: 'scale(1.05)', offset: .2 }, { opacity: 1, transform: 'scale(1)', offset: .8 }, { opacity: 0, transform: 'scale(1)' }], ms || 1600, { easing: 'linear' });
+}
+
+/* ---------- UI refresh ---------- */
+function money(c) { return fmt(c); }
+function updateUI() {
+  $('#vBal').textContent = fmt(balance); $('#vBet').textContent = fmt(bet);
+  $('#bRtp').textContent = 'RTP ' + version; $('#bSound').textContent = 'Sound: ' + (SND.isOn() ? 'on' : 'off'); $('#bSound').classList.toggle('on', SND.isOn()); $('#bTurbo').classList.toggle('on', turbo);
+  $('#bAuto').innerHTML = 'AUTO<br>' + (autoLeft ? autoLeft : 'off'); $('#bAuto').classList.toggle('on', autoLeft > 0);
+  var pr = E.price(version); $('#buyPrice').textContent = pr == null ? 'n/a (draft)' : fmt(pr * bet);
+  $('#spin').disabled = false; $('#betM').disabled = busy || betIdx === 0; $('#betP').disabled = busy || betIdx === BETS.length - 1;
+  $('#bBuy').disabled = busy || E.price(version) == null; $('#bForce').disabled = busy; $('#bRtp').disabled = busy;
+  $('#spin').textContent = autoLeft ? 'STOP' : busy ? 'SKIP' : 'SPIN';
+  $('#bGamble').textContent = 'Gamble: ' + (gambleOn ? 'on' : 'off'); $('#bGamble').classList.toggle('on', gambleOn);
+  $('#forceChip').textContent = forceKey ? 'last force: ' + forceKey : '';
+}
+function updateSess() {
+  var rtp = sess.wag ? (sess.won / sess.wag * 100).toFixed(1) : '-';
+  $('#sessRow').innerHTML = 'Spins <b>' + sess.spins + '</b> &nbsp;Bet <b>' + fmt(sess.wag) + '</b> &nbsp;Won <b>' + fmt(sess.won) + '</b> &nbsp;RTP <b>' + rtp + (sess.wag ? '%' : '') + '</b> &nbsp;Feat <b>' + sess.feats + '</b> &nbsp;Best <b>' + xfmt(sess.best) + 'x</b>';
+  $('#hist').innerHTML = sess.hist.slice(-60).map(function (x) { var h = x <= 0 ? 2 : Math.min(14, 3 + Math.log2(1 + x) * 1.6); return '<i style="height:' + h.toFixed(1) + 'px;background:' + (x <= 0 ? '#4a3a3a' : x < 5 ? '#c89a58' : x < 25 ? '#f0c040' : '#ff7a30') + '"></i>'; }).join('');
+}
+function setWinBox(label, c) { $('#winK').textContent = label; $('#vWin').textContent = fmt(c); }
+function showJSON(R) {
+  var s = JSON.stringify(R, null, 1).replace(/\[\s+([-\d.,\s]+?)\s+\]/g, function (m, a) { return '[' + a.replace(/\s+/g, ' ') + ']'; });
+  lastJSON = s; $('#jpre').textContent = s; $('#jmeta').textContent = 'round JSON - ' + R.states.length + ' states, win ' + fmt(R.totalWinAmount);
+}
+var lastJSON = '';
+
+/* ---------- reel animation ---------- */
+function stateScreen(S, key) { var g = S[key || 'symbols'], scr = [[], [], []]; for (var j = 0; j < 3; j++) for (var r = 0; r < 5; r++) scr[j][r] = g[(j + 1) * 5 + r]; return scr; }
+function clearFx() {
+  $('#lineOv').innerHTML = ''; $('#winline').textContent = '';
+  $$('.cell.win,.cell.dim').forEach(function (c) { c.classList.remove('win', 'dim'); });
+  $$('.expcol').forEach(function (e) { e.remove(); });
+}
+async function spinTo(S) {
+  clearFx(); snd('spinStart');
+  var target = stateScreen(S), old = screenNow;
+  var set = (S.details.feature === 'FREE_SPIN' ? E.free : E.base).sets[S.reelset];
+  var ps = [], durs = [], led = 0, anticFrom = -1, r0;
+  for (r0 = 0; r0 < 5; r0++) {
+    durs.push(620 + r0 * 190);
+    for (var jj = 0; jj < 3; jj++) if (target[jj][r0] === 0) led++;
+    if (led === 2 && anticFrom < 0 && r0 < 4) anticFrom = r0 + 1;
+  }
+  if (anticFrom > 0) for (r0 = anticFrom; r0 < 5; r0++) { durs[r0] += 1100 * (r0 - anticFrom + 1); reelEl[r0].classList.add('antic'); }
+  for (var r = 0; r < 5; r++) {
+    (function (r) {
+      var st = $('.strip', reelEl[r]), n = set[r].length, F = 8 + r * 3 + (turbo || skipping ? -4 : 0), cells = [], i;
+      for (i = 0; i < 3; i++) cells.push(target[i][r]);
+      for (i = 3; i < 3 + F; i++) cells.push(set[r][((S.stops[r] + i) % n + n) % n]);
+      for (i = 0; i < 3; i++) cells.push(old[i][r]);
+      st.innerHTML = cells.map(function (s) { return '<div class="cell">' + symImg(s) + '</div>'; }).join('');
+      var dist = (cells.length - 3) * CH;
+      st.classList.add('moving');
+      var dur = durs[r];
+      ps.push(anim(st, [{ transform: 'translateY(' + (-dist) + 'px)' }, { transform: 'translateY(0)' }], dur, { easing: 'cubic-bezier(.25,.8,.35,1.04)' }).then(function () {
+        setStrip(r, [target[0][r], target[1][r], target[2][r]]); reelEl[r].classList.remove('antic'); snd('reelStop', r);
+      }));
+    })(r);
+  }
+  await Promise.all(ps); snd('stopAll'); screenNow = target;
+}
+function lineColor(i) { return ['#ffd23c', '#ff7a5a', '#7ad8ff', '#a0ff90', '#ff9aff', '#ffb04a', '#9ab0ff', '#7affd0', '#ffe07a', '#ff8ac0'][i % 10]; }
+function drawLine(win, withLabel) {
+  var ov = $('#lineOv'), L = E.constants.lines[win.winLine - 1];
+  var pts = []; for (var r = 0; r < win.count; r++) pts.push(((r + .5) * CW) + ',' + ((L[r] + .5) * CH));
+  var c = lineColor(win.winLine - 1);
+  var ns = 'http://www.w3.org/2000/svg', pl = document.createElementNS(ns, 'polyline');
+  pl.setAttribute('points', pts.join(' ')); pl.setAttribute('fill', 'none'); pl.setAttribute('stroke', c); pl.setAttribute('stroke-width', 6); pl.setAttribute('stroke-linejoin', 'round'); pl.setAttribute('stroke-opacity', .85); pl.setAttribute('stroke-linecap', 'round');
+  ov.appendChild(pl); return pl;
+}
+function winText(w) { return 'Line ' + w.winLine + ': ' + w.count + ' x ' + NAMES[w.symbol] + '  ' + fmt(w.winAmount); }
+function markCells(ws, on) { ws.forEach(function (w) { w.positions.forEach(function (p) { var c = cellAt(p); if (c) c.classList.toggle('win', on); }); }); }
+function tierOf(c) { var x = c / bet; return x >= 50 ? 3 : x >= 15 ? 2 : x >= 3 ? 1 : 0; }
+
+async function showLines(S, amount) {
+  var ws = S.winnings.filter(function (w) { return w.winLine > 0 && w.grid === 'original'; });
+  if (!ws.length) return;
+  ws.forEach(function (w) { drawLine(w); }); markCells(ws, true);
+  snd('win', tierOf(amount));
+  $('#winline').textContent = ws.length + (ws.length > 1 ? ' lines pay ' : ' line pays ') + fmt(amount);
+  await wait(ws.length > 1 ? 900 : 800);
+  if (ws.length > 1) {
+    for (var i = 0; i < Math.min(ws.length, 4) && !skipping; i++) {
+      clearFx(); markCells([ws[i]], true); drawLine(ws[i]); $('#winline').textContent = winText(ws[i]); await wait(650);
+    }
+  }
+  clearFx();
+}
+async function showScatter(S, st) {
+  var w = S.winnings.filter(function (x) { return x.winLine === 0; })[0]; if (!w) return;
+  markCells([w], true); snd('scatter', st.count);
+  $('#winline').textContent = st.count + ' Ledgers pay ' + fmt(st.amount);
+  var o = frameOrigin(); pop('+' + fmt(st.amount), o.x + RW / 2, o.y + RH / 2);
+  await wait(1000); markCells([w], false);
+}
+async function revealSymbol(sym) {
+  snd('featureIntro');
+  var it = $('#introSym'), box = $('#intro'); box.style.display = 'block';
+  anim(box, [{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'scale(1)' }], 450);
+  var n = Math.max(6, Math.round(22 * spd()));
+  for (var i = 0; i < n; i++) { it.src = symSrc(1 + Math.floor(Math.random() * 9)); await wait(70); }
+  it.src = symSrc(sym); await anim(it, [{ transform: 'scale(.7)' }, { transform: 'scale(1.25)' }, { transform: 'scale(1)' }], 500);
+  setInscribed(sym, true);
+  await wait(1100);
+  await anim(box, [{ opacity: 1 }, { opacity: 0 }], 350); box.style.display = 'none';
+}
+function setInscribed(sym, on) {
+  var im = $('#isym'); im.src = sym ? symSrc(sym) : ''; im.classList.toggle('q', !on);
+  if (!sym) { $('#rinfo').innerHTML = 'Chosen when Ledger Spins start. Expands to full columns when it lands on enough reels.'; return; }
+  var th = E.thresholds[sym], rows = '', pls = '';
+  for (var c = th; c <= 5; c++) { pls += c + ': ' + xfmt(E.pays[sym][c] * E.constants.lines.length) + 'x  '; rows += '<tr><td>' + c + ' reels</td><td>' + xfmt(E.pays[sym][c] * E.constants.lines.length) + 'x bet</td></tr>'; }
+  $('#rinfo').innerHTML = '<div style="font-size:16px;color:#ffe9a8;margin-bottom:4px">' + NAMES[sym] + '</div>Expands on ' + th + '+ reels, pays on all ' + E.constants.lines.length + ' lines.<table style="margin-top:6px">' + rows + '</table><div class="pl">' + pls + '</div>';
+}
+async function showExpand(S, st) {
+  var sym = st.symbol, reels = st.reels;
+  $$('.cell', reelEl[0].parentNode).forEach(function (c) { c.classList.add('dim'); });
+  reels.forEach(function (r) { $$('.cell', reelEl[r]).forEach(function (c) { if (c.querySelector('img').src === symSrc(sym)) { c.classList.remove('dim'); c.classList.add('win'); } }); });
+  await wait(700); snd('expand');
+  reels.forEach(function (r) {
+    var col = H('<div class="expcol">' + [0, 1, 2].map(function () { return '<div class="cell">' + symImg(sym) + '</div>'; }).join('') + '</div>');
+    reelEl[r].appendChild(col); anim(col, [{ transform: 'scaleY(.05)', opacity: 0 }, { transform: 'scaleY(1.04)', opacity: 1, offset: .7 }, { transform: 'scaleY(1)', opacity: 1 }], 600);
+  });
+  await wait(750);
+  $$('.cell.dim,.cell.win').forEach(function (c) { c.classList.remove('dim', 'win'); });
+  reels.forEach(function (r) { setStrip(r, [sym, sym, sym]); screenNow[0][r] = screenNow[1][r] = screenNow[2][r] = sym; $('.expcol', reelEl[r]) && $('.expcol', reelEl[r]).remove(); });
+  reels.forEach(function (r) { $$('.cell', reelEl[r]).forEach(function (c) { c.classList.add('win'); }); });
+  snd('win', tierOf(st.amount));
+  $('#winline').textContent = NAMES[sym] + ' on ' + reels.length + ' reels pays on every line: ' + fmt(st.amount) + (st.replacedLines && st.replacedLines.length ? '  (replaces its own line wins)' : '');
+  var o = frameOrigin(); pop('+' + fmt(st.amount), o.x + RW / 2, o.y + RH / 2);
+  await wait(1700); clearFx();
+}
+
+/* ---------- round ---------- */
+function setFeature(on) { stage.classList.toggle('feat', on); }
+async function bigWinFx(total) {
+  var x = total / bet, t = x >= 250 ? ['EPIC WIN', 3] : x >= 50 ? ['MEGA WIN', 2] : x >= 10 ? ['BIG WIN', 1] : null;
+  if (!t) return;
+  snd('bigWin'); var b = $('#banner'); b.innerHTML = t[0] + '<small style="font-size:34px"><span id="bwAmt">0.00</span> &nbsp;(' + xfmt(x) + 'x)</small>';
+  b.style.fontSize = (portrait ? 44 : 64) + t[1] * (portrait ? 6 : 12) + 'px';
+  var a = anim(b, [{ opacity: 0, transform: 'scale(.4)' }, { opacity: 1, transform: 'scale(1.1)', offset: .15 }, { opacity: 1, transform: 'scale(1)', offset: .85 }, { opacity: 0, transform: 'scale(1)' }], 1800 + t[1] * 700, { easing: 'linear' });
+  countUp($('#bwAmt'), 0, total, 1500 + t[1] * 600); await a; b.style.fontSize = '';
+}
+async function playRound(opts) {
+  opts = opts || {};
+  if (busy) return; busy = true; skipping = false; updateUI();
+  snd('init');
+  if (gambleOpen) await closeGamble();
+  var forced = !!opts.force, pr = forced ? 0 : opts.buy ? E.price(version) * bet : bet;
+  if (balance < pr) { busy = false; autoLeft = 0; updateUI(); await banner('LOW BALANCE', 'Lower the bet', 1200); return; }
+  if (!forced) { balance -= pr; sess.wag += pr; sess.spins++; updateUI(); updateSess(); }
+  var R = E.spin(version, rng, { bet: bet, buy: opts.buy ? 'BUY_LEDGER' : null, force: opts.force || null });
+  lastR = R; showJSON(R);
+  setWinBox('WIN', 0); setInscribed(0, false); $('#fsIdx').textContent = $('#fsLeft').textContent = '-'; $('#fsWin').textContent = '0.00';
+  var shown = 0, feature = false, fsDone = 0;
+  for (var i = 0; i < R.states.length; i++) {
+    var S = R.states[i], isFree = S.stateCode === 'FREE_SPIN';
+    if (S.stateCode === 'BUY') {
+      await banner('LEDGER SPINS BOUGHT', fmt(pr), 1200);
+    } else {
+      if (isFree) { $('#fsIdx').textContent = S.details.freeSpinIndex; $('#fsLeft').textContent = S.details.freeSpinsRemaining + (S.details.freeSpinsRemaining === 0 ? '' : ''); }
+      await spinTo(S);
+    }
+    for (var k = 0; k < S.steps.length; k++) {
+      var st = S.steps[k];
+      if (st.t === 'lines') { await showLines(S, st.amount); }
+      else if (st.t === 'scatter') { await showScatter(S, st); }
+      else if (st.t === 'reveal') {
+        await banner('LEDGER SPINS', S.details.freeSpinsAwarded + ' spins', 1300);
+        await revealSymbol(st.symbol); setFeature(true); feature = true; $('#fsLeft').textContent = st.spins;
+      }
+      else if (st.t === 'expand') { await showExpand(S, st); }
+      else if (st.t === 'retrigger') { snd('retrigger'); $('#fsLeft').textContent = st.spinsRemaining; await banner('+' + st.add + ' LEDGER SPINS', 'Retrigger', 1500); }
+      else if (st.t === 'cap') { snd('bigWin'); await banner('MAX WIN ' + xfmt(P.cap) + 'x', 'Round capped', 2200); }
+    }
+    // running totals
+    var acc = S.winAmountAccumulated;
+    if (feature) { var fsAcc = acc - (R.states[0].stateCode === 'SPIN' ? R.states[0].winAmountAccumulated : 0); $('#fsWin').textContent = fmt(fsAcc); }
+    if (acc > shown) { var el = $('#vWin'); await countUp(el, shown, acc, 450); shown = acc; }
+    if (isFree) await wait(250);
+  }
+  if (feature) {
+    snd('featureEnd');
+    var ftotal = R.totalWinAmount - (R.states[0].stateCode === 'SPIN' ? R.states[0].winAmountAccumulated : 0);
+    await banner('LEDGER SPINS COMPLETE', 'Feature win ' + fmt(ftotal) + (R.capped ? ' (capped)' : ''), 2000);
+    setFeature(false);
+  }
+  var total = R.totalWinAmount;
+  if (!R.capped) await bigWinFx(total);
+  if (!forced) { balance += total; sess.won += total; if (R.extraData.freeSpinsAwarded) sess.feats++; sess.best = Math.max(sess.best, total / bet); sess.hist.push(total / bet); }
+  setWinBox(forced ? 'FORCED (not counted)' : 'LAST WIN', total); updateUI(); updateSess();
+  busy = false; updateUI();
+  if (gambleOn && total > 0 && !opts.buy && !forced && !R.capped) await openGamble(total);
+}
+
+/* ---------- gamble ---------- */
+var gambleOpen = false, gAmount = 0, gStep = 0, gDone = null;
+var SUIT = { spades: '♠', hearts: '♥', clubs: '♣', diamonds: '♦' };
+function gambleUI() {
+  $('#gAmt').textContent = fmt(gAmount); $('#gStep').textContent = gStep + '/5';
+  $('#gx2').textContent = fmt(gAmount * 2); $('#gx4').textContent = fmt(gAmount * 4);
+  $('#gBtns').innerHTML = '<button class="mbtn" data-c="red" style="border-color:#e04040">RED x2</button><button class="mbtn" data-c="black">BLACK x2</button>' +
+    ['spades', 'hearts', 'clubs', 'diamonds'].map(function (s) { return '<button class="mbtn" data-c="' + s + '">' + SUIT[s] + ' x4</button>'; }).join('');
+  $$('#gBtns button').forEach(function (b) { b.onclick = function () { gamblePick(b.dataset.c); }; });
+}
+function openGamble(amount) {
+  return new Promise(function (res) {
+    gambleOpen = true; gAmount = amount; gStep = 0; gDone = res; balance -= amount; updateUI();   // the win is staked; collect returns it
+    var c = $('#gcard'); c.className = 'pcard back'; c.textContent = '?'; gambleUI(); $('#gambleModal').style.display = 'flex';
+  });
+}
+function gamblePick(choice) {
+  var r = E.gamble(rng, gAmount, choice, { bet: bet, step: gStep }), c = $('#gcard');
+  if (r.refused) { c.className = 'pcard back'; c.textContent = '!'; $('#gStep').textContent = gStep + '/5 (' + r.reason + ' limit)'; return; }
+  gStep = r.step; c.className = 'pcard ' + r.card.colour; c.textContent = SUIT[r.card.suit];
+  if (r.win) { snd('gambleWin'); gAmount = r.amount; gambleUI(); setWinBox('GAMBLE', gAmount); if (gStep >= 5) setTimeout(closeGamble, 900); }
+  else { snd('gambleLose'); gAmount = 0; $('#gAmt').textContent = '0.00'; setTimeout(closeGamble, 900); }
+}
+async function closeGamble() {
+  if (!gambleOpen) return;
+  gambleOpen = false; $('#gambleModal').style.display = 'none';
+  balance += gAmount; setWinBox('LAST WIN', gAmount); updateUI();
+  gAmount = 0; if (gDone) { gDone(); gDone = null; }
+}
+$('#gCollect').onclick = function () { snd('click'); closeGamble(); };
+
+/* ---------- controls ---------- */
+function closeAllModals() { $$('.modal').forEach(function (m) { m.style.display = 'none'; }); }
+$$('[data-close]').forEach(function (b) { b.onclick = function () { snd('click'); $('#' + b.dataset.close).style.display = 'none'; }; });
+$('#spin').onclick = function () {
+  snd('click');
+  if (autoLeft) { autoLeft = 0; updateUI(); return; }
+  if (busy) { skipping = true; return; }
+  playRound({});
+};
+document.addEventListener('keydown', function (e) { if (e.code === 'Space' && !/input|textarea|select/i.test(e.target.tagName)) { e.preventDefault(); if (busy) skipping = true; else if (!$$('.modal').some(function (m) { return m.style.display === 'flex'; })) playRound({}); } });
+$('#betM').onclick = function () { if (betIdx > 0) { betIdx--; bet = BETS[betIdx]; snd('click'); updateUI(); } };
+$('#betP').onclick = function () { if (betIdx < BETS.length - 1) { betIdx++; bet = BETS[betIdx]; snd('click'); updateUI(); } };
+$('#bTurbo').onclick = function () { turbo = !turbo; snd('click'); updateUI(); };
+$('#bAuto').onclick = function () {
+  snd('click'); var opts = [0, 10, 25, 50, 100], i = opts.indexOf(autoLeft);
+  autoLeft = opts[(i + 1) % opts.length]; updateUI(); if (autoLeft && !busy) autoLoop();
+};
+async function autoLoop() {
+  while (autoLeft > 0) { if (busy) { await new Promise(function (r) { setTimeout(r, 100); }); continue; } autoLeft--; updateUI(); await playRound({}); await wait(300); }
+  updateUI();
+}
+$('#bRtp').onclick = function () { snd('click'); var i = E.versions.indexOf(version); version = E.versions[(i + 1) % E.versions.length]; updateUI(); };
+$('#bSound').onclick = function () { try { SND.init(); SND.setOn(!SND.isOn()); } catch (e) {} this.textContent = 'Sound: ' + (SND.isOn() ? 'on' : 'off'); this.classList.toggle('on', SND.isOn()); snd('click'); };
+$('#bGamble').onclick = function () { gambleOn = !gambleOn; snd('click'); updateUI(); };
+function setJsonOpen(v) { jsonOpen = v; try { localStorage.setItem('tl_json_open', v ? '1' : '0'); } catch (e) {} layout(); }
+$('#bJson').onclick = function () { setJsonOpen(!jsonOpen); };
+$('#jClose').onclick = function () { setJsonOpen(false); };
+$('#jCopy').onclick = function () { try { navigator.clipboard.writeText(lastJSON); } catch (e) {} };
+// buy
+$('#bBuy').onclick = function () {
+  snd('click'); var pr = E.price(version);
+  $('#buyBody').innerHTML = '<p>Buys Ledger Spins directly: no paid spin, no trigger scatter pay. The Inscribed Symbol is drawn, then ' + E.constants.fsSpins + ' Ledger Spins as in the base game. Cap ' + xfmt(P.cap) + 'x. Each free spin of a bought round is dialed per Inscribed Symbol (repeated rejection) so the buy pays exactly the version RTP.</p>' +
+    '<p style="font-size:30px;text-align:center" class="gold">' + fmt(pr * bet) + ' <small style="font-size:14px">(' + xfmt(pr) + 'x bet, RTP version ' + version + (P.buy && P.buy.rtp && P.buy.rtp[version] ? ', buy RTP ' + (P.buy.rtp[version] * 100).toFixed(2) + '%' : '') + ')</small></p>';
+  $('#buyModal').style.display = 'flex';
+};
+$('#buyGo').onclick = function () { $('#buyModal').style.display = 'none'; playRound({ buy: true }); };
+// force
+$('#bForce').onclick = function () {
+  snd('click');
+  var lab = { exp3_q: 'Scribe-Queen expands 3 reels', exp4_q: 'Scribe-Queen expands 4 reels', exp5_q: 'Scribe-Queen expands 5 reels', retrigger: 'Retrigger in feature', fullscreen: 'Full screen Scribe-Queen', nearmiss: 'Two Ledgers, anticipation, no trigger' };
+  var h = '<p>Each button plays one round now. Forces search stops and symbol choices only; strips, pays and the dial are unchanged, and forced rounds are not in any statistic.</p><h3>LEDGER SPINS WITH INSCRIBED SYMBOL</h3><div class="forcegrp">';
+  for (var s = 1; s <= 9; s++) h += '<button class="fbtn" data-f="fs_' + s + '">' + NAMES[s] + '</button>';
+  h += '</div><h3>EXPANSION / RETRIGGER / MAX</h3><div class="forcegrp">';
+  ['exp3_q', 'exp4_q', 'exp5_q', 'retrigger', 'fullscreen', 'nearmiss'].forEach(function (k) { h += '<button class="fbtn" data-f="' + k + '">' + k + ' - ' + lab[k] + '</button>'; });
+  $('#forceBody').innerHTML = h + '</div>';
+  $$('#forceBody .fbtn').forEach(function (b) { b.onclick = function () { forceKey = b.dataset.f; $('#forceModal').style.display = 'none'; playRound({ force: forceKey }); }; });
+  $('#forceModal').style.display = 'flex';
+};
+
+/* ---------- rules ---------- */
+function flat(o, pre, out) {
+  Object.keys(o).forEach(function (k) {
+    var v = o[k], key = pre ? pre + '.' + k : k;
+    if (v && typeof v === 'object' && !Array.isArray(v)) flat(v, key, out);
+    else out.push([key, Array.isArray(v) ? '[' + v.map(function (x) { return typeof x === 'number' ? +x.toPrecision(5) : x; }).join(', ') + ']' : typeof v === 'number' ? String(+v.toPrecision(6)) : String(v)]);
+  });
+  return out;
+}
+function buildRules() {
+  var NL = E.constants.lines.length, h = '<div class="cols"><div style="flex:1;min-width:420px">';
+  h += '<p>5 reels x 3 rows, ' + NL + ' fixed lines, left to right. One win per line: the leftmost run of its first non-wild symbol; Ledgers substitute for symbols 1-9. A leading run of Ledgers that would pay more as the Scribe-Queen pays that instead; five Ledgers on a line pay as five Scribe-Queens. Line wins add. All pays are multiples of the total bet.</p>';
+  h += '<p style="opacity:.8">Source: SPEC v' + (P.specVersion || '?') + ' &middot; params ' + (P.name || '') + ' ' + (P.version || '') + ' (status ' + (P.status || '?') + ')</p>';
+  h += '<h3>PAYTABLE (x total bet per winning line)</h3><table><tr><th>Symbol</th><th>2</th><th>3</th><th>4</th><th>5</th><th>Expands on</th></tr>';
+  for (var s = 1; s <= 9; s++) h += '<tr><td>' + symImg(s, '') + ' ' + NAMES[s] + '</td>' + [2, 3, 4, 5].map(function (c) { return '<td>' + (E.pays[s][c] ? xfmt(E.pays[s][c]) : '-') + '</td>'; }).join('') + '<td>' + E.thresholds[s] + '+ reels</td></tr>';
+  h += '<tr><td>' + symImg(0, '') + ' Ledger (wild + scatter)</td><td>-</td>' + [3, 4, 5].map(function (c) { return '<td>' + xfmt(E.scatterPay[c]) + '</td>'; }).join('') + '<td>scatter, any position</td></tr></table>';
+  h += '<h3>LEDGER SPINS</h3><ul><li>3 or more Ledgers anywhere: ' + E.constants.fsSpins + ' Ledger Spins on separate free reels.</li><li>Before they start one ordinary symbol is drawn at random as the Inscribed Symbol for the whole feature.</li><li>In each spin, ordinary wins are paid first. Then, if the Inscribed Symbol is visible on at least its threshold of reels (Ledgers do not count), those reels become full columns of it and it pays its count pay on <b>every</b> line, adjacency ignored; the wild never substitutes in the expansion.</li><li>Expansion pay rule in this build: <b>' + E.constants.rule + '</b> ' + (E.constants.rule === 'additive' ? '(added on top of the symbol\'s own line wins).' : '(replaces the symbol\'s own line wins on that spin).') + '</li><li>3 or more Ledgers during Ledger Spins: +' + E.constants.retrigger + ' spins, no retrigger limit; scatter pays are paid in the feature too.</li><li>Maximum win ' + xfmt(P.cap) + 'x total bet per round (paid spin plus all Ledger Spins); the round then ends.</li></ul>';
+  h += '<p>Buy: one price (' + xfmt(E.price(version)) + 'x bet) for every version; inside a bought round each free spin is re-drawn by repeated rejection (per Inscribed Symbol) so the bought feature pays exactly 86 / 96 / 99% of the price. Paid rounds use the paid-spin dial below.</p>';
+  h += '<h3>RTP VERSIONS (re-draw dial on the paid spin; one paytable, one set of reels)</h3><table><tr><th>Version</th><th>Dial accept</th><th>Buy price (x bet)</th><th>Buy RTP</th></tr>';
+  E.versions.forEach(function (v) { h += '<tr><td>' + v + '%</td><td>' + (P.dial.accept && P.dial.accept[v] != null ? (+P.dial.accept[v]).toFixed(5) : '- (raw)') + '</td><td>' + (E.price(v) != null ? xfmt(E.price(v)) : '-') + '</td><td>' + (P.buy && P.buy.rtp && P.buy.rtp[v] != null ? (P.buy.rtp[v] * 100).toFixed(2) + '%' : '-') + '</td></tr>'; });
+  h += '</table><p>Dial: raw mean M = ' + (P.dial && P.dial.M != null ? (+P.dial.M).toFixed(4) : '-') + ', raw zero probability P0 = ' + (P.dial && P.dial.P0 != null ? (+P.dial.P0).toFixed(4) : '-') + '.</p>';
+  h += '<h3>DEV NOTE</h3><p>Force a round by URL: <b>#force=&lt;key&gt;</b> or <b>#force-&lt;key&gt;</b> with hyphens (e.g. #force-exp3-q, #force-fs-1, #force-nearmiss). Keys: ' + E.FORCES.join(', ') + '. Forced rounds do not touch the balance or the session strip.</p><h3>GAMBLE (outside RTP, off by default)</h3><p>After a paid win: red/black x2 or suit x4, up to 5 steps, collect any time, refused if the result would exceed the cap. Never part of any RTP figure.</p>';
+  h += '</div><div style="min-width:300px"><h3>LINES</h3><div class="lg">';
+  E.constants.lines.forEach(function (L, i) {
+    var pts = L.map(function (row, r) { return (6 + r * 12) + ',' + (6 + row * 10); }).join(' ');
+    h += '<div class="l"><svg width="64" height="40" viewBox="0 0 64 40"><polyline points="' + pts + '" fill="none" stroke="' + lineColor(i) + '" stroke-width="3" stroke-linejoin="round"/></svg>' + (i + 1) + '</div>';
+  });
+  h += '</div>';
+  var m = P.measured && Object.keys(P.measured).length ? flat(P.measured, '', []) : [];
+  h += '<h3>MEASURED (math prototype, params.measured)</h3>' + (m.length ? '<table>' + m.map(function (r) { return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>'; }).join('') + '</table>' : '<p>none in this params.json</p>');
+  h += '<p style="opacity:.7;font-size:12px">params: ' + (P.version || '?') + ' / status ' + (P.status || '?') + '</p></div></div>';
+  $('#rulesBody').innerHTML = h;
+}
+$('#bRules').onclick = function () { snd('click'); buildRules(); $('#rulesModal').style.display = 'flex'; };
+
+/* ---------- simulator ---------- */
+var simRunning = false;
+function simHTML(results) {
+  var rows = [
+    ['RTP version', function (r) { return r.rtpVersion + (r.buy ? ' buy' : ''); }], ['rounds', function (r) { return r.rounds.toLocaleString('en'); }],
+    ['RTP % +- 95%', function (r) { return (r.rtp * 100).toFixed(2) + ' +- ' + (r.ci * 100).toFixed(2); }], ['hit rate %', function (r) { return (r.hitRate * 100).toFixed(2); }],
+    ['SD (x bet)', function (r) { return r.sd.toFixed(2); }], ['base lines %', function (r) { return (r.baseLines * 100).toFixed(2); }],
+    ['base scatter %', function (r) { return (r.baseScatter * 100).toFixed(2); }], ['Ledger Spins %', function (r) { return (r.ledgerSpins * 100).toFixed(2); }],
+    ['Ledger Spins 1 in', function (r) { return r.featureOneIn === Infinity ? '-' : r.featureOneIn.toFixed(1); }], ['Ledger Spins mean (x)', function (r) { return r.featureMean.toFixed(2); }],
+    ['retrigger / feature %', function (r) { return (r.retriggerPerFeature * 100).toFixed(2); }], ['expansion / free spin %', function (r) { return (r.expansionRate * 100).toFixed(2); }],
+    ['cap hits', function (r) { return r.capHits; }], ['max win (x)', function (r) { return r.max.toFixed(1); }]
+  ];
+  return '<table class="sim">' + rows.map(function (row, i) { return '<tr>' + (i === 0 ? '<th>' : '<td>') + row[0] + (i === 0 ? '</th>' : '</td>') + results.map(function (r) { return (i === 0 ? '<th>' : '<td>') + row[1](r) + (i === 0 ? '</th>' : '</td>'); }).join('') + '</tr>'; }).join('') + '</table>';
+}
+async function runSim(n) {
+  if (simRunning) return; simRunning = true;
+  var seed = parseInt($('#simSeed').value, 10) || 1, incBuy = $('#simBuy').checked, jobs = [];
+  E.versions.forEach(function (v) { jobs.push({ v: v, buy: false }); });
+  if (incBuy && E.hasBuy) E.versions.forEach(function (v) { jobs.push({ v: v, buy: true }); });
+  var out = [], t0 = performance.now(), chunk = 50000;
+  $$('#simBody button').forEach(function (b) { b.disabled = true; });
+  for (var j = 0; j < jobs.length; j++) {
+    var sim = E.simulator(seed, jobs[j].v, { buy: jobs[j].buy ? 'BUY_LEDGER' : null }), done = 0;
+    while (done < n) { var k = Math.min(chunk, n - done); sim.run(k); done += k; $('#simBar i').style.width = (((j + done / n) / jobs.length) * 100).toFixed(1) + '%'; await new Promise(function (r) { setTimeout(r, 0); }); }
+    out.push(sim.result());
+  }
+  $('#simOut').innerHTML = simHTML(out) + '<p style="opacity:.7">seed ' + seed + ', ' + ((performance.now() - t0) / 1000).toFixed(1) + ' s, forces and gamble excluded</p>';
+  window.TL.lastSim = out; simRunning = false; $$('#simBody button').forEach(function (b) { b.disabled = false; });
+}
+$('#bSim').onclick = function () {
+  snd('click');
+  $('#simBody').innerHTML = '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="mbtn" id="sim100k">RUN 100k</button><button class="mbtn" id="sim1m">RUN 1M</button><label>seed <input id="simSeed" value="1" size="8"></label><label><input type="checkbox" id="simBuy"> include buy</label><span style="font-size:12px;opacity:.75">each run covers every RTP version</span></div><div id="simBar"><i></i></div><div id="simOut"></div>';
+  $('#sim100k').onclick = function () { runSim(100000); }; $('#sim1m').onclick = function () { runSim(1000000); };
+  $('#simModal').style.display = 'flex';
+};
+
+function hashForce() {
+  var m = /^#force[=-]([A-Za-z0-9_-]+)$/.exec(location.hash || ''); if (!m) return;
+  var key = m[1].replace(/-/g, '_').toLowerCase(); if (E.FORCES.indexOf(key) < 0) return;
+  (async function () { var n = 0; while (busy && n++ < 600) await new Promise(function (r) { setTimeout(r, 100); }); forceKey = key; playRound({ force: key }); })();
+}
+window.addEventListener('hashchange', hashForce);
+window.addEventListener('resize', layout);
+layout(); updateUI(); updateSess(); hashForce();
+window.TL = { E: E, P: P, round: playRound, state: function () { return { balance: balance, bet: bet, busy: busy, version: version, portrait: portrait, scale: scale }; }, setTurbo: function (v) { turbo = v; updateUI(); }, setGamble: function (v) { gambleOn = v; updateUI(); }, skip: function () { skipping = true; }, last: function () { return lastR; } };
+})();
+</script>
+</body>
+</html>

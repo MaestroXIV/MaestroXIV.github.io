@@ -1,0 +1,387 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Slot Ideas Presentations</title><meta name="claude:search" content="Catalogue of slot game pitch demos with one card per game. Each card shows the grid, mechanics, measured RTP and frequencies, and links to a playable demo with a built-in simulator. Filter and search the games by mechanic tags.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: marquee header, filter rail, two-column card wall; each card opens with its reel grid drawn to shape */
+:root{
+  --bg:#eef0f3; --surface:#ffffff; --ink:#18202b; --muted:#5b6574; --line:#d6dbe2;
+  --brass:#9a6a12; --brass-soft:#f3e6c8; --cell:#c9d0da; --cell-hot:#b88317;
+  --ok:#2f7a4a; --ok-soft:#dcefe2; --wip:#8a5a00; --wip-soft:#f6ead0; --plan:#4b5a8c; --plan-soft:#e2e6f4;
+  --f-display:"Big Shoulders Display","Oswald","Arial Narrow",sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#10151d; --surface:#171e29; --ink:#e8ebf0; --muted:#98a2b2; --line:#2a3342;
+  --brass:#e2b357; --brass-soft:#3a2f17; --cell:#2f3a4b; --cell-hot:#e2b357;
+  --ok:#7fd19b; --ok-soft:#1b3326; --wip:#f0c470; --wip-soft:#3a2f17; --plan:#a9b6ec; --plan-soft:#232b47; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#10151d; --surface:#171e29; --ink:#e8ebf0; --muted:#98a2b2; --line:#2a3342;
+  --brass:#e2b357; --brass-soft:#3a2f17; --cell:#2f3a4b; --cell-hot:#e2b357;
+  --ok:#7fd19b; --ok-soft:#1b3326; --wip:#f0c470; --wip-soft:#3a2f17; --plan:#a9b6ec; --plan-soft:#232b47; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 56px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 32px;border-bottom:2px solid var(--ink);padding-bottom:16px}
+h1{font-family:var(--f-display);font-weight:800;font-size:clamp(40px,7vw,68px);line-height:.9;letter-spacing:.01em;text-transform:uppercase;margin:0;text-wrap:balance}
+h1 span{color:var(--brass)}
+.lede{color:var(--muted);max-width:60ch;margin:10px 0 0}
+.tally{display:flex;gap:24px;font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.tally div{display:flex;flex-direction:column}
+.tally b{font-family:var(--f-display);font-size:34px;line-height:1;font-weight:800}
+.tally small{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+
+.controls{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:20px 0 22px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:500 13px var(--f-body);border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:5px 12px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+.right{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+input,select{font:14px var(--f-body);padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink)}
+input{width:200px;max-width:100%}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.top{display:flex;gap:14px;align-items:flex-start}
+.reels{display:flex;gap:2px;align-items:center;flex:none;width:84px;height:64px;justify-content:center;background:var(--bg);border-radius:6px;padding:6px}
+.reel{display:flex;flex-direction:column;gap:2px}
+.reel i{display:block;background:var(--cell);border-radius:1.5px}
+.reel.hot i{background:var(--cell-hot)}
+.reels .tbd{font:11px var(--f-mono);color:var(--muted)}
+.title{min-width:0;flex:1}
+h2{font-family:var(--f-display);font-weight:800;font-size:28px;line-height:1;margin:0;text-transform:uppercase;letter-spacing:.01em}
+.meta{font:12px var(--f-mono);color:var(--muted);margin-top:4px}
+.status{display:inline-block;font:600 11px var(--f-body);letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:4px;margin-top:6px}
+.s-live{background:var(--ok-soft);color:var(--ok)}
+.s-rev{background:var(--wip-soft);color:var(--wip)}
+.s-plan{background:var(--plan-soft);color:var(--plan)}
+.desc{margin:0;font-size:14px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;margin:0;font-size:13px}
+dt{font:11px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding-top:2px}
+dd{margin:0;font-family:var(--f-mono);font-variant-numeric:tabular-nums;min-width:0;overflow-wrap:anywhere}
+.tags{display:flex;flex-wrap:wrap;gap:4px}
+.tag{font:11px var(--f-mono);color:var(--muted);border:1px solid var(--line);border-radius:3px;padding:1px 6px}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:4px}
+.links a{font:600 13px var(--f-body);color:var(--brass);text-decoration:none;border-bottom:1px solid currentColor}
+.links a.play{color:var(--bg);background:var(--brass);border:0;border-radius:5px;padding:5px 12px}
+.links a.ext{opacity:.85}
+.links .none{font:12px var(--f-mono);color:var(--muted)}
+.empty{grid-column:1/-1;color:var(--muted);padding:24px 0}
+
+section.extra{margin-top:40px;border-top:2px solid var(--ink);padding-top:14px}
+h3{font-family:var(--f-display);font-weight:800;font-size:26px;text-transform:uppercase;margin:0 0 10px}
+.rows{display:grid;gap:0}
+.row{display:grid;grid-template-columns:minmax(150px,220px) 1fr auto;gap:6px 16px;padding:10px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.row b{font-weight:600}
+.row p{margin:0;color:var(--muted);font-size:14px;min-width:0}
+.row a{font:600 13px var(--f-body);color:var(--brass);white-space:nowrap}
+@media (max-width:560px){.row{grid-template-columns:1fr}.right{margin-left:0}}
+footer{margin-top:28px;font:12px var(--f-mono);color:var(--muted)}
+@media (prefers-reduced-motion:no-preference){.card{transition:border-color .15s}.card:hover{border-color:var(--brass)}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Slot <span>Ideas</span> Presentations</h1>
+      <p class="lede">Every slot we've built together since late August 2026: grid, core mechanic, last measured math and where each one stands. Newest work first. Every demo is built into this page, so sharing this page shares all of them. Links marked ↗ open separate pages that are not part of this share. Bojan and Mouse Quest are being converted and will be back here soon.</p>
+    </div>
+    <div class="tally" id="tally"></div>
+  </header>
+
+  <div class="controls">
+    <div class="chips" id="chips" role="group" aria-label="Filter by mechanic"></div>
+    <div class="right">
+      <input id="q" type="search" placeholder="Search name or mechanic" aria-label="Search games">
+      <select id="sort" aria-label="Sort games">
+        <option value="date">Newest first</option>
+        <option value="name">A–Z</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <section class="extra">
+    <h3>Other casino games</h3>
+    <div class="rows">
+      <div class="row"><b>Pit Stop Fortune</b><p>New 17 Nov 2026 (pitch). Multiplayer car race against a house car: entry 10, random starting odds (house 0–40%), prize multiplier drawn up front (1x in 50% of races, up to 1000x; Grand prix from 20x). Three simultaneous 10 s pit stops with +1/+3/+5 add-ons; odds = (odds × prize + 0.96 × own add-on) ÷ new prize, so every entry and add-on returns exactly 96% whatever anyone does. Measured: 96.0% for every preset (2M races), house car wins 20% → 13% after stops, add-on moves 1.5/4.5/7.6 pp.</p><a href="games/pit-stop-fortune/index.html">Play &amp; simulate</a></div>
+      <div class="row"><b>Planes</b><p>Aviator-style crash game: up to 8 coloured planes fly together, P(reach n)=1/n, caps from 100x (red) to 1,000,000x (black), RTP 90–100%.</p><a href="games/planes/index.html">Open</a></div>
+      <div class="row"><b>1 Winner Plane</b><p>One plane flies per round, power-law crash, CAPS and VOLATILITY modes.</p><a href="games/one-winner-plane/index.html">Open</a></div>
+      <div class="row"><b>Aviator Crash Lab</b><p>Single-plane lab with shape k, auto-pricing, strategy RTP calculator, simulator and side bet.</p><a href="games/aviator-crash-lab/index.html">Open</a></div>
+    </div>
+  </section>
+
+  <section class="extra">
+    <h3>Math tooling</h3>
+    <div class="rows">
+      <div class="row"><b>certificationG</b><p>Generic BMM certification procedure compiling a weighted 1M-face library (MMH €10,000, 1% of RTP). Submissions for Casino Bar, Lagoon Island, Shining Rubies, Casino Wilds.</p><span class="tag">Refactoring / libs</span></div>
+      <div class="row"><b>RTP Experience Comparator</b><p>Compare how different RTP versions feel to a player over a session.</p><a href="games/rtp-comparator/index.html">Open</a></div>
+    </div>
+  </section>
+
+  <footer>Figures are the last numbers recorded for each build; later revisions may have moved them. Updated 8 Dec 2026. Demos are copies of the latest builds as of that date.</footer>
+</div>
+
+<script>
+const LOCAL = {"1HxvW45iZrXHWGuenDas8p": "games/match-the-pairs/index.html", "2vuYS4aC7Gig5AJReuDJGM": "games/piggy-mansion/index.html", "3cQuYwQHu6VXrFkeJXWnVp": "games/fruit-island-points/index.html", "4mUT1kEeDTVzUh6M26cZby": "games/sparta/index.html", "5cZQY9rAWi7tttHkrp5Raj": "games/tigers-blessings/index.html", "6LQtwjnjwU9BUVmW7z49W4": "games/katanga-cross/index.html", "7QV3SGQxc1eixNiPR8quZw": "games/one-winner-plane/index.html", "8m1gDZmgWKX1ddYt7CqMBr": "games/monkey-kings-garden/index.html", "B1VjnsTjzWMSz53xGA9d1K": "games/magneto2026/index.html", "BCWYGjyBtvbztVDwZcRojB": "games/yarn-fortune/index.html", "BH1GApGBdzCgf2iK5VTz4V": "games/crown-meters/v5-notes.html", "C2FpmNJQCYGwWjnS7Pozc4": "games/dangerous-heliopatra/index.html", "CLgr4u6MFPD7dDUmX929PQ": "games/cherry-cherry-lady/index.html", "DRr4AiDWrTQemtxX1mGpiR": "games/dwarf-miner-rising/index.html", "DU327LkokSAnd8mQCdrhin": "games/aviator-crash-lab/index.html", "DpbSqfRHKVJpaufCUK8uW4": "games/stickemania/index.html", "Fyam8TSMShZ9D4s7NuLJYM": "games/moon-rabbit/index.html", "HmN3moAQBjqQHfGWmsyZKF": "games/planes/index.html", "L16SbzJTJASiLB86dgXJwz": "games/black-lagoon-bounty/index.html", "LU1JhiB51StDy7Mp1VCmNj": "games/piggy-mansion/sound-qa.html", "M7ZUsGYS9hnMiVYjah8Qwe": "games/crown-meters/index.html", "MxU98V6biWsybYVV1BCHdg": "games/fruit-coins/index.html", "NzUSLpgqXDzbEVtJWxmKB3": "games/speakeasy-21/index.html", "PUQG5378h3Z32NCYsHEFyH": "games/grand-royal-expand/index.html", "PwagYFcbNKizU1nvuFjqrK": "games/mahjong-war-2/index.html", "UQRKRWmowNg8HYgAfDHp3V": "games/dwarf-miner/index.html", "VfioVhw8NHWcRLwXLF81YR": "games/christmas-presents-jackpot/index.html", "XQLJh4qyJXgkQ9dhMYSGrc": "games/hit-5/index.html", "Y8RC6U72sCcnNbmXEWYKqB": "games/rtp-comparator/index.html", "TN2TSHKP9RwTaobLu6VmPq": "games/fisherman-luke/index.html"};
+const WEB_MISSING = new Set(["games/black-lagoon-bounty/index.html", "games/christmas-presents-jackpot/index.html", "games/dwarf-miner-rising/index.html", "games/dwarf-miner/index.html", "games/fruit-island-points/index.html", "games/mahjong-war-2/index.html", "games/monkey-kings-garden/index.html", "games/moon-rabbit/index.html", "games/piggy-mansion/index.html", "games/tigers-blessings/index.html", "games/yarn-fortune/index.html"]);
+const A = id => LOCAL[id] || ("https://claude.ai/artifact/" + id);
+// grid: array of reel heights; hot: indices of reels with a special role
+const GAMES = [
+ {name:"Forest Friends Delight", date:"2026-12-08", status:"rev", grid:[3,3,3,3,3], hot:[1,2,3], tags:["Lines"],
+  desc:"Pitch, Squirrel Jimmy franchise. Classic 5x3, 5 fixed lines (3 rows + V + inverted V), left to right, pays x total bet. Fox, owl, badger 10/40/200; blackberry, hazelnut 4/10/25; oak and maple leaf 1/3/10. Squirrel Jimmy is wild on reels 2-4 only (single or 3-stack), substitutes for all but the acorn; 3 Jimmys pay as a top animal. Gold Acorn scatter pays 5/20/100x anywhere, single only, no free spins. No bonus and no buy. HF is shaped with 3-stacks of animals, mids, leaves and Jimmy. Single 96% version; 86/99 come from the re-draw dial if picked.",
+  stats:{"RTP":"95.96% exact (lines 78.89 / acorns 17.07); 3x4M MC 95.2-96.4 ±0.6","Hit":"12.6%; 15x+ 1 in 80; SD 6.1","Acorns":"3 / 4 / 5: 1 in 41 / 475 / 13,900 (17.8% of RTP)","Cap":"1000x natural (5 lines x 200x)"},
+  links:[["Play & simulate","games/forest-friends-delight/index.html"]]},
+ {name:"Casino Forest", date:"2026-12-08", status:"rev", grid:[4,4,4,4,4], hot:[1,2,3], tags:["Lines","Collector","Buy","Jackpot"],
+  desc:"Pitch, Squirrel Jimmy franchise. Casino Grand carry model widened to 5x4, 40 lines (standard40). Pays per line in 1/20 total bet: fox, owl, badger 10/40/200; blackberry, hazelnut 4/10/25; oak and maple leaf 1/3/10. Jimmy is wild on reels 2-5, first-non-wild lines, 5 Jimmys pay as a top animal. Lines are normalized to 40% RTP (5x+ wins respun once with p .2, then keep-or-redraw-to-zero). Gold acorns land only on reels 2-4: exactly three pay the sum of their values on top of surviving lines, drawn from Casino Grand's 20-1200x table (mean 39.6x) and split by the anchored lognormal rule; one or two acorns are payout-neutral teasers. Optional MMH (100x or 1000x, funded 2%) replaces all wins. ACORN BOOST: 5x bet for one spin with acorns 1 in 9. RTP versions change only the acorn frequency.",
+  stats:{"RTP 96":"96.08% ±0.77 (3M spins, MMH off); lines 39.7 / acorns 56.4","Hit":"14.3%; 20x+ 1 in 58; SD 6.8","Gold acorns":"1 in 70, mean 39.7x; 2-acorn near miss 1 in 29","MMH":"100x: 1 in 4,878 · 1000x: 1 in 40,541 (RTP 95.6 / 96.5, 3M each)","Boost":"5x bet, RTP 95.4-95.9% ±0.66 (2x1M), acorns 1 in 9","Cap":"1500x"},
+  links:[["Play & simulate","games/casino-forest/index.html"]]},
+ {name:"Scattered Cherries", date:"2026-12-07", status:"rev", grid:[3,3,3], hot:[], tags:["Lines"],
+  desc:"Pitch. Classic 3-reeler, 3x3, 5 fixed lines (3 rows + 2 diagonals), no wild, no bonus, no blanks. Only 3 identical on a line pays (x total bet): Cocktail 20, Bell 15, Grape 10, Orange 5, Cherry 2. Diamonds pay per line by how many diamond lines hit together: 20 / 30 / 50 / 100 / 200 each, so full screen = 1000x (max win). Every cherry not part of a winning line pays 0.2x on top. Without blanks the reels must be strongly differentiated (reel 1 grapes/oranges, reel 2 cocktails/bells, reel 3 mixed); diamond is one 3-stack per reel; cherries include 2-stacks so loose-cherry pays spread over 0.2-0.8x. A first draw paying 0.2-0.8x (cherry-only) is redrawn once (invisible); the redraw stands. The redraw is there to cut cherry-only wins. Stacks of cocktail, bell, orange and cherry give some multi-line wins. Strips retuned for ~7.5% line wins and ~30% total hit (cherry-only about 3x line wins). Also in Refactoring simple_slots (branch scattered-cherries). Single 96% version.",
+  stats:{"RTP":"96.131% exact with redraw (cycle 49x39x56 = 107,016)","Lines":"line HF 7.31% (1 in 13.7); 11% of line wins are 2+ lines; RTP: cocktail 24.8, bell 29.3, orange 18.8, diamond 7.4, grape 4.9","Hit":"any win 29.6%; cherry-only 22.3% of rounds; 46% of first draws redrawn","Big wins":"20x+ 1 in 72 · 40x+ 1 in 905 · 100x+ 1 in 6,662 · 1000x 1 in 73,286","SD / cap":"5.75x · 1000x"},
+  links:[["Play & simulate","games/scattered-cherries/index.html"]]},
+ {name:"Wild Fruit Boost", date:"2026-12-07", status:"rev", grid:[3,3,3,3,3], hot:[1,2,3], tags:["Lines","Persistent state","Wild fruits","Multi-boost"],
+  desc:"Ordered game for Fazi, built to Gregor's mock-up art. Multi-boost version of 7 Dec. 5x3, 10 lines. Pays per line: 7 5/25/100x, diamond 1/3/10x, BAR and bell 0.5/2/5x, watermelon and grape 0.4/1/2.5x, orange and plum 0.2/0.5/2x, cherry and lemon 0.2/0.4/1x. Every win is a multiple of 0.1. A fruit scatter (\"10 WILD SPINS\") lands only on reels 2-4 and adds +10 wild spins to its fruit's counter; retriggers add up. While its counter runs, that fruit is wild on every reel and lands more often; a line of only wild fruits pays as sevens. Counters are kept per bet level (storage wildFruitBoostState v1). Demo only: the repo build needs a new shared-core component.",
+  stats:{"RTP":"86 / 96 / 99, Monte Carlo 20M per profile, ±0.16%","At 96":"HF 21.5%; dry runs median 3, 95% ≤ 15","Big wins":"20x+ 1 in 95; 40x+ 1 in 353; 100x+ 1 in 564","Wild fruits":"trigger 1 in 7.7; 1+ wild 79%, 2+ 41%, 3+ 13% of spins","5 wilds on a line":"about 1 in 5,000+ (pays as 5x7 = 100x)","Cap":"1000x (never reached in 20M)"},
+  links:[["Play & simulate","games/wild-fruit-boost/index.html"]]},
+ {name:"The 147 Chest", date:"2026-11-28", status:"live", grid:[1,1,1], hot:[0,1,2], tags:["Pairs","Free spins","Multipliers","Buy"],
+  desc:"Three-wheel code lock on a chest (digit skin, plus a fruit skin: Seven, Star, Bell, BAR, Watermelon, Grapes, Plum, Orange, Lemon, Cherry). Each wheel shows one of ten symbols or a blank; one spin costs 1. Any two matching wheels pay a pair and the third wheel respins once for the triple (5x the pair). Pairs 14 / 7 / 3.4 / 2 / 2 / 1.2 / 1.2 / 0.8 / 0.6 / 0.6; blanks never pay. Base-game wheels carry extra blanks. Three different symbols draw one of four keys (1 in 4 is real); a real key turns in the key lock with a 1 in 6 chance and opens the chest. Near-code respin: a dead spin with code symbols in position respins the others. Code 1-4-7 or a turning key opens chest 1 (10x) and starts a ladder: chest k pays 10/25/50/100/500/2500x and starts layer k with 10 spins, x2 x2 x3 x3 x4 on pairs and triples, a new code and a magic symbol that adds a spin per wheel stop. Hitting the layer code stacks the next layer; spent layers fall back; chest 6 ends the bonus. Cap 5,000x. Single 96% version.",
+  stats:{"RTP":"95.95% ± 0.1 (exact base + 2M bonuses); 3M rounds 95.93 ± 0.75","Split":"pairs 20.0 · triples 17.3 · bonus 58.6","Base":"hit 29.6%; pair 1 in 4.4 (0.88x), triple 1 in 19.3 (3.3x); 91% of dry streaks ≤7","Key":"key 1 in 16, opens 1 in 95; code chest about 1 in 200","Bonus":"chest 1 in 63, mean 37x, 21 spins; gaps > 200 spins 4.2%","Buy / cap":"39x (buy RTP 95.9%) · 5,000x"},
+  links:[["Play & simulate","games/the-147-chest/index.html"],["Fruit skin","games/the-147-chest/fruit.html"]]},
+ {name:"Triple Luck", date:"2026-11-18", status:"live", grid:[3,3,3], hot:[], tags:["Scratch card","Fixed pool"],
+  desc:"Not a slot: a digital scratch card from a fixed pool of 1M cards sold without replacement, price 1, three features whose wins add up. Fruit grid 3x3: no symbol twice in a row or column, three of a kind anywhere pays cherry 2 / lemon 3 / plum 5 / orange 10 / watermelon 20 / grape 40 / seven 100x, and two or three triples on one card all pay. Balls: three fields, colour assigned in scratch order, three alike pays green 25 / blue 50 / purple 100 / red 200 / gold 1000x; the first two scratched match on exactly half the cards, losing cards are mostly 2+1 with some all-different. Coins: two alike returns the card price. The ten 1000x cards win nothing else, so no card pays more than 1000x. Click mode (tap to reveal) or scratch mode (rub with a coin); 100-card coloured preview, session stats and pool tables in the page.",
+  stats:{"RTP":"96.0000% exact (whole 1M pool counted, independent verifier, 26 checks)","Split":"grid 40.01 / balls 22.66 / coins 33.33","Hit":"any win 38.98%; grid 8%, coins 1 in 3, balls 1 in 188","Ball tiers":"25x 0.348% · 50x 0.13% · 100x 0.043% · 200x 0.0108% · 1000x 0.001% of cards","Grid":"8% of cards win; doubles 0.3565%, triples 0.0101%, top 160x 0.0001%","Cap":"1000x"},
+  links:[["Play","games/triple-luck/index.html"]]},
+ {name:"Climb to the Top", date:"2026-11-15", status:"rev", grid:[3,3,3,3,3], hot:[1,2,3], tags:["Ways","Free spins","Jackpot","Multipliers","Buy"],
+  desc:"Raccoon-burglar pitch built around a new free-spins feature, the escape. 5x3, 243 ways, pays per way in total-bet units: Vault 1.5/5/20 (3-5), Painting 1.2/4/15, Van 1/3/10, Inspector 0.6/2/5, Officer 0.5/1.5/4, Fox 0.4/1.2/3, A 0.3/0.8/1.5, K Q 0.2/0.6/1.2, J 10 0.1/0.3/1; raccoon wild on reels 2-5. Diamonds land only on reels 2-4 (one per reel, same strips in base and escape); a landed diamond is coloured by a separate draw (yellow reel 2, blue reel 3, red reel 4; 4x richer in the escape). Two colours pay a colour prize (Green 20x, Orange 50x, Purple 100x), all three the 10,000x jackpot. Trigger: three diamonds, or a fixed chance on every 1-2-diamond spin. Escape: ladder floors 0-8, start floor 3-7; each diamond +1 floor, no diamond -1 floor and the loot bag drops a level (1000/500/250/150/100/75/50x), the bag starts at 500 and each coloured diamond raises it a level (so 1,000x needs a coloured diamond). Roof pays the bag, floor 0 pays pocket gems 5x + 1x per spin; line wins kept either way. The raccoon acts on half the free spins with wilds and/or a x2-x10 line-win multiplier. Dev panel toggles the brief's original rule, bag starts at 1000 (trigger 1 in 146, 1,000x bag twice as often).",
+  stats:{"RTP 96":"96.00% exact (independently re-checked)","Split":"base 37.0 · escape lines 18.3 · roof bag 27.6 · pocket gems 11.0 · colour prizes 0.8 · jackpot 0.7","Base":"stacked symbols (~50% of strip), hit 29.0%","Escape":"1 in 119.3, mean 69.8x, median 26.4x, 7 spins; roof 1 in 11.7","1,000x bag":"1 in ~8,000 spins; bag-1000 setting 1 in 4,050","Jackpot / Buy":"1 in 1.37M exact · Buy escape 73x"},
+  links:[["Play full client","games/climb-to-the-top-client/index.html"],["Play & simulate (pitch demo)","games/climb-to-the-top/index.html"]]},
+ {name:"New Hit 5", date:"2026-11-13", status:"rev", grid:[3,3,3], hot:[], tags:["Lines","Wheel","Column patterns","Persistent","Buy"],
+  desc:"Hit 5 with a new paytable and pattern-built faces. 3x3, 5 fixed lines, 3 of a kind only, total-bet units: Seven 50, Star 8, Bell 6, Grape 5, Plum 4, Orange 3, Lemon 2, Cherry 1. Normal mode (v3, 13 Nov): reels drawn from weighted column shapes - mostly stacks of 3 and 2+1, splits rare and mostly A-7-A, three-different columns rare, Seven never stacked, Star/Bell never a 3-stack. Pattern faces are exchanged (80% of wins, 50% of losses) for priority screens with exactly the same win, at most 3 symbols and one paying symbol: P1 five touching (full reel + two next to it, pays 0), P2 six touching (two full reels, or 3-2-1), P3 seven-cluster (rarely 8); priorities weighted 50:40:20. Full screens (any symbol but Seven) start the Win Repeater with a per-symbol repeat table (0-4 repeats: Star 9:7:2:1:1 ... Cherry 1:1:2:6:10). INTRO: the first 25 paid spins per player keep the softer v1 math (hit ~20%, full screens mostly Orange/Lemon/Cherry, short wheel). Buy full screen 45x (95.5%). Pitch: 96% only.",
+  stats:{"RTP (exact, raw)":"MAIN 96.25%, INTRO 96.07%","Hit rate":"MAIN 11.5%, INTRO 19.9%","Full screen":"MAIN 1 in 69, mean 40.8x; INTRO 1 in 33, mean 17.4x","Priority screens (MAIN)":"P1 1 in 4.1, P2 1 in 4.0, P3 1 in 36","7-8 of a kind (MAIN)":"about 1 in 28","Max win":"200x"},
+  links:[["Play & simulate","games/new-hit-5/index.html"]]},
+ {name:"Cascading Fruit", date:"2026-11-11", status:"rev", grid:[3,3,3,3,3], hot:[1,2,3], tags:["Lines","Cascade","Expanding wild","Multipliers"],
+  desc:"Fruit pitch from Gregor's own spec. 5x3, 10 lines left to right, collapsing reels: winning symbols drop out, survivors fall, new ones drop in from separate cascade strips (27 wilds per 163 stops on reels 2-4), so the first drop keeps a 27% hit rate and most of the RTP comes from the chain. Drop multiplier 1x-2x-3x-4x-5x, then 5x for every later drop. Pays in total-bet units (3/4/5): Seven 5/25/100x, Grape and Watermelon 1/4/10, Plum and Orange 0.8/2/5, Cherry and Lemon 0.4/1/3, Apple and Pear 0.2/0.6/2. Wild and expanding wild land only on reels 2-4. The wild substitutes and cascades away. The expanding wild covers its reel, is never removed, and after every winning drop steps one reel left or right (bounces off reels 1 and 5, may reach them); at most two, never on the same reel. 96% only, no buy (pitch).",
+  stats:{"RTP 96":"96.5% ± 1.0 (6.5M), SD 12.8","Hit rate":"27.3%; next drop 31/33/43/52/62%","RTP by drop":"first 22%, cascades 78%","Wilds":"normal 1 in 3.1, expanding 1 in 19.5 (65% of RTP)","Cap":"5,000x"},
+  links:[["Play & simulate","games/cascading-fruit/index.html"]]},
+ {name:"Caveman Club", date:"2026-11-11", status:"rev", grid:[3,3,3,3,3], hot:[1,2,3], tags:["Lines","Cascade","Multipliers","Buy"],
+  desc:"Stone-age cave pitch. 5x3, 10 lines left to right, cascading wins, pays in total-bet units: Hunter 2/10/60x (3-5), Bison 1.5/6/30, Horse 1/4/15, Deer 0.8/3/10, A K 0.2/1.5/5, Q J 0.2/1/3; handprint wild and mammoth scatter on reels 2-4. A caveman with a club drives the game: a symbol sitting on two or more winning lines lights up and he smashes it, +1 multiplier each, applied to the later cascades of that spin; on a dead spin he clubs out one symbol about 1 spin in 8 so the symbol falling in completes a win. Cascade refills come from a richer set (mostly J and Q, more wilds) so about a third of wins cascade on. Mammoth Hunt on three mammoths: no reels, the caveman starts with 3 swings; a miss (59%) uses one up, a hit costs nothing and climbs the ladder 5, 10, 15, 20, 25, 30, 40, 50, 75, 100, 125, 200, 500x by 1-5 rungs (3+ is a mass hit), and 6% of hits add an extra swing. Pitch tier: 96% only, one JavaScript engine, force and buy buttons, in-page simulator.",
+  stats:{"RTP 96":"95.92% ± 0.69 (4M)","Split":"lines 23.2 · multiplier 22.3 · rescue 26.2 · hunt 24.3","Hit rate":"27.2%, 2nd cascade 9.9% of spins","Caveman":"swings 1 in 5.1 (rescue 1 in 8.1, smash 1 in 8.3)","Hunt":"1 in 105, exact mean 25.3x, 500x in 1% of hunts, buy 26.5x (95.6%)","Largest seen":"743.5x"},
+  links:[["Play & simulate","games/caveman-club/index.html"]]},
+ {name:"Tomb Ledger", date:"2026-11-10", status:"live", grid:[3,3,3,3,3], hot:[0,1,2,3,4], tags:["Lines","Free spins","Expanding wild","Clone","Buy"],
+  desc:"Book of Dead mechanics in a new Sumerian sealed-archive theme. 5x3, 10 fixed lines in the original's own layout, pays in total-bet units per line: Scribe-Queen 1/10/100/500x (2-5), Lamassu 0.5/4/40/200, Golden Lyre and Lapis Bull 0.5/3/10/75, A K 0.5/4/15, Q J 10 0.5/2.5/10. The clay Ledger is wild and scatter: 3/4/5 anywhere pay 2/20/200x and award 10 Ledger Spins. One of the nine symbols is drawn uniformly as the Inscribed Symbol for the whole feature; after ordinary wins, if it is visible on 2+ reels (highs) or 3+ reels (lows) it fills those reels and pays on all 10 lines as if adjacent, added to the line wins; Ledgers do not count. 3+ Ledgers in the feature add 10 spins, no limit. Real strips: two weighted base reelsets, one free reelset. RTP 86/96/99 by re-drawing winning paid spins. Cap 5,000x per round. Gamble (colour x2 / suit x4) optional, off by default, outside RTP. Deployable in the monorepo (branch deployable_maths): games/slots/free_spin_slots/tomb_ledger 1.0.0, Xlab and Fazi, exact capped law, new shared additive-expansion, round-cap and natural-feature-buy components.",
+  stats:{"RTP 96":"96.25% ± 0.17 (150M), hit 26.1%, SD 20.2x","Split":"base lines 29.4 / scatter 3.2 / Ledger Spins 63.7","Ledger Spins":"1 in 164, mean 104x, 10.7 spins, expansion on 30% of free spins","Buy":"109x at every version, child dial c 0.904 / 1.003 / 1.032 → buy RTP 86 / 96 / 99% exact (repo: 0.9593 ± 0.0007 on 10M at 96)","Cap":"5,000x (about 4 hits per million rounds)"},
+  links:[["Play & simulate","games/tomb-ledger/index.html"]]},
+ {name:"Celestial Trio", date:"2026-11-10", status:"rev", grid:[5,5,5,5,5], hot:[], tags:["Cascade","Multipliers","Free spins","Clone","Buy"],
+  desc:"Moon Princess mechanics with the original paytable and an original night-sky theme: constellation guardians Fox, Owl and Stag (0.3/1/10x each, any mix 0.2/0.5/5x), four celestial lows (0.15/0.3/3 and 0.1/0.2/2x), Polaris wild (1/3/50x alone). 5x5 grid, 3–5 in a row or column; winners vanish, one Polaris forms at the centre of each wild-free run, columns drop, nothing refills, multiplier +1 per drop (cap x20). On a non-winning spin a random power may fire: Aurora transforms one kind into another, Starfall adds 1–2 wilds, Supernova destroys two kinds. Guardian wins fill a 3-star meter; full meter = Constellation Re-spin where Aurora, Starfall and Supernova fire in turn whenever play stalls. Clearing the grid opens Clear Sky Free Spins: pick Aurora 4 / Starfall 5 / Supernova 8 spins (+4/+3/+2 on a full meter, max 20), chosen power on every non-winning spin, multiplier kept, a free-spin clear pays 100x. Drops use palettes (how many kinds, which kinds, then the 25 cells) so clears are reachable without extra powers. RTP 86/96/99 by one-shot whole-round re-draw. Python model and JS demo engine agree bit-exactly on seeded rounds.",
+  stats:{"RTP 96":"96.43% ± 0.27 (10M; stratified 96.12), base 58.1 / re-spin 9.3 / free spins 28.7 / clears 0.3","Free spins":"1 in 275, mean 80x, 7.9 spins; choice means 77 / 80 / 80x","Re-spin":"1 in 54, mean 5.1x; clears the grid 1 in 5","Base":"hit 70%, SD 8.7x, max seen 1,674x","Buy (96)":"Re-spin 21.5x, Clear Sky 81 / 83 / 83.5x (buy RTP 95.1–95.8%)","Cap":"5,000x"},
+  links:[["Play & simulate","games/celestial-trio/index.html"]]},
+ {name:"Grill Wagon", date:"2026-11-10", status:"live", grid:[3,3,3,3,3], hot:[0,2,4], tags:["Ways","Hold & Win","Free spins","Multipliers","Clone","Buy"],
+  desc:"Mechanics of Play'n GO's Fat Frankies with an original Balkan night-market grill theme, 5x3, 243 ways, pays 0.1x–10x total bet per way (golden skewer, sausage, corn, pepper; tongs, spatula, salt, pepper mill). Flame wild on reels 2–4; ways made only of wilds pay once as the wild. Dinner Bells on reels 1, 3 and 5 spin the Order Wheel, which awards one of four features. Skewer Stack: 3 sticky value skewers, every respin that lands a new one continues, values 0.5–100x, full board +250x. Pot Shot: 3 coins tossed at a pot, a hit climbs a 12-step ladder (2x to 2,500x) and returns a lost coin, a miss loses one. Smoke Reels: one spin with 1–5 random reels fully wild (five wild reels = 2,430x). Chili Spins: 10 free spins, each chili star adds 2 spins and +1 to a multiplier for later wins, x1 to x6. RTP 86/96/99 from one paytable via the repo NormalizeRtp dial. Rules unverified against the live demo (open questions in the spec).",
+  stats:{"RTP 96":"96.20% ± 0.32 (20M MC), exact 96.000%; base 56.0 / each feature 10.0","Features":"Order Wheel 1 in 60; Skewer 1 in 200, Pot 1 in 241, Smoke 1 in 200, Chili 1 in 402","Means":"Skewer 20.0x, Pot 24.0x (top 1 in 44,700 rounds), Smoke 20.0x, Chili 40.1x","Base":"hit 30.5%, SD 14.4 per round","Buy":"21 / 25 / 21 / 42x (buy RTP 95.3–96.0%)","Versions":"86 / 99 via repo NormalizeRtp (exact by construction; demo hit 28.4 / 32.6%)","Cap":"6,000x"},
+  links:[["Play & simulate","games/grill-wagon/index.html"]]},
+ {name:"Kraken Keys", date:"2026-11-10", status:"rev", grid:[3,3,3,3,3], hot:[2], tags:["Lines","Collector","Expanding wild","Free spins","Multipliers","Clone","Buy"],
+  desc:"Octopus Treasure mechanics (rules and paytable read from the live game) in a sunken vault guarded by a violet kraken, 5x3, 20 lines, pays on a 0.05x grid (astrolabe 3.5x, wild 5x). A Key landing on reel 3 is wild and the kraken opens one of four chests on the landed screen: Wild Doubloons (pick 3 of 6 coins, their symbols turn wild), Gilded Tide (every treasure becomes the astrolabe), Tentacle Grab (treasures paid 0.2-0.5x each, emptied cells respin until no new treasure) or Wild Currents (pick pots, one wild reel per pick, pick again 40%). Kraken's Fury x2-x10 can follow any feature. Moonstones on reels 1, 3, 5 start Lock Respins (only keys land, 3 respins), keys give 5-10 Vault Spins with a chest on every spin and +1 spin per Key. Picks are cosmetic. RTP 86/96/99 by one-shot re-draw; buys priced per version. SPEC v0.3.",
+  stats:{"RTP 96":"exact 96.00; MC 96.07 ± 0.12 (30M demo engine), base lines 45 / chests 30 / vault 21","Key":"1 in 35, chest spin mean 10.4x incl. Fury (Doubloons 23.4, Tide 3.1, Grab 5.3, Currents 14.6)","Vault":"1 in 202, mean 42.5x, 7.0 spins","Base":"hit 36.6%, SD 6.3x, max seen ~1,140x","Buy (96)":"24.5 / 3.5 / 5.5 / 15.5 / 44.5x (buy RTP 89.5–95.8%)","Cap":"5,000x"},
+  links:[["Play & simulate","games/kraken-keys/index.html"]]},
+ {name:"Queen's Verdict", date:"2026-11-10", status:"live", grid:[3,3,3,3,3], hot:[1,2,3], tags:["Lines","Cascade","Expanding wild","Free spins","Multipliers","Clone","Buy"],
+  desc:"Court of Hearts mechanics in a moonlit ivory-and-teal chess court, 5x3, 10 lines, collapsing reels on every win, original-level paytable (top 5/10/20x). The Verdict Seal (reels 2–4, all reels in free spins) turns wild and gives a walking Banner Wild (whole reel, moves to another reel each collapse), Witness Wilds (4–7 random) or a growing Throne Wild (2x2 up to 4x3, grows after each win). Writs are collected off the grid every collapse; 3+ pay 5x per Writ beyond two and award 9 Grand Assize free spins; Summons adds two Writs before a spin. Grand Assize: Ivory Queen also wild, +1 spin per Writ, Verdict Multiplier x1 +1 per winning collapse, never reset. Cap 8,500x. RTP 86/96/99 by one-shot whole-round re-draw. Repo: new collapsing-reels Monte Carlo round planned (Tiger's Blessings pattern).",
+  stats:{"RTP 96":"95.93% ± 0.32 (50M), base 48.1 / Assize 47.8, hit 26.6%, SD 22.6","Grand Assize":"1 in 195, mean 93x, M≥x10 applied in 26%","Seal":"any 1 in 10.4 (banner 12.5 / witness 70 / throne 242); Summons 1 in 83","Buy":"98x (86: 109.5x, 99: 95x), buy RTP 95.9%","Cap":"8,500x, hit 1 in 4.2M"},
+  links:[["Play & simulate","games/queen-s-verdict/index.html"]]},
+ {name:"Legija", date:"2026-11-10", status:"live", grid:[3,3,3,3,3], hot:[1,2,3], tags:["Lines","Transforming wild","Collector","Jackpot"],
+  desc:"Port of the 2025 Roman-legion slot with exact original math, dressed in the studio's Roman Riches art (battlefield scene, gold column frame, win frames, coin medallions as Coin Pot meter) plus a new spear symbol. 5x3, 10 lines, rows above and below shown as teasers. Eagle/SPQR/sword/shield/helmet reels under a weighted overlay layer each spin (legionnaires, coins, spear halves, golden centurion; 1% full coin screen, 1% spear layout, 19% no overlay). Exactly one golden centurion → Testudo Wild: every legionnaire turns wild (wild-led lines may pay as eagles). Spear Throw: each joined top+bottom spear half counts; 1/2/3 spears pay 0.5/4/20x plus a drawn prize (up to 25 / 250 / 10,000x). Coin shower (v0.2.0): a gold coin on every reel wins 1–500x (reweighted, mean 2.68x) on top of the coin lines; fewer coins on the overlay strips. A winning first draw is redrawn once with p 0.35, then NormalizeRtp serves rtpVersion 86–99 (demo has the RTP selector). Monorepo package games/slots/transforming_wild_slots/legija with new layered-overlay and count-reward core components.",
+  stats:{"RTP":"97.2054% exact native (target), adjustable 86–99; lines 53.3 / spears 35.2 / coin shower 8.7","Profiles":"hit 22.1% at 86, 24.9% native, 25.4% at 99","Base":"hit 24.9%, first draw 127.2% before the 0.35 redraw (11.4% of rounds redrawn)","Features":"coin shower 1 in 30.8, Testudo 1 in 51, spears 1/2/3 1 in 17 / 121 / 773","Cap":"10,521x (no win cap)"},
+  links:[["Play & simulate","games/legija/index.html"]]},
+ {name:"Crown Ocean", date:"2026-11-30", status:"live", grid:[3,3,3,3,3], hot:[0,1,2,3,4], tags:["Lines","Expanding wild","Column patterns","Sculpting"],
+  desc:"Deep-ocean sister of Crown Rise, 5x3, 5 lines, pays in total-bet units per line. v2.0: crowns land on all five reels (at most one visible per column) and every visible crown expands its reel; lines may start with wilds and pay best-paying (a line of five wilds pays dolphin 5oak 200x, so five crowns pay 1000x). Only expansions inside a paying run stay, the rest shrink back. Lone dolphin on top (1/5/20/200x, never stacked, at most one per column); pearl, angelfish, seahorse 3/10/40x, mostly single or split; A 2/5/20x, K/Q 1/3/10x, mostly stacked and running into the hidden rows. Per-reel symbol weights make most lines need a crown to bridge. Faces from 27,468 independent weighted full columns with hidden near-miss rows. A win of 10x or more is re-spun once with p .28, then exact normalization to 86/96/99.",
+  stats:{"RTP":"raw 121.65% exact; after 10x respin 97.51% exact, then normalized","Volatility":"at 96: HF 14.16%, SD 7.86x per spin","Expansions":"crown visible 46.5%; any kept 1 in 9.0; 77% of wins","RTP split":"dolphin / tier 2 / cards ≈ 21 / 47 / 32%","Cap":"1000x (five crowns, 1 in 66,693 raw)","Power Boost":"5× bet, crown on reels 1–3 guaranteed, boost RTP 96% of price; Crown Rise-shaped: HF ≈ 21%, 14% ≥ price, SD 22.8×"},
+  links:[["Play & simulate","games/crown-ocean/index.html"]]},
+ {name:"Crown Rise", date:"2026-11-11", status:"live", grid:[3,3,3,3,3], hot:[0,1,2,3,4], tags:["Lines","Expanding wild","Column patterns","Sculpting"],
+  desc:"Expanding-wild crown slot, 5x3, 5 lines, low paytable (7 1/4/10/100x incl. 2-of-a-kind; fruits 2/8/40, 1/5/20, 1/3/10). A crown can land on any reel and expands it; each line pays its best reading, so five wild reels pay 500x. Only crowns inside a paying run stay expanded. Independent column patterns: reels 1/3/5 favour watermelon/grapes/lemon/cherry, reels 2/4 plum/orange, so plain fruit lines are rare and crowns bridge them. Sculpting replaces 1–2x wins once (p .25), then normalizes RTP. Monster Mega Hit Xlab-only.",
+  stats:{"RTP 96":"hit 13.40% exact (12.01 / 13.82% at 86 / 99), SD 5.33x; 77% of wins with an expansion","Status":"deployable bundle validated (9 profiles)","Expansions":"winning 1 in 9.7, 2+ 1 in 29, 3+ 1 in 310","Crown":"visible 1 in 2.6","Cap":"500x"},
+  links:[["Play & simulate","games/crown-rise/index.html"]]},
+ {name:"Poseidon's Depths", date:"2026-11-09", status:"rev", grid:[3,3,3,3,3], hot:[], tags:["Lines","Collector","Hold & Win","Free spins","Persistent","Buy"],
+  desc:"Underwater temple of Poseidon, 5x3, 10 lines. Pictures Poseidon, mermaid, dolphin, turtle; Greek-god emblems (trident, bolt, helm, lyre, owl) instead of card royals; golden shell wild on reels 2–5. Emerald, sapphire and ruby diamonds carry values and pay like King of Cheese coins (3+ mixed diamonds from reel 1 pay their sum). Each diamond may push its colour's 6-stage hot meter (persistent, falling odds per stage); a full meter starts that colour's bonus. The Hippocamp gallops across 1 spin in 160 and always starts a bonus, chosen by the diamonds on that spin. Octopussy (emerald): fresh 5x5 board of coins, diamonds and spins every spin; sea star boosts, shark takes a row or column, walrus takes one cell × multiplier, the octopus grabs her 3x3 then jumps to a non-adjacent cell and grabs again; caught items are replaced so collectors can catch them again; diamonds unlock walrus/shark/star/turtle. Fisherman (sapphire): hold & respin net where the fisherman hauls all coins × net multiplier to make room. Whale Hunt (ruby): sonar spins of fish with multiplier tags, whales worth 100–500x.",
+  stats:{"RTP":"95.97% ± 0.19 (20M, v1.1), base lines 30.7 / coin lines 7.7 / Octopussy 19.2 / Fisherman 19.2 / Whale 19.2","Bonuses":"any 1 in 98, each ~1 in 292; Hippocamp 1 in 160, each meter fills 1 in 750","Means":"Octopussy 57x, Fisherman 56x (p99.9 441x), Whale 56x (whale in 26% of hunts)","Base":"hit 27.9%","Buy":"59 / 75 / 58x (buy RTP 95.6–96.6%)","Cap":"5,000x"},
+  links:[["Play & simulate","games/poseidons-depths/index.html"]]},
+ {name:"Fisherman Luke", date:"2026-11-09", status:"rev", grid:[3,3,3,3,3], hot:[], tags:["Lines","Free spins","Collector","Multipliers","Buy"],
+  desc:"Remake of the 2022 Ribič with the original art and exact original math. 5x3, 10 lines, no wild; seven placeholder reelsets (X/Y/Z cards, A/B premiums, F money fish worth 0.5–2.5x). 3 boats → 10 Free Spins: new trophy fish (6–12x) lock for 1–3 spins and add as many spins, two-cell big fish (20–100x) lock and add 3–5; when Luke lands (1 spin in 4) he collects every fish on screen × multiplier, then the multiplier grows by his trophy catches (cap 10). Exactly 3 trophies → Trophy Hunt (3–12 spins): every trophy and big fish pays and raises the multiplier. Monorepo port to the composed architecture in progress.",
+  stats:{"RTP":"~95.3% (pooled; JS 95.57±0.30 on 16M, original Python 94.90±0.42 on 8M)","Split":"base lines 26.8 / Trophy Hunt 22.6 / Free Spins 46.2","Bonuses":"TH 1 in 75.5 (5.4 spins), FS 1 in 150 (14.3 spins)","Base":"hit 8.3%, SD ~12x per round","Buy":"TH 21x (89.6%), FS 73x (94.6%), original prices"},
+  links:[["Play & simulate",A("TN2TSHKP9RwTaobLu6VmPq")]]},
+ {name:"Thomas the Knight", date:"2026-11-07", status:"live", grid:[4,4,4,4,4], hot:[1,2,3], tags:["Lines","Free spins","Multipliers","Buy"],
+  desc:"Medieval 5x4, 40 lines: knight Thomas fights a dragon. Seven picture symbols, only single or split in the base game; colour-coded card royals single or stacked, so base play is lots of small 1–3-line wins; every symbol stacked in bonuses, orange fire wild. 1 spin in 10 Thomas pokes the dragon and its breath burns 2–6 wilds onto the reels. Shield scatters on reels 2–4 in matched colours: 3 bronze → Fire bonus (dragon on the frame, 3 green breaths of sticky wilds, then every spin the dragon acts: 90% of spins bring 2–5 orange wilds, plus relit beacons or green fire), 3 silver → Multi bonus (before each spin Thomas smashes an egg: chain multiplier 3–25x, fiery eggs add spins; short, about 5 spins, 70% of spins win), 3 gold → Mega (both). 3 mixed shields pay 1x. 3–5 lit firewood beacons = free spins left; relights keep bonuses at about 7–8 spins (median 7). Buy Fire / Multi / Mega.",
+  stats:{"RTP":"95.87% (20M, v1.5), base 34.9 / Fire 22.2 / Multi 22.2 / Mega 16.6","Bonuses":"Fire & Multi 1 in 171 (38x, 7.5 / 5 spins), Mega 1 in 626 (104x, 7.8 spins)","Base":"hit 34.9%, 70% of base wins under 1x, poke 1 in 7.9","Buy":"40 / 40 / 108x (buy RTP 94.9–95.3%)","Cap":"5,000x"},
+  links:[["Play & simulate","games/thomas-the-knight/index.html"]]},
+ {name:"Dangerous Heliopatra", date:"2026-11-05", status:"rev", grid:[6,6,6,6,6], hot:[], tags:["Cascade","Collector","Multipliers","Jackpot"],
+  desc:"Dynamite Sam-based 5x6 scatter-count cascade (8+ pays, bands 8-9 / 10-12 / 13+) starring a 1930s gangster woman. Sticky single/double/triple golden bells, at most one per reel, survive the cascade; a bell total of 7+ pays the ladder (1/3/5/10/20/40/75/125/1000x for 7-15 bells), and a bell on every reel starts POWER WIN instead: a light climbs the Power Line from max(5x, ladder prize) to any integer up to 1000x. Every 13+ win and every continuing dynamite explosion raises the spin's cascade multiplier, shown on the white feather in Heliopatra's hat. Dynamite lands on the reels and explodes when the cascade settles: 1/2/3 sticks pay 0/1/5x and blast their 3x3 neighbourhoods (refill, cascade continues), 4/5 pay 20/500x and black out the screen. Ported to the monorepo with new reusable core collector, multiplier and explosive components.",
+  stats:{"RTP split":"cascades 46.9 / bell ladder 19.2 / Power Win 21.2 / dynamite 9.1 (coarse, 5M)","Bells":"ladder 1 in 13.5 (mean 2.6x), Power Win 1 in 72 (mean 15.3x)","Multiplier":"M≥2 in 35% of rounds, 56% of cascade RTP","Dynamite":"0.31 explosions per round","Hit":"37%, SD 5.3x","Cap":"10,000x"},
+  links:[["Play & simulate",A("C2FpmNJQCYGwWjnS7Pozc4")]]},
+ {name:"Match the Pairs", date:"2026-11-05", status:"live", grid:[3,9,9,3], hot:[0,3], tags:["Pairs","Multipliers","Jackpot"],
+  desc:"New slot type: two halves, each a 9-symbol long strip plus a short reel. Every identical symbol across the halves forms a pair (3 left × 2 right = 6 pairs), 0.05x (vegetables) to 1x (gold 7). Short-reel extras: matching symbols pay a 20x pair, a wild pairs with the whole other side (two wilds +50x), a plane fills its strip (two planes = 81 gold-7 pairs), multipliers 2–5x (different multiply, equal cubed up to 125x), jackpot icons pay Micro 5 / Mini 20 / Major 100 / Max 500 / Grand 10,000x. Clustered strips keep most spins pair-free.",
+  stats:{"RTP 96":"96.2% (50M), hit 32.0%, SD 6.0x","Features":"mult 1 in 9, wild 1 in 17, plane 1 in 44, 20x pair 1 in 71","Jackpots":"Micro 1 in 52 … Grand 1 in 3.3M","Cap":"10,000x"},
+  links:[["Play & simulate",A("1HxvW45iZrXHWGuenDas8p")]]},
+ {name:"Grand Royal Expand", date:"2026-11-04", status:"live", grid:[3,3,3,3,3], hot:[2], tags:["Lines","Expanding wild","Multipliers"],
+  desc:"Grand Royal Wild's authored-shape face law, 5 lines and sculpt chain, but a visible royal wild on the middle reel expands to the whole reel when the expansion pays, before the 2–100x whole-spin multiplier; otherwise it stays a single wild, and a payout-neutral teaser layer puts a single wild on about 1 spin in 4. Rarer window wilds (shape weight 2 vs 5) and a stronger multiplier law (2x–5x heavily cut) give a winning expansion about 1 in 21.7 spins at a mean 13x. The simulator also runs v1, Expand with GRW weights and plain GRW.",
+  stats:{"RTP 96":"hit 13.3%, SD 7.3x","Wild":"expanded 1 in 21.7 (mean 13x), single 1 in 4","Cap":"5,500x"},
+  links:[["Play & simulate",A("PUQG5378h3Z32NCYsHEFyH")]]},
+ {name:"Crown Meters", date:"2026-11-03", status:"rev", grid:[3,3,3,3,3], hot:[1,2,3], tags:["Lines","Multipliers","Setup patterns"],
+  desc:"Crown Elite base with 7 symbols and a crown. Reels 2–4 carry persistent multiplier meters (+1 per non-expanding crown, caps 50x/100x/50x, stored per bet). A winning crown expands and applies its reel's meter. First game on the joint column-pattern face generator.",
+  stats:{"Pays":"top 1/4/10x, low 0.2/0.8/2x","Targets":"plain crown 1 in 3–4, expand 1 in 25–30"},
+  links:[["Play v5",A("BH1GApGBdzCgf2iK5VTz4V")],["Earlier build",A("M7ZUsGYS9hnMiVYjah8Qwe")]]},
+ {name:"Monkey King's Garden", date:"2026-11-03", status:"rev", grid:[5,5,5,5,5,5,5], hot:[2,3,4], tags:["Cluster","Cascade","Jackpots","Free games"],
+  desc:"7x5 cluster cascade derived from Tiger's Blessings. Copper/silver/gold coins collected by a purse, Grand/Max/Major/Mini meters, jade stones raise panda/tiger/dragon levels. Tiger, panda (hold & respin) and dragon (expanding cage) free games. Monkey throws gifts before the spin.",
+  stats:{"Max win":"10,000x","RTP split":"clusters 25–30%, coins ~20%","Rev":"3 (30 Oct)"},
+  links:[["Play",A("8m1gDZmgWKX1ddYt7CqMBr")]]},
+ {name:"Tiger's Blessings", date:"2026-10-29", status:"live", grid:[5,5,5,5,5,5], hot:[], tags:["Cluster","Cascade","Free games","Buy"],
+  desc:"6x5 cluster-pay cascade with a magic neighbour-changing coin, tiger multiplier (1x→2/3/5x in base, persistent in free spins), red-envelope wild and a random golden card wild in free spins. Low-medium volatility, Buy Free Spins.",
+  stats:{"Pays":"multiples of 0.05x","Free spins":"3 tigers → 10, retrigger 5"},
+  links:[["Play",A("5cZQY9rAWi7tttHkrp5Raj")],["Game brief",A("JirMWUKKeDbBJqUMzJ2zYV")]]},
+ {name:"Speakeasy 21", date:"2026-10-26", status:"rev", grid:[3,3,3,3], hot:[3], tags:["Blackjack","Hold & Win","Pick bonus","Buy"],
+  desc:"Three player reels plus a dealer reel; each of 5 lines is a blackjack hand against the dealer. Poker side pays (pairs, flushes, straights), automatic splits, STAY and double-down cards. 6+ Kings → hold & respin crates, 6+ Aces → pick-and-climb ladder.",
+  stats:{"Line pays":"win 0.1 / push 0.05 / BJ 0.15","Cap":"2,500x","Rev":"3"},
+  links:[["Play",A("NzUSLpgqXDzbEVtJWxmKB3")]]},
+ {name:"StickeMania", date:"2026-10-23", status:"rev", grid:[3,3,3,3,3], hot:[1,2,3], tags:["Lines","Collector","Persistent"],
+  desc:"10-line football slot after Mondial Champ. Golden balls give free-kick shots that pay money or stickers; sticker packs on the middle reels fill a country album (18 players + emblem) with rarity-value exchange. Full album → 100–1000x draw. Buy 1 / Buy 3 stickers.",
+  stats:{"Line HF":"~15%","Stickers":"~1 per 15 spins","Rev":"4"},
+  links:[["Play",A("DpbSqfRHKVJpaufCUK8uW4")]]},
+ {name:"Cherry Cherry Lady", date:"2026-10-22", status:"live", grid:[3,3,3,3,3], hot:[2], tags:["Lines","Both ways","Multipliers","Buy"],
+  desc:"5 lines paying both ways. A 3-tall Lady on the middle reel blocks unless fully visible; then she throws cherries, is wild for cherry and multiplies cherry wins by 3/4/5/10/25x. Full cherry screen with 25x pays 1000x. Buy Lady at RTP-fair price.",
+  stats:{"Top pay":"1000x","Verification":"200M fast_slot + xlsx + PDF"},
+  links:[["Play",A("CLgr4u6MFPD7dDUmX929PQ")]]},
+ {name:"Magneto2026", date:"2026-10-22", status:"live", grid:[3,3,3,3,3], hot:[1,2,3], tags:["Lines","Scatter feature","Buy"],
+  desc:"10-line fruit slot where every symbol comes normal/bronze/silver/gold. Magnets on the middle reels suck metal symbols (1 on-screen, 2 also off-screen, 3 win the pre-shown platinum prize 100–9999x). Fixed-price buys for 1/2/3 magnets.",
+  stats:{"Max win":"9,999x","Magnet RTP":"≥ 50%, target 65%","Rev":"4"},
+  links:[["Play",A("B1VjnsTjzWMSz53xGA9d1K")],["200M summary",A("DVRtBHyCoZ3uYvicKin9Ub")]]},
+ {name:"Sparta", date:"2026-10-22", status:"live", grid:[3,3,3,3,3], hot:[], tags:["Lines","Collector","Hold & Win","Buy"],
+  desc:"Bonus-driven 5x3, 10 lines. Three collector bonuses: Greek Fire (sticky classic wilds), coin free spins with hold & respin and mini/midi/maxi, and a shield phalanx pushing enemy ranks into the sea. 3 of a kind start a bonus; bonuses can combine.",
+  stats:{"Max win":"5,000x","King":"0.2/1/2.5/5","Verification":"up to 2B rounds"},
+  links:[["Play",A("4mUT1kEeDTVzUh6M26cZby")]]},
+ {name:"Hit 5", date:"2026-10-21", status:"live", grid:[3,3,3], hot:[], tags:["Lines","Wheel","Clone"],
+  desc:"Gamomat's Take 5 rebuilt: 3x3, 5 lines, Win Repeater wheel with 15 lights in five sectors (4 WIN / 1 END, each win turns a sector to END). Separate WHEEL state in the JSON. Buy full screen designed, kept out of the math for now.",
+  stats:{"Wheel":"15 lights, 5 sectors"},
+  links:[["Play",A("XQLJh4qyJXgkQ9dhMYSGrc")],["Math report",A("LbzQHT2U35z169tN5VC46R")]]},
+ {name:"Christmas Presents Jackpot", date:"2026-10-20", status:"live", grid:[3,3,3,3,3], hot:[1,2,3], tags:["Lines","Value wilds","Jackpot"],
+  desc:"5-line Christmas slot where gift wilds carry values (blue 1–20x, gold 20–1000x) paid when part of a win; 3+ gifts pay automatically. Three jackpot gifts on reels 2–4 pay 10,000x. Scatter function adds gifts only where the outcome is unchanged.",
+  stats:{"Gift RTP":"40–45%","Target HF":"~12%","Jackpot":"10,000x, 1 in 2M"},
+  links:[["Play",A("VfioVhw8NHWcRLwXLF81YR")]]},
+ {name:"Bojan Slot", date:"2026-10-19", status:"live", grid:[3,3,3,3,3], hot:[1,2,3], tags:["Lines","Feature symbols","Auction"],
+  desc:"Watercolour fruit slot with Medved Bojan the painter bear. Paintbrushes on the middle reels: 1 → he may paint 3 wilds, 2 → paint tins spill whole reels into one symbol, 3 → a painting is auctioned (75x up to 2000x). Polka soundtrack.",
+  stats:{"Lines":"10, from 3 of a kind","Line RTP":"~50–55%","Rev":"6"},
+  links:[["Play",A("R3iYrm16B8CdzjehJDyGDd")],["Free play",A("WkoxGQTPykVJXBR28S6Vmt")],["Silent",A("QbgPZ5mWjgzPQ4fHCnupfx")]]},
+ {name:"Mouse Quest", date:"2026-10-04", status:"plan", grid:null, tags:["Collector","Pirots-style"],
+  desc:"Pirots-inspired collector with three mice (archer, wizard, swordsman), each with a superpower. One high-hit start table (50–60% hit), mice choose features at random, then the most valuable food, then holes. Built by Opus from a jointly written brief.",
+  stats:{"Hit target":"50–60%"},
+  links:[["Prototype",A("RXdXyvTXF38V5BHSpUM6m1")],["Opus brief",A("X5Fy5xZ4rzCGmfpnCGNh7Y")]]},
+ {name:"Fruit Island Points", date:"2026-09-29", status:"live", grid:[3,3,3,3,3], hot:[], tags:["Lines","Cascade","Points shop"],
+  desc:"Fruit Island look, 10 lines. Pinballs (bronze/silver/gold/diamond) are wild, then pay points on lines through up to 5 cascades with rising multipliers. Points buy action spins, wild spins, sticky sevens, top-symbol spins and a 200-spin bundle; buy/sell trading with 1% house cut.",
+  stats:{"Points RTP":"~half of 96%"},
+  links:[["Play",A("3cQuYwQHu6VXrFkeJXWnVp")]]},
+ {name:"Black Lagoon Bounty", date:"2026-09-29", status:"live", grid:[3,3,3,3,3], hot:[1,2,3], tags:["Lines","Weight game","Bonus pick","Buy"],
+  desc:"Pirate-lagoon fruit slot, 10 lines, weight-game base. Cannon balls trigger one of five ~100x bonuses: 100 Spin Bonus, Multiple Delight, Crown Reward, Make It Rain, Fruity Wild. Free-spins switch converts some 10x+ wins into bonuses. Fair-price buys.",
+  stats:{"RTP":"96%","HF":"~15%","Bonus":"~1 in 150","Max win":"10,000x"},
+  links:[["Play",A("L16SbzJTJASiLB86dgXJwz")]]},
+ {name:"Dwarf Miner", date:"2026-09-29", status:"live", grid:[4,4,4,4,4], hot:[], tags:["Lines","Rolling reels","Multipliers"],
+  desc:"5x4, 40 lines with a fresh row-multiplier column (1x–50x) before reel 1 and Rolling Reels. The dwarf strikes 1 in 8 spins: water (10+ symbols), oil (sticky wilds, 5-turn counter) or gold scatters. Rising variant: each winning line raises its row multiplier by 1.",
+  stats:{"Raw RTP":"0.960 (200M)","Dwarf":"1 in 8","Revs":"6 base / 7 Rising"},
+  links:[["Play",A("UQRKRWmowNg8HYgAfDHp3V")],["Rising",A("DRr4AiDWrTQemtxX1mGpiR")]]},
+ {name:"Katanga Cross", date:"2026-09-13", status:"rev", grid:[3,3,3,3,3], hot:[], tags:["Lines","Free spins"],
+  desc:"Simple 10-line slot for African markets (betPawa-inspired). Katanga Cross wild, Kifwebe masks, Kuba textile lows, Dikenga cosmogram scatter for free spins. Likembe and percussion audio. Phase 1 complete, JS engine port verified.",
+  stats:{"Designed RTP":"96.52%","Split":"lines 63.9 / scatter 3.3 / FS 29.3","FS":"1 in 77"},
+  links:[["Play",A("6LQtwjnjwU9BUVmW7z49W4")]]},
+ {name:"Fruit Bomb Ways", date:"2026-09-11", status:"rev", grid:[6,7,8,7,6], hot:[2], tags:["Ways","Cascade","Sized symbols","Free spins"],
+  desc:"Megaways-style 6/7/8/7/6 grid where symbols land 1–4 cells tall. Ways wins cascade, then a bomb collects every sized symbol and pays width × its 3-of-a-kind pay. Scatter star gives 5/8/12 free spins with a rising cascade multiplier.",
+  stats:{"Raw law":"101.4% / hit 33.6% (20M)","Served":"88–96 via 5000x cap"},
+  links:[]},
+ {name:"Piggy Mansion", date:"2026-09-11", status:"live", grid:[3,3,3,3,3], hot:[], tags:["Ways","Free spins","Jackpots","Clone","Buy"],
+  desc:"Huff N' Puff Money Mansion clone: free spins with straw/stick/brick houses and wolf blow-down, Money Mansion reveal with Touch-Up, Home Improvement and Mansions, mystery stacks, 4 jackpots (20–5000x). RTP ladder 80–98.",
+  stats:{"RTP":"96.00%","Hit":"29.6%","FS / MM":"1 in 179 / 1 in 206","Std":"13.5x"},
+  links:[["Play",A("2vuYS4aC7Gig5AJReuDJGM")],["Sound QA",A("LU1JhiB51StDy7Mp1VCmNj")]]},
+ {name:"Yarn Fortune", date:"2026-09-02", status:"live", grid:[4,4,4,4,4], hot:[1,2,3], tags:["Ways","Free spins","Clone"],
+  desc:"Modelled on Aristocrat's Yin Yarn: 5x4, 1024 ways. Red, blue and yellow yarn balls each roll for their own free-game modifier (extra spins, grid expanding to 7 rows, escalating 2–10x multiplier); all three together give the Super Bonus.",
+  stats:{"Raw RTP":"0.9629","Hit":"37.8%","Feature":"1 in 174"},
+  links:[["Play",A("BCWYGjyBtvbztVDwZcRojB")]]},
+ {name:"Mahjong War 2", date:"2026-09-02", status:"live", grid:[4,5,5,5,4], hot:[], tags:["Ways","Cascade","Free spins","Clone","Buy"],
+  desc:"PG Soft's Mahjong Ways 2 mechanics with original art: gold tiles turn wild, cascading multipliers with Korean voice-over, free spins with higher steps. Optional fruit skin on the same math.",
+  stats:{"v96":"0.959","Hit":"30.1%","Feature":"1 in 218","Buy":"73.5x"},
+  links:[["Play",A("PwagYFcbNKizU1nvuFjqrK")]]},
+ {name:"Moon Rabbit", date:"2026-09-01", status:"live", grid:[7,7,7,7,7,7,7], hot:[], tags:["Cluster","Cascade","Free spins","Clone","Buy"],
+  desc:"GameArt's Lunar Rabbit mechanics: 7x7 cluster cascades feeding a multiplier trail, Super Sized 2x2 symbols, free-spin bar with x5/x7/x10. Original paytable and buy prices transcribed from the source demo.",
+  stats:{"Base RTP":"96.00%","Hit":"42.6%","FS":"1 in 164"},
+  links:[["Play",A("Fyam8TSMShZ9D4s7NuLJYM")]]},
+ {name:"Fruit Coins", date:"2026-08-30", status:"live", grid:[3,3,3,3,3], hot:[], tags:["Lines","Hold & Win","Jackpots","Buy"],
+  desc:"First studio-pipeline game. 5x3, 10-line fruit slot with Hold & Win coins (3 resetting respins, mini/minor/major/grand) and an instant-paying platinum coin worth 8% of RTP. Turbo, buy feature, RTP selector.",
+  stats:{"Max win":"5,000x","Feature p":"0.032","Platinum":"~1 in 10, 8% RTP"},
+  links:[["Play",A("MxU98V6biWsybYVV1BCHdg")]]}
+];
+
+const STATUS = {live:["Playable demo","s-live"], rev:["In revision","s-rev"], plan:["Planning","s-plan"]};
+const FILTERS = ["All","Pairs","Lines","Ways","Cluster","Cascade","Hold & Win","Free spins","Jackpot","Collector","Clone","Buy"];
+let active = "All";
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function reelSvg(g){
+  if(!g) return '<div class="reels"><span class="tbd">grid TBD</span></div>';
+  const maxH = Math.max(...g), n = g.length;
+  const cell = Math.max(3, Math.min(10, Math.floor(Math.min(70/n, 52/maxH)) - 2));
+  return '<div class="reels" aria-hidden="true">' + g.map((h,i)=>
+    `<div class="reel${(this&&this.hot||[]).includes(i)?' hot':''}">` +
+    Array.from({length:h},()=>`<i style="width:${cell}px;height:${cell}px"></i>`).join('') + '</div>').join('') + '</div>';
+}
+function gridLabel(g){
+  if(!g) return "—";
+  const same = g.every(h=>h===g[0]);
+  return same ? `${g.length}×${g[0]}` : g.join("/");
+}
+function matches(gm){
+  if(active!=="All"){
+    const t = gm.tags.map(x=>x.toLowerCase());
+    const f = active.toLowerCase();
+    if(!t.some(x=>x===f || (f==="jackpot" && x.startsWith("jackpot")))) return false;
+  }
+  const q = $("#q").value.trim().toLowerCase();
+  if(q && !(gm.name+" "+gm.desc+" "+gm.tags.join(" ")).toLowerCase().includes(q)) return false;
+  return true;
+}
+function render(){
+  const sort = $("#sort").value;
+  const list = GAMES.filter(matches).sort((a,b)=> sort==="name" ? a.name.localeCompare(b.name) : b.date.localeCompare(a.date));
+  $("#grid").innerHTML = list.length ? list.map(gm=>{
+    const [sl,sc] = STATUS[gm.status];
+    const d = new Date(gm.date+"T12:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short"});
+    const stats = Object.entries(gm.stats).map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("");
+    const links = gm.links.length ? gm.links.map(([t,u],i)=>{ if (WEB_MISSING.has(u)) return `<span class="none">${esc(t)}: not in the web copy (demo over 4 MB)</span>`; const ext = /^https:/.test(u); return `<a class="${i===0?'play':''}${ext?' ext':''}" href="${u}"${ext?' target="_blank" rel="noopener" title="Separate document, opens on its own page"':''}>${esc(t)}${ext?' ↗':''}</a>`; }).join("") : '<span class="none">No published demo yet</span>';
+    return `<article class="card">
+      <div class="top">${reelSvg.call(gm, gm.grid)}
+        <div class="title"><h2>${esc(gm.name)}</h2>
+          <div class="meta">${gridLabel(gm.grid)} · last worked ${d}</div>
+          <span class="status ${sc}">${sl}</span></div></div>
+      <p class="desc">${esc(gm.desc)}</p>
+      <dl>${stats}</dl>
+      <div class="tags">${gm.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div>
+      <div class="links">${links}</div></article>`;
+  }).join("") : '<p class="empty">No game matches that filter.</p>';
+}
+$("#tally").innerHTML = [
+  [GAMES.length,"slots"],
+  [GAMES.filter(g=>g.links.length).length,"with demos"],
+  [GAMES.filter(g=>g.status==="rev").length,"in revision"]
+].map(([n,l])=>`<div><b>${n}</b><small>${l}</small></div>`).join("");
+$("#chips").innerHTML = FILTERS.map(f=>`<button class="chip" type="button" aria-pressed="${f===active}" data-f="${esc(f)}">${esc(f)}</button>`).join("");
+$("#chips").addEventListener("click",e=>{
+  const b = e.target.closest(".chip"); if(!b) return;
+  active = b.dataset.f;
+  document.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed", c.dataset.f===active));
+  render();
+});
+$("#q").addEventListener("input",render);
+$("#sort").addEventListener("change",render);
+render();
+</script>
+
+
+</body></html>

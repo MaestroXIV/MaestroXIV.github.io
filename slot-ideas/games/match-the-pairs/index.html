@@ -1,0 +1,1319 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Match the Pairs</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Barlow+Condensed:wght@500;600;700&family=JetBrains+Mono:wght@400&display=swap">
+<style>
+/* Layout: royal-purple cabinet. Header (logo, JSON toggle, jackpot board of five plaques) over a gold frame that holds
+   the face [short L][long L] pair field [long R][short R], a caption ticker under it; control bar, stats and drawers below. */
+:root{
+  --velvet:#24083e; --velvet-hi:#5a1a8c; --ink:#07030d; --gold:#f2c35a; --gold-deep:#a8711c;
+  --cream:#fff3d6; --muted:#c9b5dc; --win:#ffe27a; --panel:#130820; --line:#3f2160; --good:#8ee6a6; --bad:#ff9a8a;
+  --wild:#e07bff;
+  --display:"Cinzel","Trajan Pro",Georgia,serif;
+  --body:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  color-scheme:dark;
+}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+html{background:var(--ink)}
+body{margin:0;min-height:100vh;background:radial-gradient(120% 90% at 50% 15%,var(--velvet-hi) 0%,var(--velvet) 55%,var(--ink) 100%) fixed,var(--ink);
+  color:var(--cream);font-family:var(--body);font-size:16px;overflow-x:hidden;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px}
+.cab{max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+
+/* header */
+.top{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center}
+.logo{font-family:var(--display);font-weight:900;line-height:.92;white-space:nowrap}
+.logo b{display:block;font-size:clamp(22px,4.2vw,40px);background:linear-gradient(180deg,#fff2b0,var(--gold) 45%,var(--gold-deep));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #2a0a3a)}
+.logo span{display:inline-block;margin-top:4px;font-size:clamp(10px,1.5vw,14px);letter-spacing:.2em;background:var(--velvet-hi);border:1px solid var(--gold);border-radius:4px;padding:2px 8px;color:var(--cream)}
+.jpb{display:grid;grid-template-columns:1fr 1fr 1fr 1fr 1.35fr;gap:6px}
+.jp{background:linear-gradient(180deg,#2a1240,#0b0414);border:2px solid var(--gold-deep);border-radius:10px 10px 4px 4px;text-align:center;padding:4px 2px 4px;
+  box-shadow:inset 0 0 0 2px #000,inset 0 0 14px rgba(242,195,90,.14);min-width:0;transition:box-shadow .3s,border-color .3s,transform .3s}
+.jp .n{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.jp .x{font-family:var(--display);font-weight:900;font-size:clamp(14px,2.4vw,22px);line-height:1.05;color:var(--cream);font-variant-numeric:tabular-nums;text-shadow:0 2px 0 #000}
+.jp .a{font-size:12px;color:var(--gold);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jp.grand{border-color:var(--gold)} .jp.grand .x{color:var(--win)}
+.jp.hot{border-color:var(--win);box-shadow:inset 0 0 0 2px #000,0 0 26px rgba(255,226,122,.85);transform:translateY(-2px);animation:jpPulse .8s ease-in-out infinite}
+.jp.hot .x{color:var(--win)}
+@keyframes jpPulse{50%{box-shadow:inset 0 0 0 2px #000,0 0 40px rgba(255,226,122,1);background:linear-gradient(180deg,#5a2a10,#1a0a04)}}
+.tbtn{justify-self:start;background:#000;border:1px solid var(--line);color:var(--cream);border-radius:999px;padding:6px 12px;font:700 13px var(--body);letter-spacing:.1em;cursor:pointer;white-space:nowrap}
+.tbtn[aria-pressed="true"]{border-color:var(--gold);color:var(--gold)}
+
+/* frame + face */
+.frame{position:relative;border-radius:12px;padding:6px;background:linear-gradient(135deg,#ffe9a1,var(--gold) 30%,var(--gold-deep) 60%,#ffe08a);box-shadow:0 18px 40px rgba(0,0,0,.6)}
+.inner{background:#030106;border-radius:8px;padding:8px 6px 0;overflow:hidden}
+.board{--c:36px;--g:3px;position:relative;display:grid;grid-template-columns:var(--c) var(--c) minmax(0,calc(var(--c)*9)) var(--c) var(--c);
+  column-gap:var(--g);justify-content:center;align-items:center;height:calc(var(--c)*9);margin:0 auto}
+.col{position:relative;border-radius:5px}
+.long{height:calc(var(--c)*9);background:linear-gradient(180deg,#12061e,#1e0b30 50%,#12061e);box-shadow:inset 0 0 0 1px rgba(242,195,90,.25)}
+.short{height:calc(var(--c)*3);background:linear-gradient(180deg,#0e0518,#2a0f44 50%,#0e0518);box-shadow:0 0 0 2px var(--gold-deep),inset 0 0 0 1px #000}
+.vp{position:absolute;inset:0;overflow:hidden;border-radius:inherit}
+.strip{position:absolute;left:0;right:0;top:0;will-change:transform}
+.strip.mv{filter:url(#vblur) brightness(.85)}
+.cell{height:var(--c);display:flex;align-items:center;justify-content:center;padding:9%;position:relative;transition:filter .25s,opacity .25s}
+.long .cell+.cell{box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+.cell svg{width:100%;height:100%;overflow:visible;display:block}
+.short .vp::before,.short .vp::after{content:"";position:absolute;left:0;right:0;height:33.34%;z-index:2;pointer-events:none;
+  background:rgba(6,2,12,.55);-webkit-backdrop-filter:grayscale(1) brightness(.7);backdrop-filter:grayscale(1) brightness(.7)}
+.short .vp::before{top:0;border-bottom:1px solid rgba(242,195,90,.55)}
+.short .vp::after{bottom:0;border-top:1px solid rgba(242,195,90,.55)}
+.short.tease{animation:teaseGlow .5s ease-in-out infinite}
+@keyframes teaseGlow{50%{box-shadow:0 0 0 2px var(--win),0 0 22px 4px rgba(255,226,122,.85)}}
+.cell.glow{background:radial-gradient(closest-side,rgba(255,226,122,.55),transparent);border-radius:8px}
+.board.showwin .cell{filter:brightness(.38) saturate(.55)}
+.board.showwin .cell.lit{filter:none;animation:throb .9s ease-in-out infinite}
+.board.showwin .cell.was{filter:brightness(.75)}
+@keyframes throb{50%{transform:scale(1.09)}}
+.field{position:relative;height:calc(var(--c)*9);border-radius:6px;background:
+  radial-gradient(60% 45% at 50% 50%,rgba(122,42,208,.22),transparent 70%),
+  repeating-linear-gradient(180deg,transparent 0,transparent calc(var(--c) - 1px),rgba(242,195,90,.07) calc(var(--c) - 1px),rgba(242,195,90,.07) var(--c))}
+.field .mark{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:900;
+  font-size:calc(var(--c)*.42);letter-spacing:.2em;color:rgba(242,195,90,.12);text-align:center;line-height:1.3;pointer-events:none}
+.sock{position:absolute;width:6px;height:6px;border-radius:50%;background:var(--gold-deep);box-shadow:0 0 0 1px #000;transform:translate(-50%,-50%)}
+svg.lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4;overflow:visible}
+svg.lines .grp{transition:opacity .3s}
+svg.lines .grp.old{opacity:.32}
+.fx{position:absolute;inset:0;pointer-events:none;z-index:5}
+.planeFx{position:absolute;left:0;top:0;width:calc(var(--c)*1.3);height:calc(var(--c)*1.3);filter:drop-shadow(0 0 10px rgba(130,210,255,.9))}
+.planeFx svg{width:100%;height:100%}
+.banner{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.6);opacity:0;pointer-events:none;text-align:center;background:rgba(8,2,14,.88);
+  border:2px solid var(--gold);border-radius:14px;padding:8px 18px;transition:opacity .22s,transform .22s;z-index:6;max-width:92%;width:max-content}
+.banner.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.banner .k{font-size:clamp(11px,1.6vw,14px);letter-spacing:.24em;text-transform:uppercase;color:var(--gold);font-weight:700}
+.banner .t{font-family:var(--display);font-weight:900;font-size:clamp(24px,5.4vw,50px);line-height:1.08;color:var(--win);font-variant-numeric:tabular-nums}
+.banner .s{font-size:clamp(13px,2vw,18px);color:var(--muted);letter-spacing:.04em;font-variant-numeric:tabular-nums}
+.banner.big{border-width:3px;padding:12px 26px;background:radial-gradient(120% 120% at 50% 0%,rgba(122,42,208,.95),rgba(8,2,14,.95));box-shadow:0 0 40px rgba(255,226,122,.55)}
+.banner.big .t{font-size:clamp(30px,7.5vw,72px);background:linear-gradient(180deg,#fffbe0,var(--win) 40%,#e09a1c);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #2a0a3a)}
+.banner.big .k{font-family:var(--display);font-size:clamp(16px,3vw,28px);color:var(--win);animation:shine 1s ease-in-out infinite}
+@keyframes shine{50%{text-shadow:0 0 18px rgba(255,226,122,.95)}}
+.banner.mult .t{font-size:clamp(34px,8vw,80px)}
+.ticker{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:34px;padding:4px 6px;font-variant-numeric:tabular-nums;border-top:1px solid #1f0f30;margin-top:8px}
+.ticker .cap{font-size:clamp(13px,2vw,16px);line-height:1.2;color:var(--cream);min-width:0}
+.ticker .cap i{font-style:normal;display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px;box-shadow:0 0 0 1px #000}
+.ticker .run{font-weight:700;color:var(--win);white-space:nowrap;font-size:clamp(14px,2.2vw,18px)}
+
+/* control bar */
+.bar{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;background:linear-gradient(180deg,#1a0a2a,#07030d);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.pills{display:flex;flex-direction:column;gap:6px;min-width:0}
+.pill{display:flex;align-items:center;gap:8px;background:#000;border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pill label{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.pill b{font-size:18px}
+.pill button{background:none;border:1px solid var(--line);color:var(--cream);border-radius:50%;width:26px;height:26px;font:600 16px var(--body);cursor:pointer;line-height:1}
+.pill.win b{color:var(--win)}
+.msg{text-align:center;background:#000;border:1px solid var(--line);border-radius:18px;padding:8px 14px;min-width:0}
+.msg .m1{font-weight:700;font-size:clamp(15px,2.4vw,20px)}
+.msg .m2{font-size:13px;color:var(--muted);min-height:1.2em}
+.btns{display:flex;align-items:center;gap:8px}
+.ic{width:40px;height:40px;border-radius:50%;background:#000;border:1px solid var(--line);color:var(--cream);font:700 13px var(--body);letter-spacing:.06em;cursor:pointer;padding:0}
+.ic[aria-pressed="true"]{border-color:var(--gold);color:var(--gold);box-shadow:0 0 10px rgba(242,195,90,.4)}
+.spin{width:72px;height:72px;border-radius:50%;border:3px solid var(--gold);background:radial-gradient(circle at 40% 35%,#4a2a70,#120420);color:var(--gold);cursor:pointer;display:grid;place-items:center;box-shadow:0 0 0 4px #000,0 6px 18px rgba(0,0,0,.6)}
+.spin svg{width:38px;height:38px}
+.spin.busy svg{animation:rot 1s linear infinite}
+.spin.skip{border-color:var(--win)}
+@keyframes rot{to{transform:rotate(360deg)}}
+button:focus-visible{outline:2px solid var(--win);outline-offset:2px}
+.stats{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.stats b{color:var(--cream);font-weight:600}
+.dev{display:flex;flex-wrap:wrap;gap:8px}
+.dev button{background:#000;border:1px solid var(--line);color:var(--cream);border-radius:8px;padding:6px 10px;font:600 14px var(--body);cursor:pointer}
+.dev button[aria-pressed="true"]{border-color:var(--gold);color:var(--gold)}
+.dev button:disabled{opacity:.5;cursor:default}
+.drawer{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.drawer h2{margin:0;font:700 14px var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.drawer p{margin:0;color:var(--muted);font-size:14px;max-width:75ch}
+pre.json{margin:0;max-height:360px;overflow:auto;font:12px/1.45 var(--mono);color:#ecdcf8;background:#000;border-radius:8px;padding:10px;white-space:pre}
+.prog{height:8px;background:#000;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold-deep),var(--win))}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:15px}
+th,td{text-align:right;padding:5px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal;min-width:9em}
+th{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600}
+tr.sec td{color:var(--gold);font-size:12px;letter-spacing:.14em;text-transform:uppercase;padding-top:12px}
+td.ok{color:var(--good)} td.off{color:var(--bad)}
+
+/* rules sheet */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.72);display:flex;align-items:flex-start;justify-content:center;overflow:auto;z-index:20;padding:max(24px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px))}
+.sheet{max-width:720px;width:100%;background:var(--panel);border:2px solid var(--gold-deep);border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:12px;line-height:1.45}
+.sheet h2{margin:0;font-family:var(--display);color:var(--gold);font-size:24px}
+.sheet h3{margin:6px 0 0;font:700 14px var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.sheet p{margin:0;max-width:68ch}
+.pt{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:6px}
+.pt div{display:flex;align-items:center;gap:8px;background:#000;border-radius:8px;padding:5px 6px;border-left:3px solid var(--gc,#555)}
+.pt svg{width:38px;height:38px;flex:none}
+.pt span{font-size:14px;font-variant-numeric:tabular-nums;line-height:1.25}
+.rule{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start;background:#000;border-radius:10px;padding:8px 10px}
+.rule .ics{display:flex;gap:3px}
+.rule .ics svg{width:34px;height:34px}
+.rule p{font-size:15px}
+.close{align-self:flex-end;background:var(--gold);color:#1a0a02;border:0;border-radius:8px;padding:8px 16px;font:700 15px var(--body);cursor:pointer}
+
+@media (max-width:700px){
+  table{font-size:13px}th,td{padding:4px 5px}th:first-child,td:first-child{min-width:7.5em}
+  .top{grid-template-columns:1fr auto}.jpb{grid-column:1/-1}
+  .bar{grid-template-columns:1fr;grid-template-areas:"msg" "pills" "btns";padding:10px}
+  .pills{flex-direction:row;flex-wrap:wrap;justify-content:center}.btns{justify-content:center}
+  .msg{grid-area:msg}.pills{grid-area:pills}.btns{grid-area:btns}
+  .pill{padding:3px 8px}.pill b{font-size:16px}
+  .spin{width:60px;height:60px}.ic{width:36px;height:36px;font-size:11px}
+  .jp .n{font-size:9.5px;letter-spacing:.06em}.jp .a{font-size:10.5px}
+  .inner{padding:6px 4px 0}.frame{padding:5px}
+  .rule{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.strip.mv{filter:none}}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <filter id="vblur" x="0" y="-10%" width="100%" height="120%"><feGaussianBlur stdDeviation="0 5"/></filter>
+</defs></svg>
+
+<div class="cab">
+  <header class="top">
+    <div class="logo" aria-label="Match the Pairs"><b>MATCH</b><span>THE PAIRS</span></div>
+    <button class="tbtn" id="jsonBtn" aria-pressed="false" aria-controls="jsonPanel">{ } JSON</button>
+    <div class="jpb" id="jpb" aria-label="Jackpots"></div>
+  </header>
+
+  <div class="drawer" id="jsonPanel" hidden>
+    <h2>Last spin response</h2>
+    <pre class="json" id="json">{}</pre>
+  </div>
+
+  <div class="frame" id="frame">
+    <div class="inner" id="inner">
+      <div class="board" id="board">
+        <div class="col short" id="sl"><div class="vp"></div></div>
+        <div class="col long" id="ll"><div class="vp"></div></div>
+        <div class="field" id="field"><div class="mark">MATCH<br>THE<br>PAIRS</div></div>
+        <div class="col long" id="lr"><div class="vp"></div></div>
+        <div class="col short" id="sr"><div class="vp"></div></div>
+        <svg class="lines" id="lines" aria-hidden="true"></svg>
+        <div class="fx" id="fx"></div>
+        <div class="banner" id="banner" aria-live="polite"><div class="k" id="bk"></div><div class="t" id="bt"></div><div class="s" id="bs"></div></div>
+      </div>
+      <div class="ticker"><div class="cap" id="cap">Same symbol left and right makes a pair.</div><div class="run" id="run"></div></div>
+    </div>
+  </div>
+
+  <div class="bar">
+    <div class="pills">
+      <div class="pill"><label for="betMinus">Bet</label><button id="betMinus" aria-label="Lower bet">−</button><b id="bet">1.00 €</b><button id="betPlus" aria-label="Raise bet">+</button></div>
+      <div class="pill"><label>Balance</label><b id="bal">1,000.00 €</b></div>
+      <div class="pill win"><label>Win</label><b id="win">0.00 €</b></div>
+    </div>
+    <div class="msg" aria-live="polite"><div class="m1" id="m1">Press spin to start</div><div class="m2" id="m2">Every left symbol pairs with every matching right symbol.</div></div>
+    <div class="btns">
+      <button class="ic" id="snd" aria-pressed="false" title="Sound">SND</button>
+      <button class="ic" id="turbo" aria-pressed="false" title="Turbo">⚡</button>
+      <button class="ic" id="auto" aria-pressed="false" title="Autoplay">AUTO</button>
+      <button class="spin" id="spin" aria-label="Spin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M20 12a8 8 0 0 1-13.7 5.6M4 12a8 8 0 0 1 13.7-5.6"/><path d="M18 2.5v4h-4M6 21.5v-4h4"/></svg></button>
+    </div>
+  </div>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="dev">
+    <button id="info">Rules &amp; paytable</button>
+    <button id="devBtn" aria-pressed="false">Dev: force outcome</button>
+    <button id="simBtn" aria-pressed="false">Simulate</button>
+    <button id="reset">Reset session</button>
+  </div>
+  <div class="drawer" id="devPanel" hidden>
+    <h2>Dev tools: forced outcomes</h2>
+    <p>Each button asks the engine for a face of that kind (<code>MTP.force</code>) and plays it as the next spin. The bet is charged as usual.</p>
+    <div class="dev" id="forceBtns"></div>
+  </div>
+  <div class="drawer" id="simPanel" hidden>
+    <h2 id="simH">Simulation</h2>
+    <div class="dev"><button id="sim1">Run 100,000 spins</button><button id="sim2">Run 1,000,000 spins</button><button id="simStop" disabled>Stop</button></div>
+    <div class="prog"><i id="simBar"></i></div>
+    <p id="simNote">Runs the engine headless (generate → evaluate) in chunks. The balance is untouched.</p>
+    <div class="scroll"><table id="simT"></table></div>
+  </div>
+</div>
+
+<div class="modal" id="modal" hidden>
+  <div class="sheet" role="dialog" aria-labelledby="rh">
+    <h2 id="rh">Match the Pairs: rules</h2>
+    <div id="rules"></div>
+    <button class="close" id="closeM">Close</button>
+  </div>
+</div>
+
+<script>
+/* Match the Pairs — symbol art. Defines global SYMBOL_SVG {key: '<svg viewBox="0 0 100 100">...</svg>'}.
+   Every gradient/filter/clip id is prefixed with the symbol key, so many copies of the same string can live
+   in one document (duplicate ids then carry identical definitions). No external references. */
+(function (root) {
+  'use strict';
+  var FONT = 'font-family="Arial Black, Impact, Helvetica, sans-serif" font-weight="900"';
+  var OL = '#1a0712'; // dark outline used everywhere for small-size readability
+
+  function stops(a) {
+    return a.map(function (s, i) {
+      var off = Array.isArray(s) ? s[0] : (a.length === 1 ? 0 : i / (a.length - 1));
+      var col = Array.isArray(s) ? s[1] : s;
+      return '<stop offset="' + (+off.toFixed(3)) + '" stop-color="' + col + '"/>';
+    }).join('');
+  }
+  function L(id, a, x1, y1, x2, y2) {
+    return '<linearGradient id="' + id + '" x1="' + (x1 || 0) + '" y1="' + (y1 || 0) + '" x2="' + (x2 == null ? 0 : x2) +
+      '" y2="' + (y2 == null ? 1 : y2) + '">' + stops(a) + '</linearGradient>';
+  }
+  function R(id, a, cx, cy, r) {
+    return '<radialGradient id="' + id + '" cx="' + (cx == null ? .35 : cx) + '" cy="' + (cy == null ? .3 : cy) +
+      '" r="' + (r || .8) + '">' + stops(a) + '</radialGradient>';
+  }
+  function shadow(id) {
+    return '<filter id="' + id + '" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="2.2" stdDeviation="1.6" flood-color="#000" flood-opacity=".65"/></filter>';
+  }
+  function svg(k, defs, body) {
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100%" height="100%"><defs>' +
+      shadow(k + '_sh') + defs + '</defs><g filter="url(#' + k + '_sh)">' + body + '</g></svg>';
+  }
+  function shine(cx, cy, rx, ry, rot, op) {
+    return '<ellipse cx="' + cx + '" cy="' + cy + '" rx="' + rx + '" ry="' + ry + '" fill="#fff" opacity="' + (op || .45) + '"' +
+      (rot ? ' transform="rotate(' + rot + ' ' + cx + ' ' + cy + ')"' : '') + '/>';
+  }
+  function star4(x, y, s, col) { // 4-point sparkle
+    return '<path d="M' + x + ' ' + (y - s) + ' Q' + x + ' ' + y + ' ' + (x + s) + ' ' + y + ' Q' + x + ' ' + y + ' ' + x + ' ' + (y + s) +
+      ' Q' + x + ' ' + y + ' ' + (x - s) + ' ' + y + ' Q' + x + ' ' + y + ' ' + x + ' ' + (y - s) + 'Z" fill="' + (col || '#fff') + '"/>';
+  }
+  function txt(x, y, size, len, s, attrs) {
+    return '<text x="' + x + '" y="' + y + '" text-anchor="middle" ' + FONT + ' font-size="' + size + '"' +
+      (len ? ' textLength="' + len + '" lengthAdjust="spacingAndGlyphs"' : '') + ' ' + attrs + '>' + s + '</text>';
+  }
+  function poly(n, cx, cy, ro, ri, rot) {
+    var p = [];
+    for (var i = 0; i < 2 * n; i++) {
+      var r = i % 2 ? ri : ro, a = (rot || -90) * Math.PI / 180 + i * Math.PI / n;
+      p.push((cx + r * Math.cos(a)).toFixed(1) + ' ' + (cy + r * Math.sin(a)).toFixed(1));
+    }
+    return 'M' + p.join(' L') + 'Z';
+  }
+
+  var S = {};
+
+  /* ---------------- Sevens ---------------- */
+  var P7 = 'M14 12 Q14 8 18 8 H84 Q89 8 88 13 V24 Q74 40 67 57 Q61 72 60 89 Q60 93 56 93 H37 Q32 93 33 88 Q36 66 46 50 Q53 38 61 28 H34 Q30 28 30 32 V35 H18 Q14 35 14 31 Z';
+  function seven(k, c, rim, outer, extra) {
+    var defs = L(k + '_f', [[0, c[0]], [.32, c[1]], [.5, c[2]], [.64, c[3]], [1, c[4]]]) +
+      L(k + '_r', rim, 0, 0, 1, 1);
+    var body = (extra && extra.back || '') +
+      '<path d="' + P7 + '" fill="none" stroke="' + outer + '" stroke-width="13" stroke-linejoin="round"/>' +
+      '<path d="' + P7 + '" fill="none" stroke="url(#' + k + '_r)" stroke-width="7.5" stroke-linejoin="round"/>' +
+      '<path d="' + P7 + '" fill="url(#' + k + '_f)" stroke="' + OL + '" stroke-width="1.2" stroke-linejoin="round"/>' +
+      '<path d="M19 13.5 H83" stroke="#fff" stroke-opacity=".7" stroke-width="3" stroke-linecap="round"/>' +
+      '<path d="M57 34 Q48 48 42 66" stroke="#fff" stroke-opacity=".35" stroke-width="3.5" fill="none" stroke-linecap="round"/>' +
+      (extra && extra.front || '');
+    S[k] = svg(k, defs, body);
+  }
+  var GOLDRIM = ['#fff6c8', '#f2c35a', '#a8711c', '#ffe08a'];
+  seven('seven_gold', ['#fffbe0', '#ffd84a', '#b97808', '#ffcf3a', '#7a4a04'],
+    ['#ff8a80', '#d0101e', '#5a0010', '#e0283a'], '#2a0408', {
+      back: '<circle cx="50" cy="50" r="47" fill="url(#seven_gold_g)"/>',
+      front: star4(86, 40, 9) + star4(18, 52, 7) + star4(76, 86, 6, '#fff4b8')
+    });
+  S.seven_gold = S.seven_gold.replace('<defs>', '<defs>' + R('seven_gold_g', [[0, 'rgba(255,230,140,.75)'], [.55, 'rgba(255,190,60,.25)'], [1, 'rgba(255,190,60,0)']], .5, .5, .5));
+  seven('seven_purple', ['#f4dcff', '#b84cff', '#4a0c80', '#9a36ec', '#2c0558'], GOLDRIM, OL);
+  seven('seven_red', ['#ffd6cc', '#ff3a2c', '#7a0606', '#e01c16', '#4a0303'], GOLDRIM, OL);
+  seven('seven_green', ['#dcffd2', '#36dc4a', '#0a5e18', '#20b838', '#053a10'], GOLDRIM, OL);
+  seven('seven_blue', ['#d8eeff', '#3a9cff', '#0a3488', '#2276ea', '#061c56'], GOLDRIM, OL);
+
+  /* ---------------- Bars ---------------- */
+  function bars(k, n, txtCol) {
+    var h = n === 1 ? 36 : n === 2 ? 30 : 25, gap = n === 1 ? 0 : n === 2 ? 8 : 5;
+    var tot = n * h + (n - 1) * gap, y0 = 50 - tot / 2, body = '';
+    var defs = L(k + '_p', ['#4a4258', '#1a1424', '#05030a']) + L(k + '_r', GOLDRIM, 0, 0, 1, 1) + L(k + '_t', txtCol);
+    for (var i = 0; i < n; i++) {
+      var y = y0 + i * (h + gap);
+      body += '<rect x="9" y="' + y + '" width="82" height="' + h + '" rx="6" fill="url(#' + k + '_p)" stroke="' + OL + '" stroke-width="6"/>' +
+        '<rect x="9" y="' + y + '" width="82" height="' + h + '" rx="6" fill="none" stroke="url(#' + k + '_r)" stroke-width="3.2"/>' +
+        '<rect x="14" y="' + (y + 3.5) + '" width="72" height="' + (h * .28).toFixed(1) + '" rx="3" fill="#fff" opacity=".12"/>' +
+        txt(50, (y + h * .5 + h * .29).toFixed(1), (h * .8).toFixed(1), 62, 'BAR', 'fill="url(#' + k + '_t)" stroke="#000" stroke-width="1.6" paint-order="stroke"');
+    }
+    S[k] = svg(k, defs, body);
+  }
+  bars('bar3', 3, ['#ffd0c4', '#ff3a2a', '#a00808']);
+  bars('bar2', 2, ['#d4ecff', '#3aa0ff', '#0a40a8']);
+  bars('bar1', 1, ['#ffffff', '#e8e8f0', '#9a9ab0']);
+
+  /* ---------------- Fruits ---------------- */
+  // Watermelon: slice wedge
+  S.watermelon = svg('watermelon',
+    L('watermelon_rind', ['#8ff07a', '#2a9a2a', '#0c5014']) + L('watermelon_fl', ['#ff7a80', '#f0283c', '#b80c22']),
+    '<g transform="translate(0 6) rotate(-12 50 50)">' +
+    '<path d="M4 32 A46 46 0 0 0 96 32 Z" fill="url(#watermelon_rind)" stroke="' + OL + '" stroke-width="2.5" stroke-linejoin="round"/>' +
+    '<path d="M10 32 A40 40 0 0 0 90 32 Z" fill="#f0ffd8"/>' +
+    '<path d="M14 32 A36 36 0 0 0 86 32 Z" fill="url(#watermelon_fl)"/>' +
+    '<path d="M16 34 H84" stroke="#ffc8cc" stroke-width="3" stroke-linecap="round" opacity=".8"/>' +
+    '<g fill="#1a0a06">' + [[30, 44], [44, 50], [58, 50], [72, 44], [38, 60], [52, 64], [64, 58], [50, 40]].map(function (p) {
+      return '<ellipse cx="' + p[0] + '" cy="' + p[1] + '" rx="2.2" ry="3.4" transform="rotate(' + ((p[0] - 50) * .8).toFixed(0) + ' ' + p[0] + ' ' + p[1] + ')"/>';
+    }).join('') + '</g></g>');
+
+  // Grapes: blue-violet cluster
+  S.grape = svg('grape',
+    R('grape_b', ['#c8b8ff', '#5a3ad8', '#1a0a6a'], .35, .3, .75) + L('grape_lf', ['#8ef060', '#1c7a22'], 0, 0, 1, 1),
+    '<path d="M50 20 L54 8" stroke="#5a3a10" stroke-width="4" stroke-linecap="round"/>' +
+    '<path d="M54 14 C60 4 76 2 86 10 C76 18 62 20 54 14Z" fill="url(#grape_lf)" stroke="' + OL + '" stroke-width="1.5"/>' +
+    [[37, 28], [53, 25], [69, 29], [29, 43], [45, 42], [61, 42], [75, 44], [37, 57], [53, 57], [68, 58], [45, 71], [61, 71], [53, 85]].map(function (p) {
+      return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="10" fill="url(#grape_b)" stroke="' + OL + '" stroke-width="1.5"/>' +
+        '<ellipse cx="' + (p[0] - 3.5) + '" cy="' + (p[1] - 3.5) + '" rx="2.6" ry="3.4" fill="#fff" opacity=".55"/>';
+    }).join(''));
+
+  // Strawberry
+  S.strawberry = svg('strawberry',
+    R('strawberry_b', ['#ff9a9a', '#e0101e', '#6a0008'], .38, .3, .8) + L('strawberry_lf', ['#8ef060', '#167a1c']),
+    '<path d="M50 94 C28 84 10 58 14 38 C18 24 36 22 50 28 C64 22 82 24 86 38 C90 58 72 84 50 94Z" fill="url(#strawberry_b)" stroke="' + OL + '" stroke-width="2.5"/>' +
+    '<g fill="#ffe46a" stroke="#8a5a00" stroke-width=".6">' + [[30, 40], [44, 38], [58, 38], [72, 40], [24, 54], [37, 52], [50, 51], [63, 52], [76, 54], [32, 66], [45, 65], [58, 65], [70, 66], [40, 78], [52, 79], [62, 77], [50, 89]].map(function (p) {
+      return '<ellipse cx="' + p[0] + '" cy="' + p[1] + '" rx="1.7" ry="2.6"/>';
+    }).join('') + '</g>' +
+    shine(30, 44, 6, 10, 25, .35) +
+    '<path d="' + poly(6, 50, 26, 20, 7, -90) + '" fill="url(#strawberry_lf)" stroke="' + OL + '" stroke-width="1.8" stroke-linejoin="round" transform="translate(0 2) scale(1 .62) translate(0 14)"/>' +
+    '<path d="M50 22 L52 8" stroke="#2d6a12" stroke-width="4" stroke-linecap="round"/>');
+
+  // Apple: bright green with leaf
+  S.apple = svg('apple',
+    R('apple_b', ['#f2ffb0', '#7ed83a', '#1f6e12'], .35, .32, .8) + L('apple_lf', ['#a6f070', '#1c7a22'], 0, 0, 1, 1),
+    '<path d="M50 30 C40 20 12 20 11 48 C10 74 30 94 44 92 C48 91 52 91 56 92 C70 94 90 74 89 48 C88 20 60 20 50 30Z" fill="url(#apple_b)" stroke="' + OL + '" stroke-width="2.5"/>' +
+    '<ellipse cx="72" cy="66" rx="10" ry="13" fill="#e8501a" opacity=".22"/>' +
+    shine(30, 44, 6, 11, 20, .5) +
+    '<path d="M50 32 C50 22 52 14 56 8" stroke="#5a3410" stroke-width="4.5" fill="none" stroke-linecap="round"/>' +
+    '<path d="M56 18 C62 6 78 6 86 12 C78 22 64 24 56 18Z" fill="url(#apple_lf)" stroke="' + OL + '" stroke-width="1.6"/>');
+
+  // Pear: golden-amber (Bosc-like) with neck
+  S.pear = svg('pear',
+    R('pear_b', ['#fff0a8', '#e0a83a', '#7a4a0a'], .38, .45, .8) + L('pear_lf', ['#a6f070', '#1c7a22'], 0, 0, 1, 1),
+    '<path d="M50 16 C40 16 38 30 36 40 C30 50 16 60 18 76 C20 92 40 96 50 96 C60 96 80 92 82 76 C84 60 70 50 64 40 C62 30 60 16 50 16Z" fill="url(#pear_b)" stroke="' + OL + '" stroke-width="2.5"/>' +
+    '<ellipse cx="66" cy="76" rx="11" ry="12" fill="#d0401a" opacity=".25"/>' +
+    '<g fill="#7a4a0a" opacity=".45"><circle cx="40" cy="70" r="1.2"/><circle cx="58" cy="84" r="1.2"/><circle cx="68" cy="62" r="1.2"/><circle cx="46" cy="86" r="1.2"/><circle cx="54" cy="44" r="1.1"/></g>' +
+    shine(36, 66, 6, 12, 15, .45) +
+    '<path d="M50 18 C50 12 52 8 56 4" stroke="#5a3410" stroke-width="4" fill="none" stroke-linecap="round"/>' +
+    '<path d="M54 12 C58 2 72 0 80 4 C74 14 62 16 54 12Z" fill="url(#pear_lf)" stroke="' + OL + '" stroke-width="1.5"/>');
+
+  // Orange: deep orange sphere, peel dimples, leaf
+  var dimples = '';
+  for (var i = 0; i < 22; i++) {
+    var a = i * 2.4, rr = 8 + (i * 7.3) % 26;
+    dimples += '<circle cx="' + (50 + rr * Math.cos(a)).toFixed(1) + '" cy="' + (57 + rr * Math.sin(a)).toFixed(1) + '" r="1.3"/>';
+  }
+  S.orange = svg('orange',
+    R('orange_b', ['#ffe0a0', '#ff8a12', '#a83c00'], .36, .32, .78) + L('orange_lf', ['#8ef060', '#167a1c'], 0, 0, 1, 1),
+    '<circle cx="50" cy="57" r="37" fill="url(#orange_b)" stroke="' + OL + '" stroke-width="2.5"/>' +
+    '<g fill="#a83c00" opacity=".35">' + dimples + '</g>' +
+    shine(36, 42, 8, 12, 30, .45) +
+    '<path d="M50 22 C50 18 50 16 51 14" stroke="#4a3010" stroke-width="4" stroke-linecap="round"/>' +
+    '<path d="M51 18 C56 6 74 4 84 10 C76 20 60 24 51 18Z" fill="url(#orange_lf)" stroke="' + OL + '" stroke-width="1.6"/>' +
+    '<path d="M51 18 C62 14 70 12 80 10" stroke="#0c5014" stroke-width="1.2" fill="none"/>' +
+    '<path d="' + poly(5, 50, 22, 4.5, 2, -90) + '" fill="#2d6a12"/>');
+
+  // Plum: single magenta-violet oval with crease
+  S.plum = svg('plum',
+    R('plum_b', ['#ffa6dc', '#b81a78', '#3e0530'], .34, .3, .8) + L('plum_lf', ['#8ef060', '#167a1c'], 0, 0, 1, 1),
+    '<ellipse cx="50" cy="58" rx="33" ry="36" fill="url(#plum_b)" stroke="' + OL + '" stroke-width="2.5"/>' +
+    '<path d="M50 24 C42 40 42 74 50 92" stroke="#3e0530" stroke-width="3" fill="none" opacity=".55"/>' +
+    '<ellipse cx="50" cy="58" rx="30" ry="33" fill="#e0c8ff" opacity=".12"/>' +
+    shine(35, 44, 6, 12, 15, .45) +
+    '<path d="M50 25 L56 8" stroke="#4a3010" stroke-width="4" stroke-linecap="round"/>' +
+    '<path d="M55 14 C46 4 30 4 22 10 C30 20 46 22 55 14Z" fill="url(#plum_lf)" stroke="' + OL + '" stroke-width="1.5"/>');
+
+  // Banana
+  S.banana = svg('banana',
+    L('banana_b', ['#fff8a0', '#ffd820', '#c88a00'], 0, 0, 1, 1),
+    '<path d="M16 22 C10 62 40 94 88 80 C92 78 92 72 86 72 C54 74 32 54 28 22 C27 16 17 16 16 22Z" fill="url(#banana_b)" stroke="' + OL + '" stroke-width="2.5" stroke-linejoin="round"/>' +
+    '<path d="M22 26 C24 58 46 80 82 76" stroke="#c88a00" stroke-width="2.5" fill="none" opacity=".7"/>' +
+    '<path d="M18 34 C20 52 30 68 44 78" stroke="#fff" stroke-width="3.5" fill="none" opacity=".5" stroke-linecap="round"/>' +
+    '<path d="M16 22 C17 16 27 16 28 22 L26 10 L20 10 Z" fill="#6a4a10" stroke="' + OL + '" stroke-width="1.5" stroke-linejoin="round"/>' +
+    '<path d="M86 72 C92 72 92 78 88 80 L94 78 L92 72 Z" fill="#3a2a08"/>');
+
+  // Lemon: bright cool yellow, pointed ends
+  S.lemon = svg('lemon',
+    R('lemon_b', ['#ffffd0', '#fff02a', '#b8a000'], .38, .32, .8),
+    '<g transform="rotate(-22 50 52)">' +
+    '<path d="M6 52 C6 50 9 48 12 47 C18 28 36 18 52 18 C70 18 84 30 88 47 C91 48 95 50 95 52 C95 54 91 56 88 57 C84 74 68 86 50 86 C32 86 16 74 12 57 C9 56 6 54 6 52Z" fill="url(#lemon_b)" stroke="' + OL + '" stroke-width="2.5" stroke-linejoin="round"/>' +
+    '<g fill="#a89000" opacity=".35"><circle cx="40" cy="62" r="1.2"/><circle cx="60" cy="70" r="1.2"/><circle cx="70" cy="40" r="1.2"/><circle cx="52" cy="48" r="1.2"/><circle cx="30" cy="48" r="1.1"/></g>' +
+    shine(34, 36, 13, 6, -5, .5) + '</g>');
+
+  // Cherry: two small dark-red cherries on stems
+  S.cherry = svg('cherry',
+    R('cherry_b', ['#ff8a90', '#d8081e', '#4a0006'], .35, .3, .75) + L('cherry_lf', ['#8ef060', '#167a1c'], 0, 0, 1, 1),
+    '<path d="M28 64 C36 42 50 22 62 10 M70 66 C68 44 66 24 62 10" stroke="#3f6a14" stroke-width="4" fill="none" stroke-linecap="round"/>' +
+    '<path d="M62 10 C72 2 90 6 94 18 C82 22 70 18 62 10Z" fill="url(#cherry_lf)" stroke="' + OL + '" stroke-width="1.5"/>' +
+    '<circle cx="28" cy="74" r="19" fill="url(#cherry_b)" stroke="' + OL + '" stroke-width="2.5"/>' +
+    '<circle cx="70" cy="76" r="19" fill="url(#cherry_b)" stroke="' + OL + '" stroke-width="2.5"/>' +
+    shine(21, 67, 4.5, 7, 20, .6) + shine(63, 69, 4.5, 7, 20, .6) +
+    '<path d="M26 58 Q28 56 30 58 M68 60 Q70 58 72 60" stroke="#4a0006" stroke-width="2" fill="none"/>');
+
+  /* ---------------- Vegetables ---------------- */
+  S.carrot = svg('carrot',
+    L('carrot_b', ['#ffc070', '#ff7a10', '#b04000'], 0, 0, 1, 0) + L('carrot_lf', ['#9af070', '#1c7a22'], 0, 1, 1, 0),
+    '<path d="M70 26 C64 12 66 4 70 2 C74 10 74 18 72 24Z M74 28 C80 14 88 10 94 12 C90 22 84 28 76 32Z M68 28 C56 18 46 16 40 20 C48 28 58 32 66 32Z" fill="url(#carrot_lf)" stroke="' + OL + '" stroke-width="1.8" stroke-linejoin="round"/>' +
+    '<path d="M56 26 C68 20 82 32 76 44 L22 92 C18 96 12 90 16 86 Z" fill="url(#carrot_b)" stroke="' + OL + '" stroke-width="2.5" stroke-linejoin="round"/>' +
+    '<g stroke="#a03a00" stroke-width="2.2" stroke-linecap="round" fill="none" opacity=".75"><path d="M56 40 L64 46"/><path d="M44 54 L52 58"/><path d="M60 54 L66 52"/><path d="M34 66 L40 72"/><path d="M28 78 L32 80"/></g>' +
+    '<path d="M58 30 C48 40 36 56 24 80" stroke="#fff" stroke-width="3" opacity=".45" fill="none" stroke-linecap="round"/>');
+
+  S.tomato = svg('tomato',
+    R('tomato_b', ['#ffb090', '#ff3a14', '#8a0c00'], .36, .34, .8) + L('tomato_lf', ['#7ae050', '#106a1a']),
+    '<path d="M50 30 C66 26 90 32 90 58 C90 80 70 92 50 92 C30 92 10 80 10 58 C10 32 34 26 50 30Z" fill="url(#tomato_b)" stroke="' + OL + '" stroke-width="2.5"/>' +
+    '<path d="M34 34 C28 48 28 70 34 86 M66 34 C72 48 72 70 66 86" stroke="#a01000" stroke-width="2" fill="none" opacity=".45"/>' +
+    shine(28, 50, 7, 11, 20, .45) +
+    '<path d="' + poly(6, 50, 32, 26, 6, -90) + '" fill="url(#tomato_lf)" stroke="' + OL + '" stroke-width="1.8" stroke-linejoin="round" transform="translate(0 32) scale(1 .55) translate(0 -32)"/>' +
+    '<path d="M50 32 L50 14 Q50 10 54 10" stroke="#1c6a14" stroke-width="5" fill="none" stroke-linecap="round"/>');
+
+  var ruf = '';
+  for (var j = 0; j < 14; j++) { var an = j / 14 * 2 * Math.PI, an2 = (j + .5) / 14 * 2 * Math.PI;
+    ruf += (j ? ' Q' : 'M') + (j ? (50 + 50 * Math.cos(an - Math.PI / 14)).toFixed(1) + ' ' + (54 + 44 * Math.sin(an - Math.PI / 14)).toFixed(1) + ' ' : '') +
+      (50 + 42 * Math.cos(an)).toFixed(1) + ' ' + (54 + 37 * Math.sin(an)).toFixed(1); }
+  ruf += ' Q' + (50 + 50 * Math.cos(-Math.PI / 14)).toFixed(1) + ' ' + (54 + 44 * Math.sin(-Math.PI / 14)).toFixed(1) + ' 92 54Z';
+  S.cabbage = svg('cabbage',
+    R('cabbage_b', ['#f6fff0', '#b8eca8', '#4a9a58'], .45, .35, .75) + R('cabbage_o', ['#9ee08a', '#3a9a4a', '#0e4420'], .5, .4, .7),
+    '<path d="' + ruf + '" fill="url(#cabbage_o)" stroke="' + OL + '" stroke-width="2.2" stroke-linejoin="round"/>' +
+    '<g stroke="#c8f4b8" stroke-width="2" fill="none" stroke-linecap="round" opacity=".85"><path d="M50 88 L50 74"/><path d="M14 64 C18 60 22 58 26 58"/><path d="M86 64 C82 60 78 58 74 58"/><path d="M18 34 C22 38 26 40 30 40"/><path d="M82 34 C78 38 74 40 70 40"/><path d="M50 18 L50 26"/></g>' +
+    '<path d="M50 24 C68 24 76 38 76 52 C76 68 64 78 50 78 C36 78 24 68 24 52 C24 38 32 24 50 24Z" fill="url(#cabbage_b)" stroke="#1f6a34" stroke-width="2"/>' +
+    '<path d="M50 30 C62 32 68 42 66 54 C64 64 56 70 48 70" stroke="#3a8a50" stroke-width="2" fill="none"/>' +
+    '<path d="M38 36 C32 46 32 60 40 68" stroke="#3a8a50" stroke-width="1.8" fill="none"/>' +
+    '<g stroke="#ffffff" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".9"><path d="M50 78 C48 62 46 46 44 30"/><path d="M47 60 C40 56 35 52 31 46"/><path d="M45 46 C52 42 57 38 61 33"/></g>');
+
+  var kern = '';
+  for (var ry = 16; ry <= 82; ry += 6.2) for (var cx = 34; cx <= 66; cx += 6.4)
+    kern += '<rect x="' + (cx + ((Math.round(ry) % 2) ? 1.6 : -1.6) - 2.6).toFixed(1) + '" y="' + (ry - 2.7).toFixed(1) + '" width="5.2" height="5.4" rx="2.2"/>';
+  S.corn = svg('corn',
+    L('corn_b', ['#fff6a0', '#ffd21a', '#d08a00'], 0, 0, 1, 0) + L('corn_k', ['#fff8c0', '#ffc81a']) + L('corn_h', ['#bff07a', '#3a9a20', '#14501a'], 0, 0, 1, 1) +
+    '<clipPath id="corn_c"><ellipse cx="50" cy="48" rx="19" ry="38"/></clipPath>',
+    '<g transform="rotate(14 50 50)">' +
+    '<ellipse cx="50" cy="48" rx="19" ry="38" fill="url(#corn_b)" stroke="' + OL + '" stroke-width="2.5"/>' +
+    '<g clip-path="url(#corn_c)" fill="url(#corn_k)" stroke="#c07a00" stroke-width=".9">' + kern + '</g>' +
+    '<path d="M50 96 C30 90 22 66 26 40 C34 58 40 72 50 80Z" fill="url(#corn_h)" stroke="' + OL + '" stroke-width="2" stroke-linejoin="round"/>' +
+    '<path d="M50 96 C70 90 80 66 74 34 C66 56 60 72 50 80Z" fill="url(#corn_h)" stroke="' + OL + '" stroke-width="2" stroke-linejoin="round"/>' +
+    '<path d="M47 96 L49 99 L53 99 L53 92Z" fill="#5a3a10"/></g>');
+
+  /* ---------------- Specials ---------------- */
+  // Wild: glowing magenta/purple badge, gold rim, WILD lettering
+  S.wild = svg('wild',
+    R('wild_bg', ['#ff8af0', '#c01ad8', '#4a0480'], .5, .35, .75) + L('wild_rim', ['#fff6c8', '#f2c35a', '#a8711c', '#ffe08a'], 0, 0, 1, 1) +
+    L('wild_t', [[0, '#ffffff'], [.35, '#fff3a0'], [.6, '#ffc43a'], [1, '#d07a00']]),
+    '<path d="' + poly(12, 50, 50, 49, 41, -90) + '" fill="url(#wild_rim)" stroke="' + OL + '" stroke-width="2" stroke-linejoin="round"/>' +
+    '<circle cx="50" cy="50" r="38" fill="url(#wild_bg)" stroke="' + OL + '" stroke-width="2"/>' +
+    '<ellipse cx="50" cy="30" rx="28" ry="12" fill="#fff" opacity=".22"/>' +
+    '<path d="M32 36 L28 22 L39 29 L50 17 L61 29 L72 22 L68 36Z" fill="url(#wild_rim)" stroke="' + OL + '" stroke-width="1.5" stroke-linejoin="round"/>' +
+    txt(50, 66, 30, 76, 'WILD', 'fill="url(#wild_t)" stroke="' + OL + '" stroke-width="5" stroke-linejoin="round" paint-order="stroke"') +
+    star4(80, 22, 7) + star4(20, 78, 6) + star4(82, 76, 4.5, '#fff4b8'));
+
+  // Plane: silver airliner (top view) on a sky badge
+  S.plane = svg('plane',
+    R('plane_sky', ['#d8f4ff', '#3aa8f0', '#0a3a8a'], .5, .3, .8) + L('plane_rim', ['#fff6c8', '#f2c35a', '#a8711c', '#ffe08a'], 0, 0, 1, 1) +
+    L('plane_b', ['#ffffff', '#dfe6f0', '#8a98b0'], 0, 0, 1, 0),
+    '<circle cx="50" cy="50" r="46" fill="url(#plane_sky)" stroke="url(#plane_rim)" stroke-width="5"/>' +
+    '<circle cx="50" cy="50" r="48.2" fill="none" stroke="' + OL + '" stroke-width="1.6"/>' +
+    '<path d="M18 70 C22 62 32 62 36 66 C40 60 50 62 50 70 Z" fill="#fff" opacity=".55"/><path d="M60 30 C63 25 70 25 72 28 C75 24 82 26 82 31 Z" fill="#fff" opacity=".5"/>' +
+    '<g transform="rotate(45 50 50) translate(50 50) scale(.86) translate(-50 -50)" stroke="' + OL + '" stroke-width="2" stroke-linejoin="round">' +
+    '<path d="M44 40 L6 60 L6 67 L44 58 Z M56 40 L94 60 L94 67 L56 58 Z" fill="url(#plane_b)"/>' +
+    '<rect x="20" y="52" width="7" height="12" rx="3" fill="#8a98b0"/><rect x="73" y="52" width="7" height="12" rx="3" fill="#8a98b0"/>' +
+    '<path d="M45 80 L28 90 L28 95 L46 91 Z M55 80 L72 90 L72 95 L54 91 Z" fill="url(#plane_b)"/>' +
+    '<path d="M50 4 C56 4 57 14 57 22 L57 76 C57 84 54 92 50 97 C46 92 43 84 43 76 L43 22 C43 14 44 4 50 4Z" fill="url(#plane_b)"/>' +
+    '<path d="M47 12 C48 9 52 9 53 12 L53 16 L47 16 Z" fill="#1a3a6a" stroke="none"/>' +
+    '<path d="M50 70 L50 95" stroke="#e0201a" stroke-width="3"/>' +
+    '<path d="M6 63 L44 54 M94 63 L56 54" stroke="#e0201a" stroke-width="2"/></g>');
+
+  // Multipliers: starburst badges, hotter with value
+  function mult(n, c) {
+    var k = 'mult' + n;
+    S[k] = svg(k,
+      R(k + '_o', [c[0], c[1], c[2]], .5, .4, .7) + R(k + '_i', [c[3], c[4]], .5, .3, .8) +
+      L(k + '_t', ['#ffffff', '#fff6c0', '#ffd23a']),
+      '<path d="' + poly(14, 50, 50, 49, 39, -90) + '" fill="url(#' + k + '_o)" stroke="' + OL + '" stroke-width="2" stroke-linejoin="round"/>' +
+      '<circle cx="50" cy="50" r="34" fill="url(#' + k + '_i)" stroke="#fff4b8" stroke-width="2.5"/>' +
+      '<circle cx="50" cy="50" r="35.6" fill="none" stroke="' + OL + '" stroke-width="1.2"/>' +
+      '<ellipse cx="50" cy="32" rx="22" ry="9" fill="#fff" opacity=".25"/>' +
+      txt(42, 68, 48, 0, n, 'fill="url(#' + k + '_t)" stroke="' + OL + '" stroke-width="6" stroke-linejoin="round" paint-order="stroke"') +
+      txt(71, 68, 34, 0, '×', 'fill="url(#' + k + '_t)" stroke="' + OL + '" stroke-width="5" stroke-linejoin="round" paint-order="stroke"'));
+  }
+  mult(2, ['#fff8c0', '#ffd21a', '#a87000', '#ffe066', '#9a6a00']);
+  mult(3, ['#ffe0a0', '#ff8a10', '#9a3a00', '#ff9a2a', '#8a2a00']);
+  mult(4, ['#ffc0b0', '#ff2a14', '#7a0400', '#f0281a', '#5a0200']);
+  mult(5, ['#ffc0f4', '#e010c0', '#5a0060', '#c818e0', '#3a0058']);
+
+  // Jackpot coins
+  function coin(k, word, face, rim, textFill, textStroke, crown) {
+    var defs = R(k + '_f', face, .38, .3, .8) + L(k + '_r', rim, 0, 0, 1, 1) + L(k + '_t', textFill);
+    var len = word.length >= 5 ? 70 : word.length === 4 ? 60 : 54;
+    var body = '<circle cx="50" cy="50" r="47" fill="url(#' + k + '_r)" stroke="' + OL + '" stroke-width="2"/>' +
+      '<circle cx="50" cy="50" r="43" fill="none" stroke="' + OL + '" stroke-width="3" stroke-dasharray="2 3.4" opacity=".45"/>' +
+      '<circle cx="50" cy="50" r="37" fill="url(#' + k + '_f)" stroke="' + OL + '" stroke-width="1.6"/>' +
+      '<circle cx="50" cy="50" r="33" fill="none" stroke="#fff" stroke-width="1.2" opacity=".55"/>' +
+      '<ellipse cx="50" cy="30" rx="24" ry="9" fill="#fff" opacity=".28"/>';
+    if (crown) {
+      body += '<path d="M33 46 L30 26 L40 34 L50 20 L60 34 L70 26 L67 46Z" fill="url(#' + k + '_t)" stroke="' + OL + '" stroke-width="1.6" stroke-linejoin="round"/>' +
+        '<circle cx="50" cy="20" r="3" fill="#ff3040" stroke="' + OL + '" stroke-width="1"/><circle cx="30" cy="26" r="2.4" fill="#fff"/><circle cx="70" cy="26" r="2.4" fill="#fff"/>' +
+        '<circle cx="50" cy="40" r="3" fill="#e0101e" stroke="' + OL + '" stroke-width="1"/>' +
+        txt(50, 71, 23, len, word, 'fill="' + textStroke + '" stroke="#fff6c8" stroke-width="4" stroke-linejoin="round" paint-order="stroke"');
+    } else {
+      body += star4(50, 27, 7, '#fff') +
+        txt(50, 62, word.length >= 5 ? 23 : 28, len, word, 'fill="url(#' + k + '_t)" stroke="' + textStroke + '" stroke-width="4.5" stroke-linejoin="round" paint-order="stroke"') +
+        star4(50, 76, 4, '#fff');
+    }
+    return svg(k, defs, body);
+  }
+  S.jp_major = coin('jp_major', 'MAJOR', ['#ffffff', '#a8c8f0', '#2c4f86'], ['#ffffff', '#b8c8dc', '#5a6a88', '#e8f0ff'],
+    ['#ffffff', '#cfe0ff'], '#061238');
+  S.jp_max = coin('jp_max', 'MAX', ['#ffb8c0', '#e0102e', '#4a0010'], ['#fff6c8', '#f2c35a', '#a8711c', '#ffe08a'],
+    ['#fffbe0', '#ffd84a', '#d09010'], '#3a0008');
+  S.jp_grand = coin('jp_grand', 'GRAND', ['#fffbe0', '#ffd23a', '#a86a04'], ['#fff6c8', '#e8a020', '#7a4a04', '#ffe08a'],
+    ['#fffbe0', '#ffe066', '#c88a10'], '#8a0010', true);
+
+  // Optional generic jackpot badge for any name (non-enumerable so key iteration only sees symbols)
+  Object.defineProperty(S, 'jackpotBadge', {
+    enumerable: false,
+    value: function (name) {
+      var n = String(name || '').toUpperCase().replace(/[^A-Z0-9 ]/g, '').slice(0, 8);
+      var k = 'jp_' + n.replace(/ /g, '_').toLowerCase();
+      return coin(k, n, ['#fffbe0', '#ffd23a', '#a86a04'], ['#fff6c8', '#e8a020', '#7a4a04', '#ffe08a'],
+        ['#fffbe0', '#ffd84a', '#d09010'], '#3a0008');
+    }
+  });
+
+  root.SYMBOL_SVG = S;
+})(typeof window !== 'undefined' ? window : this);
+
+</script>
+<script>
+/* Match the Pairs -- math engine (port of math/mtp_math.py; same generator algorithm and same order of
+   random draws, so a given mulberry32 seed yields the same face in Python and JS).
+   Plain script: defines global MTP. Money is kept in integer units of 0.05x internally.
+   PARAMS and DESIGN between the @-markers are written by `python3 mtp_math.py build`. */
+(function (root) {
+  'use strict';
+  var SYMS = [
+    {id:0,key:'seven_gold',name:'Gold 7',group:'seven',pay:1.00},
+    {id:1,key:'seven_purple',name:'Purple 7',group:'seven',pay:0.80},
+    {id:2,key:'seven_red',name:'Red 7',group:'seven',pay:0.60},
+    {id:3,key:'seven_green',name:'Green 7',group:'seven',pay:0.50},
+    {id:4,key:'seven_blue',name:'Blue 7',group:'seven',pay:0.40},
+    {id:5,key:'bar3',name:'Triple Bar',group:'bar',pay:0.30},
+    {id:6,key:'bar2',name:'Double Bar',group:'bar',pay:0.25},
+    {id:7,key:'bar1',name:'Single Bar',group:'bar',pay:0.20},
+    {id:8,key:'watermelon',name:'Watermelon',group:'fruit',pay:0.15},
+    {id:9,key:'grape',name:'Grapes',group:'fruit',pay:0.15},
+    {id:10,key:'strawberry',name:'Strawberry',group:'fruit',pay:0.15},
+    {id:11,key:'apple',name:'Apple',group:'fruit',pay:0.10},
+    {id:12,key:'pear',name:'Pear',group:'fruit',pay:0.10},
+    {id:13,key:'orange',name:'Orange',group:'fruit',pay:0.10},
+    {id:14,key:'plum',name:'Plum',group:'fruit',pay:0.10},
+    {id:15,key:'banana',name:'Banana',group:'fruit',pay:0.10},
+    {id:16,key:'lemon',name:'Lemon',group:'fruit',pay:0.10},
+    {id:17,key:'cherry',name:'Cherry',group:'fruit',pay:0.10},
+    {id:18,key:'carrot',name:'Carrot',group:'veg',pay:0.05},
+    {id:19,key:'tomato',name:'Tomato',group:'veg',pay:0.05},
+    {id:20,key:'cabbage',name:'Cabbage',group:'veg',pay:0.05},
+    {id:21,key:'corn',name:'Corn',group:'veg',pay:0.05}
+  ];
+  var NS = 22;
+  var PAYU = SYMS.map(function (s) { return Math.round(s.pay * 20); });
+  var JACKPOTS = {micro:5, mini:20, major:100, max:500, grand:10000};
+  var JPU = {micro:100, mini:400, major:2000, max:10000, grand:200000};
+  var CAP = 10000, CAP_U = 200000;
+  var JP_NAMES = ['major', 'max', 'grand'];
+  var MULTS = [2, 3, 4, 5];
+  // extra codes: 0..21 sym | 22..25 mult 2..5 | 26 wild | 27 plane | 28..30 jp major/max/grand
+  var X_MULT0 = 22, X_WILD = 26, X_PLANE = 27, X_JP0 = 28, NX = 31;
+  var SHAPES = {
+    1: [[9]],
+    2: [[8,1],[7,2],[6,3],[5,4]],
+    3: [[7,1,1],[6,2,1],[5,3,1],[5,2,2],[4,4,1],[4,3,2],[3,3,3]],
+    4: [[6,1,1,1],[5,2,1,1],[4,3,1,1],[4,2,2,1],[3,3,2,1],[3,2,2,2]]
+  };
+  var JOINT = ['match20','mini','major','max','grand','multPair','doubleWild','doublePlane'];
+
+  var PARAMS = /*@PARAMS*/{"overlap_w":[0.8645,0.1175,0.018],"k_w":[0.2,0.4,0.28,0.12],"shape_w":{"1":[1],"2":[3,3,2,2],"3":[1,2,2,1,1,1,0.5],"4":[1,2,1,1,1,0.5]},"sym_w":[1.0,1.2,1.4,1.6,1.8,2.5,2.8,3.1,4,4,4,5,5,5,5,5,5,5,6,6,6,6],"shared_w":[0.6,0.8,1.0,1.2,1.4,2.2,2.5,2.8,4,4,4,5,5,5,5,5,5,5,6,6,6,6],"extra_w":[1.0,1.2,1.4,1.6,1.8,2.5,2.8,3.1,4,4,4,5,5,5,5,5,5,5,6,6,6,6,2.2,1.6,1.0,0.6,2.8,1.1,0.75,0.15,0.03],"joint":{"match20":0.014,"mini":0.0005,"major":4e-05,"max":5e-06,"grand":3e-07,"multPair":0.0003,"doubleWild":0.0003,"doublePlane":0.00015},"mini_w":[0.8,0.18,0.02],"xsym_own":0.5,"xsym_own_plane":0.0,"multpair_w":[4,2,1,0.3]}/*@END*/;
+  var DESIGN = /*@DESIGN*/{"spins":50000000,"rtp":0.962332,"hr":0.320421,"sd":6.031,"p20":0.006051,"p100":0.00021288,"p1000":6.6e-07,"freq":{"plane":0.02296318,"doublePlane":0.0001505,"wild":0.05760252,"doubleWild":0.0002995,"mult":0.10992858,"multPair":0.00030358,"match20":0.0139927,"micro":0.01931166,"mini":0.0005054,"major":4.072e-05,"max":5.14e-06,"grand":1.6e-07,"capped":2e-08},"oneIn":{"plane":44,"dplane":6645,"wild":17,"dwild":3339,"mult":9,"multpair":3294,"diffmult":456,"match20":71,"micro":52,"mini":1979,"major":24558,"max":194553,"grand":6250000,"capped":50000000,"p20":165,"p100":4697,"p1000":1515152},"split":{"pairs":0.608918,"extraMatch":0.041785,"wildLinks":0.095101,"doubleWild":0.014975,"planeSpins":0.086644,"jackpots":0.114908,"capLoss":-0.0},"maxWinObserved":10000.0,"exactOneIn":{"plane":43.5,"wild":17.4,"mult":9.1,"diffMult":457.4,"micro":51.8,"mini":2000.0,"match20":71.4,"major":25000.0,"max":200000.0,"grand":3333333.3,"multPair":3333.3,"doubleWild":3333.3,"doublePlane":6666.7,"multPair5x5":81111.1}}/*@END*/;
+
+  function rng(seed) {
+    var a = seed >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0;
+      var t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function sum(w) { var s = 0; for (var i = 0; i < w.length; i++) s += w[i]; return s; }
+  function pick(rand, w) {
+    var u = rand() * sum(w), i;
+    for (i = 0; i < w.length; i++) {
+      if (w[i] <= 0) continue;
+      u -= w[i];
+      if (u < 0) return i;
+    }
+    for (i = w.length - 1; i >= 0; i--) if (w[i] > 0) return i;
+    return 0;
+  }
+  function pickDistinct(rand, w0, n, taken) {
+    var w = w0.slice(), out = [], i;
+    for (i = 0; i < NS; i++) if (taken[i]) w[i] = 0;
+    for (i = 0; i < n; i++) { var s = pick(rand, w); out.push(s); w[s] = 0; taken[s] = true; }
+    return out;
+  }
+  function excl(w0, codes) { var w = w0.slice(); codes.forEach(function (c) { w[c] = 0; }); return w; }
+  function range(a, b) { var r = []; for (var i = a; i < b; i++) r.push(i); return r; }
+  var SYM_CODES = range(0, NS), MULT_CODES = range(X_MULT0, X_WILD), JP_CODES = range(X_JP0, NX);
+
+  function codeToExtra(c) {
+    if (c < NS) return {t:'sym', s:c};
+    if (c < X_WILD) return {t:'mult', m:MULTS[c - X_MULT0]};
+    if (c === X_WILD) return {t:'wild'};
+    if (c === X_PLANE) return {t:'plane'};
+    return {t:'jp', j:JP_NAMES[c - X_JP0]};
+  }
+
+  function buildStrip(rand, P, syms) {
+    var k = syms.length;
+    var shape = SHAPES[k][pick(rand, P.shape_w[String(k)])];
+    var order = syms.slice();
+    for (var i = k - 1; i > 0; i--) {
+      var j = Math.floor(rand() * (i + 1)), t = order[i]; order[i] = order[j]; order[j] = t;
+    }
+    var cells = [];
+    for (var b = 0; b < k; b++) for (var c = 0; c < shape[b]; c++) cells.push(order[b]);
+    var off = Math.floor(rand() * 9);
+    return cells.slice(off).concat(cells.slice(0, off));
+  }
+
+  function genStrips(rand, P, minOverlap) {
+    var ow = P.overlap_w.map(function (w, i) { return i >= (minOverlap || 0) ? w : 0; });
+    var o = pick(rand, ow);
+    var kL = Math.max(pick(rand, P.k_w) + 1, o);
+    var kR = Math.max(pick(rand, P.k_w) + 1, o);
+    var taken = {};
+    var shared = pickDistinct(rand, P.shared_w, o, taken);
+    var lo = pickDistinct(rand, P.sym_w, kL - o, taken);
+    var ro = pickDistinct(rand, P.sym_w, kR - o, taken);
+    return [buildStrip(rand, P, shared.concat(lo)), buildStrip(rand, P, shared.concat(ro))];
+  }
+
+  function noDouble(c) { return c >= X_JP0 ? [X_JP0, X_JP0 + 1, X_JP0 + 2] : [c]; }
+
+  function genExtras(rand, P, L, R) {
+    var u = rand(), acc = 0, ev = -1, i, ew = P.extra_w;
+    for (i = 0; i < JOINT.length; i++) { acc += P.joint[JOINT[i]]; if (u < acc) { ev = i; break; } }
+    if (ev < 0) {
+      var a = pick(rand, ew);
+      var b = pick(rand, excl(ew, noDouble(a)));
+      var own = (a !== X_PLANE && b !== X_PLANE) ? P.xsym_own : P.xsym_own_plane, c;
+      if (a < NS && rand() < own) { c = L[Math.floor(rand() * 9)]; if (c !== b) a = c; }
+      if (b < NS && rand() < own) { c = R[Math.floor(rand() * 9)]; if (c !== a) b = c; }
+      return [a, b];
+    }
+    var name = JOINT[ev];
+    if (name === 'match20') { var s = pick(rand, ew.slice(0, NS)); return [s, s]; }
+    if (name === 'mini') {
+      var x = pick(rand, P.mini_w), w2 = P.mini_w.slice(); w2[x] = 0; var y = pick(rand, w2);
+      return [X_JP0 + x, X_JP0 + y];
+    }
+    if (name === 'major' || name === 'max' || name === 'grand') { var cj = X_JP0 + JP_NAMES.indexOf(name); return [cj, cj]; }
+    if (name === 'multPair') { var m = X_MULT0 + pick(rand, P.multpair_w); return [m, m]; }
+    if (name === 'doubleWild') return [X_WILD, X_WILD];
+    return [X_PLANE, X_PLANE];
+  }
+
+  function makeFace(rand, L, R, cL, cR) {
+    var pidx = Math.floor(rand() * 9);
+    var ghost = {L:[Math.floor(rand() * NS), Math.floor(rand() * NS)], R:[Math.floor(rand() * NS), Math.floor(rand() * NS)]};
+    return {L:L, R:R, xL:codeToExtra(cL), xR:codeToExtra(cR), planeIdx:pidx, ghost:ghost};
+  }
+
+  function generate(rand) {
+    var P = PARAMS, s = genStrips(rand, P, 0), x = genExtras(rand, P, s[0], s[1]);
+    return makeFace(rand, s[0], s[1], x[0], x[1]);
+  }
+
+  function force(kind, rand) {
+    var P = PARAMS, ew = P.extra_w, a, b, f, s, i;
+    var side = rand() < 0.5 ? 0 : 1;
+    var minOv = (kind === 'mult' || kind === 'multPair' || kind === 'bigPairs') ? 1 : 0;
+    if (kind === 'bigPairs') {
+      var wNo = excl(ew, MULT_CODES.concat([X_WILD, X_PLANE]).concat(JP_CODES));
+      for (i = 0; i < 20000; i++) {
+        s = genStrips(rand, P, 1);
+        var c1 = pick(rand, wNo), c2 = pick(rand, wNo);
+        f = makeFace(rand, s[0], s[1], c1, c2);
+        if (evaluate(f).total >= 10) return f;
+      }
+      return f;
+    }
+    s = genStrips(rand, P, minOv);
+    switch (kind) {
+      case 'plane': a = X_PLANE; b = pick(rand, excl(ew, SYM_CODES.concat([X_PLANE]))); break;
+      case 'planeX': a = X_PLANE; b = pick(rand, ew.slice(0, NS)); break;
+      case 'doublePlane': a = b = X_PLANE; break;
+      case 'wild': a = X_WILD; b = pick(rand, excl(ew, [X_WILD])); break;
+      case 'doubleWild': a = b = X_WILD; break;
+      case 'mult': a = X_MULT0 + pick(rand, ew.slice(X_MULT0, X_WILD)); b = pick(rand, excl(ew, MULT_CODES)); break;
+      case 'multPair': a = b = X_MULT0 + pick(rand, P.multpair_w); break;
+      case 'match20': a = b = pick(rand, ew.slice(0, NS)); break;
+      case 'micro': a = X_JP0 + pick(rand, ew.slice(X_JP0, NX)); b = pick(rand, excl(ew, JP_CODES)); break;
+      case 'mini':
+        var x = pick(rand, P.mini_w), w2 = P.mini_w.slice(); w2[x] = 0; var y = pick(rand, w2);
+        a = X_JP0 + x; b = X_JP0 + y; break;
+      case 'major': case 'max': case 'grand': a = b = X_JP0 + JP_NAMES.indexOf(kind); break;
+      default: throw new Error('unknown force kind ' + kind);
+    }
+    return side === 0 ? makeFace(rand, s[0], s[1], a, b) : makeFace(rand, s[0], s[1], b, a);
+  }
+
+  function u2x(u) { return Math.round(u * 5) / 100; }   // units of 0.05 -> x bet, 2 decimals, exact
+
+  function evaluate(face) {
+    var L = face.L.slice(), R = face.R.slice(), xL = face.xL, xR = face.xR, i, s;
+    var plane = {L:false, R:false, toL:null, toR:null};
+    var pL = xL.t === 'plane', pR = xR.t === 'plane';
+    // 1. planes
+    if (pL && pR) {
+      for (i = 0; i < 9; i++) { L[i] = 0; R[i] = 0; }
+      plane.L = plane.R = true; plane.toL = plane.toR = 0;
+    } else if (pL || pR) {
+      var X = pL ? xR : xL, other = pL ? R : L;
+      s = X.t === 'sym' ? X.s : other[face.planeIdx];
+      for (i = 0; i < 9; i++) { if (pL) L[i] = s; else R[i] = s; }
+      if (pL) { plane.L = true; plane.toL = s; } else { plane.R = true; plane.toR = s; }
+    }
+    // 2. extra symbol match
+    var base = 0, extraMatch = null;
+    var symL = xL.t === 'sym' ? xL.s : null, symR = xR.t === 'sym' ? xR.s : null;
+    if (symL !== null && symR !== null && symL === symR) {
+      var mw = 20 * PAYU[symL];
+      extraMatch = {s:symL, win:u2x(mw)};
+      base += mw; symL = symR = null;
+    }
+    var cellsL = symL !== null ? L.concat([symL]) : L.slice();
+    var cellsR = symR !== null ? R.concat([symR]) : R.slice();
+    // 3. pairs
+    var pairs = [];
+    for (s = 0; s < NS; s++) {
+      var li = [], ri = [];
+      for (i = 0; i < cellsL.length; i++) if (cellsL[i] === s) li.push(i);
+      for (i = 0; i < cellsR.length; i++) if (cellsR[i] === s) ri.push(i);
+      if (li.length && ri.length) {
+        var n = li.length * ri.length, w = n * PAYU[s];
+        base += w;
+        pairs.push({s:s, li:li, ri:ri, n:n, win:u2x(w)});
+      }
+    }
+    pairs.sort(function (p, q) { return (PAYU[q.s] - PAYU[p.s]) || (p.s - q.s); });
+    // 4. wild
+    var wild = null, doubleWild = 0;
+    var wL = xL.t === 'wild', wR = xR.t === 'wild';
+    if (wL && wR) { doubleWild = 50; base += 1000; }
+    else if (wL || wR) {
+      var oc = wL ? cellsR : cellsL, links = [], ww = 0;
+      for (i = 0; i < oc.length; i++) { links.push({idx:i, s:oc[i], win:u2x(PAYU[oc[i]])}); ww += PAYU[oc[i]]; }
+      base += ww;
+      wild = {side:wL ? 'L' : 'R', links:links, win:u2x(ww)};
+    }
+    // 5. multiplier
+    var ms = [xL, xR].filter(function (x) { return x.t === 'mult'; }).map(function (x) { return x.m; });
+    var M = ms.length === 0 ? 1 : ms.length === 1 ? ms[0] : (ms[0] === ms[1] ? ms[0] * ms[0] * ms[0] : ms[0] * ms[1]);
+    // 6. jackpot
+    var jps = [xL, xR].filter(function (x) { return x.t === 'jp'; }).map(function (x) { return x.j; });
+    var jn = jps.length === 1 ? 'micro' : jps.length === 2 ? (jps[0] === jps[1] ? jps[0] : 'mini') : null;
+    var jpu = jn ? JPU[jn] : 0;
+    // 7. total
+    var raw = base * M + jpu, total = Math.min(CAP_U, raw);
+    return {
+      L:L, R:R, plane:plane, extraMatch:extraMatch, pairs:pairs, wild:wild, doubleWild:doubleWild,
+      base:u2x(base), mult:M, jackpot:jn ? {name:jn, win:u2x(jpu)} : null,
+      raw:u2x(raw), total:u2x(total), capped:raw > CAP_U
+    };
+  }
+
+  root.MTP = {
+    SYMS:SYMS, JACKPOTS:JACKPOTS, CAP:CAP, PARAMS:PARAMS, DESIGN:DESIGN,
+    FORCE_KINDS:['plane','planeX','doublePlane','wild','doubleWild','mult','multPair','match20',
+                 'micro','mini','major','max','grand','bigPairs'],
+    rng:rng, generate:generate, evaluate:evaluate, force:force
+  };
+  if (typeof module !== 'undefined' && module.exports) module.exports = root.MTP;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+(function(){const D=MTP.DESIGN,f=D.freq,s=D.split;
+MTP.DESIGN={rtp:D.rtp,hr:D.hr,sd:D.sd,p20:D.p20,p100:D.p100,maxWin:D.maxWinObserved,
+ freq:{plane:f.plane,doublePlane:f.doublePlane,extraMatch:f.match20,wild:f.wild,doubleWild:f.doubleWild,mult:f.mult,multPair:f.multPair,
+  micro:f.micro,mini:f.mini,major:f.major,max:f.max,grand:f.grand,capped:f.capped},
+ split:{pairs:s.pairs,extraMatch:s.extraMatch,wildLinks:s.wildLinks,doubleWild:s.doubleWild,planeSpins:s.planeSpins,jackpots:s.jackpots}};})();
+
+</script>
+<script>
+(function(){
+'use strict';
+const M=window.MTP, SV=window.SYMBOL_SVG, SY=M.SYMS;
+const $=id=>document.getElementById(id);
+
+/* ===================== helpers ===================== */
+const BETS=[0.2,0.4,1,2,4,10,20,40,100];       // every 0.05x win is a whole cent from 0.20 up
+let betIdx=2,balance=1000,busy=false,presenting=false,auto=false,turbo=false,sound=false,skip=false,round=0;
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+let rand=M.rng((Date.now()^0x5bd1e995)>>>0);
+const bet=()=>BETS[betIdx];
+const money=v=>(Math.round(v*100)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+const X=v=>(+v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const r2=v=>Math.round(v*100)/100;
+const speed=()=>(turbo?.35:1)*(RM.matches?.45:1);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const wait=ms=>skip?Promise.resolve():sleep(ms*speed());
+const D=ms=>skip?1:Math.max(1,ms*speed());
+const raf2=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+const anims=new Set();
+function track(a){anims.add(a);a.finished.catch(()=>{}).then(()=>anims.delete(a));if(skip)a.finish();return a;}
+const JPN={micro:'Micro',mini:'Mini',major:'Major',max:'Max',grand:'Grand'};
+const JPORDER=['micro','mini','major','max','grand'];
+
+const svg=k=>(SV&&typeof SV[k]==='string')?SV[k]:`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="#3a2a4a"/><text x="50" y="58" text-anchor="middle" font-size="20" fill="#fff" font-family="sans-serif">${k}</text></svg>`;
+const keyOf=id=>SY[id].key;
+function xKey(x){switch(x.t){case 'sym':return keyOf(x.s);case 'mult':return 'mult'+x.m;case 'wild':return 'wild';case 'plane':return 'plane';case 'jp':return 'jp_'+x.j;}return '?';}
+function xName(x){switch(x.t){case 'sym':return SY[x.s].name;case 'mult':return '×'+x.m+' multiplier';case 'wild':return 'Wild';case 'plane':return 'Plane';case 'jp':return JPN[x.j]+' jackpot';}return '?';}
+const FRUIT=['#ff9f43','#ff6b6b','#ff4f7b','#ffb347','#ffd166','#ff8c42','#f9a03f','#ffc15e','#ff7a59','#ffa94d'];
+const SEVEN={seven_gold:'#ffd75a',seven_purple:'#c07cff',seven_red:'#ff5050',seven_green:'#4fe07a',seven_blue:'#5aa8ff'};
+function colOf(s){const y=SY[s];if(y.group==='seven')return SEVEN[y.key]||'#ffd75a';if(y.group==='bar')return ['#f3f6fb','#d3d9e4','#b4bccb'][(s-5)%3];
+  if(y.group==='fruit')return FRUIT[(s-8)%FRUIT.length];return ['#9be15d','#6fd16f','#b5e550','#7ed957'][(s-18)%4];}
+
+/* ===================== sound (WebAudio synth) ===================== */
+let ac=null;
+function tone(f,d=.12,type='triangle',v=.08,when=0,f2=null){if(!sound)return;ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+  const t=ac.currentTime+when,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02);}
+const sfx={
+  stop:()=>tone(170,.08,'square',.05), stopS:()=>tone(240,.1,'square',.05),
+  tease:()=>[330,370,415].forEach((f,i)=>tone(f,.22,'sine',.06,i*.14)),
+  plane:()=>{tone(220,1.1,'sawtooth',.03,0,880);tone(330,1.1,'triangle',.03,.05,990);},
+  flip:()=>tone(1200,.04,'square',.02),
+  pair:i=>{const f=[523,587,659,698,784,880,988,1047,1175,1319][i%10];tone(f,.16,'triangle',.07);tone(f*1.5,.14,'sine',.04,.05);},
+  match:()=>[659,784,988,1319].forEach((f,i)=>tone(f,.25,'triangle',.07,i*.07)),
+  wild:()=>[392,494,587,784].forEach((f,i)=>tone(f,.2,'sawtooth',.04,i*.06)),
+  tick:()=>tone(900,.04,'square',.03),
+  mult:()=>[523,784,1047].forEach((f,i)=>tone(f,.3,'square',.04,i*.05)),
+  jp:()=>[523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f,.28,'triangle',.08,i*.11)),
+  win:()=>[523,659,784].forEach((f,i)=>tone(f,.18,'triangle',.07,i*.08)),
+  big:()=>[523,659,784,1047,1319,1568].forEach((f,i)=>tone(f,.3,'triangle',.08,i*.1))};
+
+/* ===================== layout ===================== */
+const board=$('board');
+let C=36;
+function layout(){
+  const w=$('inner').clientWidth-2*parseFloat(getComputedStyle($('inner')).paddingLeft);
+  const g=w<420?3:6;
+  const byW=(w-4*g)/8.6, byH=(innerHeight-300)/9.4;
+  C=Math.floor(Math.max(30,Math.min(56,byW,Math.max(34,byH))));
+  board.style.setProperty('--c',C+'px');board.style.setProperty('--g',g+'px');
+  placeSockets();redrawLines();
+}
+function placeSockets(){
+  const f=$('field');f.querySelectorAll('.sock').forEach(e=>e.remove());
+  for(let i=0;i<9;i++)for(const x of ['0%','100%']){const d=document.createElement('i');d.className='sock';d.style.left=x;d.style.top=((i+.5)*C)+'px';f.appendChild(d);}
+}
+
+/* ===================== columns ===================== */
+const cur={sl:[],ll:[],lr:[],sr:[]};
+const cellHTML=k=>`<div class="cell" data-k="${k}">${svg(k)}</div>`;
+function setCol(id,keys){$(id).querySelector('.vp').innerHTML=`<div class="strip">${keys.map(cellHTML).join('')}</div>`;cur[id]=keys.slice();}
+function faceKeys(f){return{sl:[keyOf(f.ghost.L[0]),xKey(f.xL),keyOf(f.ghost.L[1])],ll:f.L.map(keyOf),lr:f.R.map(keyOf),sr:[keyOf(f.ghost.R[0]),xKey(f.xR),keyOf(f.ghost.R[1])]};}
+function showFace(f){const k=faceKeys(f);for(const id in k)setCol(id,k[id]);}
+const cellsOf=id=>[...$(id).querySelectorAll('.cell')];
+function cellEl(side,idx){return idx===9?cellsOf(side==='L'?'sl':'sr')[1]:cellsOf(side==='L'?'ll':'lr')[idx];}
+const randSymKey=()=>keyOf(Math.floor(rand()*SY.length));
+function randExtraKey(){const u=rand();if(u<.62)return randSymKey();if(u<.76)return 'mult'+(2+Math.floor(rand()*4));if(u<.84)return 'wild';if(u<.92)return 'plane';return 'jp_'+['major','max','grand'][Math.floor(rand()*3)];}
+
+async function spinCol(id,keys,d){
+  const vis=keys.length,short=vis===3;
+  const nf=Math.max(6,Math.round(d/(short?60:42)));
+  const all=[...keys,...Array.from({length:nf},short?randExtraKey:randSymKey),...cur[id]];
+  const vp=$(id).querySelector('.vp'),off=all.length-vis;
+  vp.innerHTML=`<div class="strip${RM.matches?'':' mv'}" style="transform:translateY(calc(var(--c) * -${off}))">${all.map(cellHTML).join('')}</div>`;
+  const st=vp.firstChild;
+  await raf2();
+  st.style.transition=`transform ${d}ms cubic-bezier(.3,.05,.25,1.06)`;st.style.transform='translateY(0)';
+  setTimeout(()=>st.classList.remove('mv'),d*.78);
+  await sleep(d);
+  short?sfx.stopS():sfx.stop();setCol(id,keys);
+}
+// tease level for the second short reel: 2 = special first extra (wild/plane/mult/jp), 1 = high symbol (7 or bar) that could make a 20x pair
+function teaseLevel(x){if(x.t!=='sym')return 2;return SY[x.s].group==='seven'||SY[x.s].group==='bar'?1:0;}
+async function spinAll(face){
+  const k=faceKeys(face),s=speed();
+  const d={ll:700*s,lr:980*s,sl:1260*s,sr:1540*s};
+  const tl=teaseLevel(face.xL);
+  if(tl)d.sr+=(tl===2?950:420)*s;
+  if(tl)setTimeout(()=>{$('sr').classList.add('tease');sfx.tease();const c=cellsOf('sl')[1];if(c)c.classList.add('glow');
+    $('cap').textContent=tl===2?`${xName(face.xL)} on the left extra…`:`${xName(face.xL)} on the left: match it on the right for 20×`;},d.sl+30);
+  await Promise.all(['ll','lr','sl','sr'].map(id=>spinCol(id,k[id],d[id])));
+  $('sr').classList.remove('tease');
+}
+
+/* ===================== lines ===================== */
+let lineSpecs=[];   // [{a:[side,idx], b:[side,idx], color, bow, g}]
+function anchor(side,idx){
+  const el=cellEl(side,idx);if(!el)return{x:0,y:0};
+  const r=el.getBoundingClientRect(),b=board.getBoundingClientRect(),inset=C*.1;
+  return{x:(side==='L'?r.right-inset:r.left+inset)-b.left,y:r.top+r.height/2-b.top};
+}
+function pathD(sp){
+  const a=anchor(...sp.a),b=anchor(...sp.b),dx=(b.x-a.x)*.42,bow=(sp.bow||0)*C;
+  return `M${a.x.toFixed(1)} ${a.y.toFixed(1)} C${(a.x+dx).toFixed(1)} ${(a.y-bow).toFixed(1)} ${(b.x-dx).toFixed(1)} ${(b.y-bow).toFixed(1)} ${b.x.toFixed(1)} ${b.y.toFixed(1)}`;
+}
+const NS='http://www.w3.org/2000/svg';
+function group(id){let g=$('lines').querySelector(`[data-g="${id}"]`);if(!g){g=document.createElementNS(NS,'g');g.setAttribute('class','grp');g.dataset.g=id;$('lines').appendChild(g);}return g;}
+function lineEls(sp){
+  const d=pathD(sp),w=Math.max(2.2,C*(sp.w||.075));
+  const mk=(stroke,width,op)=>{const p=document.createElementNS(NS,'path');p.setAttribute('d',d);p.setAttribute('fill','none');p.setAttribute('stroke',stroke);
+    p.setAttribute('stroke-width',width);p.setAttribute('stroke-linecap','round');p.setAttribute('opacity',op);p.setAttribute('pathLength','1');return p;};
+  const a=anchor(...sp.a),b=anchor(...sp.b);
+  const dot=(p,r)=>{const c=document.createElementNS(NS,'circle');c.setAttribute('cx',p.x);c.setAttribute('cy',p.y);c.setAttribute('r',r);c.setAttribute('fill',sp.color);c.setAttribute('stroke','#000');c.setAttribute('stroke-width','1.2');return c;};
+  return [mk('#000',w+3,'.55'),mk(sp.color,w,'1'),dot(a,w*.95),dot(b,w*.95)];
+}
+function drawLine(sp,delay=0,ms=520){
+  lineSpecs.push(sp);
+  const g=group(sp.g),els=lineEls(sp);els.forEach(e=>g.appendChild(e));
+  if(RM.matches||skip)return;
+  els.slice(0,2).forEach(p=>{p.style.strokeDasharray='1';p.style.strokeDashoffset='1';
+    track(p.animate([{strokeDashoffset:1},{strokeDashoffset:0}],{duration:D(ms),delay:D(delay),fill:'forwards',easing:'cubic-bezier(.4,0,.2,1)'}));});
+  els.slice(2).forEach(c=>track(c.animate([{opacity:0},{opacity:1}],{duration:D(200),delay:D(delay),fill:'backwards'})));
+}
+function redrawLines(){const specs=lineSpecs;lineSpecs=[];const old=[...$('lines').querySelectorAll('.grp.old')].map(g=>g.dataset.g);
+  $('lines').innerHTML='';specs.forEach(sp=>{lineSpecs.push(sp);lineEls(sp).forEach(e=>group(sp.g).appendChild(e));});
+  old.forEach(id=>group(id).classList.add('old'));}
+function ageGroups(){$('lines').querySelectorAll('.grp').forEach(g=>g.classList.add('old'));
+  board.querySelectorAll('.cell.lit').forEach(c=>{c.classList.remove('lit');c.classList.add('was');});}
+function lit(el){if(el){el.classList.remove('was');el.classList.add('lit');}}
+
+/* ===================== banner / caption ===================== */
+function banner(k,t,s,cls=''){$('banner').className='banner on '+cls;$('bk').textContent=k||'';$('bt').textContent=t;$('bs').textContent=s||'';}
+function unbanner(){$('banner').className='banner';}
+function caption(html,color){$('cap').innerHTML=(color?`<i style="background:${color}"></i>`:'')+html;}
+function runTo(x,b){$('run').textContent=x>0?'WIN '+money(x*b):'';}
+function clearFx(){unbanner();board.classList.remove('showwin');$('lines').innerHTML='';lineSpecs=[];$('fx').innerHTML='';
+  board.querySelectorAll('.cell').forEach(c=>c.classList.remove('lit','was','glow'));
+  document.querySelectorAll('.jp.hot').forEach(p=>p.classList.remove('hot'));$('run').textContent='';}
+
+/* ===================== presentation steps ===================== */
+function flipCell(el,key){
+  if(!el)return;
+  if(skip||RM.matches){el.innerHTML=svg(key);el.dataset.k=key;return;}
+  const h=D(260);
+  track(el.animate([{transform:'rotateY(0)'},{transform:'rotateY(90deg)'}],{duration:h/2,easing:'ease-in'})).finished.then(()=>{
+    el.innerHTML=svg(key);el.dataset.k=key;sfx.flip();
+    track(el.animate([{transform:'rotateY(-90deg)',filter:'brightness(2.2)'},{transform:'rotateY(0)',filter:'brightness(1)'}],{duration:h/2,easing:'ease-out'}));});
+}
+async function fly(side,to){
+  const sid=side==='L'?'ll':'lr',key=keyOf(to),b=board.getBoundingClientRect();
+  const sr=$(sid).getBoundingClientRect(),er=cellEl(side,9).getBoundingClientRect(),pw=C*1.3;
+  const ex=er.left+er.width/2-b.left-pw/2,ey=er.top+er.height/2-b.top-pw/2;
+  const sx=sr.left+sr.width/2-b.left-pw/2,top=sr.top-b.top-pw*.9,bot=sr.bottom-b.top-pw*.1;
+  const p=document.createElement('div');p.className='planeFx';p.innerHTML=svg('plane');$('fx').appendChild(p);
+  const T=D(1500);
+  const a=track(p.animate([
+    {transform:`translate(${ex}px,${ey}px) scale(.8)`,opacity:1},
+    {transform:`translate(${sx}px,${top}px) scale(1.1)`,offset:.22},
+    {transform:`translate(${sx}px,${bot}px) scale(1.1)`,offset:.94,opacity:1},
+    {transform:`translate(${sx}px,${bot+C}px) scale(.9)`,opacity:0}],{duration:T,easing:'linear',fill:'forwards'}));
+  const cells=cellsOf(sid);
+  const flips=(async()=>{await wait(1500*.22+50);for(let i=0;i<9;i++){flipCell(cells[i],key);await wait(1500*.72/9);}})();
+  await Promise.all([a.finished.catch(()=>{}),flips]);
+  cells.forEach(c=>{if(c.dataset.k!==key){c.innerHTML=svg(key);c.dataset.k=key;}});
+  p.remove();
+}
+async function stepPlane(face,res){
+  const sides=[res.plane.L&&'L',res.plane.R&&'R'].filter(Boolean),dbl=sides.length===2;
+  board.classList.add('showwin');
+  sides.forEach(s=>lit(cellEl(s,9)));
+  if(dbl){banner('Double plane','9 × Gold 7','both strips turn gold');caption('Two planes: both long strips become 9 × Gold 7 = 81 pairs',SEVEN.seven_gold);}
+  else{const P=sides[0],O=P==='L'?'R':'L',x=P==='L'?face.xR:face.xL,to=P==='L'?res.plane.toL:res.plane.toR;
+    if(x.t==='sym'){lit(cellEl(O,9));caption(`Plane fills its strip with the other extra: 9 × ${SY[to].name}`,colOf(to));}
+    else{const c=cellEl(O,face.planeIdx);lit(c);c&&c.classList.add('glow');caption(`Plane copies ${SY[to].name} from row ${face.planeIdx+1} of the other strip`,colOf(to));}}
+  sfx.plane();
+  await Promise.all(sides.map(s=>fly(s,s==='L'?res.plane.toL:res.plane.toR)));
+  await hold('plane');
+  cur.ll=res.L.map(keyOf);cur.lr=res.R.map(keyOf);
+  unbanner();await wait(250);ageGroups();
+}
+async function stepMatch(res,b,run){
+  const em=res.extraMatch,col=colOf(em.s);
+  board.classList.add('showwin');lit(cellEl('L',9));lit(cellEl('R',9));
+  drawLine({a:['L',9],b:['R',9],color:col,bow:2.6,w:.12,g:'match'},0,700);
+  sfx.match();
+  caption(`Extra pair: ${SY[em.s].name} 20 × ${X(SY[em.s].pay)} = ${X(em.win)}×`,col);
+  runTo(run,b);
+  await wait(450);banner('Extra pair','20× PAIR',`${SY[em.s].name} · ${X(em.win)}× bet`);
+  await wait(1300);await hold('match');unbanner();ageGroups();
+}
+async function stepPairs(res,b,run0){
+  let run=run0;board.classList.add('showwin');
+  const many=res.pairs.length>6,per=many?420:780;
+  for(let gi=0;gi<res.pairs.length;gi++){
+    const p=res.pairs[gi],col=colOf(p.s),pay=SY[p.s].pay;
+    ageGroups();
+    p.li.forEach(i=>lit(cellEl('L',i)));p.ri.forEach(i=>lit(cellEl('R',i)));
+    const ms=p.n>20?380:520,stag=Math.min(60,320/p.n);
+    let k=0;for(const li of p.li)for(const ri of p.ri)drawLine({a:['L',li],b:['R',ri],color:col,g:'p'+gi},(k++)*stag,ms);
+    run=r2(run+p.win);runTo(run,b);sfx.pair(gi);
+    caption(`${SY[p.s].name}: ${p.li.length} × ${p.ri.length} = ${p.n} pair${p.n>1?'s':''} × ${X(pay)} = <b>${X(p.win)}×</b>`,col);
+    await wait(per+Math.min(400,p.n*8));
+    if(gi===res.pairs.length-1)await hold('pairs');
+  }
+  return run;
+}
+async function stepWild(res,b,run){
+  const w=res.wild,O=w.side==='L'?'R':'L';
+  ageGroups();board.classList.add('showwin');lit(cellEl(w.side,9));
+  const stag=Math.min(70,500/Math.max(1,w.links.length));
+  w.links.forEach((l,i)=>{lit(cellEl(O,l.idx));const a=w.side==='L'?['L',9]:['L',l.idx],bb=w.side==='L'?['R',l.idx]:['R',9];
+    drawLine({a,b:bb,color:'#e07bff',g:'wild',w:.06},i*stag,480);});
+  sfx.wild();
+  caption(`Wild pairs once with all ${w.links.length} symbols on the other side = <b>${X(w.win)}×</b>`,'#e07bff');
+  runTo(run,b);await wait(1200+w.links.length*20);await hold('wild');
+}
+async function stepDoubleWild(res,b,run){
+  ageGroups();board.classList.add('showwin');lit(cellEl('L',9));lit(cellEl('R',9));
+  drawLine({a:['L',9],b:['R',9],color:'#e07bff',bow:-2.6,w:.12,g:'dw'},0,600);
+  sfx.wild();caption('Two wilds: flat +50×','#e07bff');runTo(run,b);
+  banner('Double wild','+50×','added to the spin','big');await wait(1500);await hold('doubleWild');unbanner();
+}
+function multFormula(face,M){
+  const a=face.xL.t==='mult'?face.xL.m:null,c=face.xR.t==='mult'?face.xR.m:null;
+  if(a&&c)return a===c?`${a} × ${a} × ${a} = ${M}×`:`${a} × ${c} = ${M}×`;
+  return `× ${M}`;
+}
+async function stepMult(face,res,b){
+  ageGroups();board.classList.add('showwin');
+  ['L','R'].forEach(s=>{const x=s==='L'?face.xL:face.xR;if(x.t==='mult')lit(cellEl(s,9));});
+  if(res.base<=0){caption(`Multiplier ${multFormula(face,res.mult)}: no win to multiply`);await wait(700);return;}
+  const two=face.xL.t==='mult'&&face.xR.t==='mult';
+  for(let i=0;i<(turbo?5:11)&&!skip;i++){banner('Multiplier','× '+[2,3,4,5,6,8,9,10,12,15,16,20,25,27,64,125][Math.floor(rand()*16)],'','mult');sfx.tick();await wait(60);}
+  sfx.mult();
+  banner(two?(face.xL.m===face.xR.m?'Equal pair: cubed':'Two multipliers'):'Multiplier',multFormula(face,res.mult),`${X(res.base)}× × ${res.mult} = ${X(res.base*res.mult)}×`,'mult');
+  caption(`Multiplier ${multFormula(face,res.mult)} on ${X(res.base)}× = <b>${X(res.base*res.mult)}×</b>`,'#ffb000');
+  runTo(r2(res.base*res.mult),b);
+  await wait(1500);await hold('mult');unbanner();
+}
+async function stepJackpot(face,res,b,run){
+  ageGroups();board.classList.add('showwin');
+  ['L','R'].forEach(s=>{const x=s==='L'?face.xL:face.xR;if(x.t==='jp')lit(cellEl(s,9));});
+  const j=res.jackpot,pl=document.querySelector(`.jp[data-j="${j.name}"]`);pl&&pl.classList.add('hot');
+  sfx.jp();
+  const why=j.name==='micro'?'one jackpot symbol':j.name==='mini'?'two different jackpot symbols':'two matching jackpot symbols';
+  banner('Jackpot',`${JPN[j.name].toUpperCase()}`,`${why} · ${j.win.toLocaleString('en-US')}× · ${money(j.win*b)}`,'big');
+  caption(`${JPN[j.name]} jackpot +${j.win.toLocaleString('en-US')}× (not multiplied)`,'#f2c35a');runTo(run,b);
+  await wait(2000);await hold('jackpot');unbanner();
+}
+async function stepTotal(res,b){
+  const t=res.total;if(t<=0)return;
+  const tier=t>=1000?'EPIC WIN':t>=100?'MEGA WIN':t>=20?'BIG WIN':'';
+  const sub=`${X(t)}× bet`+(res.capped?` · capped at ${M.CAP.toLocaleString('en-US')}× (raw ${X(res.raw)}×)`:'');
+  board.querySelectorAll('.grp.old').forEach(g=>g.classList.remove('old'));
+  board.querySelectorAll('.cell.was').forEach(c=>{c.classList.remove('was');c.classList.add('lit');});
+  if(tier){sfx.big();const T=D(t>=100?2200:1400),t0=performance.now();
+    banner(tier,money(0),sub,'big');
+    while(!skip){const u=Math.min(1,(performance.now()-t0)/T);$('bt').textContent=money(t*b*(1-Math.pow(1-u,3)));if(u>=1)break;await sleep(30);}
+    $('bt').textContent=money(t*b);await wait(1600);await hold('total');}
+  else{sfx.win();banner('Win',money(t*b),sub);await wait(1100);}
+}
+async function present(face,res,b){
+  let run=0;
+  if(res.plane.L||res.plane.R)await stepPlane(face,res);
+  if(res.extraMatch){run=r2(run+res.extraMatch.win);await stepMatch(res,b,run);}
+  if(res.pairs.length)run=await stepPairs(res,b,run);
+  if(res.wild){run=r2(run+res.wild.win);await stepWild(res,b,run);}
+  if(res.doubleWild){run=r2(run+res.doubleWild);await stepDoubleWild(res,b,run);}
+  if(res.mult>1)await stepMult(face,res,b);
+  run=r2(res.base*res.mult);
+  if(res.jackpot){run=r2(run+res.jackpot.win);await stepJackpot(face,res,b,run);}
+  runTo(res.total,b);
+  await stepTotal(res,b);
+}
+
+/* ===================== HUD ===================== */
+let stats;function resetStats(){stats={games:0,hits:0,bet:0,won:0,maxw:0};}resetStats();
+function paintJP(){$('jpb').innerHTML=JPORDER.map(j=>`<div class="jp ${j}" data-j="${j}"><div class="n">${JPN[j]}</div><div class="x">${M.JACKPOTS[j].toLocaleString('en-US')}×</div><div class="a">${money(M.JACKPOTS[j]*bet())}</div></div>`).join('');}
+function paintHud(){
+  $('bet').textContent=money(bet());$('bal').textContent=money(balance);
+  document.querySelectorAll('.jp').forEach(p=>p.querySelector('.a').textContent=money(M.JACKPOTS[p.dataset.j]*bet()));
+  const s=stats;
+  $('stats').innerHTML=`<span>Games <b>${s.games.toLocaleString()}</b></span><span>Total bet <b>${money(s.bet)}</b></span><span>Total won <b>${money(s.won)}</b></span>`+
+    `<span>RTP <b>${s.bet?(s.won/s.bet*100).toFixed(2)+'%':'–'}</b></span><span>Hit frequency <b>${s.games?(s.hits/s.games*100).toFixed(1)+'%':'–'}</b></span><span>Max win <b>${X(s.maxw)}×</b></span>`;
+}
+function compactJSON(o){return JSON.stringify(o,null,1).replace(/\[\n\s+([^\[\]{}]*?)\n\s+\]/g,(m,a)=>'['+a.replace(/\s*\n\s*/g,' ')+']');}
+
+/* ===================== round ===================== */
+let pendingForce=null;
+/* test hook: MTPUI.holdAt='pairs'|'plane'|... pauses the presentation after that step is drawn until MTPUI.holdAt is cleared */
+async function hold(step){window.__mtpStep=step;while(window.MTPUI&&window.MTPUI.holdAt===step&&!skip)await sleep(50);}
+async function spin(){
+  if(busy){if(presenting&&!skip){skip=true;anims.forEach(a=>{try{a.finish();}catch(e){}});}return;}
+  const b=bet();
+  if(balance<b-1e-9){$('m1').textContent='Balance too low for this bet';setAuto(false);return;}
+  busy=true;skip=false;$('spin').classList.add('busy');clearFx();
+  const before=balance;balance=r2(balance-b);$('win').textContent=money(0);paintHud();
+  $('m1').textContent='Good luck!';$('m2').textContent='';caption('Spinning…');
+  const kind=pendingForce;pendingForce=null;
+  const face=kind?M.force(kind,rand):M.generate(rand);
+  const res=M.evaluate(face);
+  round++;
+  await spinAll(face);
+  presenting=true;$('spin').classList.add('skip');$('spin').setAttribute('aria-label','Skip presentation');
+  if(res.total>0||res.mult>1||res.plane.L||res.plane.R)await present(face,res,b);
+  else caption(res.base===0&&!res.jackpot?'No pairs this time.':'');
+  presenting=false;$('spin').classList.remove('skip');$('spin').setAttribute('aria-label','Spin');
+  const win=r2(res.total*b);balance=r2(balance+win);
+  const s=stats;s.games++;s.bet+=b;s.won+=win;if(res.total>0)s.hits++;s.maxw=Math.max(s.maxw,res.total);
+  $('win').textContent=money(win);
+  $('m1').textContent=res.total>0?`Win ${money(win)}`:'Press spin';
+  $('m2').textContent=summary(res);
+  $('json').textContent=compactJSON({round,kind:kind||'normal',bet:b,balanceBefore:before,win,balanceAfter:balance,face,result:res});
+  paintHud();
+  if(res.total>0&&!skip)await sleep(turbo?150:450);
+  busy=false;skip=false;$('spin').classList.remove('busy');
+  if(auto)setTimeout(()=>{if(auto&&!busy)spin();},turbo?80:350);
+}
+function summary(res){
+  const p=[];
+  if(res.plane.L&&res.plane.R)p.push('double plane');else if(res.plane.L||res.plane.R)p.push('plane');
+  if(res.extraMatch)p.push('20× pair');
+  const n=res.pairs.reduce((a,x)=>a+x.n,0);if(n)p.push(`${n} pair${n>1?'s':''}`);
+  if(res.wild)p.push('wild');if(res.doubleWild)p.push('double wild +50×');
+  if(res.mult>1)p.push('× '+res.mult);if(res.jackpot)p.push(JPN[res.jackpot.name]+' jackpot');
+  if(res.capped)p.push('capped');
+  return p.join(' · ');
+}
+
+/* ===================== rules ===================== */
+const ic=(...k)=>`<div class="ics">${k.map(svg).join('')}</div>`;
+function designVal(...keys){
+  const D0=M.DESIGN||{},pools=[D0,D0.freq,D0.features,D0.frequencies,D0.split,D0.rtpSplit,D0.rtp_split].filter(o=>o&&typeof o==='object');
+  for(const k of keys)for(const o of pools)if(typeof o[k]==='number')return o[k];return null;
+}
+const asP=v=>v==null?null:(v>1.5?v/100:v);   // accepts 0.96 or 96
+function buildRules(){
+  const grp={seven:'Sevens',bar:'Bars',fruit:'Fruit',veg:'Vegetables'};
+  const pt=SY.map(s=>`<div style="--gc:${colOf(s.id)}">${svg(s.key)}<span><b>${s.name}</b><br>${X(s.pay)}× / pair</span></div>`).join('');
+  const rtp=asP(designVal('rtp','RTP')),hr=asP(designVal('hr','hit','hitRate','hf')),sd=designVal('sd','SD','stdev');
+  const p20=designVal('p20','P20','pGe20'),p100=designVal('p100','P100','pGe100');
+  $('rules').innerHTML=`
+  <h3>How pairs pay</h3>
+  <p>The face has two halves. Each half has a <b>long strip</b> of 9 symbols and a <b>short reel</b>. Only the middle cell of a short reel counts (the <b>extra</b>); its grey top and bottom cells are decoration. Every symbol on the left pairs with every identical symbol on the right: 3 Pears left and 2 Pears right make 3 × 2 = <b>6 pairs</b>, each paying the pair value. All values are multiples of the total bet.</p>
+  <div class="pt">${pt}</div>
+  <h3>Extras</h3>
+  <div class="rule">${ic('seven_red','apple')}<p><b>Symbol extra.</b> If both extras show the <b>same symbol</b>, they form one pair worth <b>20 × its pair value</b> (Gold 7 + Gold 7 = 20×) and take no further part. Otherwise a symbol extra counts as a <b>10th symbol</b> of its own side for pairs and for the wild.</p></div>
+  <div class="rule">${ic('plane')}<p><b>Plane</b> (resolved first). The plane fills <b>all 9 cells of its own long strip</b> with one symbol: the other extra if that is a symbol, otherwise the symbol at a random row of the other long strip. <b>Two planes</b> turn both strips into 9 × Gold 7: 81 pairs = 81×.</p></div>
+  <div class="rule">${ic('wild')}<p><b>Wild.</b> One wild pairs once with every symbol cell on the other side (its 9 long cells plus that side's extra if it counts as a symbol), adding their pair values. <b>Two wilds</b> pay a flat <b>+50×</b> instead; normal pairs still pay.</p></div>
+  <div class="rule">${ic('mult2','mult3','mult4','mult5')}<p><b>Multiplier</b> ×2 to ×5 multiplies everything above (pairs, 20× pair, wild, double wild). Two different multipliers multiply each other (×3 and ×4 = ×12). Two <b>equal</b> multipliers are cubed: ×5 and ×5 = 5 × 5 × 5 = <b>×125</b>.</p></div>
+  <div class="rule">${ic('jp_major','jp_max','jp_grand')}<p><b>Jackpots</b> are never multiplied. One jackpot symbol pays <b>Micro 5×</b>. Two different ones pay <b>Mini 20×</b>. Two equal ones pay that jackpot: <b>Major 100×</b>, <b>Max 500×</b>, <b>Grand 10,000×</b>.</p></div>
+  <h3>Order and cap</h3>
+  <p>1 planes · 2 extra 20× pair · 3 pairs · 4 wild · 5 multiplier · 6 jackpot. Total = (pairs, 20× pair and wilds) × multiplier + jackpot, capped at <b>${M.CAP.toLocaleString('en-US')}×</b> the bet.</p>
+  <h3>Mathematics</h3>
+  <p>${rtp!=null?`RTP <b>${(rtp*100).toFixed(2)}%</b>`:'RTP –'}${hr!=null?` · hit frequency <b>${(hr*100).toFixed(1)}%</b>`:''}${sd!=null?` · standard deviation <b>${(+sd).toFixed(1)}×</b>`:''}${p20?` · win ≥ 20× 1 in ${Math.round(1/asP(p20)).toLocaleString()}`:''}${p100?` · win ≥ 100× 1 in ${Math.round(1/asP(p100)).toLocaleString()}`:''}. Maximum win ${M.CAP.toLocaleString('en-US')}×.${M.DESIGN&&M.DESIGN.stub?' <i>(Figures from the UI stub engine, not the tuned maths.)</i>':''}</p>`;
+}
+
+/* ===================== simulation ===================== */
+let simStop=false;
+async function simulate(N){
+  if(busy)return;busy=true;simStop=false;
+  ['sim1','sim2','spin'].forEach(i=>$(i).disabled=true);$('simStop').disabled=false;
+  const r=M.rng((Date.now()*7919)>>>0);
+  const a={n:0,won:0,won2:0,hits:0,p20:0,p100:0,max:0,capped:0,f:{},s:{pairs:0,extraMatch:0,wildLinks:0,doubleWild:0,planeSpins:0,jackpots:0}};
+  const F=k=>a.f[k]=(a.f[k]||0)+1;
+  const t0=performance.now();$('simH').textContent=`Simulation: ${N.toLocaleString()} spins`;
+  while(a.n<N&&!simStop){
+    const tEnd=performance.now()+45;
+    while(a.n<N&&performance.now()<tEnd){
+      for(let k=0;k<250&&a.n<N;k++,a.n++){
+        const fc=M.generate(r),res=M.evaluate(fc),w=res.total;
+        a.won+=w;a.won2+=w*w;if(w>0)a.hits++;if(w>=20)a.p20++;if(w>=100)a.p100++;if(w>a.max)a.max=w;if(res.capped)F('capped');
+        const sc=res.capped&&res.raw>0?res.total/res.raw:1,m=res.mult*sc;
+        const pl=res.plane.L&&res.plane.R;
+        if(pl)F('doublePlane');else if(res.plane.L||res.plane.R)F('plane');
+        const jw=res.jackpot?res.jackpot.win*sc:0;
+        if(res.plane.L||res.plane.R)a.s.planeSpins+=w-jw;
+        if(res.extraMatch){F('extraMatch');if(!pl&&!(res.plane.L||res.plane.R))a.s.extraMatch+=res.extraMatch.win*m;}
+        if(!(res.plane.L||res.plane.R)){let pw=0;for(const p of res.pairs)pw+=p.win;a.s.pairs+=pw*m;}
+        if(res.wild){F('wild');if(!(res.plane.L||res.plane.R))a.s.wildLinks+=res.wild.win*m;}
+        if(res.doubleWild){F('doubleWild');a.s.doubleWild+=res.doubleWild*m;}
+        if(res.mult>1)F('mult');
+        if(fc.xL.t==='mult'&&fc.xR.t==='mult'&&fc.xL.m===fc.xR.m)F('multPair');
+        if(res.jackpot){F(res.jackpot.name);a.s.jackpots+=jw;}
+      }
+    }
+    $('simBar').style.width=(a.n/N*100).toFixed(1)+'%';
+    $('simNote').textContent=`${a.n.toLocaleString()} / ${N.toLocaleString()} spins…`;
+    await sleep(0);
+  }
+  const n=a.n,mean=a.won/n,sd=Math.sqrt(Math.max(0,a.won2/n-mean*mean)),se=sd/Math.sqrt(n);
+  const pct=x=>(x*100).toFixed(2)+'%',oneIn=x=>x>0?'1 in '+Math.round(1/x).toLocaleString():'–';
+  const fr=k=>(a.f[k]||0)/n;
+  const D0=M.DESIGN||{},used=new Set();
+  const top=(...ks)=>{for(const k of ks)if(typeof D0[k]==='number'){used.add(k);return D0[k];}return null;};
+  const sub=(objs,k)=>{for(const o of objs){const v=D0[o];if(v&&typeof v==='object'&&typeof v[k]==='number'){used.add(o+'.'+k);return v[k];}}
+    if(typeof D0[k]==='number'){used.add(k);return D0[k];}return null;};
+  const FREQ=['freq','features','frequencies','featureFreq'],SPLIT=['split','rtpSplit','rtp_split'];
+  const hRTP=asP(top('rtp','RTP')),hHR=asP(top('hr','hit','hitRate','hf')),hSD=top('sd','SD','stdev'),h20=top('p20','P20','pGe20'),h100=top('p100','P100','pGe100'),hMax=top('maxWin','max');top('stub');
+  const rows=[
+    ['sec','Headline'],
+    ['RTP',pct(mean)+' ± '+(se*100).toFixed(2),hRTP!=null?pct(hRTP):'–',hRTP!=null?(Math.abs(mean-hRTP)<=2.6*se?'ok':'off'):''],
+    ['Hit rate',pct(a.hits/n),hHR!=null?pct(hHR):'–',hHR!=null?(Math.abs(a.hits/n-hHR)<=3*Math.sqrt(hHR*(1-hHR)/n)?'ok':'off'):''],
+    ['Std deviation (× bet)',sd.toFixed(2),hSD!=null?(+hSD).toFixed(2):'–',''],
+    ['Win ≥ 20×',oneIn(a.p20/n),h20?oneIn(asP(h20)):'–',''],
+    ['Win ≥ 100×',oneIn(a.p100/n),h100?oneIn(asP(h100)):'–',''],
+    ['Max win',X(a.max)+'×',hMax!=null?X(hMax)+'×':'cap '+M.CAP.toLocaleString('en-US')+'×',''],
+    ['sec','Feature frequency'],
+    ...[['Plane (one)','plane'],['Double plane','doublePlane'],['20× extra pair','extraMatch'],['Wild (one)','wild'],['Double wild','doubleWild'],
+       ['Multiplier (any)','mult'],['Equal multiplier pair (m³)','multPair'],['Micro jackpot','micro'],['Mini jackpot','mini'],['Major jackpot','major'],['Max jackpot','max'],['Grand jackpot','grand'],['Capped at 10,000×','capped']]
+      .map(([l,k])=>{const d=sub(FREQ,k);return [l,oneIn(fr(k)),d!=null?oneIn(asP(d)):'–',''];}),
+    ['sec','RTP split (multiplier included; plane spins on their own)'],
+    ...[['Pairs (incl. 10th symbols)','pairs'],['20× extra pair','extraMatch'],['Wild links','wildLinks'],['Double wild','doubleWild'],
+        ['Plane spins','planeSpins'],['Jackpots','jackpots']]
+      .map(([l,k])=>{const d=sub(SPLIT,k);return [l,pct(a.s[k]/n),d!=null?pct(asP(d)):'–',''];}),
+  ];
+  // Any further numeric DESIGN figures we did not map are listed so nothing from the maths run is hidden.
+  const extra=[];
+  const walk=(o,pre)=>{for(const k in o){const v=o[k];if(typeof v==='number'&&!used.has(pre+k))extra.push([pre+k,'',String(+v.toPrecision(6)),'']);else if(v&&typeof v==='object'&&!Array.isArray(v))walk(v,pre+k+'.');}};
+  walk(D0,'');
+  if(extra.length)rows.push(['sec','Other design figures'],...extra);
+  $('simT').innerHTML='<thead><tr><th>Measure</th><th>This run</th><th>Design</th></tr></thead><tbody>'+
+    rows.map(r=>r[0]==='sec'?`<tr class="sec"><td colspan="3">${r[1]}</td></tr>`:`<tr><td>${r[0]}</td><td class="${r[3]}">${r[1]}</td><td>${r[2]}</td></tr>`).join('')+'</tbody>';
+  $('simNote').textContent=`${n.toLocaleString()} spins in ${((performance.now()-t0)/1000).toFixed(1)} s${simStop?' (stopped early)':''}. Green: within sampling error of the design value.`+(D0.stub?' Design figures come from the stub engine.':'');
+  ['sim1','sim2','spin'].forEach(i=>$(i).disabled=false);$('simStop').disabled=true;busy=false;
+  window.__simDone={n,rtp:mean,hr:a.hits/n};
+}
+
+/* ===================== wiring ===================== */
+function setAuto(v){auto=v;$('auto').setAttribute('aria-pressed',v);}
+$('spin').onclick=()=>{if(sound&&!ac)tone(1,.01);spin();};
+board.onclick=()=>{if(presenting)spin();};
+$('betMinus').onclick=()=>{if(busy)return;betIdx=Math.max(0,betIdx-1);paintHud();};
+$('betPlus').onclick=()=>{if(busy)return;betIdx=Math.min(BETS.length-1,betIdx+1);paintHud();};
+const toggle=(id,fn)=>$(id).onclick=()=>{const v=$(id).getAttribute('aria-pressed')!=='true';$(id).setAttribute('aria-pressed',v);fn(v);};
+toggle('snd',v=>{sound=v;if(v)tone(660,.1);});
+toggle('turbo',v=>turbo=v);
+toggle('auto',v=>{auto=v;if(v&&!busy)spin();});
+toggle('jsonBtn',v=>$('jsonPanel').hidden=!v);
+toggle('devBtn',v=>$('devPanel').hidden=!v);
+toggle('simBtn',v=>$('simPanel').hidden=!v);
+const FORCES=[['plane','Plane (copies extra)'],['planeX','Plane (copies a strip symbol)'],['doublePlane','Double plane'],['wild','Wild'],['doubleWild','Double wild'],
+  ['mult','Multiplier'],['multPair','Two multipliers'],['match20','20× extra pair'],['micro','Micro'],['mini','Mini'],['major','Major'],['max','Max'],['grand','Grand'],['bigPairs','Big pairs win']];
+$('forceBtns').innerHTML=FORCES.map(([k,l])=>`<button data-force="${k}">${l}</button>`).join('');
+document.querySelectorAll('[data-force]').forEach(b=>b.onclick=()=>{if(busy)return;pendingForce=b.dataset.force;spin();});
+$('sim1').onclick=()=>simulate(100000);$('sim2').onclick=()=>simulate(1000000);$('simStop').onclick=()=>simStop=true;
+$('info').onclick=()=>{buildRules();$('modal').hidden=false;};$('closeM').onclick=()=>$('modal').hidden=true;
+$('modal').onclick=e=>{if(e.target.id==='modal')$('modal').hidden=true;};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('modal').hidden=true;if(e.code==='Space'&&e.target===document.body){e.preventDefault();spin();}});
+$('reset').onclick=()=>{if(busy)return;balance=1000;resetStats();paintHud();$('m1').textContent='Session reset';$('m2').textContent='';};
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(layout,60);});
+
+paintJP();paintHud();layout();
+showFace(M.generate(rand));
+window.MTPUI={holdAt:null,spin,force:k=>{pendingForce=k;return spin();},simulate,state:()=>({busy,presenting,balance,round}),setTurbo:v=>turbo=v};
+})();
+</script>
+
+<a href="../../index.html" style="position:fixed;z-index:2147483647;left:50%;transform:translateX(-50%);top:calc(4px + env(safe-area-inset-top,0px));font:600 11px/1 system-ui,sans-serif;padding:6px 9px;border-radius:999px;background:rgba(20,24,32,.72);color:#fff;text-decoration:none;opacity:.75" aria-label="Back to all games">&#8592; All games</a></body></html>

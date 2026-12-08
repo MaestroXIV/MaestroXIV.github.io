@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Triple Luck — scratch card demo</title>
+<style>
+:root{
+  --gold:#f7c948; --gold2:#ffe38a; --gold3:#b8860b;
+  --red1:#6e0612; --red2:#a10f20; --red3:#d11d2f;
+  --ink:#1d0a0c; --cream:#fff6dc; --bg:#1b0d10;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:radial-gradient(ellipse at top,#3a1418 0,#1b0d10 60%) fixed;background-color:var(--bg);color:#fbeed6;
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:16px;line-height:1.35;
+  -webkit-tap-highlight-color:transparent}
+button{font:inherit}
+.col{max-width:480px;margin:0 auto;padding:0 8px 40px}
+
+/* status bar */
+.status{position:sticky;top:0;z-index:20;background:rgba(20,6,8,.94);border-bottom:2px solid var(--gold3);
+  backdrop-filter:blur(4px)}
+.status .in{max-width:480px;margin:0 auto;display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:4px;padding:7px 10px}
+.st{display:flex;flex-direction:column;min-width:0}
+.st small{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#d9b77a;font-weight:700}
+.st b{font-size:18px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff}
+.st b.neg{color:#ff7b7b}
+.st b.pos{color:#8dff9e}
+.st:nth-child(2){text-align:center}.st:nth-child(3){text-align:right}
+
+/* loading */
+#loading{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:rgba(20,6,8,.92);font-size:20px;font-weight:800;color:var(--gold2);gap:14px}
+#loading .spin{width:46px;height:46px;border-radius:50%;border:5px solid rgba(247,201,72,.25);border-top-color:var(--gold);
+  animation:spin .8s linear infinite}
+#loading.hide{display:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ticket */
+.ticket{position:relative;margin:12px 0 10px;padding:14px 16px 16px;border-radius:14px;
+  background:
+    radial-gradient(circle at 20% 0,rgba(255,220,120,.18),transparent 45%),
+    repeating-linear-gradient(135deg,rgba(255,255,255,.035) 0 10px,transparent 10px 20px),
+    linear-gradient(170deg,var(--red3),var(--red2) 45%,var(--red1));
+  box-shadow:inset 0 0 0 3px var(--gold),inset 0 0 0 6px var(--red1),inset 0 0 0 8px rgba(247,201,72,.55);
+  -webkit-mask:radial-gradient(circle 7px at 0 50%,transparent 6.5px,#000 7px) left/51% 22px repeat-y,
+               radial-gradient(circle 7px at 100% 50%,transparent 6.5px,#000 7px) right/51% 22px repeat-y;
+          mask:radial-gradient(circle 7px at 0 50%,transparent 6.5px,#000 7px) left/51% 22px repeat-y,
+               radial-gradient(circle 7px at 100% 50%,transparent 6.5px,#000 7px) right/51% 22px repeat-y}
+.tk-head{text-align:center;padding:4px 6px 10px;border-bottom:3px dashed rgba(247,201,72,.65);margin-bottom:10px}
+.tk-title{font-size:32px;font-weight:900;letter-spacing:.06em;line-height:1;color:var(--gold2);
+  text-shadow:0 2px 0 var(--gold3),0 4px 0 #5a0710,0 0 18px rgba(255,210,80,.45);font-style:italic}
+.tk-sub{margin-top:6px;font-size:14px;font-weight:700;color:#ffe9c2}
+.tk-left{margin-top:3px;font-size:14px;font-weight:800;color:var(--gold2)}
+.sold small{display:block;font-size:12px;color:#d6b896;font-weight:600}
+.tk-id{margin-top:3px;font-size:13px;color:#f3c98b;font-variant-numeric:tabular-nums;font-weight:700}
+
+.sec{position:relative;margin:10px 0 0;padding:26px 10px 10px;border-radius:12px;
+  background:linear-gradient(180deg,rgba(0,0,0,.22),rgba(0,0,0,.32));box-shadow:inset 0 0 0 2px rgba(247,201,72,.7)}
+.sec-label{position:absolute;top:-11px;left:50%;transform:translateX(-50%);white-space:nowrap;
+  background:linear-gradient(180deg,var(--gold2),var(--gold) 55%,#d9a521);color:var(--ink);border-radius:999px;
+  padding:3px 14px;font-size:14px;font-weight:900;letter-spacing:.06em;box-shadow:0 2px 0 var(--gold3),0 3px 6px rgba(0,0,0,.4)}
+.sec-label span{font-weight:700;letter-spacing:0;margin-left:6px;font-size:13px}
+.fields{display:grid;gap:12px;margin:0 auto}
+.fields.g3{grid-template-columns:repeat(3,1fr);max-width:300px}
+.fields.c2{grid-template-columns:repeat(2,1fr);max-width:212px}
+.sec-win{text-align:center;min-height:24px;margin-top:8px;font-weight:800;font-size:16px;color:#ffe9c2}
+.sec-win.won{color:#fff;text-shadow:0 0 10px rgba(255,220,90,.9)}
+.sec-win.lost{color:#e7b7a6;font-weight:600}
+
+.field{position:relative;aspect-ratio:1/1;width:100%;padding:0;border:0;border-radius:50%;background:none;cursor:pointer;
+  display:block;touch-action:manipulation}
+.field:disabled{cursor:default}
+.field:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.face{position:absolute;inset:0;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 40% 35%,#fffdf3,var(--cream) 55%,#f1d9a3);
+  box-shadow:inset 0 0 0 3px var(--gold),inset 0 3px 8px rgba(0,0,0,.25);font-size:clamp(30px,10.5vw,46px);line-height:1;
+  transition:box-shadow .25s,background .25s,filter .25s}
+.cover{position:absolute;inset:0;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:repeating-linear-gradient(45deg,rgba(255,255,255,.18) 0 2px,transparent 2px 6px),
+    repeating-linear-gradient(-45deg,rgba(0,0,0,.05) 0 1px,transparent 1px 5px),
+    radial-gradient(circle at 35% 28%,#ffffff,#d5d8dd 35%,#9a9fa7 78%,#767b83);
+  box-shadow:inset 0 0 0 3px rgba(255,255,255,.55),inset 0 -5px 10px rgba(0,0,0,.28),0 2px 4px rgba(0,0,0,.35);
+  color:#5d626a;font-weight:900;font-size:clamp(20px,7vw,30px);text-shadow:0 1px 0 rgba(255,255,255,.8);
+  transition:transform .3s ease,opacity .3s ease}
+.cover::after{content:"";position:absolute;inset:16%;border-radius:50%;border:2px dashed rgba(90,95,105,.35)}
+.field.revealed .cover{transform:scale(1.3) rotate(30deg);opacity:0;pointer-events:none}
+.field.instant .cover,.field.instant .face{transition:none}
+.field:not(.revealed):not(:disabled):active .cover{transform:scale(.94)}
+.field.tease .cover{animation:tease .7s ease-in-out infinite alternate;
+  box-shadow:inset 0 0 0 3px var(--gold),0 0 0 3px var(--gold2),0 0 22px 8px rgba(255,214,90,.85)}
+@keyframes tease{from{transform:scale(1)}to{transform:scale(1.09)}}
+.field.win .face{background:radial-gradient(circle at 40% 35%,#fffbe0,#ffe78a 55%,#f3b81f);
+  box-shadow:inset 0 0 0 3px #fff,0 0 0 3px var(--gold),0 0 20px 7px rgba(255,226,110,.9);animation:winpulse 1s ease-in-out infinite alternate}
+@keyframes winpulse{from{filter:brightness(1)}to{filter:brightness(1.15)}}
+.ticket.done .field:not(.win) .face{filter:saturate(.75) brightness(.86)}
+
+/* scratch mode */
+.scr{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;display:none;transition:opacity .35s ease;
+  box-shadow:0 2px 4px rgba(0,0,0,.35)}
+.ticket.scratch .scr{display:block}
+.ticket.scratch .cover{display:none}
+.ticket.scratch .field{touch-action:none}
+.field.revealed .scr{opacity:0;pointer-events:none}
+.field.instant .scr{transition:none}
+.field.tease .scr{animation:tease .7s ease-in-out infinite alternate;
+  box-shadow:0 0 0 3px var(--gold2),0 0 22px 8px rgba(255,214,90,.85)}
+@media (hover:hover) and (pointer:fine){ .ticket.scratch, .ticket.scratch .field{cursor:none} }
+#coinCur{position:fixed;left:0;top:0;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;pointer-events:none;z-index:40;
+  display:none;align-items:center;justify-content:center;font:900 22px Georgia,"Times New Roman",serif;color:#6b4300;
+  background:radial-gradient(circle at 35% 30%,#fff6c0,#f5c033 45%,#a8730a 100%);border:3px double #fff0a8;
+  box-shadow:0 5px 10px rgba(0,0,0,.5);transform:rotate(-18deg);transition:transform .08s}
+#coinCur.on{display:flex}
+#coinCur.down{transform:rotate(-30deg) scale(.88);box-shadow:0 1px 3px rgba(0,0,0,.6)}
+.modes{display:grid;grid-template-columns:1fr 1fr;margin:12px 0 0;border-radius:12px;overflow:hidden;box-shadow:inset 0 0 0 2px var(--gold3);background:#2a1216}
+.modes button{min-height:46px;border:0;background:none;color:#d9b77a;font-weight:800;font-size:16px;cursor:pointer}
+.modes button.on{background:linear-gradient(180deg,#fff0b3,var(--gold) 60%,#d69e1d);color:var(--ink)}
+
+/* symbols */
+.sym{display:inline-block;line-height:1}
+.emo{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.plum{width:.84em;height:.8em;border-radius:47% 53% 50% 50%;position:relative;margin-top:.12em;
+  background:radial-gradient(circle at 32% 30%,#ecc8ff 0,#a35be0 20%,#6c1fb0 55%,#36085e 100%);
+  box-shadow:inset -.05em -.06em .1em rgba(0,0,0,.3)}
+.plum::before{content:"";position:absolute;left:45%;top:-.17em;width:.07em;height:.22em;background:#6b4a1f;border-radius:.04em;transform:rotate(12deg)}
+.plum::after{content:"";position:absolute;left:52%;top:-.21em;width:.32em;height:.16em;border-radius:0 100% 0 100%;
+  background:linear-gradient(160deg,#7ee35f,#2a8a2a);transform:rotate(-14deg)}
+.seven{font-family:Impact,"Arial Black","Helvetica Neue",Arial,sans-serif;font-weight:900;font-style:italic;color:#e3121e;
+  -webkit-text-stroke:.05em #ffcf2e;paint-order:stroke fill;text-shadow:.03em .05em 0 #6d0000;font-size:1.08em}
+
+/* balls */
+.ballv{width:86%;height:86%;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 32% 26%,#fff 0,var(--b1) 14%,var(--b2) 55%,var(--b3) 100%);
+  box-shadow:0 4px 8px rgba(0,0,0,.4),inset 0 -6px 12px rgba(0,0,0,.25)}
+.ballv b{display:flex;align-items:center;justify-content:center;width:50%;height:50%;border-radius:50%;background:#fff;color:#1d1d1d;
+  font-size:clamp(12px,3.6vw,16px);font-weight:900;box-shadow:inset 0 -2px 3px rgba(0,0,0,.2);font-variant-numeric:tabular-nums}
+.bG{--b1:#a6f5a0;--b2:#20a83e;--b3:#0a4a18}
+.bB{--b1:#a8d1ff;--b2:#1f63d6;--b3:#0a2766}
+.bP{--b1:#e1bbff;--b2:#8a2be2;--b3:#360a63}
+.bR{--b1:#ffb0b0;--b2:#e01b24;--b3:#5e0000}
+.bY{--b1:#fff6b8;--b2:#f2b600;--b3:#7a4c00}
+
+/* coins */
+.coinv{width:86%;height:86%;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;
+  box-shadow:0 4px 8px rgba(0,0,0,.4)}
+.coinv b{font-size:clamp(30px,9vw,40px);line-height:1;font-family:Georgia,"Times New Roman",serif}
+.coinv small{font-size:12px;letter-spacing:.12em;margin-top:2px}
+.cH{background:radial-gradient(circle at 35% 30%,#fff6c0,#f5c033 45%,#a8730a 100%);color:#6b4300;
+  border:4px double #fff0a8}
+.cT{background:radial-gradient(circle at 35% 30%,#ffffff,#c4cdd8 45%,#6c7888 100%);color:#26323f;
+  border:4px dashed #eef3f8}
+
+/* results */
+.result{margin-top:12px;text-align:center;padding:10px;border-radius:10px;background:rgba(0,0,0,.28);min-height:50px;
+  box-shadow:inset 0 0 0 2px rgba(247,201,72,.45)}
+.result .tot{font-size:22px;font-weight:900;color:#fff}
+.result .tot.win{color:var(--gold2);text-shadow:0 0 12px rgba(255,214,90,.7)}
+.result .hint{font-size:15px;color:#ffe2b8;font-weight:600}
+.tease-msg{text-align:center;font-weight:900;font-size:17px;color:var(--gold2);min-height:0;margin-top:0}
+.tease-msg:not(:empty){margin-top:8px;animation:blink .7s ease-in-out infinite alternate}
+@keyframes blink{from{opacity:1}to{opacity:.6}}
+
+.banner{display:none;margin:0 0 10px;padding:14px 10px;border-radius:14px;text-align:center;color:var(--ink);
+  background:linear-gradient(120deg,#ffe98a,#f7c948 35%,#fff3b8 50%,#f7c948 65%,#e0a91a);background-size:250% 100%;
+  box-shadow:0 0 0 3px #fff,0 0 26px 6px rgba(255,210,80,.7);animation:shine 2.2s linear infinite}
+.banner.show{display:block}
+.banner .big{font-size:30px;font-weight:900;letter-spacing:.05em;line-height:1.05}
+.banner .sub{font-size:16px;font-weight:800}
+@keyframes shine{from{background-position:100% 0}to{background-position:-150% 0}}
+
+/* controls */
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn{min-height:50px;border-radius:12px;border:0;font-weight:900;font-size:17px;cursor:pointer;padding:8px 10px;
+  color:var(--ink);background:linear-gradient(180deg,#fff0b3,var(--gold) 60%,#d69e1d);box-shadow:0 3px 0 var(--gold3),0 5px 10px rgba(0,0,0,.4)}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--gold3)}
+.btn:disabled{opacity:.45;cursor:default;transform:none}
+.btn.primary{grid-column:1/-1;font-size:21px;min-height:58px;background:linear-gradient(180deg,#9dff9a,#2fbf4a 60%,#1d8a33);color:#06260d;
+  box-shadow:0 3px 0 #0f5a20,0 5px 12px rgba(0,0,0,.45)}
+.btn.alt{background:linear-gradient(180deg,#ffd4d8,#f0a0a8 60%,#c76c77);box-shadow:0 3px 0 #7a2a33,0 5px 10px rgba(0,0,0,.4)}
+.msg{text-align:center;min-height:22px;margin:10px 4px 4px;font-size:15px;color:#ffdcae;font-weight:600}
+
+/* panels */
+details{margin-top:10px;border-radius:12px;background:#2a1216;box-shadow:inset 0 0 0 2px #6b3a1d}
+summary{cursor:pointer;padding:13px 14px;font-weight:900;font-size:17px;color:var(--gold2);list-style:none;display:flex;justify-content:space-between}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"\25BE";transition:transform .2s}
+details[open] summary::after{transform:rotate(180deg)}
+.pbody{padding:0 12px 14px;font-size:15px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:5px 4px;text-align:right;border-bottom:1px solid rgba(255,255,255,.08)}
+th:first-child,td:first-child{text-align:left}
+th{color:#d9b77a;font-size:13px;text-transform:uppercase;letter-spacing:.04em}
+tr.tot td{font-weight:900;color:#fff;border-top:2px solid var(--gold3)}
+h4{margin:14px 0 6px;color:#ffd77a;font-size:15px}
+.kv{display:grid;grid-template-columns:1fr auto;gap:2px 10px}
+.kv span:nth-child(even){text-align:right;font-weight:800;color:#fff;font-variant-numeric:tabular-nums}
+.note{color:#d6b896;font-size:14px;margin:8px 0 0}
+.dot{display:inline-block;width:16px;height:16px;border-radius:50%;vertical-align:middle;
+  background:radial-gradient(circle at 32% 28%,#fff 0,var(--b1) 18%,var(--b2) 60%,var(--b3))}
+.symset{font-size:22px;white-space:nowrap}
+.symset .sym{margin-right:2px}
+
+/* sample list */
+.pager{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.pager .btn{flex:1 1 auto;min-height:44px;font-size:15px}
+.ssum{background:rgba(0,0,0,.25);border-radius:10px;padding:8px 10px;margin-bottom:8px}
+.rows{display:flex;flex-direction:column;gap:4px}
+.row{display:grid;grid-template-columns:54px 66px 1fr 50px 58px;align-items:center;gap:6px;padding:4px 6px;border-radius:8px;
+  background:rgba(255,255,255,.04)}
+.row.w{background:linear-gradient(90deg,rgba(247,201,72,.28),rgba(247,201,72,.1))}
+.row.bw{background:linear-gradient(90deg,rgba(255,120,60,.55),rgba(247,201,72,.3));box-shadow:inset 0 0 0 2px var(--gold)}
+.row .id{font-size:13px;color:#d9b77a;font-variant-numeric:tabular-nums}
+.mg{display:grid;grid-template-columns:repeat(3,20px);gap:1px;font-size:15px}
+.mg i{font-style:normal;display:flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:4px;background:rgba(255,246,220,.12)}
+.mg i.h{background:#ffd84d}
+.row .bd{display:flex;gap:3px;align-items:center}
+.row .bd.h .dot{box-shadow:0 0 0 2px #fff}
+.row .cn{display:flex;gap:3px}
+.mc{display:inline-flex;align-items:center;justify-content:center;width:21px;height:21px;border-radius:50%;font-size:12px;font-weight:900;font-family:Georgia,serif}
+.mc.cH{border-width:2px}.mc.cT{border-width:2px}
+.cn.h .mc{box-shadow:0 0 0 2px #fff}
+.row .tw{text-align:right;font-weight:900;font-variant-numeric:tabular-nums;color:#a99}
+.row.w .tw,.row.bw .tw{color:#fff}
+
+.textbtn{display:block;margin:22px auto 0;background:none;border:0;color:#d9b77a;text-decoration:underline;font-size:15px;padding:10px;cursor:pointer}
+.textbtn.arm{color:#ff8a8a;font-weight:800}
+
+@media (min-width:520px){ .col{padding-top:6px} }
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none !important;transition:none !important}
+}
+</style>
+</head>
+<body>
+<div id="loading"><div class="spin"></div><div>Preparing pool…</div><div style="font-size:14px;font-weight:600;color:#e8c99a">1M cards</div></div>
+
+<header class="status"><div class="in">
+  <div class="st"><small>Balance</small><b id="sBal">100.00</b></div>
+  <div class="st"><small>Card</small><b id="sCard">—</b></div>
+  <div class="st"><small>Last win</small><b id="sLast">—</b></div>
+</div></header>
+
+<div id="coinCur" aria-hidden="true">$</div>
+<main class="col">
+  <div class="modes" role="group" aria-label="Reveal mode">
+    <button type="button" id="mClick" class="on" aria-pressed="true">👆 Click mode</button>
+    <button type="button" id="mScratch" aria-pressed="false">🪙 Scratch mode</button>
+  </div>
+  <div class="ticket" id="ticket">
+    <div class="tk-head">
+      <div class="tk-title">TRIPLE LUCK</div>
+      <div class="tk-sub">Price 1.00 · Top prize 1000×</div>
+      <div class="tk-id" id="tkId">Card — of 1M</div>
+      <div class="tk-left" id="tkLeft"></div>
+    </div>
+    <section class="sec">
+      <div class="sec-label">FRUIT GRID<span>3 alike wins</span></div>
+      <div class="fields g3" id="gridF"></div>
+      <div class="sec-win" id="wGrid"></div>
+    </section>
+    <section class="sec" style="margin-top:18px">
+      <div class="sec-label">BALLS<span>3 same colour</span></div>
+      <div class="fields g3" id="ballF"></div>
+      <div class="tease-msg" id="tease"></div>
+      <div class="sec-win" id="wBall"></div>
+    </section>
+    <section class="sec" style="margin-top:18px">
+      <div class="sec-label">COINS<span>2 alike = 1×</span></div>
+      <div class="fields c2" id="coinF"></div>
+      <div class="sec-win" id="wCoin"></div>
+    </section>
+    <div class="result" id="result"><div class="hint">Tap <b>Buy card</b> to get a ticket.</div></div>
+  </div>
+
+  <div class="banner" id="banner"></div>
+
+  <div class="controls">
+    <button class="btn primary" id="bBuy" type="button">Buy card · 1.00</button>
+    <button class="btn" id="bReveal" type="button">Reveal all</button>
+    <button class="btn alt" id="bAuto10" type="button">Auto ×10</button>
+    <button class="btn alt" id="bAuto1000" type="button" style="grid-column:1/-1">Auto ×1000 (instant)</button>
+  </div>
+  <div class="msg" id="msg"></div>
+
+  <details id="dStats">
+    <summary>Session stats</summary>
+    <div class="pbody" id="statsBody"></div>
+  </details>
+  <details>
+    <summary>Paytable</summary>
+    <div class="pbody" id="payBody"></div>
+  </details>
+  <details id="dDesign">
+    <summary>Pool design &amp; prizes sold</summary>
+    <div class="pbody" id="designBody"></div>
+  </details>
+  <details id="dSample">
+    <summary>100 sample cards</summary>
+    <div class="pbody">
+      <div class="pager">
+        <button class="btn" id="bPeek" type="button">Show next 100 cards</button>
+        <button class="btn" id="bPrev" type="button" disabled>‹ Prev 100</button>
+        <button class="btn" id="bNext" type="button" disabled>Next 100 ›</button>
+      </div>
+      <p class="note" id="sampleNote">Peeks at the upcoming cards in the pool without buying them.</p>
+      <div id="sampleBody"></div>
+    </div>
+  </details>
+
+  <button class="textbtn" id="bReset" type="button">New pool / reset</button>
+</main>
+
+<script>
+// Scratch card core: pool definition + deterministic generator.
+// Works in Node (module.exports) and in the browser (window.ScratchCore).
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.ScratchCore = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  var N = 1000000;
+  var TOTAL_PAY = 960000;
+
+  var SYMBOLS = [
+    { code: 'C', name: 'cherry', pay: 2 },
+    { code: 'L', name: 'lemon', pay: 3 },
+    { code: 'P', name: 'plum', pay: 5 },
+    { code: 'O', name: 'orange', pay: 10 },
+    { code: 'W', name: 'watermelon', pay: 20 },
+    { code: 'G', name: 'grape', pay: 40 },
+    { code: '7', name: 'seven', pay: 100 }
+  ];
+  var BALLS = [
+    { code: 'G', name: 'green', pay: 25, wins: 3480, loseWeight: 30 },
+    { code: 'B', name: 'blue', pay: 50, wins: 1300, loseWeight: 25 },
+    { code: 'P', name: 'purple', pay: 100, wins: 430, loseWeight: 20 },
+    { code: 'R', name: 'red', pay: 200, wins: 108, loseWeight: 15 },
+    { code: 'Y', name: 'gold', pay: 1000, wins: 10, loseWeight: 10 }
+  ];
+  // ball classes: 0..4 = win colour, 5 = xxy, 6 = xyx, 7 = yxx, 8 = xyz
+  var BALL_LOSE = { 5: 494672, 6: 150000, 7: 150000, 8: 200000 };
+  // coin classes: 0 HH, 1 TT, 2 HT, 3 TH
+  var COIN_FACES = ['HH', 'TT', 'HT', 'TH'];
+  var COIN_COUNTS = [166667, 166666, 333333, 333334];
+
+  // grid classes keyed by winning-symbol string
+  var GRID_WINS = {
+    C: 37115, L: 19039, P: 10500, O: 5600, W: 2700, G: 1100, '7': 280,
+    CL: 1400, CP: 800, LP: 500, CO: 300, LO: 200, PO: 120, CW: 80, LW: 50, PW: 30, OW: 20,
+    CG: 20, LG: 12, PG: 8, OG: 5, WG: 3, C7: 6, L7: 4, P7: 3, O7: 2, W7: 1, G7: 1,
+    CLP: 60, CLO: 25, CPO: 10, LPO: 5, WG7: 1
+  };
+
+  var SYM_INDEX = {};
+  SYMBOLS.forEach(function (s, i) { SYM_INDEX[s.code] = i; });
+
+  function maskOf(key) {
+    var m = 0;
+    for (var i = 0; i < key.length; i++) m |= 1 << SYM_INDEX[key[i]];
+    return m;
+  }
+  function maskPay(mask) {
+    var p = 0;
+    for (var i = 0; i < 7; i++) if (mask & (1 << i)) p += SYMBOLS[i].pay;
+    return p;
+  }
+  function ballPay(cls) { return cls < 5 ? BALLS[cls].pay : 0; }
+  function coinPay(cls) { return cls < 2 ? 1 : 0; }
+
+  // ---------- RNG ----------
+  function mulberry32(a) {
+    a = a >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0;
+      var t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function mix(seed, id) {
+    var h = (seed ^ Math.imul(id + 1, 0x9E3779B1)) >>> 0;
+    h = Math.imul(h ^ (h >>> 16), 0x85EBCA6B) >>> 0;
+    h = Math.imul(h ^ (h >>> 13), 0xC2B2AE35) >>> 0;
+    return (h ^ (h >>> 16)) >>> 0;
+  }
+
+  // ---------- pool (outcome classes per card) ----------
+  function buildPool(seed) {
+    var rng = mulberry32(seed);
+    var M = N - 10; // the ten 1000x cards are built separately
+    var grid = new Uint8Array(N), ball = new Uint8Array(N), coin = new Uint8Array(N);
+    var k, i, c, pos;
+
+    pos = 0;
+    for (k in GRID_WINS) { var m = maskOf(k); for (i = 0; i < GRID_WINS[k]; i++) grid[pos++] = m; }
+    // rest of the first M stay 0 (no grid win)
+
+    pos = 0;
+    for (c = 0; c < 4; c++) for (i = 0; i < BALLS[c].wins; i++) ball[pos++] = c;
+    for (c = 5; c <= 8; c++) for (i = 0; i < BALL_LOSE[c]; i++) ball[pos++] = c;
+    if (pos !== M) throw new Error('ball counts');
+
+    pos = 0;
+    var cc = COIN_COUNTS.slice(); cc[2] -= 5; cc[3] -= 5;
+    for (c = 0; c < 4; c++) for (i = 0; i < cc[c]; i++) coin[pos++] = c;
+    if (pos !== M) throw new Error('coin counts');
+
+    function shuffle(arr, n) {
+      for (var a = n - 1; a > 0; a--) {
+        var b = Math.floor(rng() * (a + 1));
+        var t = arr[a]; arr[a] = arr[b]; arr[b] = t;
+      }
+    }
+    shuffle(grid, M); shuffle(ball, M); shuffle(coin, M);
+
+    for (i = 0; i < 10; i++) { grid[M + i] = 0; ball[M + i] = 4; coin[M + i] = 2 + (i % 2); }
+
+    // joint shuffle = sale order
+    for (var a = N - 1; a > 0; a--) {
+      var b = Math.floor(rng() * (a + 1)), t;
+      t = grid[a]; grid[a] = grid[b]; grid[b] = t;
+      t = ball[a]; ball[a] = ball[b]; ball[b] = t;
+      t = coin[a]; coin[a] = coin[b]; coin[b] = t;
+    }
+    return { seed: seed, n: N, grid: grid, ball: ball, coin: coin };
+  }
+
+  // ---------- faces ----------
+  var PERMS = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]];
+
+  function gridFace(rng, mask) {
+    var cells = new Array(9), i, r, c;
+    for (;;) {
+      for (i = 0; i < 9; i++) cells[i] = -1;
+      // winners: one per row and per column each, mutually disjoint
+      var ok = true;
+      for (var s = 0; s < 7 && ok; s++) {
+        if (!(mask & (1 << s))) continue;
+        var p = PERMS[Math.floor(rng() * 6)];
+        for (r = 0; r < 3; r++) if (cells[r * 3 + p[r]] !== -1) ok = false;
+        if (ok) for (r = 0; r < 3; r++) cells[r * 3 + p[r]] = s;
+      }
+      if (!ok) continue;
+      // fillers: non-winning symbols, distinct within a row
+      var fill = [];
+      for (s = 0; s < 7; s++) if (!(mask & (1 << s))) fill.push(s);
+      var cnt = [0, 0, 0, 0, 0, 0, 0];
+      for (r = 0; r < 3 && ok; r++) {
+        var used = [];
+        for (c = 0; c < 3; c++) {
+          if (cells[r * 3 + c] !== -1) continue;
+          var v;
+          do { v = fill[Math.floor(rng() * fill.length)]; } while (used.indexOf(v) !== -1);
+          used.push(v);
+          cells[r * 3 + c] = v;
+          if (++cnt[v] > 2) ok = false; // a third copy would be an unplanned win
+        }
+      }
+      if (!ok) continue;
+      for (c = 0; c < 3 && ok; c++) {
+        var x = cells[c], y = cells[3 + c], z = cells[6 + c];
+        if (x === y || x === z || y === z) ok = false;
+      }
+      if (ok) break;
+    }
+    var out = '';
+    for (i = 0; i < 9; i++) out += SYMBOLS[cells[i]].code;
+    return out;
+  }
+
+  function pickBall(rng, exclude) {
+    var tot = 0, i;
+    for (i = 0; i < 5; i++) if (exclude.indexOf(i) === -1) tot += BALLS[i].loseWeight;
+    var u = rng() * tot;
+    for (i = 0; i < 5; i++) {
+      if (exclude.indexOf(i) !== -1) continue;
+      u -= BALLS[i].loseWeight;
+      if (u < 0) return i;
+    }
+    for (i = 4; i >= 0; i--) if (exclude.indexOf(i) === -1) return i;
+  }
+
+  function ballFace(rng, cls) {
+    var b = BALLS;
+    if (cls < 5) return b[cls].code + b[cls].code + b[cls].code;
+    var x = pickBall(rng, []), y = pickBall(rng, [x]);
+    if (cls === 5) return b[x].code + b[x].code + b[y].code;
+    if (cls === 6) return b[x].code + b[y].code + b[x].code;
+    if (cls === 7) return b[y].code + b[x].code + b[x].code;
+    var z = pickBall(rng, [x, y]);
+    return b[x].code + b[y].code + b[z].code;
+  }
+
+  // card i is 0-based index into the pool; id = i + 1
+  function card(pool, i) {
+    var rng = mulberry32(mix(pool.seed, i));
+    var g = pool.grid[i], bl = pool.ball[i], cn = pool.coin[i];
+    var gridWin = maskPay(g), ballWin = ballPay(bl), coinWin = coinPay(cn);
+    var winners = [];
+    for (var s = 0; s < 7; s++) if (g & (1 << s)) winners.push(SYMBOLS[s].code);
+    return {
+      id: i + 1,
+      grid: gridFace(rng, g),
+      balls: ballFace(rng, bl),
+      coins: COIN_FACES[cn],
+      gridWinners: winners,
+      gridWin: gridWin, ballWin: ballWin, coinWin: coinWin,
+      total: gridWin + ballWin + coinWin
+    };
+  }
+
+  // ---------- design summary (from the definition, not from a pool) ----------
+  function design() {
+    var gridCards = 0, gridPay = 0, k, i;
+    var gridRows = [];
+    for (k in GRID_WINS) {
+      var p = maskPay(maskOf(k));
+      gridCards += GRID_WINS[k]; gridPay += GRID_WINS[k] * p;
+      gridRows.push({ key: k, pay: p, cards: GRID_WINS[k] });
+    }
+    var ballCards = 0, ballPayT = 0;
+    for (i = 0; i < 5; i++) { ballCards += BALLS[i].wins; ballPayT += BALLS[i].wins * BALLS[i].pay; }
+    var coinCards = COIN_COUNTS[0] + COIN_COUNTS[1];
+    return {
+      n: N,
+      grid: { cards: gridCards, pay: gridPay, rows: gridRows },
+      ball: { cards: ballCards, pay: ballPayT },
+      coin: { cards: coinCards, pay: coinCards },
+      totalPay: gridPay + ballPayT + coinCards
+    };
+  }
+
+  return {
+    N: N, TOTAL_PAY: TOTAL_PAY, SYMBOLS: SYMBOLS, BALLS: BALLS, GRID_WINS: GRID_WINS,
+    BALL_LOSE: BALL_LOSE, COIN_COUNTS: COIN_COUNTS, COIN_FACES: COIN_FACES,
+    DEFAULT_SEED: 20261118,
+    buildPool: buildPool, card: card, design: design, maskPay: maskPay
+  };
+});
+
+</script>
+<script>
+// Pure game logic for the scratch-card demo (no DOM).
+// Works in Node (module.exports) and in the browser (window.ScratchLogic).
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.ScratchLogic = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  var PRICE = 1;
+  var START_BALANCE = 100;
+
+  // ---------- stats ----------
+  function newStats() {
+    return {
+      played: 0, staked: 0, paid: 0, winners: 0,
+      gridPay: 0, ballPay: 0, coinPay: 0,
+      gridWins: 0, ballWins: 0, coinWins: 0,
+      bigWins: 0, maxWin: 0, maxWinId: 0
+    };
+  }
+  function addToStats(st, c) {
+    st.played++;
+    st.staked += PRICE;
+    st.paid += c.total;
+    if (c.total > 0) st.winners++;
+    st.gridPay += c.gridWin; st.ballPay += c.ballWin; st.coinPay += c.coinWin;
+    if (c.gridWin > 0) st.gridWins++;
+    if (c.ballWin > 0) st.ballWins++;
+    if (c.coinWin > 0) st.coinWins++;
+    if (c.total >= 25) st.bigWins++;
+    if (c.total > st.maxWin) { st.maxWin = c.total; st.maxWinId = c.id; }
+    return st;
+  }
+  function summarize(cards) {
+    var st = newStats();
+    for (var i = 0; i < cards.length; i++) addToStats(st, cards[i]);
+    return st;
+  }
+  function rtp(st) { return st.staked ? 100 * st.paid / st.staked : 0; }
+
+  // ---------- balls: k-th scratched field shows balls[k] ----------
+  function makeBallMapper(balls) {
+    var shown = [null, null, null]; // field index -> colour code
+    var count = 0;
+    return {
+      // reveal field f (0..2); returns its colour (idempotent per field)
+      reveal: function (f) {
+        if (shown[f] !== null) return shown[f];
+        shown[f] = balls.charAt(count);
+        count++;
+        return shown[f];
+      },
+      colourOf: function (f) { return shown[f]; },
+      count: function () { return count; },
+      covered: function () {
+        var out = [];
+        for (var i = 0; i < 3; i++) if (shown[i] === null) out.push(i);
+        return out;
+      }
+    };
+  }
+  // anticipation: exactly two revealed and they match -> the colour info
+  function teaseInfo(balls, revealedCount, BALLS) {
+    if (revealedCount !== 2 || balls.charAt(0) !== balls.charAt(1)) return null;
+    for (var i = 0; i < BALLS.length; i++) if (BALLS[i].code === balls.charAt(0)) return BALLS[i];
+    return null;
+  }
+
+  // which of the 9 grid cells belong to a winning triple
+  function winningCells(c) {
+    var out = [];
+    for (var i = 0; i < 9; i++) out.push(c.gridWinners.indexOf(c.grid.charAt(i)) !== -1);
+    return out;
+  }
+
+  // peek cards [start, start+count) without consuming them
+  function peek(core, pool, start, count) {
+    var out = [];
+    var end = Math.min(pool.n, start + count);
+    for (var i = start; i < end; i++) out.push(core.card(pool, i));
+    return out;
+  }
+
+  // ---------- game state ----------
+  function createGame(core, pool) {
+    var g = {
+      balance: START_BALANCE, index: 0, stats: newStats(), current: null, settled: true, lastWin: null,
+      soldOut: function () { return g.index >= pool.n; },
+      // deduct the price and draw the next card of the pool
+      buy: function () {
+        if (!g.settled) throw new Error('current card not settled');
+        if (g.soldOut()) return null;
+        g.balance -= PRICE;
+        g.current = core.card(pool, g.index);
+        g.index++;
+        g.settled = false;
+        return g.current;
+      },
+      // credit the current card's win (called once when fully revealed)
+      settle: function () {
+        if (g.settled || !g.current) return null;
+        g.settled = true;
+        g.balance += g.current.total;
+        g.lastWin = g.current.total;
+        addToStats(g.stats, g.current);
+        return g.current;
+      },
+      reset: function () {
+        g.balance = START_BALANCE; g.index = 0; g.stats = newStats();
+        g.current = null; g.settled = true; g.lastWin = null;
+      }
+    };
+    return g;
+  }
+
+  // ---------- formatting ----------
+  function fmtMoney(x) {
+    var neg = x < 0, s = Math.abs(x).toFixed(2), parts = s.split('.');
+    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return (neg ? '−' : '') + parts.join('.');
+  }
+  function fmtInt(x) { return String(Math.round(x)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function fmtPct(x, d) { return x.toFixed(d === undefined ? 2 : d) + '%'; }
+
+  return {
+    PRICE: PRICE, START_BALANCE: START_BALANCE,
+    newStats: newStats, addToStats: addToStats, summarize: summarize, rtp: rtp,
+    makeBallMapper: makeBallMapper, teaseInfo: teaseInfo, winningCells: winningCells,
+    peek: peek, createGame: createGame,
+    fmtMoney: fmtMoney, fmtInt: fmtInt, fmtPct: fmtPct
+  };
+});
+
+</script>
+<script>
+(function () {
+  'use strict';
+  var Core = window.ScratchCore, L = window.ScratchLogic;
+  var $ = function (id) { return document.getElementById(id); };
+  var EMOJI = { C: '🍒', L: '🍋', O: '🍊', W: '🍉', G: '🍇' };
+  var BALL = {}; Core.BALLS.forEach(function (b) { BALL[b.code] = b; });
+  var SYM = {}; Core.SYMBOLS.forEach(function (s) { SYM[s.code] = s; });
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var pool = null, game = null;
+  var mapper = null, revealedCount = 0, revealToken = 0;
+  var gridEls = [], ballEls = [], coinEls = [];
+  var peekStart = null;
+
+  function symHTML(code) {
+    if (code === 'P') return '<span class="sym plum" role="img" aria-label="plum"></span>';
+    if (code === '7') return '<span class="sym seven" role="img" aria-label="seven">7</span>';
+    return '<span class="sym emo" role="img" aria-label="' + SYM[code].name + '">' + EMOJI[code] + '</span>';
+  }
+  function ballHTML(code) { return '<span class="ballv b' + code + '"><b>' + BALL[code].pay + '</b></span>'; }
+  function coinHTML(code) {
+    return code === 'H' ? '<span class="coinv cH"><b>H</b><small>HEADS</small></span>'
+                        : '<span class="coinv cT"><b>T</b><small>TAILS</small></span>';
+  }
+  function dotHTML(code) { return '<span class="dot b' + code + '" title="' + BALL[code].name + '"></span>'; }
+  function miniCoin(code) { return '<span class="mc c' + code + '">' + code + '</span>'; }
+  function money(x) { return L.fmtMoney(x); }
+
+  // ---------- build fields ----------
+  function makeField(kind, i, label) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'field'; b.disabled = true;
+    b.setAttribute('aria-label', label);
+    b.innerHTML = '<span class="face"></span><span class="cover">?</span><canvas class="scr"></canvas>';
+    b._kind = kind; b._i = i;
+    b.addEventListener('click', function () { onTap(kind, i); });
+    return b;
+  }
+  function buildFields() {
+    var i;
+    for (i = 0; i < 9; i++) { gridEls.push(makeField('g', i, 'Fruit field ' + (i + 1))); $('gridF').appendChild(gridEls[i]); }
+    for (i = 0; i < 3; i++) { ballEls.push(makeField('b', i, 'Ball field ' + (i + 1))); $('ballF').appendChild(ballEls[i]); }
+    for (i = 0; i < 2; i++) { coinEls.push(makeField('c', i, 'Coin field ' + (i + 1))); $('coinF').appendChild(coinEls[i]); }
+  }
+  function allEls() { return gridEls.concat(ballEls, coinEls); }
+
+  // ---------- render a fresh covered card ----------
+  function renderCard(c) {
+    revealToken++;
+    mapper = L.makeBallMapper(c.balls);
+    revealedCount = 0;
+    allEls().forEach(function (el) {
+      el.className = 'field instant'; el.disabled = false;
+      el.querySelector('.face').innerHTML = '';
+    });
+    // force style flush so the next reveal animates
+    void $('ticket').offsetWidth;
+    allEls().forEach(function (el) { el.classList.remove('instant'); });
+    for (var i = 0; i < 9; i++) gridEls[i].querySelector('.face').innerHTML = symHTML(c.grid.charAt(i));
+    for (i = 0; i < 2; i++) coinEls[i].querySelector('.face').innerHTML = coinHTML(c.coins.charAt(i));
+    $('ticket').classList.remove('done');
+    if (mode === 'scratch') allEls().forEach(setupCanvas);
+    $('wGrid').textContent = ''; $('wBall').textContent = ''; $('wCoin').textContent = '';
+    $('wGrid').className = $('wBall').className = $('wCoin').className = 'sec-win';
+    $('tease').textContent = '';
+    $('result').innerHTML = '<div class="hint">' + hintText() + '</div>';
+    $('banner').className = 'banner'; $('banner').innerHTML = '';
+    $('tkId').textContent = 'Card #' + L.fmtInt(c.id) + ' of 1M';
+    updateStatus();
+  }
+
+  function onTap(kind, i) {
+    if (!game || !game.current || game.settled) return;
+    if (mode === 'scratch') return; // in scratch mode fields are rubbed off, not tapped
+    revealField(kind, i, true);
+  }
+
+  // ---------- scratch mode ----------
+  var mode = 'click';
+  var GRID_N = 12, drag = null, hover = null;
+  function hintText() {
+    return mode === 'scratch' ? 'Move the coin over the silver circles to scratch (on a touch screen: rub with your finger).' : 'Tap the silver circles to reveal.';
+  }
+  function setupCanvas(el) {
+    var cv = el.querySelector('.scr');
+    var w = el.clientWidth || 80, dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var size = Math.max(40, Math.round(w * dpr));
+    cv.width = size; cv.height = size;
+    var ctx = null;
+    try { ctx = cv.getContext && cv.getContext('2d'); } catch (e) { ctx = null; }
+    var inside = 0, mask = new Uint8Array(GRID_N * GRID_N), cs = size / GRID_N, r = size / 2;
+    for (var a = 0; a < GRID_N; a++) for (var b = 0; b < GRID_N; b++) {
+      var dx = (a + .5) * cs - r, dy = (b + .5) * cs - r;
+      if (dx * dx + dy * dy <= r * r * .92) { mask[b * GRID_N + a] = 1; inside++; }
+    }
+    el._s = { ctx: ctx, size: size, mask: mask, inside: inside, hit: 0 };
+    if (!ctx) return;
+    ctx.globalCompositeOperation = 'source-over';
+    var g = ctx.createRadialGradient(size * .35, size * .28, size * .02, size * .5, size * .5, size * .62);
+    g.addColorStop(0, '#ffffff'); g.addColorStop(.35, '#d5d8dd'); g.addColorStop(.8, '#9a9fa7'); g.addColorStop(1, '#767b83');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, size, size);
+    ctx.strokeStyle = 'rgba(255,255,255,.22)'; ctx.lineWidth = Math.max(1, size / 60);
+    for (var k = -size; k < size; k += size / 12) { ctx.beginPath(); ctx.moveTo(k, size); ctx.lineTo(k + size, 0); ctx.stroke(); }
+    ctx.strokeStyle = 'rgba(90,95,105,.4)'; ctx.setLineDash([size / 16, size / 16]);
+    ctx.beginPath(); ctx.arc(r, r, r * .68, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = '#5d626a'; ctx.font = '900 ' + Math.round(size * .34) + 'px system-ui,Arial,sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('?', r, r * 1.04);
+  }
+  function fieldAt(x, y) {
+    var t = document.elementFromPoint(x, y);
+    while (t && t !== document.body) {
+      if (t.classList && t.classList.contains('field')) return t.classList.contains('revealed') ? null : t;
+      t = t.parentNode;
+    }
+    return null;
+  }
+  function scratchOn(el, x0, y0, x1, y1) {
+    var s = el._s; if (!s || el.classList.contains('revealed')) return;
+    // a ball gets its colour the moment the coin first touches its field
+    if (el._kind === 'b' && !mapper.colourOf(el._i)) {
+      var col = mapper.reveal(el._i);
+      el.querySelector('.face').innerHTML = ballHTML(col);
+      el.setAttribute('aria-label', 'Ball ' + BALL[col].name);
+    }
+    var rc = el.getBoundingClientRect(), sc = s.size / (rc.width || 1);
+    var ax = (x0 - rc.left) * sc, ay = (y0 - rc.top) * sc, bx = (x1 - rc.left) * sc, by = (y1 - rc.top) * sc;
+    var brush = s.size * .34;
+    if (s.ctx) {
+      s.ctx.globalCompositeOperation = 'destination-out';
+      s.ctx.lineCap = 'round'; s.ctx.lineJoin = 'round'; s.ctx.lineWidth = brush;
+      s.ctx.beginPath(); s.ctx.moveTo(ax, ay); s.ctx.lineTo(bx + .01, by + .01); s.ctx.stroke();
+    }
+    var dist = Math.sqrt((bx - ax) * (bx - ax) + (by - ay) * (by - ay));
+    var steps = Math.max(1, Math.ceil(dist / (brush / 4))), cs = s.size / GRID_N, rr = brush / 2;
+    for (var k = 0; k <= steps; k++) {
+      var px = ax + (bx - ax) * k / steps, py = ay + (by - ay) * k / steps;
+      var a0 = Math.max(0, Math.floor((px - rr) / cs)), a1 = Math.min(GRID_N - 1, Math.floor((px + rr) / cs));
+      var b0 = Math.max(0, Math.floor((py - rr) / cs)), b1 = Math.min(GRID_N - 1, Math.floor((py + rr) / cs));
+      for (var a = a0; a <= a1; a++) for (var b = b0; b <= b1; b++) {
+        var idx = b * GRID_N + a;
+        if (s.mask[idx] !== 1) continue;
+        var dx = (a + .5) * cs - px, dy = (b + .5) * cs - py;
+        if (dx * dx + dy * dy <= rr * rr) { s.mask[idx] = 2; s.hit++; }
+      }
+    }
+    if (s.hit >= s.inside * .6) revealField(el._kind, el._i, true);
+  }
+  function scratchSeg(x0, y0, x1, y1) {
+    if (!game || !game.current || game.settled) return;
+    var f0 = fieldAt(x0, y0), f1 = fieldAt(x1, y1);
+    if (f1) scratchOn(f1, x0, y0, x1, y1);
+    if (f0 && f0 !== f1 && !game.settled) scratchOn(f0, x0, y0, x1, y1);
+  }
+  function moveCoin(e) { var c = $('coinCur'); c.style.left = e.clientX + 'px'; c.style.top = e.clientY + 'px'; }
+  function setMode(m) {
+    mode = m;
+    $('ticket').classList.toggle('scratch', m === 'scratch');
+    $('mClick').classList.toggle('on', m === 'click'); $('mScratch').classList.toggle('on', m === 'scratch');
+    $('mClick').setAttribute('aria-pressed', m === 'click'); $('mScratch').setAttribute('aria-pressed', m === 'scratch');
+    drag = null; hover = null; $('coinCur').className = '';
+    if (game && game.current && !game.settled) {
+      if (m === 'scratch') allEls().forEach(function (el) { if (!el.classList.contains('revealed')) setupCanvas(el); });
+      $('result').innerHTML = '<div class="hint">' + hintText() + '</div>';
+    }
+  }
+  function initScratch() {
+    var tk = $('ticket'), coin = $('coinCur');
+    $('mClick').addEventListener('click', function () { setMode('click'); });
+    $('mScratch').addEventListener('click', function () { setMode('scratch'); });
+    tk.addEventListener('pointerdown', function (e) {
+      if (mode !== 'scratch' || !game || !game.current || game.settled) return;
+      if (e.pointerType === 'mouse') { // mouse scratches on hover; a click just adds a dab
+        moveCoin(e); scratchSeg(e.clientX, e.clientY, e.clientX, e.clientY); hover = { x: e.clientX, y: e.clientY }; return;
+      }
+      if (!fieldAt(e.clientX, e.clientY)) return;
+      e.preventDefault();
+      try { tk.setPointerCapture(e.pointerId); } catch (err) {}
+      drag = { id: e.pointerId, x: e.clientX, y: e.clientY };
+      moveCoin(e); coin.className = 'on down';
+      scratchSeg(drag.x, drag.y, drag.x, drag.y);
+    });
+    tk.addEventListener('pointermove', function (e) {
+      if (mode !== 'scratch') return;
+      if (e.pointerType === 'mouse' || drag) { moveCoin(e); if (!coin.classList.contains('on')) coin.classList.add('on'); }
+      if (e.pointerType === 'mouse') {
+        // hover scratching: no button needed
+        if (hover) scratchSeg(hover.x, hover.y, e.clientX, e.clientY);
+        hover = { x: e.clientX, y: e.clientY };
+        coin.classList.toggle('down', !!fieldAt(e.clientX, e.clientY));
+        return;
+      }
+      if (!drag || e.pointerId !== drag.id) return;
+      e.preventDefault();
+      scratchSeg(drag.x, drag.y, e.clientX, e.clientY);
+      drag.x = e.clientX; drag.y = e.clientY;
+    });
+    function end(e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      drag = null;
+      try { tk.releasePointerCapture(e.pointerId); } catch (err) {}
+      coin.className = e.pointerType === 'mouse' ? 'on' : '';
+    }
+    tk.addEventListener('pointerup', end);
+    tk.addEventListener('pointercancel', end);
+    tk.addEventListener('pointerleave', function (e) { hover = null; if (!drag) coin.className = ''; });
+  }
+
+  function revealField(kind, i, animate) {
+    var c = game.current;
+    var el = kind === 'g' ? gridEls[i] : kind === 'b' ? ballEls[i] : coinEls[i];
+    if (el.classList.contains('revealed')) return;
+    if (kind === 'b') {
+      var col = mapper.reveal(i);
+      el.querySelector('.face').innerHTML = ballHTML(col);
+      el.setAttribute('aria-label', 'Ball ' + BALL[col].name);
+    }
+    if (!animate) el.classList.add('instant');
+    el.classList.add('revealed');
+    el.classList.remove('tease');
+    el.disabled = true;
+    revealedCount++;
+    if (kind === 'b') ballProgress(c);
+    if (revealedCount === 14) finish();
+  }
+
+  function ballProgress(c) {
+    var n = mapper.count();
+    var t = L.teaseInfo(c.balls, n, Core.BALLS);
+    ballEls.forEach(function (el) { el.classList.remove('tease'); });
+    if (t) {
+      mapper.covered().forEach(function (f) { ballEls[f].classList.add('tease'); });
+      $('tease').textContent = 'One more ' + t.name + ' for ' + t.pay + '×!';
+    } else {
+      $('tease').textContent = '';
+    }
+  }
+
+  function finish() {
+    var c = game.current;
+    revealToken++;
+    game.settle();
+    var cells = L.winningCells(c);
+    for (var i = 0; i < 9; i++) if (cells[i]) gridEls[i].classList.add('win');
+    if (c.ballWin > 0) ballEls.forEach(function (el) { el.classList.add('win'); });
+    if (c.coinWin > 0) coinEls.forEach(function (el) { el.classList.add('win'); });
+    $('ticket').classList.add('done');
+    $('tease').textContent = '';
+    setSecWin('wGrid', c.gridWin, c.gridWin ? c.gridWinners.map(function (s) { return symHTML(s) + '×3'; }).join(' + ') : '');
+    setSecWin('wBall', c.ballWin, c.ballWin ? '3 × ' + BALL[c.balls.charAt(0)].name : '');
+    setSecWin('wCoin', c.coinWin, c.coinWin ? 'pair of ' + (c.coins === 'HH' ? 'heads' : 'tails') : '');
+    $('result').innerHTML = c.total > 0
+      ? '<div class="tot win">YOU WIN ' + money(c.total) + '</div><div class="hint">' + c.total + '× the card price</div>'
+      : '<div class="tot">No win this time</div><div class="hint">Buy another card?</div>';
+    if (c.total >= 25) showBanner(c.total, '#' + L.fmtInt(c.id));
+    updateStatus(); updateStats();
+  }
+
+  function setSecWin(id, w, what) {
+    var el = $(id);
+    if (w > 0) { el.className = 'sec-win won'; el.innerHTML = 'WIN ' + money(w) + (what ? ' <span style="font-weight:700">· ' + what + '</span>' : ''); }
+    else { el.className = 'sec-win lost'; el.textContent = 'no win'; }
+  }
+
+  function tierName(x) { return x >= 1000 ? 'JACKPOT!' : x >= 200 ? 'MEGA WIN!' : x >= 100 ? 'SUPER WIN!' : 'BIG WIN!'; }
+  function showBanner(x, where) {
+    var b = $('banner');
+    b.innerHTML = '<div class="big">' + tierName(x) + ' ' + x + '×</div><div class="sub">' + money(x) + ' on card ' + where + '</div>';
+    b.className = 'banner show';
+  }
+
+  // reveal everything left instantly (no animation)
+  function finishInstant() {
+    if (!game.current || game.settled) return;
+    revealToken++;
+    var i;
+    for (i = 0; i < 9; i++) revealField('g', i, false);
+    for (i = 0; i < 3 && !game.settled; i++) revealField('b', i, false);
+    for (i = 0; i < 2 && !game.settled; i++) revealField('c', i, false);
+  }
+
+  function revealAll() {
+    if (!game.current || game.settled) return;
+    if (reduced) { finishInstant(); return; }
+    var seq = [], i;
+    for (i = 0; i < 9; i++) seq.push(['g', i]);
+    for (i = 0; i < 3; i++) seq.push(['b', i]);
+    for (i = 0; i < 2; i++) seq.push(['c', i]);
+    var token = ++revealToken, k = 0;
+    (function step() {
+      if (token !== revealToken || game.settled) return;
+      while (k < seq.length) {
+        var s = seq[k++];
+        var el = s[0] === 'g' ? gridEls[s[1]] : s[0] === 'b' ? ballEls[s[1]] : coinEls[s[1]];
+        if (!el.classList.contains('revealed')) {
+          revealField(s[0], s[1], true);
+          // revealField may have finished the card (bumps revealToken)
+          if (k < seq.length && !game.settled) setTimeout(step, s[0] === 'b' ? 220 : 85);
+          return;
+        }
+      }
+    })();
+  }
+
+  function buy() {
+    if (!game) return;
+    finishInstant();
+    if (game.soldOut()) { $('msg').textContent = 'The pool is sold out. Use reset below.'; return; }
+    var c = game.buy();
+    renderCard(c);
+    $('msg').textContent = '';
+    refreshSampleIfOpen();
+  }
+
+  function auto(n) {
+    if (!game) return;
+    finishInstant();
+    var done = 0, won = 0, winners = 0, best = null;
+    for (var k = 0; k < n; k++) {
+      if (game.soldOut()) break;
+      var c = game.buy();
+      // the last card of the batch is shown face up; the others are settled silently
+      if (k === n - 1 || game.soldOut()) { renderCard(c); finishInstant(); }
+      else game.settle();
+      done++; won += c.total; if (c.total > 0) winners++;
+      if (!best || c.total > best.total) best = c;
+    }
+    if (!done) { $('msg').textContent = 'The pool is sold out. Use reset below.'; return; }
+    if (best.total >= 25) showBanner(best.total, '#' + L.fmtInt(best.id) + ' (auto batch)');
+    else { $('banner').className = 'banner'; }
+    $('msg').innerHTML = 'Auto ×' + done + ': won <b>' + money(won) + '</b> on ' + winners + ' cards (RTP ' +
+      L.fmtPct(100 * won / done, 1) + ') · best ' + best.total + '× (#' + L.fmtInt(best.id) + ')';
+    updateStatus(); updateStats(); refreshSampleIfOpen();
+  }
+
+  // ---------- status / stats ----------
+  function updateStatus() {
+    syncSold();
+    var b = $('sBal');
+    b.textContent = money(game.balance);
+    b.className = game.balance < 0 ? 'neg' : '';
+    $('sCard').textContent = game.current ? L.fmtInt(game.current.id) + ' / 1M' : '—';
+    var lw = $('sLast');
+    lw.textContent = game.lastWin === null ? '—' : money(game.lastWin);
+    lw.className = game.lastWin > 0 ? 'pos' : '';
+    $('bReveal').disabled = !game.current || game.settled;
+    $('bBuy').textContent = (game.current && !game.settled) ? 'Finish & buy next · 1.00' : 'Buy card · 1.00';
+  }
+
+  function statsHTML(st, title) {
+    var r = function (x) { return st.staked ? L.fmtPct(100 * x / st.staked) : '—'; };
+    var h = function (x) { return st.played ? L.fmtPct(100 * x / st.played) : '—'; };
+    return '<div class="kv">' +
+      '<span>Cards played</span><span>' + L.fmtInt(st.played) + '</span>' +
+      '<span>Total staked</span><span>' + money(st.staked) + '</span>' +
+      '<span>Total paid out</span><span>' + money(st.paid) + '</span>' +
+      '<span>' + (title || 'Session') + ' RTP</span><span>' + r(st.paid) + '</span>' +
+      '<span>Hit rate (any win)</span><span>' + h(st.winners) + '</span>' +
+      '<span>Biggest win</span><span>' + (st.maxWin ? st.maxWin + '× (#' + L.fmtInt(st.maxWinId) + ')' : '—') + '</span>' +
+      '<span>Wins ≥ 25×</span><span>' + L.fmtInt(st.bigWins) + '</span>' +
+      '</div>' +
+      '<table style="margin-top:8px"><tr><th>Feature</th><th>Wins</th><th>Hit</th><th>Paid</th><th>RTP</th></tr>' +
+      '<tr><td>Fruit grid</td><td>' + L.fmtInt(st.gridWins) + '</td><td>' + h(st.gridWins) + '</td><td>' + money(st.gridPay) + '</td><td>' + r(st.gridPay) + '</td></tr>' +
+      '<tr><td>Balls</td><td>' + L.fmtInt(st.ballWins) + '</td><td>' + h(st.ballWins) + '</td><td>' + money(st.ballPay) + '</td><td>' + r(st.ballPay) + '</td></tr>' +
+      '<tr><td>Coins</td><td>' + L.fmtInt(st.coinWins) + '</td><td>' + h(st.coinWins) + '</td><td>' + money(st.coinPay) + '</td><td>' + r(st.coinPay) + '</td></tr>' +
+      '<tr class="tot"><td>Total</td><td>' + L.fmtInt(st.winners) + '</td><td>' + h(st.winners) + '</td><td>' + money(st.paid) + '</td><td>' + r(st.paid) + '</td></tr>' +
+      '</table>';
+  }
+  function updateStats() {
+    $('statsBody').innerHTML = statsHTML(game.stats) +
+      '<p class="note">Next unsold card: #' + L.fmtInt(game.index + 1) + '. Balance may go negative (demo credit).</p>';
+  }
+
+  // ---------- paytable & design ----------
+  function renderPaytable() {
+    var h = '<h4>Fruit grid — three of a kind anywhere</h4><table><tr><th>Symbol</th><th>Pays</th></tr>';
+    Core.SYMBOLS.forEach(function (s) {
+      h += '<tr><td class="symset">' + symHTML(s.code) + symHTML(s.code) + symHTML(s.code) + '</td><td><b>' + s.pay + '×</b></td></tr>';
+    });
+    h += '</table><h4>Balls — three of the same colour</h4><table><tr><th>Colour</th><th>Pays</th></tr>';
+    Core.BALLS.forEach(function (b) {
+      h += '<tr><td>' + dotHTML(b.code) + dotHTML(b.code) + dotHTML(b.code) + ' ' + b.name + '</td><td><b>' + b.pay + '×</b></td></tr>';
+    });
+    h += '</table><h4>Coins</h4><p style="margin:0">' + miniCoin('H') + miniCoin('H') + ' or ' + miniCoin('T') + miniCoin('T') +
+      ' — both the same returns the card price (1×).</p>' +
+      '<h4>Rules</h4><p class="note" style="margin-top:0">Card price 1.00. Each section is played separately and all wins add up. ' +
+      'Several fruit triples on one card all pay. Maximum win per card 1000×.</p>';
+    $('payBody').innerHTML = h;
+  }
+
+  // ---------- prizes sold so far ----------
+  var poolWf = null, soldWf = {}, soldBall = [0, 0, 0, 0, 0], soldUpTo = 0;
+  function totalOf(i) {
+    return Core.maskPay(pool.grid[i]) + (pool.ball[i] < 5 ? Core.BALLS[pool.ball[i]].pay : 0) + (pool.coin[i] < 2 ? 1 : 0);
+  }
+  function syncSold() {
+    if (!pool || !game) return;
+    if (game.index < soldUpTo) { soldWf = {}; soldBall = [0, 0, 0, 0, 0]; soldUpTo = 0; }
+    while (soldUpTo < game.index) {
+      var t = totalOf(soldUpTo);
+      soldWf[t] = (soldWf[t] || 0) + 1;
+      if (pool.ball[soldUpTo] < 5) soldBall[pool.ball[soldUpTo]]++;
+      soldUpTo++;
+    }
+    var top = Core.BALLS[4];
+    $('tkLeft').textContent = top.pay + '× prizes sold: ' + soldBall[4] + ' / ' + top.wins +
+      ' · cards sold ' + (100 * game.index / Core.N).toFixed(4).replace(/\.?0+$/, '') + '%';
+    if ($('dDesign').open) renderDesign();
+  }
+  function soldCell(sold, total) {
+    return '<td class="sold">' + L.fmtInt(sold) + ' / ' + L.fmtInt(total) +
+      '<small>' + (100 * sold / total).toFixed(total >= 1000 ? 2 : 0) + '% sold</small></td>';
+  }
+
+  function renderDesign() {
+    var d = Core.design(), N = d.n, i;
+    // share of the pool, up to 4 decimals (1 card = 0.0001%)
+    var pc = function (x) { return (100 * x / N).toFixed(4).replace(/\.?0+$/, '') + '%'; };
+    var odds = function (x) { return '1 in ' + L.fmtInt(N / x >= 100 ? Math.round(N / x) : Math.round(N / x * 10) / 10); };
+    // win distribution (wf) by total card win, counted from the pool's outcome classes
+    if (!poolWf) { poolWf = {}; for (i = 0; i < pool.n; i++) { var t = totalOf(i); poolWf[t] = (poolWf[t] || 0) + 1; } }
+    var wf = poolWf, any = N - wf[0];
+    var h = '<p class="note" style="margin-top:0">Fixed pool of <b>1M</b> cards sold in order without replacement. ' +
+      'All figures below are shares of the pool. Total payout = RTP ' + pc(d.totalPay) + ' (exact).</p>';
+    h += '<table><tr><th>Feature</th><th>Winning cards</th><th>RTP</th></tr>';
+    [['Fruit grid', d.grid], ['Balls', d.ball], ['Coins', d.coin]].forEach(function (r) {
+      h += '<tr><td>' + r[0] + '</td><td>' + pc(r[1].cards) + '</td><td>' + pc(r[1].pay) + '</td></tr>';
+    });
+    h += '<tr class="tot"><td>Any win</td><td>' + pc(any) + '</td><td>' + pc(d.totalPay) + '</td></tr></table>';
+
+    h += '<h4>Win distribution (wf) — by total card win</h4><p class="note" style="margin-top:0">Cards sold so far: ' + L.fmtInt(game.index) + ' of 1M (' + pc(game.index) +
+      '). “Sold” = cards of that win level already bought.</p><table><tr><th>Card win</th><th>Share of cards</th><th>Sold</th></tr>';
+    Object.keys(wf).map(Number).sort(function (x, y) { return x - y; }).forEach(function (w) {
+      h += '<tr><td>' + (w ? w + '×' : 'no win') + '</td><td>' + pc(wf[w]) + '</td>' + soldCell(soldWf[w] || 0, wf[w]) + '</tr>';
+    });
+    h += '</table>';
+
+    h += '<h4>Ball tiers</h4><table><tr><th>Colour</th><th>Pays</th><th>Share of cards</th><th>Sold</th></tr>';
+    Core.BALLS.forEach(function (b, bi) {
+      h += '<tr><td>' + dotHTML(b.code) + ' ' + b.name + '</td><td>' + b.pay + '×</td><td>' + pc(b.wins) + '</td>' + soldCell(soldBall[bi], b.wins) + '</tr>';
+    });
+    var teaseCards = d.ball.cards + Core.BALL_LOSE[5];
+    h += '</table><p class="note">First two balls match on ' + pc(teaseCards) + ' of cards; the third completes it on ' +
+      pc(d.ball.cards) + ' (1 in ' + (teaseCards / d.ball.cards).toFixed(1) + ' of those). Other cards: pair split across the reveal ' +
+      pc(Core.BALL_LOSE[6] + Core.BALL_LOSE[7]) + ', three different colours ' + pc(Core.BALL_LOSE[8]) + '.</p>';
+
+    h += '<h4>Fruit grid winning sets</h4><table><tr><th>Set</th><th>Pays</th><th>Share of cards</th><th>Odds</th></tr>';
+    d.grid.rows.forEach(function (r) {
+      h += '<tr><td class="symset">' + r.key.split('').map(symHTML).join(' ') + '</td><td>' + r.pay + '×</td><td>' +
+        pc(r.cards) + '</td><td>' + odds(r.cards) + '</td></tr>';
+    });
+    h += '<tr class="tot"><td>All grid wins</td><td></td><td>' + pc(d.grid.cards) + '</td><td>' + odds(d.grid.cards) + '</td></tr></table>';
+    h += '<h4>Coins</h4><p class="note" style="margin-top:0">HH ' + pc(Core.COIN_COUNTS[0]) + ' · TT ' + pc(Core.COIN_COUNTS[1]) +
+      ' · HT ' + pc(Core.COIN_COUNTS[2]) + ' · TH ' + pc(Core.COIN_COUNTS[3]) + '. The 1000× ball cards (' + pc(Core.BALLS[4].wins) + ') win nothing else.</p>';
+    $('designBody').innerHTML = h;
+  }
+
+  // ---------- 100 sample cards ----------
+  function renderSample() {
+    if (peekStart === null) return;
+    if (peekStart < game.index) peekStart = game.index;
+    var cards = L.peek(Core, pool, peekStart, 100);
+    $('bPrev').disabled = peekStart <= game.index;
+    $('bNext').disabled = peekStart + 100 >= pool.n;
+    if (!cards.length) { $('sampleBody').innerHTML = '<p class="note">No cards left in the pool.</p>'; return; }
+    var st = L.summarize(cards);
+    $('sampleNote').textContent = 'Cards #' + L.fmtInt(cards[0].id) + '–#' + L.fmtInt(cards[cards.length - 1].id) +
+      ' (next unsold: #' + L.fmtInt(game.index + 1) + '). Peeking does not buy them.';
+    var h = '<div class="ssum">' + statsHTML(st, 'These ' + cards.length) + '</div><div class="rows">';
+    cards.forEach(function (c) {
+      var cells = L.winningCells(c), g = '';
+      for (var i = 0; i < 9; i++) g += '<i' + (cells[i] ? ' class="h"' : '') + '>' + symHTML(c.grid.charAt(i)) + '</i>';
+      var cls = c.total >= 25 ? 'row bw' : c.total > 0 ? 'row w' : 'row';
+      h += '<div class="' + cls + '"><span class="id">#' + L.fmtInt(c.id) + '</span><span class="mg">' + g + '</span>' +
+        '<span class="bd' + (c.ballWin ? ' h' : '') + '">' + c.balls.split('').map(dotHTML).join('') + '</span>' +
+        '<span class="cn' + (c.coinWin ? ' h' : '') + '">' + c.coins.split('').map(miniCoin).join('') + '</span>' +
+        '<span class="tw">' + (c.total ? money(c.total) : '–') + '</span></div>';
+    });
+    $('sampleBody').innerHTML = h + '</div>';
+  }
+  function refreshSampleIfOpen() { if (peekStart !== null && $('dSample').open) renderSample(); }
+
+  // ---------- reset (two-tap) ----------
+  var armTimer = null;
+  function onReset() {
+    var b = $('bReset');
+    if (!b.classList.contains('arm')) {
+      b.classList.add('arm'); b.textContent = 'Tap again to reset';
+      clearTimeout(armTimer);
+      armTimer = setTimeout(function () { b.classList.remove('arm'); b.textContent = 'New pool / reset'; }, 4000);
+      return;
+    }
+    clearTimeout(armTimer);
+    b.classList.remove('arm'); b.textContent = 'New pool / reset';
+    revealToken++;
+    game.reset();
+    peekStart = null;
+    allEls().forEach(function (el) { el.className = 'field instant'; el.disabled = true; el.querySelector('.face').innerHTML = ''; });
+    $('ticket').classList.remove('done');
+    ['wGrid', 'wBall', 'wCoin', 'tease'].forEach(function (id) { $(id).textContent = ''; });
+    $('result').innerHTML = '<div class="hint">Tap <b>Buy card</b> to get a ticket.</div>';
+    $('banner').className = 'banner';
+    $('tkId').textContent = 'Card — of 1M';
+    $('sampleBody').innerHTML = ''; $('sampleNote').textContent = 'Peeks at the upcoming cards in the pool without buying them.';
+    $('bPrev').disabled = $('bNext').disabled = true;
+    $('msg').textContent = 'Reset: balance 100.00, selling from card #1 again.';
+    updateStatus(); updateStats();
+  }
+
+  // ---------- init ----------
+  function init() {
+    buildFields();
+    initScratch();
+    renderPaytable();
+    $('bBuy').addEventListener('click', buy);
+    $('bReveal').addEventListener('click', revealAll);
+    $('bAuto10').addEventListener('click', function () { auto(10); });
+    $('bAuto1000').addEventListener('click', function () { auto(1000); });
+    $('bReset').addEventListener('click', onReset);
+    $('bPeek').addEventListener('click', function () { peekStart = game.index; renderSample(); });
+    $('bNext').addEventListener('click', function () { if (peekStart !== null) { peekStart += 100; renderSample(); } });
+    $('bPrev').addEventListener('click', function () { if (peekStart !== null) { peekStart -= 100; renderSample(); } });
+    ['bBuy', 'bReveal', 'bAuto10', 'bAuto1000', 'bPeek'].forEach(function (id) { $(id).disabled = true; });
+    setTimeout(function () {
+      pool = Core.buildPool(Core.DEFAULT_SEED);
+      game = L.createGame(Core, pool);
+      renderDesign();
+      $('dDesign').addEventListener('toggle', function () { if ($('dDesign').open) renderDesign(); });
+      ['bBuy', 'bAuto10', 'bAuto1000', 'bPeek'].forEach(function (id) { $(id).disabled = false; });
+      updateStatus(); updateStats();
+      $('loading').className = 'hide';
+      window.__scratchDemo = { game: function () { return game; }, pool: function () { return pool; } };
+    }, 40);
+  }
+  init();
+})();
+</script>
+</body>
+</html>

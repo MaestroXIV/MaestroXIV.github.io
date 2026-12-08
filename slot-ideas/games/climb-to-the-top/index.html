@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Climb to the Top - simulator</title>
+<style>
+:root{--bg:#070b17;--panel:#0e1530;--line:#25336a;--gold:#f3c45a;--gold2:#b8862b;--txt:#eaf0ff;--mut:#8f9cc8;--red:#d6384a}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:radial-gradient(ellipse at top,#1a2a66 0%,var(--bg) 62%);color:var(--txt);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;user-select:none}
+.wrap{max-width:1180px;margin:0 auto;padding:18px;display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:18px;align-items:start}
+@media(max-width:980px){.wrap{grid-template-columns:1fr}}
+header{grid-column:1/-1;display:flex;align-items:center;gap:14px}
+header .logo{width:58px;height:58px;flex:none;border-radius:10px;box-shadow:0 0 0 2px var(--gold2),0 4px 14px #000a}
+h1{margin:0;font-size:30px;letter-spacing:.04em;background:linear-gradient(#ffe7a3,#e0a53a 55%,#9c6a1c);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800;white-space:nowrap}
+header small{color:var(--mut);display:block;font-size:13px}
+header .sp{flex:1}#bSnd{white-space:nowrap;padding:6px 10px}
+.machine{position:relative;background:linear-gradient(#142050,#0a1030);border:2px solid var(--gold2);border-radius:18px;padding:14px;box-shadow:0 0 0 4px #10183a,0 10px 40px #000a,inset 0 0 40px #0008}
+.playarea{display:grid;grid-template-columns:27% minmax(0,1fr);gap:10px}
+#scene{position:relative;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#0a1030;min-height:140px}
+#scene svg{position:absolute;inset:0;width:100%;height:100%}
+.reelsWrap{position:relative}
+.reels{position:relative;display:grid;grid-template-columns:repeat(5,1fr);gap:8px;background:#04060f;border-radius:12px;padding:8px}
+.reel{position:relative;overflow:hidden;border-radius:8px;background:linear-gradient(#0e1738,#16224d 50%,#0e1738);aspect-ratio:1/3}
+.reel.antic{box-shadow:0 0 0 3px #ff4d6d,0 0 24px #ff4d6d;animation:anticP .4s infinite alternate}
+@keyframes anticP{to{box-shadow:0 0 0 3px #ffd96a,0 0 36px #ffd96a}}
+.strip{position:absolute;left:0;right:0;top:0;will-change:transform}
+.reel.moving .strip{filter:blur(1.6px)}
+.cell{width:100%;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;position:relative}
+.cell::before{content:"";position:absolute;inset:6%;border-radius:50%;background:radial-gradient(circle,#3a52b055,transparent 68%)}
+.cell svg{width:90%;height:90%;position:relative;filter:drop-shadow(0 0 6px var(--g,#0000)) drop-shadow(0 2px 3px #000a)}
+.cell.win::after{content:"";position:absolute;inset:3px;border:3px solid #ffd96a;border-radius:10px;box-shadow:0 0 16px #ffd96a,inset 0 0 12px #ffd96a88;animation:winP .5s infinite alternate}
+@keyframes winP{to{opacity:.45}}
+.cell.dia svg{animation:diaP .5s 2}
+@keyframes diaP{50%{transform:scale(1.2) rotate(6deg);filter:drop-shadow(0 0 12px #fff)}}
+.cell.pop svg{animation:popA .55s}
+@keyframes popA{0%{transform:scale(.2) rotate(-40deg)}60%{transform:scale(1.35)}100%{transform:scale(1)}}
+#multBadge{position:absolute;right:6px;top:-14px;background:linear-gradient(#ff9a3a,#d1450a);border:3px solid #fff1c0;border-radius:30px;padding:0 14px;font-size:22px;font-weight:900;font-style:italic;display:none;z-index:5;box-shadow:0 0 16px #ff8a00}
+#escStrip{display:none;margin-bottom:10px}
+.esc #escStrip{display:block}
+.strip5{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr 1fr;gap:8px}
+.meter{background:#060a1c;border:1px solid var(--line);border-radius:10px;padding:5px 10px;min-width:0}
+.meter span{color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.08em;display:block}
+.meter b{display:block;font-size:20px;color:var(--gold);font-variant-numeric:tabular-nums;white-space:nowrap}
+.meter.bag{display:flex;align-items:center;padding:2px 6px}
+#bagBox{width:100%;aspect-ratio:300/130}
+#bagBox svg{width:100%;height:100%}
+#bagNum{font-size:60px;font-weight:900;text-anchor:middle;fill:#fff;stroke:#2a1a05;stroke-width:7px;paint-order:stroke;font-family:Impact,"Arial Black",sans-serif}
+#bagNum.up{animation:bagUp .7s}#bagNum.down{animation:bagDn .7s}
+@keyframes bagUp{40%{fill:#7dff9a}}@keyframes bagDn{40%{fill:#ff6a6a}}
+#gems b{color:#8be9ff}
+#lvls{display:flex;gap:3px;margin:6px 0 0}
+#lvls div{flex:1;text-align:center;font-size:11px;padding:2px 0;border-radius:4px;background:#060a1c;color:#6e7fb8;border:1px solid var(--line)}
+#lvls div.cur{background:#e0a800;color:#1a1000;font-weight:900;border-color:#ffe27a}
+#racV{font-size:12px;color:var(--mut);margin-top:4px;min-height:16px}
+.msg{min-height:26px;margin-top:10px;text-align:center;color:var(--gold);font-weight:700;font-size:17px}
+#rules{font-size:12.5px;line-height:1.35;color:#aebbe6;text-align:center;margin-top:2px}
+.esc #rules{color:#eaf0ff}
+.bar{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+.box{background:#060a1c;border:1px solid var(--line);border-radius:10px;padding:6px 10px}
+.box span{color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.08em;display:block}
+.box b{display:block;font-size:22px;color:var(--gold);font-variant-numeric:tabular-nums}
+.box select{background:transparent;border:0;padding:0;font-size:20px;font-weight:700;color:var(--gold);width:100%;cursor:pointer}
+.box select option{background:#0e1530;color:#eaf0ff}
+button,select,input{font:inherit;color:var(--txt);background:#16214a;border:1px solid #34478f;border-radius:9px;padding:8px 12px}
+button{cursor:pointer}button:hover{border-color:var(--gold)}
+button.on{border-color:var(--gold);background:#3a3a1c;color:#ffe7a3}
+button:disabled{opacity:.5;cursor:default}
+.btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin-top:12px}
+button.spin{background:linear-gradient(#ffd977,#c98b25);color:#2a1205;font-weight:800;font-size:18px;padding:12px 30px;border:none;border-radius:40px;box-shadow:0 4px 0 #7a4c10,0 0 18px #ffc65a66}
+button.spin:active{transform:translateY(2px)}
+button.buy{background:linear-gradient(#c8404f,#7a1626);border-color:#ff8a96;font-weight:700;line-height:1.1;text-align:center}
+button.buy small{display:block;font-weight:500;font-size:12px;opacity:.9}
+#jsonDrawer{display:none;margin-top:10px}
+#jsonDrawer.open{display:block}
+#jsonDrawer .row{display:flex;gap:8px;align-items:center;justify-content:space-between}
+pre{background:#04060f;border:1px solid var(--line);border-radius:10px;padding:10px;max-height:300px;overflow:auto;font-size:11.5px;margin:8px 0 0;user-select:text;color:#cfe0ff}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:14px}
+.panel h3{margin:0 0 8px;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+td,th{padding:4px 6px;border-bottom:1px solid #1b2756;text-align:right}
+td:first-child,th:first-child{text-align:left}
+.sess td:nth-child(3){text-align:left}
+.sess td:nth-child(2){text-align:right;padding-right:18px}
+.sess td:nth-child(4){text-align:right}
+.pt svg{height:28px;width:28px;vertical-align:middle}
+.mut{color:var(--mut);font-size:12px}
+.panel p{margin:6px 0;color:#c4cfee;font-size:13px;line-height:1.45}
+.progress{height:6px;background:#04060f;border-radius:4px;overflow:hidden;margin:8px 0}
+.progress div{height:100%;width:0;background:linear-gradient(90deg,#c98b25,#ffd977)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#simOut{user-select:text;font-size:13px}
+details.panel>summary{cursor:pointer;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);font-weight:600}
+.dgrid{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0 10px}.dgrid button{padding:4px 8px;font-size:12px}
+.dgrid button.hi{border-color:#7a8ad0}
+.panel h4{margin:8px 0 2px;color:var(--mut);font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+#fx{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:100;overflow:hidden}
+.fly{position:absolute;left:0;top:0;width:56px;height:56px;margin:-28px 0 0 -28px}
+.fly svg{width:100%;height:100%}
+.loot{position:absolute;width:28px;height:28px;animation:lootF 1s ease-in forwards}
+@keyframes lootF{to{transform:translate(var(--dx),240px) rotate(300deg);opacity:0}}
+#banner{position:absolute;left:0;right:0;top:36%;text-align:center;z-index:40;display:none;pointer-events:none}
+#banner .t{display:inline-block;font-size:clamp(20px,4.2vw,40px);font-weight:900;font-style:italic;letter-spacing:2px;color:#ffe27a;text-shadow:0 3px 0 #7a3b00,0 0 24px #000;background:#000b;padding:4px 22px;border-radius:14px;border:2px solid #ffd96a}
+#banner .s{display:block;margin:6px auto 0;max-width:90%;font-size:clamp(13px,2vw,19px);color:#fff;text-shadow:0 2px 6px #000}
+#prizeOv{position:absolute;inset:0;border-radius:16px;z-index:50;display:none;align-items:center;justify-content:center;background:#000b;pointer-events:none}
+#prizeOv .card{padding:20px 40px;border-radius:24px;text-align:center;border:5px solid #fff;animation:cardIn .6s}
+@keyframes cardIn{from{transform:scale(.2) rotate(-12deg);opacity:0}}
+#prizeOv .n{font-size:clamp(22px,4vw,44px);font-weight:900;font-style:italic;text-shadow:0 4px 0 #0007}
+#prizeOv .v{font-size:clamp(44px,9vw,90px);font-weight:900;line-height:1;text-shadow:0 5px 0 #0008}
+#prizeOv .d{display:flex;justify-content:center;gap:12px;margin-bottom:6px}#prizeOv .d svg{width:70px;height:70px}
+#jpOv{position:fixed;inset:0;z-index:120;display:none;align-items:center;justify-content:center;flex-direction:column;background:radial-gradient(circle,#ffd96acc,#000d 70%);pointer-events:none;text-align:center;overflow:hidden}
+#jpOv .a{font-size:clamp(48px,11vw,120px);font-weight:900;font-style:italic;color:#fff;text-shadow:0 0 30px #ffb300,0 6px 0 #8a4f00;animation:jpP .6s infinite alternate}
+#jpOv .b{font-size:clamp(40px,9vw,100px);font-weight:900;color:#ffe27a;text-shadow:0 6px 0 #8a4f00}
+@keyframes jpP{to{transform:scale(1.1)}}
+.rain{position:absolute;top:-80px;width:60px;height:60px;animation:rainA linear forwards}
+@keyframes rainA{to{transform:translateY(120vh) rotate(360deg)}}
+#winTier{position:absolute;left:0;right:0;top:34%;text-align:center;z-index:45;display:none;pointer-events:none;font-size:clamp(32px,7vw,64px);font-weight:900;font-style:italic;color:#fff;text-shadow:0 0 30px #ff9d00,0 5px 0 #7a3b00}
+#toast{position:fixed;left:0;right:0;bottom:20px;text-align:center;z-index:130;display:none;pointer-events:none}#toast span{background:#000d;padding:6px 14px;border-radius:8px;border:1px solid #5a6cb8}
+.shake{animation:shk .5s}@keyframes shk{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+.ricoE{transition:transform .8s cubic-bezier(.3,.9,.3,1)}
+#ricoLi,#ricoEi,#foxEi{transform-box:fill-box;transform-origin:50% 100%}
+.slipA{animation:slipA .9s}@keyframes slipA{30%{transform:rotate(-40deg) translateY(-10px)}100%{transform:rotate(0) translateY(0)}}
+.lurkA{animation:lurkA 2.2s infinite ease-in-out}@keyframes lurkA{50%{transform:translateX(5px) rotate(3deg)}}
+.pdia{animation:popA .5s}
+.hidden{display:none!important}
+@media(max-width:560px){.wrap{padding:10px;gap:12px}h1{font-size:23px}header small{font-size:12px}header .logo{width:48px;height:48px}.machine{padding:10px}.playarea{grid-template-columns:32% minmax(0,1fr);gap:6px}.reels{gap:4px;padding:5px}.bar{grid-template-columns:1fr 1fr}.strip5{grid-template-columns:1.4fr 1fr 1fr;gap:5px}.meter b{font-size:16px}.meter{padding:3px 6px}button.spin{padding:10px 24px}#lvls div{font-size:9px}}
+</style></head><body>
+<div class="wrap">
+<header>
+ <svg class="logo" viewBox="0 0 100 100"><rect width="100" height="100" fill="#0e1a48"/><rect x="0" y="62" width="100" height="38" fill="#070b17"/><path d="M60 8V100M80 8V100" stroke="#6f80c4" stroke-width="4"/><path d="M60 20H80M60 34H80M60 48H80M60 62H80M60 76H80M60 90H80" stroke="#6f80c4" stroke-width="3"/><g transform="translate(6 18) scale(.62)"><use href="#rico_head"/></g><polygon points="22,78 38,78 44,70 16,70" fill="#8fd0ff"/><polygon points="16,70 44,70 30,92" fill="#cdeaff" opacity=".85"/><text x="50" y="97" font-size="10" font-weight="900" text-anchor="middle" fill="#f3c45a" font-family="Arial Black,Arial">CLIMB</text></svg>
+ <div><h1>CLIMB TO THE TOP</h1><small>5×3 · 243 ways · ladder escape with a shrinking loot bag · colour diamond prizes</small></div>
+ <div class="sp"></div><button id="bSnd" class="on">Sound on</button>
+</header>
+<div class="left">
+ <div class="machine" id="machine">
+  <div id="escStrip">
+   <div class="strip5">
+    <div class="meter bag"><div id="bagBox"></div></div>
+    <div class="meter" id="gems"><span>Pocket gems</span><b id="gemsV">8x</b></div>
+    <div class="meter"><span>Floor</span><b id="floorV">4 / 8</b></div>
+    <div class="meter"><span>Free spin</span><b id="spinsV">1</b></div>
+    <div class="meter"><span>Escape wins</span><b id="escTot">0.00</b></div>
+   </div>
+   <div id="lvls"></div><div id="racV"></div>
+  </div>
+  <div class="playarea">
+   <div id="scene"></div>
+   <div class="reelsWrap"><div class="reels" id="reels"></div><div id="multBadge">x2</div></div>
+  </div>
+  <div class="msg" id="msgMain">Press SPIN</div>
+  <div id="rules">Each free spin, a diamond moves you up a floor; no diamond moves you down a floor and shrinks the bag. Reach the roof and you get the bag; get cornered at street level and you get the pocket gems; you keep all line wins either way.</div>
+  <div class="bar">
+   <div class="box"><span>Balance</span><b id="bal">1000.00</b></div>
+   <div class="box"><span>Bet</span><select id="bet"></select></div>
+   <div class="box"><span>Win</span><b id="win">0.00</b></div>
+   <div class="box"><span>RTP version</span><select id="rtpv"><option>96%</option></select></div>
+  </div>
+  <div class="btns"><button id="auto">Auto</button><button class="spin" id="spin">SPIN</button><button id="turbo">Turbo</button><button id="jsonB">JSON</button><button class="buy" id="buy">Buy escape<small id="buyP">95.00</small></button></div>
+  <div id="jsonDrawer"><div class="row"><span class="mut" id="jsonSum">no round yet</span><button id="jsonCopy">Copy</button></div><pre id="jsonPre"></pre></div>
+  <div id="banner"><span class="t" id="banT"></span><span class="s" id="banS"></span></div>
+  <div id="winTier"></div><div id="prizeOv"></div>
+ </div>
+ <div class="panel" style="margin-top:18px"><h3>Session</h3><table class="sess" id="sess"></table></div>
+</div>
+<div class="right">
+ <div class="panel"><h3>Simulator</h3>
+  <div class="row"><select id="simN"><option value="100000">100k spins</option><option value="1000000" selected>1M spins</option></select><button id="simRun">Run</button><span class="mut" id="simSt"></span></div>
+  <div class="progress"><div id="simBar"></div></div><div id="simOut" class="mut">Runs the same engine as the game, 96% only, with the selected bag setting. Forced rounds are never included.</div></div>
+ <div class="panel"><h3 id="payH">Paytable (× total bet, per way)</h3><div id="payC"></div></div>
+ <div class="panel"><h3>Colour prizes</h3><div id="pzC"></div></div>
+ <div class="panel"><h3>Rules</h3><div id="rulesC"></div></div>
+ <details class="panel" id="devP"><summary>Dev tools</summary><div id="devC"></div></details>
+</div>
+</div>
+<div id="fx"></div><div id="jpOv"></div><div id="toast"><span id="toastT"></span></div>
+<script id="params">
+/*PARAMS_BEGIN*/const PARAMS = {"_comment": "CONTRACT between math and client. v1 = math worker's checkpoint values (see math/REPORT.md); keys documented in math/SCHEMA.md. Pays are in total-bet units (x bet). Reels are 0-indexed (reel 0..4); rows 0..2 top to bottom.", "version": "5", "game": "climb_to_the_top", "evaluation": "ways243", "lines": [[1, 1, 1, 1, 1], [0, 0, 0, 0, 0], [2, 2, 2, 2, 2], [0, 1, 2, 1, 0], [2, 1, 0, 1, 2], [0, 0, 1, 2, 2], [2, 2, 1, 0, 0], [1, 0, 0, 0, 1], [1, 2, 2, 2, 1], [1, 0, 1, 2, 1]], "symbols": [{"id": 0, "key": "WILD", "name": "Rico the raccoon", "tier": "wild"}, {"id": 1, "key": "DIAMOND", "name": "Diamond", "tier": "scatter"}, {"id": 2, "key": "VAULT", "name": "Golden vault door", "tier": "high"}, {"id": 3, "key": "PAINT", "name": "Masterpiece painting", "tier": "high"}, {"id": 4, "key": "VAN", "name": "Getaway van", "tier": "high"}, {"id": 5, "key": "INSP", "name": "Chief Inspector", "tier": "mid"}, {"id": 6, "key": "OFFICER", "name": "Patrol officer", "tier": "mid"}, {"id": 7, "key": "FOX", "name": "The accomplice (fox)", "tier": "mid"}, {"id": 8, "key": "A", "name": "A", "tier": "low"}, {"id": 9, "key": "K", "name": "K", "tier": "low"}, {"id": 10, "key": "Q", "name": "Q", "tier": "low"}, {"id": 11, "key": "J", "name": "J", "tier": "low"}, {"id": 12, "key": "TEN", "name": "10", "tier": "low"}], "paytable": {"_comment": "pays[symbolKey] = [x for 3, x for 4, x for 5] of a kind. ways243: per way. lines10: per line.", "VAULT": [1.5, 5, 20], "PAINT": [1.2, 4, 15], "VAN": [1, 3, 10], "INSP": [0.6, 2, 5], "OFFICER": [0.5, 1.5, 4], "FOX": [0.4, 1.2, 3], "A": [0.3, 0.8, 1.5], "K": [0.2, 0.6, 1.2], "Q": [0.2, 0.6, 1.2], "J": [0.1, 0.3, 1.0], "TEN": [0.1, 0.3, 1.0]}, "wild": {"substitutes_for": "all paying symbols, never DIAMOND", "reels_on_strip": [1, 2, 3, 4], "pays_itself": false}, "reels": {"base": [["Q", "Q", "Q", "TEN", "OFFICER", "VAN", "FOX", "OFFICER", "J", "J", "J", "TEN", "TEN", "TEN", "TEN", "J", "A", "A", "J", "FOX", "Q", "TEN", "TEN", "FOX", "A", "PAINT", "J", "K", "K", "K", "K", "Q", "VAULT", "INSP", "INSP", "TEN", "K", "Q", "J", "A", "J"], ["OFFICER", "OFFICER", "DIAMOND", "K", "K", "J", "DIAMOND", "Q", "Q", "Q", "TEN", "WILD", "VAULT", "Q", "J", "TEN", "TEN", "INSP", "INSP", "J", "K", "K", "OFFICER", "TEN", "Q", "J", "VAN", "FOX", "FOX", "J", "Q", "WILD", "PAINT", "PAINT", "A", "A", "A", "TEN", "VAN", "FOX", "J", "VAULT", "A", "TEN", "K", "J", "TEN", "TEN"], ["FOX", "FOX", "TEN", "TEN", "J", "INSP", "J", "K", "TEN", "VAULT", "VAULT", "J", "INSP", "Q", "TEN", "INSP", "PAINT", "K", "K", "OFFICER", "OFFICER", "OFFICER", "TEN", "Q", "PAINT", "K", "K", "K", "VAN", "VAN", "TEN", "J", "J", "TEN", "FOX", "DIAMOND", "Q", "WILD", "J", "Q", "Q", "TEN", "FOX", "DIAMOND", "A", "A", "Q", "WILD", "J", "Q", "A", "A", "A", "J"], ["WILD", "DIAMOND", "J", "K", "PAINT", "TEN", "TEN", "TEN", "K", "A", "A", "A", "Q", "TEN", "J", "J", "K", "J", "FOX", "TEN", "J", "WILD", "VAULT", "VAULT", "FOX", "Q", "Q", "J", "TEN", "Q", "TEN", "VAN", "Q", "Q", "Q", "Q", "OFFICER", "OFFICER", "DIAMOND", "OFFICER", "INSP", "TEN", "TEN", "OFFICER", "J", "A", "K", "INSP", "INSP", "K", "K", "PAINT", "FOX", "FOX", "VAN", "A"], ["VAN", "A", "VAULT", "PAINT", "PAINT", "TEN", "TEN", "TEN", "VAN", "TEN", "INSP", "INSP", "J", "J", "TEN", "INSP", "K", "A", "J", "J", "J", "Q", "VAN", "WILD", "OFFICER", "OFFICER", "OFFICER", "Q", "Q", "Q", "FOX", "A", "J", "FOX", "A", "TEN", "FOX", "K", "K", "K", "K", "VAULT", "FOX", "A", "TEN"]], "escape": null, "_escape_comment": "null = escape uses base strips. If non-null, diamond positions/rates on reels 1-3 MUST equal base (brief rule)."}, "diamond": {"reels": [1, 2, 3], "colour_of_reel": {"1": "yellow", "2": "blue", "3": "red"}, "colour_prob_per_spin": {"base": {"yellow": 0.006993, "blue": 0.005051, "red": 0.003534}, "escape": {"yellow": 0.027778, "blue": 0.02, "red": 0.014085}}, "colour_prob_given_diamond": {"_comment": "What the engine draws: when a diamond lands on reel r, it is coloured with this probability (else plain). = per-spin rate / P(diamond visible on reel r).", "base": {"1": 0.055944, "2": 0.045455, "3": 0.03298}, "escape": {"1": 0.222222, "2": 0.18, "3": 0.131455}}}, "trigger": {"A_count": 3, "B_chance_per_spin_with_1_or_2_diamonds": 0.022677}, "colour_prizes": {"green": 20, "orange": 50, "purple": 100, "jackpot": 10000, "pairs": {"green": ["yellow", "blue"], "orange": ["yellow", "red"], "purple": ["blue", "red"]}}, "escape": {"floors_top": 8, "start_floor_weights": {"3": 37, "4": 38, "5": 20, "6": 4, "7": 1}, "bag_levels": [50, 75, 100, 150, 250, 500, 1000], "bag_start_level": 5, "pocket_gems": {"base": 5, "per_spin": 1}, "raccoon": {"act_prob": 0.5, "action_weights": {"wilds": 41, "mult": 40, "both": 19}, "wild_count_weights": {"1": 20, "2": 35, "3": 31, "4": 14}, "wild_reels": [1, 2, 3, 4], "mult_weights": {"2": 50, "3": 35, "5": 10, "10": 5}}}, "cap_x": 20000, "alternatives": {"_comment": "Not applied. Dotted-key overrides for comparison runs (sim.py/exact.py --alt NAME).", "half_1000x": {"escape.start_floor_weights": {"3": 55, "4": 43, "5": 2, "6": 0, "7": 0}, "_demo_hide": true, "_comment": "Brief's suggestion (fewer starts on floors 5-7). Halves the 1000x bag only at 55/43/2 and RTP 81.0%. Not offered in the demo."}, "bag1000": {"_comment": "Bag starts at 1000 (brief's original rule). Trigger B re-set for 96%.", "escape.bag_start_level": 6, "trigger.B_chance_per_spin_with_1_or_2_diamonds": 0.01782, "buy_escape_x": 88.5}}, "buy_escape_x": 73.0};/*PARAMS_END*/
+</script>
+<script id="engine">
+/* ===== ENGINE: pure functions, no DOM. Draw order per SPEC.md ===== */
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+const ENG_COLOURS=['yellow','blue','red'];
+const _prepCache=new WeakMap();
+let _roundCounter=0;
+function prep(p){
+  let c=_prepCache.get(p); if(c) return c;
+  const idOf={}; p.symbols.forEach(s=>{idOf[s.key]=s.id;});
+  const conv=a=>a.map(k=>idOf[k]);
+  const base=p.reels.base.map(conv);
+  const esc=p.reels.escape?p.reels.escape.map(conv):base;
+  const pays={}, payIds=[];
+  Object.keys(p.paytable).forEach(k=>{ if(k[0]==='_'||!(k in idOf))return; pays[idOf[k]]=p.paytable[k]; payIds.push(idOf[k]); });
+  const colourOfReel={}; Object.keys(p.diamond.colour_of_reel).forEach(r=>{colourOfReel[+r]=p.diamond.colour_of_reel[r];});
+  c={idOf,base,esc,pays,payIds,W:idOf.WILD,D:idOf.DIAMOND,colourOfReel,
+     bagLevels:p.escape.bag_levels, top:p.escape.floors_top,
+     buyX:(p.buy_escape_x!=null?p.buy_escape_x:95), cap:p.cap_x||20000};
+  _prepCache.set(p,c); return c;
+}
+function wpick(rng,w){ // weights object -> key (string)
+  const ks=Object.keys(w); let t=0; for(const k of ks)t+=w[k];
+  let r=rng()*t; for(const k of ks){ r-=w[k]; if(r<0) return k; }
+  return ks[ks.length-1];
+}
+function drawGrid(c,rng,strips){
+  const stops=strips.map(s=>Math.floor(rng()*s.length));
+  const g=[[],[],[]];
+  for(let r=0;r<5;r++){const s=strips[r];for(let row=0;row<3;row++)g[row][r]=s[(stops[r]+row)%s.length];}
+  return {grid:g,stops};
+}
+function evalWays(c,grid,lean){
+  const out=[];
+  for(const sid of c.payIds){
+    let ways=1,count=0,real=false; const cnt=[];
+    for(let r=0;r<5;r++){
+      let n=0; for(let row=0;row<3;row++){const s=grid[row][r]; if(s===sid){n++;real=true;} else if(s===c.W)n++;}
+      if(n===0)break; ways*=n; count++; cnt.push(n);
+    }
+    if(count>=3&&real){
+      const pay=c.pays[sid][count-3]; if(!(pay>0))continue;
+      const e={lineId:null,symbolId:sid,count,ways,multiplier:pay,winAmount:pay*ways};
+      if(!lean){e.positions=[];for(let r=0;r<count;r++)for(let row=0;row<3;row++){const s=grid[row][r];if(s===sid||s===c.W)e.positions.push({reel:r,row});}}
+      out.push(e);
+    }
+  }
+  return out;
+}
+function evalLines(c,grid,lines,lean){
+  const out=[];
+  lines.forEach((ln,li)=>{
+    let sym=null,count=0;
+    for(let r=0;r<5;r++){
+      const s=grid[ln[r]][r];
+      if(s===c.D)break;
+      if(s===c.W){count++;continue;}
+      if(sym===null)sym=s; else if(s!==sym)break;
+      count++;
+    }
+    if(sym!==null&&count>=3&&c.pays[sym]){
+      const pay=c.pays[sym][count-3]; if(!(pay>0))return;
+      const e={lineId:li,symbolId:sym,count,ways:1,multiplier:pay,winAmount:pay};
+      if(!lean){e.positions=[];for(let r=0;r<count;r++)e.positions.push({reel:r,row:ln[r]});}
+      out.push(e);
+    }
+  });
+  return out;
+}
+function evaluate(p,c,grid,lean){return p.evaluation==='lines10'?evalLines(c,grid,p.lines,lean):evalWays(c,grid,lean);}
+function prizeOf(p,cols){ // cols = array of colours present (coloured diamonds)
+  const has=n=>cols.indexOf(n)>=0, cp=p.colour_prizes;
+  if(has('yellow')&&has('blue')&&has('red')) return {name:'jackpot',value:cp.jackpot};
+  for(const nm of ['green','orange','purple']){const pr=cp.pairs[nm]; if(has(pr[0])&&has(pr[1])) return {name:nm,value:cp[nm]};}
+  return null;
+}
+/* forced diamond layouts: key -> [{reel,colour}] ; colour 'plain'|'yellow'|'blue'|'red' */
+function forceSpec(key,rng){
+  switch(key){
+    case 'plain': return [{reel:1+Math.floor(rng()*3),colour:'plain'}];
+    case 'yellow': return [{reel:1,colour:'yellow'}];
+    case 'blue': return [{reel:2,colour:'blue'}];
+    case 'red': return [{reel:3,colour:'red'}];
+    case 'none': return [];
+    case 'prize_green': return [{reel:1,colour:'yellow'},{reel:2,colour:'blue'}];
+    case 'prize_orange': return [{reel:1,colour:'yellow'},{reel:3,colour:'red'}];
+    case 'prize_purple': return [{reel:2,colour:'blue'},{reel:3,colour:'red'}];
+    case 'jackpot': return [{reel:1,colour:'yellow'},{reel:2,colour:'blue'},{reel:3,colour:'red'}];
+    case 'three': return [{reel:1,colour:'plain'},{reel:2,colour:'plain'},{reel:3,colour:'plain'}];
+  }
+  return null;
+}
+function applyForce(c,rng,grid,spec){
+  for(let r=0;r<5;r++)for(let row=0;row<3;row++)if(grid[row][r]===c.D)grid[row][r]=c.payIds[Math.floor(rng()*c.payIds.length)];
+  const cols={};
+  spec.forEach(s=>{const row=Math.floor(rng()*3);grid[row][s.reel]=c.D;cols[s.reel+'_'+row]=s.colour;});
+  return cols;
+}
+function collectDiamonds(p,c,rng,grid,mode,forcedCols){
+  const ds=[];
+  for(let r=0;r<5;r++)for(let row=0;row<3;row++)if(grid[row][r]===c.D){
+    let colour;
+    if(forcedCols) colour=forcedCols[r+'_'+row]||'plain';
+    else colour=(rng()<(p.diamond.colour_prob_given_diamond[mode][r]||0))?c.colourOfReel[r]:'plain';
+    ds.push({reel:r,row,colour});
+  }
+  return ds;
+}
+function gridCopy(g){return g.map(r=>r.slice());}
+function stateWrap(o,idx){o.stateId=idx;return o;}
+
+/* ---- escape ---- */
+function escapeInit(p,c,rng,startFloor){
+  let f=startFloor!=null?startFloor:+wpick(rng,p.escape.start_floor_weights);
+  return {floor:f,level:p.escape.bag_start_level,spins:0,done:false};
+}
+function escapeSpin(p,c,rng,es,forceKey,lean){
+  const E=p.escape, R=E.raccoon;
+  es.spins++;
+  const floorBefore=es.floor, levelBefore=es.level;
+  const {grid,stops}=drawGrid(c,rng,c.esc);
+  let forcedCols=null;
+  if(forceKey){const sp=forceSpec(forceKey,rng); if(sp)forcedCols=applyForce(c,rng,grid,sp);}
+  const original=gridCopy(grid);
+  const rac={action:null,wilds:[],mult:1};
+  if(rng()<R.act_prob){
+    rac.action=wpick(rng,R.action_weights);
+    if(rac.action==='wilds'||rac.action==='both'){
+      const n=+wpick(rng,R.wild_count_weights);
+      const elig=[]; R.wild_reels.forEach(r=>{for(let row=0;row<3;row++)if(grid[row][r]!==c.D)elig.push({reel:r,row});});
+      for(let i=0;i<n&&elig.length;i++){const k=Math.floor(rng()*elig.length);const pos=elig.splice(k,1)[0];grid[pos.row][pos.reel]=c.W;rac.wilds.push(pos);}
+    }
+    if(rac.action==='mult'||rac.action==='both') rac.mult=+wpick(rng,R.mult_weights);
+  }
+  const diamonds=collectDiamonds(p,c,rng,grid,'escape',forcedCols);
+  const wins=evaluate(p,c,grid,lean);
+  let lineBase=0; wins.forEach(w=>{lineBase+=w.winAmount;});
+  const lineWin=lineBase*rac.mult;
+  const cols=diamonds.filter(d=>d.colour!=='plain').map(d=>d.colour);
+  const prize=prizeOf(p,cols);
+  const d=diamonds.length, top=c.bagLevels.length-1;
+  if(cols.length)es.level=Math.min(top,es.level+cols.length);
+  if(d===0)es.level=Math.max(0,es.level-1);
+  es.floor=Math.max(0,Math.min(c.top,d>0?es.floor+d:es.floor-1));
+  let exit=null,exitPay=0;
+  if(es.floor>=c.top){exit='roof';exitPay=c.bagLevels[es.level];}
+  else if(es.floor<=0){exit='cornered';exitPay=E.pocket_gems.base+E.pocket_gems.per_spin*es.spins;}
+  if(exit)es.done=true;
+  const prizeWin=prize?prize.value:0;
+  const win=lineWin+prizeWin+exitPay;
+  return {stateCode:'FREE_SPIN',originalSymbols:original,symbols:grid,stops:lean?undefined:stops,diamonds,
+    winnings:wins,lineBase,lineWin,mult:rac.mult,colourPrize:prize,prizeWin,raccoon:rac,
+    floorBefore,floorAfter:es.floor,bagLevelBefore:levelBefore,bagLevelAfter:es.level,
+    bagBefore:c.bagLevels[levelBefore],bagAfter:c.bagLevels[es.level],spins:es.spins,
+    exit,exitPay,winAmount:win,finalState:exit?'true':'false'};
+}
+/* play the escape to its end; forces = array of per-spin force keys consumed in order */
+function escapeLoop(p,c,rng,es,forces,lean){
+  const out=[]; let guard=0;
+  while(!es.done&&guard++<5000){ out.push(escapeSpin(p,c,rng,es,forces&&forces.length?forces.shift():null,lean)); }
+  return out;
+}
+function escapeContinue(params,rng,es,forces,lean){ // used by the client for forced next-spin
+  const c=prep(params); const sts=escapeLoop(params,c,rng,es,forces?forces.slice():null,lean); return sts;
+}
+/* ---- force normalisation ---- */
+function normForce(f){
+  if(!f)return null; if(typeof f==='object')return f;
+  const k=String(f), o={key:k};
+  if(k==='escape'){o.spec='three';o.escape=true;}
+  else if(/^floor_\d$/.test(k)){o.spec='three';o.escape=true;o.startFloor=+k.slice(6);}
+  else if(k==='diamond_plain'){o.spec='plain';o.noTrigger=true;}
+  else if(k==='yellow'||k==='blue'||k==='red'){o.spec=k;o.noTrigger=true;}
+  else if(/^prize_/.test(k)){o.spec=k;o.noTrigger=true;}
+  else if(k==='jackpot'){o.spec='jackpot';}
+  else if(/^esc_/.test(k)){o.escape=true;o.spec='three';o.spinForces=[k.slice(4)];}
+  return o;
+}
+/* ---- base round ---- */
+function spinRound(params,rng,force,opts){
+  const p=params,c=prep(p),lean=!!(opts&&opts.lean);
+  const F=normForce(force);
+  const {grid,stops}=drawGrid(c,rng,c.base);
+  let forcedCols=null;
+  if(F&&F.spec){forcedCols=applyForce(c,rng,grid,forceSpec(F.spec,rng));}
+  const original=gridCopy(grid);
+  const diamonds=collectDiamonds(p,c,rng,grid,'base',forcedCols);
+  const wins=evaluate(p,c,grid,lean);
+  let lineWin=0; wins.forEach(w=>{lineWin+=w.winAmount;});
+  const cols=diamonds.filter(d=>d.colour!=='plain').map(d=>d.colour);
+  const prize=prizeOf(p,cols); const prizeWin=prize?prize.value:0;
+  const n=diamonds.length; let trigger=null;
+  if(F&&F.escape)trigger=(n===3?'A':'B');
+  else if(n===p.trigger.A_count)trigger='A';
+  else if((n===1||n===2)&&!(F&&F.noTrigger)){ if(rng()<p.trigger.B_chance_per_spin_with_1_or_2_diamonds)trigger='B'; }
+  const states=[]; const spinWin=lineWin+prizeWin; let acc=spinWin;
+  states.push(stateWrap({stateCode:'SPIN',originalSymbols:original,symbols:gridCopy(grid),stops:lean?undefined:stops,diamonds,winnings:wins,
+    lineWin,prizeWin,colourPrize:prize,trigger,pile:(n>=1&&n<=2)?n:0,winAmount:spinWin,winAmountAccumulated:acc,
+    finalState:trigger?'false':'true'},0));
+  if(trigger){
+    const es=escapeInit(p,c,rng,F&&F.startFloor!=null?F.startFloor:null);
+    const st0={stateCode:'ESCAPE_START',trigger,startFloor:es.floor,bagLevel:es.level,bag:c.bagLevels[es.level],winAmount:0,winAmountAccumulated:acc,finalState:'false'};
+    if(es.floor>=c.top){es.done=true;st0.exit='roof';st0.exitPay=c.bagLevels[es.level];st0.winAmount=st0.exitPay;acc+=st0.exitPay;st0.winAmountAccumulated=acc;st0.finalState='true';}
+    states.push(stateWrap(st0,1));
+    const fs=escapeLoop(p,c,rng,es,F&&F.spinForces?F.spinForces.slice():null,lean);
+    fs.forEach(s=>{acc+=s.winAmount;s.winAmountAccumulated=acc;states.push(stateWrap(s,states.length));});
+  }
+  return finishRound(c,states,F,1,null,acc);
+}
+function finishRound(c,states,F,bet,price,total){
+  let capped=false; if(total>c.cap){total=c.cap;capped=true;}
+  const last=states[states.length-1]; last.finalState='true';
+  return {roundId:'CT-'+String(++_roundCounter).padStart(6,'0'),gameId:'climb_to_the_top',rtpVersion:96,bet,
+    price:price,totalWin:total,totalWinX:total,forced:F?(F.key||'custom'):null,capped,states,storageData:{}};
+}
+function buyEscape(params,rng,force,opts){
+  const p=params,c=prep(p),lean=!!(opts&&opts.lean);
+  const F=normForce(force);
+  const es=escapeInit(p,c,rng,F&&F.startFloor!=null?F.startFloor:null);
+  const states=[{stateId:0,stateCode:'BUY',price:c.buyX,winAmount:0,winAmountAccumulated:0,finalState:'false'}];
+  const st0={stateId:1,stateCode:'ESCAPE_START',trigger:'BUY',startFloor:es.floor,bagLevel:es.level,bag:c.bagLevels[es.level],winAmount:0,winAmountAccumulated:0,finalState:'false'};
+  let acc=0;
+  if(es.floor>=c.top){es.done=true;st0.exit='roof';st0.exitPay=c.bagLevels[es.level];st0.winAmount=st0.exitPay;acc=st0.exitPay;st0.winAmountAccumulated=acc;}
+  states.push(st0);
+  const fs=escapeLoop(p,c,rng,es,F&&F.spinForces?F.spinForces.slice():null,lean);
+  fs.forEach(s=>{acc+=s.winAmount;s.winAmountAccumulated=acc;states.push(stateWrap(s,states.length));});
+  return finishRound(c,states,F,1,c.buyX,acc);
+}
+if (typeof module !== 'undefined') module.exports = {spinRound, buyEscape, mulberry32, escapeContinue, escapeInit, prep};
+
+</script>
+<script id="art">
+/* ===== ART: code-drawn placeholders (SVG strings). Original designs, see brief originality rules ===== */
+const SVGNS='http://www.w3.org/2000/svg';
+const ART_DEFS=`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="gGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6a8"/><stop offset=".5" stop-color="#e5ae10"/><stop offset="1" stop-color="#8a5a00"/></linearGradient>
+<linearGradient id="gSteel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8d9bb0"/><stop offset="1" stop-color="#3b465c"/></linearGradient>
+<radialGradient id="gLight" cx="0" cy="0.5" r="1"><stop offset="0" stop-color="#fffbd0"/><stop offset="1" stop-color="#ffd23a" stop-opacity="0"/></radialGradient>
+<linearGradient id="gBag" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c9a36a"/><stop offset="1" stop-color="#7a5528"/></linearGradient>
+<linearGradient id="gWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a2547"/><stop offset="1" stop-color="#0c1228"/></linearGradient>
+<linearGradient id="gFur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dfe5ec"/><stop offset="1" stop-color="#7f8a99"/></linearGradient>
+<linearGradient id="gSweater" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff6c78"/><stop offset="1" stop-color="#a01826"/></linearGradient>
+<linearGradient id="gOrange" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffbe68"/><stop offset=".6" stop-color="#ee7a22"/><stop offset="1" stop-color="#a84406"/></linearGradient>
+<linearGradient id="gTan" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8d8a6"/><stop offset="1" stop-color="#bf8240"/></linearGradient>
+<linearGradient id="gEar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a86a40"/><stop offset="1" stop-color="#3f2012"/></linearGradient>
+<linearGradient id="gBlack" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#64666f"/><stop offset="1" stop-color="#121216"/></linearGradient>
+<linearGradient id="gNavy" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5683dc"/><stop offset="1" stop-color="#122658"/></linearGradient>
+<linearGradient id="gTeal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#94e4e8"/><stop offset="1" stop-color="#2a6268"/></linearGradient>
+<linearGradient id="gSuit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a958a"/><stop offset="1" stop-color="#47433b"/></linearGradient>
+<linearGradient id="gHood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#56637e"/><stop offset="1" stop-color="#171d2b"/></linearGradient>
+<radialGradient id="gDoor" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#fff7b8"/><stop offset=".45" stop-color="#e8b212"/><stop offset="1" stop-color="#6e4300"/></radialGradient>
+<linearGradient id="gLA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6b0"/><stop offset=".5" stop-color="#ffc400"/><stop offset="1" stop-color="#b87000"/></linearGradient>
+<linearGradient id="gLK" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c8ffe2"/><stop offset=".5" stop-color="#2fd08a"/><stop offset="1" stop-color="#087244"/></linearGradient>
+<linearGradient id="gLQ" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d0eaff"/><stop offset=".5" stop-color="#3a8bff"/><stop offset="1" stop-color="#123fa8"/></linearGradient>
+<linearGradient id="gLJ" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffdccc"/><stop offset=".5" stop-color="#ff6a4a"/><stop offset="1" stop-color="#a82410"/></linearGradient>
+<linearGradient id="gL10" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2d8ff"/><stop offset=".5" stop-color="#a24bff"/><stop offset="1" stop-color="#561aa0"/></linearGradient>
+<clipPath id="cTop"><rect x="0" y="0" width="100" height="48"/></clipPath>
+<g id="rico_head">
+ <ellipse cx="50" cy="42" rx="27" ry="23" fill="url(#gFur)"/>
+ <circle cx="27" cy="21" r="10" fill="url(#gFur)"/><circle cx="73" cy="21" r="10" fill="url(#gFur)"/>
+ <circle cx="27" cy="22" r="5" fill="#3a3f48"/><circle cx="73" cy="22" r="5" fill="#3a3f48"/>
+ <ellipse cx="50" cy="55" rx="16" ry="12" fill="#eef1f4"/>
+ <path d="M22 36 Q50 28 78 36 L80 48 Q64 52 56 46 Q50 43 44 46 Q36 52 20 48 Z" fill="#23262d"/>
+ <ellipse cx="38" cy="42" rx="6" ry="4.5" fill="#fff"/><ellipse cx="62" cy="42" rx="6" ry="4.5" fill="#fff"/>
+ <circle cx="39" cy="42.5" r="2.6" fill="#17181c"/><circle cx="63" cy="42.5" r="2.6" fill="#17181c"/>
+ <ellipse cx="50" cy="52" rx="4.5" ry="3" fill="#17181c"/>
+ <path d="M44 59 Q50 63 56 59" stroke="#17181c" stroke-width="1.6" fill="none"/>
+</g>
+<g id="fox_head">
+ <polygon points="20,10 40,28 18,44" fill="url(#gOrange)"/><polygon points="80,10 60,28 82,44" fill="url(#gOrange)"/>
+ <polygon points="20,10 30,20 22,28" fill="#1d1a1a"/><polygon points="80,10 70,20 78,28" fill="#1d1a1a"/>
+ <path d="M16 42 Q50 14 84 42 Q80 70 50 82 Q20 70 16 42 Z" fill="url(#gOrange)"/>
+ <path d="M26 56 Q50 48 74 56 Q64 78 50 82 Q36 78 26 56Z" fill="#fff4e2"/>
+ <ellipse cx="50" cy="62" rx="5" ry="3.6" fill="#1d1a1a"/>
+ <rect x="14" y="34" width="72" height="8" rx="4" fill="#2b3340"/>
+ <circle cx="36" cy="38" r="11" fill="#1e2a22" stroke="#4b5666" stroke-width="3"/><circle cx="64" cy="38" r="11" fill="#1e2a22" stroke="#4b5666" stroke-width="3"/>
+ <circle cx="36" cy="38" r="7" fill="#5dff7a"/><circle cx="64" cy="38" r="7" fill="#5dff7a"/>
+ <circle cx="33" cy="35" r="2.4" fill="#eaffee"/><circle cx="61" cy="35" r="2.4" fill="#eaffee"/>
+ <rect x="44" y="35" width="12" height="6" fill="#4b5666"/>
+</g>
+</defs></svg>`;
+function dPal(c){return {plain:['#f4faff','#b4d2ee','#6f93b8'],yellow:['#fff1a0','#ffc800','#b87f00'],blue:['#9bd0ff','#2f84ff','#1647b0'],red:['#ff9aa8','#ff2d55','#9c0f2b']}[c]||['#f4faff','#b4d2ee','#6f93b8'];}
+function diamondInner(c){const [l,m,d]=dPal(c);
+ return `<polygon points="28,22 72,22 92,44 50,92 8,44" fill="${m}" stroke="${d}" stroke-width="2.5" stroke-linejoin="round"/>
+ <polygon points="28,22 72,22 64,44 36,44" fill="${l}"/><polygon points="8,44 36,44 50,92" fill="${d}" opacity=".6"/>
+ <polygon points="92,44 64,44 50,92" fill="${d}" opacity=".35"/><polygon points="28,22 36,44 8,44" fill="${l}" opacity=".5"/>
+ <polygon points="72,22 92,44 64,44" fill="${l}" opacity=".25"/>
+ <path d="M24 30 l4 -8 l4 8 l-8 0z" fill="#fff" opacity=".0"/><path d="M62 30 l2 -6 l2 6 l6 2 l-6 2 l-2 6 l-2 -6 l-6 -2z" fill="#fff" opacity=".9"/>`;}
+function paws(x,y,s,col){return `<g transform="translate(${x} ${y}) scale(${s})" fill="${col}"><ellipse cx="0" cy="3" rx="5" ry="4"/><circle cx="-6" cy="-3" r="2.2"/><circle cx="-2" cy="-7" r="2.2"/><circle cx="3" cy="-7" r="2.2"/><circle cx="7" cy="-3" r="2.2"/></g>`;}
+function letter(t,g,fs){const y=fs>50?72:68;
+ return `${paws(18,22,.8,'#8a6a46')}${paws(84,78,.8,'#8a6a46')}${paws(80,20,.55,'#6b543a')}
+ <ellipse cx="20" cy="84" rx="9" ry="3.5" fill="#6b4e2c" opacity=".6"/><ellipse cx="34" cy="90" rx="6" ry="2.5" fill="#6b4e2c" opacity=".5"/>
+ <text x="50" y="${y}" text-anchor="middle" font-family="Impact,Arial Black,sans-serif" font-size="${fs+6}" font-weight="900" fill="#05081a" stroke="#05081a" stroke-width="9" stroke-linejoin="round">${t}</text>
+ <text x="50" y="${y}" text-anchor="middle" font-family="Impact,Arial Black,sans-serif" font-size="${fs+6}" font-weight="900" fill="url(#${g})" stroke="#fff" stroke-opacity=".55" stroke-width="1.2">${t}</text>
+ <text x="50" y="${y}" text-anchor="middle" font-family="Impact,Arial Black,sans-serif" font-size="${fs+6}" font-weight="900" fill="#fff" opacity=".28" clip-path="url(#cTop)">${t}</text>`;}
+const SYMART={
+ WILD:`<g transform="translate(-4 -6) scale(1.08)">
+  <path d="M26 66 Q50 58 74 66 L82 98 L18 98 Z" fill="url(#gSweater)"/>
+  <path d="M22 78 H78 M20 88 H80" stroke="#f4e8d0" stroke-width="5"/>
+  <use href="#rico_head" x="0" y="-12"/></g>
+  <path d="M62 70 q26 -10 30 14 q-6 12 -26 10z" fill="url(#gBag)" stroke="#4a3216" stroke-width="2"/><text x="78" y="88" font-size="16" font-weight="900" fill="#fff" text-anchor="middle" font-family="Arial">$</text>
+  <rect x="14" y="84" width="72" height="14" rx="3" fill="url(#gGold)" stroke="#6b4400" stroke-width="2"/><text x="50" y="95.5" font-size="12" font-weight="900" text-anchor="middle" fill="#3a2500" font-family="Arial Black,Arial">WILD</text>`,
+ VAULT:`<rect x="8" y="6" width="84" height="88" rx="9" fill="url(#gSteel)" stroke="#1a2030" stroke-width="3"/>
+  <polygon points="74,16 100,2 100,98 74,84" fill="url(#gLight)"/>
+  <polygon points="74,16 92,10 92,90 74,84" fill="#ffe27a" opacity=".75"/>
+  <circle cx="44" cy="50" r="32" fill="url(#gDoor)" stroke="#fff3a0" stroke-width="2"/><circle cx="44" cy="50" r="32" fill="none" stroke="#6b4400" stroke-width="1.5"/>
+  <circle cx="44" cy="50" r="22" fill="none" stroke="#7a4f00" stroke-width="3"/>
+  <circle cx="44" cy="50" r="6" fill="#7a4f00"/>
+  <path d="M44 28V72M22 50H66M29 35L59 65M59 35L29 65" stroke="#7a4f00" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="44" cy="50" r="3" fill="#ffe88a"/>`,
+ PAINT:`<rect x="6" y="4" width="88" height="92" rx="5" fill="url(#gGold)" stroke="#5d3b00" stroke-width="3"/>
+  <rect x="15" y="13" width="70" height="74" fill="#3b1e1a" stroke="#5d3b00" stroke-width="2"/>
+  <ellipse cx="50" cy="58" rx="21" ry="24" fill="#8a6a45"/><ellipse cx="50" cy="52" rx="15" ry="15" fill="#d8c6a4"/>
+  <circle cx="43" cy="49" r="6.5" fill="#fff"/><circle cx="57" cy="49" r="6.5" fill="#fff"/><circle cx="43" cy="50" r="3.5" fill="#222"/><circle cx="57" cy="50" r="3.5" fill="#222"/>
+  <polygon points="50,53 45,61 55,61" fill="#e8a020"/>
+  <g fill="#f2efe8"><circle cx="26" cy="38" r="6"/><circle cx="23" cy="48" r="6"/><circle cx="26" cy="58" r="6"/><circle cx="74" cy="38" r="6"/><circle cx="77" cy="48" r="6"/><circle cx="74" cy="58" r="6"/><circle cx="36" cy="30" r="6"/><circle cx="64" cy="30" r="6"/><circle cx="50" cy="27" r="6"/></g>
+  <path d="M26 82 L34 72 L42 82 L50 72 L58 82 L66 72 L74 82Z" fill="#f6f1e6"/><path d="M8 8 L92 8 L8 60Z" fill="#fff" opacity=".12"/>`,
+ VAN:`<g><rect x="30" y="8" width="20" height="18" fill="#a8743a" stroke="#4a2f10" stroke-width="2"/><rect x="48" y="14" width="18" height="14" fill="#c08a4a" stroke="#4a2f10" stroke-width="2"/><rect x="22" y="16" width="16" height="12" fill="#8c5e2c" stroke="#4a2f10" stroke-width="2"/>
+  <path d="M6 66 V38 Q6 30 14 30 H64 L80 46 H94 V66 Z" fill="url(#gTeal)" stroke="#1e3b3e" stroke-width="3"/>
+  <path d="M68 36 L80 46 H66Z" fill="#bfe6ee"/><rect x="14" y="36" width="42" height="12" fill="#2b3f48"/>
+  <path d="M12 56 L20 52 M40 60 L46 56" stroke="#2f6064" stroke-width="3"/>
+  <rect x="2" y="48" width="12" height="16" fill="#7a5528" stroke="#3a2610" stroke-width="2"/><text x="8" y="60" font-size="11" font-weight="900" fill="#fff" text-anchor="middle" font-family="Arial">$</text>
+  <circle cx="26" cy="70" r="11" fill="#1a1a1e"/><circle cx="26" cy="70" r="5" fill="#9aa"/><circle cx="76" cy="70" r="11" fill="#1a1a1e"/><circle cx="76" cy="70" r="5" fill="#9aa"/>
+  <rect x="88" y="52" width="6" height="6" fill="#ffe27a"/><path d="M12 34 Q40 28 64 32" stroke="#fff" stroke-width="3" opacity=".35" fill="none"/></g>`,
+ INSP:`<path d="M14 100 Q16 70 50 68 Q84 70 86 100Z" fill="url(#gSuit)" stroke="#2c2a26" stroke-width="2"/>
+  <path d="M40 70 L50 92 L60 70Z" fill="#f2efe6"/><path d="M48 74 L56 82 L52 98 L46 96 L50 84Z" fill="#b8323a"/>
+  <path d="M24 78 l8 -4 M70 82 l8 4" stroke="#4d493f" stroke-width="2"/>
+  <path d="M26 16 Q8 20 8 52 Q8 66 22 62 Q26 40 30 28Z" fill="url(#gEar)"/><path d="M74 16 Q92 20 92 52 Q92 66 78 62 Q74 40 70 28Z" fill="url(#gEar)"/>
+  <ellipse cx="50" cy="40" rx="25" ry="26" fill="url(#gTan)"/>
+  <path d="M30 22 Q50 8 70 22 Q50 18 30 22Z" fill="#8c5a30"/>
+  <ellipse cx="50" cy="54" rx="15" ry="11" fill="#f0e2c4"/><ellipse cx="50" cy="48" rx="7" ry="5" fill="#2a1c14"/>
+  <circle cx="38" cy="36" r="5.5" fill="#fff"/><circle cx="62" cy="36" r="5.5" fill="#fff"/><circle cx="38" cy="37.5" r="2.8" fill="#2a1c14"/><circle cx="62" cy="37.5" r="2.8" fill="#2a1c14"/>
+  <path d="M31 40 Q38 46 45 40 M55 40 Q62 46 69 40" stroke="#a24a4a" stroke-width="2" fill="none"/>
+  <path d="M30 29 Q38 25 45 30 M55 30 Q62 25 70 29" stroke="#5c3a20" stroke-width="2.5" fill="none"/>
+  <ellipse cx="34" cy="24" rx="16" ry="6" fill="#fff" opacity=".22" transform="rotate(-24 34 24)"/><rect x="70" y="72" width="22" height="22" rx="3" fill="#fff" stroke="#555" stroke-width="2"/><path d="M92 78 q9 4 0 12" stroke="#fff" stroke-width="3" fill="none"/><rect x="72" y="74" width="18" height="6" fill="#2b1a10"/>
+  <path d="M76 70 q-3 -6 2 -9 M84 70 q-3 -6 2 -9" stroke="#fff" stroke-opacity=".7" stroke-width="2" fill="none"/>`,
+ OFFICER:`<path d="M12 100 Q14 72 50 70 Q86 72 88 100Z" fill="url(#gNavy)" stroke="#101a38" stroke-width="2"/>
+  <path d="M40 72 L50 86 L60 72Z" fill="#e9ecf2"/><path d="M62 82 l5 -2 l2 5 l-4 4 l-5 -3z" fill="#f5c542" stroke="#8a6200"/>
+  <polygon points="24,6 38,34 16,36" fill="#1c1c20"/><polygon points="76,6 62,34 84,36" fill="#1c1c20"/>
+  <path d="M22 40 Q22 20 50 18 Q78 20 78 40 Q78 64 62 72 L38 72 Q22 64 22 40Z" fill="url(#gBlack)"/>
+  <path d="M36 52 Q50 44 64 52 Q64 70 50 72 Q36 70 36 52Z" fill="#b9793a"/><ellipse cx="50" cy="52" rx="6" ry="4.5" fill="#0c0c0e"/>
+  <circle cx="38" cy="38" r="4.6" fill="#fff"/><circle cx="62" cy="38" r="4.6" fill="#fff"/><circle cx="38" cy="39" r="2.4" fill="#111"/><circle cx="62" cy="39" r="2.4" fill="#111"/>
+  <circle cx="36" cy="30" r="2.2" fill="#b9793a"/><circle cx="64" cy="30" r="2.2" fill="#b9793a"/>
+  <path d="M24 26 Q50 6 76 26 L76 22 Q50 0 24 22Z" fill="#1f356d" stroke="#101a38" stroke-width="2"/>
+  <rect x="22" y="22" width="56" height="7" rx="2" fill="#16254d"/><path d="M26 28 H74 L70 34 H30Z" fill="#0d1630"/>
+  <ellipse cx="34" cy="24" rx="16" ry="6" fill="#fff" opacity=".22" transform="rotate(-24 34 24)"/><polygon points="50,9 53,16 60,16 55,20 57,27 50,23 43,27 45,20 40,16 47,16" fill="#f5c542" stroke="#8a6200" stroke-width="1"/>`,
+ FOX:`<path d="M12 100 Q14 74 50 72 Q86 74 88 100Z" fill="url(#gHood)" stroke="#10141c" stroke-width="2"/><path d="M38 74 Q50 90 62 74" fill="none" stroke="#4d586e" stroke-width="3"/>
+  <path d="M74 80 q22 -6 20 16 q-14 6 -26 -6z" fill="url(#gOrange)"/><path d="M88 94 q4 -8 -2 -14z" fill="#fff4e2"/>
+  <g transform="translate(0 -6)"><use href="#fox_head"/></g><ellipse cx="34" cy="24" rx="16" ry="6" fill="#fff" opacity=".22" transform="rotate(-24 34 24)"/>`,
+ A:letter('A','gLA',66), K:letter('K','gLK',64), Q:letter('Q','gLQ',64), J:letter('J','gLJ',64), TEN:letter('10','gL10',50),
+};
+['plain','yellow','blue','red'].forEach(c=>{SYMART['D_'+c]=diamondInner(c);});
+const GLOW={WILD:'#ffb347',VAULT:'#ffd23a',PAINT:'#ffc247',VAN:'#4fd0d8',INSP:'#e0a060',OFFICER:'#5a86ff',FOX:'#ff9a3a',A:'#ffc400',K:'#2fd08a',Q:'#3a8bff',J:'#ff6a4a',TEN:'#b36bff',D_plain:'#9fd6ff',D_yellow:'#ffd23a',D_blue:'#3a86ff',D_red:'#ff3355'};
+function symSvg(key,cls){return `<svg viewBox="0 0 100 100" class="${cls||''}" style="--g:${GLOW[key]||'#0000'}" xmlns="${SVGNS}">${SYMART[key]||''}</svg>`;}
+/* Rico full figure. pose params: arms [[x,y],[x,y]], legs [[x,y],[x,y]], rot */
+const POSES={
+ lurk:{al:[16,52],ar:[46,60],ll:[18,86],lr:[40,86],lean:-6},
+ pounce:{al:[2,36],ar:[56,34],ll:[8,88],lr:[52,80],lean:14},
+ run:{al:[12,64],ar:[50,48],ll:[14,88],lr:[46,80],lean:8},
+ climb:{al:[14,36],ar:[44,30],ll:[20,86],lr:[38,80],lean:0},
+ slip:{al:[2,30],ar:[58,26],ll:[10,80],lr:[50,90],lean:-24},
+ throw:{al:[8,66],ar:[58,22],ll:[18,88],lr:[42,88],lean:-4},
+ cornered:{al:[6,30],ar:[54,30],ll:[20,88],lr:[40,88],lean:0},
+ hand:{al:[12,64],ar:[62,52],ll:[18,88],lr:[40,88],lean:6},
+};
+function ricoFig(pose,withSack){const P=POSES[pose]||POSES.lurk;
+ return `<g transform="rotate(${P.lean} 30 60)">
+  <path d="M14 70 Q-6 62 -2 82 Q6 96 22 86" fill="url(#gFur)" stroke="#3a3f48" stroke-width="2"/><path d="M-1 76 l8 -2 M2 86 l8 -4" stroke="#3a3f48" stroke-width="3"/>
+  <line x1="22" y1="66" x2="${P.ll[0]}" y2="${P.ll[1]}" stroke="#2c3140" stroke-width="7" stroke-linecap="round"/><line x1="38" y1="66" x2="${P.lr[0]}" y2="${P.lr[1]}" stroke="#2c3140" stroke-width="7" stroke-linecap="round"/>
+  <rect x="14" y="40" width="32" height="32" rx="9" fill="url(#gSweater)"/><path d="M14 52H46M14 62H46" stroke="#f4e8d0" stroke-width="4"/>
+  <line x1="18" y1="46" x2="${P.al[0]}" y2="${P.al[1]}" stroke="#c8323c" stroke-width="7" stroke-linecap="round"/><circle cx="${P.al[0]}" cy="${P.al[1]}" r="3.6" fill="#3a3f48"/>
+  <line x1="42" y1="46" x2="${P.ar[0]}" y2="${P.ar[1]}" stroke="#c8323c" stroke-width="7" stroke-linecap="round"/><circle cx="${P.ar[0]}" cy="${P.ar[1]}" r="3.6" fill="#3a3f48"/>
+  ${withSack?`<path d="M34 40 q18 -8 20 12 q-4 12 -18 8z" fill="url(#gBag)" stroke="#4a2f10" stroke-width="1.5"/><text x="45" y="55" font-size="11" font-weight="900" fill="#fff" text-anchor="middle" font-family="Arial">$</text>`:''}
+  <g transform="translate(12 10) scale(.36)"><use href="#rico_head"/></g></g>`;}
+function policeFig(){return `<g><rect x="4" y="30" width="24" height="26" rx="6" fill="url(#gNavy)"/><g transform="translate(-1 5) scale(.34)"><polygon points="24,6 38,34 16,36" fill="#1c1c20"/><polygon points="76,6 62,34 84,36" fill="#1c1c20"/><path d="M22 40 Q22 20 50 18 Q78 20 78 40 Q78 64 62 72 L38 72 Q22 64 22 40Z" fill="url(#gBlack)"/><path d="M36 52 Q50 44 64 52 Q64 70 50 72 Q36 70 36 52Z" fill="#b9793a"/><path d="M24 26 Q50 6 76 26 L76 22 Q50 0 24 22Z" fill="#1f356d"/></g><path d="M16 28 L60 -6 L60 40Z" fill="#fff6b0" opacity=".16"/></g>`;}
+function foxFig(){return `<g><rect x="6" y="34" width="26" height="26" rx="7" fill="url(#gHood)"/><g transform="translate(-2 5) scale(.36)"><use href="#fox_head"/></g><path d="M30 46 q16 -6 18 8 q-8 8 -18 0z" fill="url(#gOrange)"/></g>`;}
+
+/* ===== SOUND: Web Audio, generic slot sounds + chase loop. Starts on first gesture. ===== */
+const SND=(function(){
+  let ctx=null,master=null,on=true,musicOn=false,timer=null,step=0,nextT=0,musicGain=null;
+  function ensure(){
+    if(!ctx){const AC=window.AudioContext||window.webkitAudioContext; if(!AC)return null; ctx=new AC(); master=ctx.createGain(); master.gain.value=on?0.5:0; master.connect(ctx.destination);
+      musicGain=ctx.createGain(); musicGain.gain.value=0.5; musicGain.connect(master);}
+    if(ctx.state==='suspended')ctx.resume().catch(()=>{});
+    return ctx;
+  }
+  function tone(f,d,type,vol,when,slide,dest){
+    if(!ensure())return; const t=(when||ctx.currentTime); const o=ctx.createOscillator(),g=ctx.createGain();
+    o.type=type||'sine'; o.frequency.setValueAtTime(f,t); if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(20,slide),t+d);
+    g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol||0.2,t+0.01); g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+    o.connect(g); g.connect(dest||master); o.start(t); o.stop(t+d+0.05);
+  }
+  function noise(d,f,vol,when,dest,q){
+    if(!ensure())return; const t=when||ctx.currentTime; const n=Math.max(1,Math.floor(ctx.sampleRate*d)); const b=ctx.createBuffer(1,n,ctx.sampleRate); const a=b.getChannelData(0); for(let i=0;i<n;i++)a[i]=Math.random()*2-1;
+    const s=ctx.createBufferSource(); s.buffer=b; const fl=ctx.createBiquadFilter(); fl.type='bandpass'; fl.frequency.value=f; fl.Q.value=q||0.8; const g=ctx.createGain(); g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+    s.connect(fl); fl.connect(g); g.connect(dest||master); s.start(t);
+  }
+  const N={A3:220,C4:261.6,D4:293.7,E4:329.6,G4:392,A4:440,C5:523.3,E5:659.3,G5:784,A5:880,C6:1046.5,E6:1318.5};
+  const api={
+    unlock(){ensure();},
+    setOn(v){on=v; if(master)master.gain.value=v?0.5:0; if(!v)api.musicStop();},
+    isOn(){return on;},
+    click(){tone(700,0.05,'square',0.08);},
+    spin(){noise(0.5,900,0.12); tone(180,0.5,'sawtooth',0.04,0,500);},
+    stop(){tone(130,0.12,'sine',0.3,0,50); noise(0.06,2500,0.12);},
+    antic(){tone(300,0.9,'sawtooth',0.05,0,1200);},
+    diamond(c){const f={plain:880,yellow:988,blue:1175,red:1319}[c]||880; tone(f,0.35,'triangle',0.16); tone(f*1.5,0.3,'sine',0.08,ctx?ctx.currentTime+0.06:0);},
+    win(tier){const seq=tier>=3?[N.C5,N.E5,N.G5,N.C6,N.E6]:tier>=2?[N.C5,N.E5,N.G5,N.C6]:[N.E5,N.G5,N.C6]; if(!ensure())return; seq.forEach((f,i)=>tone(f,0.22,'triangle',0.14,ctx.currentTime+i*0.08));},
+    tick(){tone(1200,0.03,'square',0.04);},
+    pounce(){noise(0.35,600,0.2); tone(160,0.35,'sawtooth',0.12,0,900);},
+    climb(){tone(330,0.08,'square',0.07);tone(392,0.08,'square',0.07,ctx?ctx.currentTime+0.09:0);},
+    slip(){tone(700,0.5,'sawtooth',0.14,0,90); if(ctx)noise(0.15,300,0.25,ctx.currentTime+0.45);},
+    snatch(){tone(500,0.12,'square',0.12,0,1200); if(ctx)tone(900,0.2,'triangle',0.14,ctx.currentTime+0.1,1800);},
+    wild(){tone(440,0.15,'square',0.1,0,880);},
+    mult(){tone(220,0.2,'sawtooth',0.12,0,660);},
+    roof(){if(!ensure())return;[N.C5,N.E5,N.G5,N.C6,N.G5,N.C6,N.E6].forEach((f,i)=>tone(f,0.3,'triangle',0.18,ctx.currentTime+i*0.11));},
+    cornered(){if(!ensure())return; [N.A4,N.G4,N.E4,N.D4].forEach((f,i)=>tone(f,0.4,'sawtooth',0.1,ctx.currentTime+i*0.22,f*0.94));},
+    prize(){if(!ensure())return;[N.G4,N.C5,N.E5,N.G5,N.C6].forEach((f,i)=>tone(f,0.3,'square',0.1,ctx.currentTime+i*0.1));},
+    jackpot(){if(!ensure())return;for(let i=0;i<24;i++){tone([N.C5,N.E5,N.G5,N.C6,N.E6,N.G5][i%6]*(i>11?2:1),0.28,'triangle',0.13,ctx.currentTime+i*0.1);} tone(130,2.4,'sawtooth',0.08,0,260);},
+    buy(){tone(300,0.2,'square',0.12,0,900);},
+    /* chase loop: A harmonic minor, driving 16ths, bass+kick+hat+siren. Distinct from any film theme. */
+    musicStart(){ if(!ensure()||!on||musicOn)return; musicOn=true; step=0; nextT=ctx.currentTime+0.05; timer=setInterval(sched,25); },
+    musicStop(){musicOn=false; if(timer){clearInterval(timer);timer=null;}},
+  };
+  const BASS=[110,110,0,110,131,0,110,0, 123.5,123.5,0,123.5,146.8,0,123.5,0, 98,98,0,98,123.5,0,98,0, 82.4,82.4,0,104,110,0,104,0];
+  const LEAD=[0,0,440,0,0,523,0,659, 0,0,494,0,0,587,0,740, 0,0,392,0,0,494,0,587, 0,0,415,0,0,494,0,622];
+  function sched(){
+    if(!musicOn||!ctx)return; const sp=60/156/4;
+    while(nextT<ctx.currentTime+0.12){
+      const s=step%32, t=nextT;
+      if(BASS[s])tone(BASS[s],sp*1.6,'sawtooth',0.13,t,null,musicGain);
+      if(s%4===0){tone(120,0.12,'sine',0.35,t,40,musicGain);}
+      if(s%2===1)noise(0.03,7000,0.07,t,musicGain,2);
+      if(s%8===4)noise(0.1,1800,0.12,t,musicGain,1);
+      if(LEAD[s])tone(LEAD[s],sp*1.8,'square',0.045,t,null,musicGain);
+      if(s%16===0){ // police siren sweep
+        const o=ctx.createOscillator(),g=ctx.createGain(); o.type='triangle'; o.frequency.setValueAtTime(620,t); o.frequency.linearRampToValueAtTime(880,t+sp*4); o.frequency.linearRampToValueAtTime(620,t+sp*8);
+        g.gain.setValueAtTime(0.05,t); g.gain.linearRampToValueAtTime(0.0001,t+sp*8); o.connect(g); g.connect(musicGain); o.start(t); o.stop(t+sp*8+0.05);
+      }
+      nextT+=sp; step++;
+    }
+  }
+  return api;
+})();
+
+</script>
+<script id="ui">
+
+/* ===== UI: plays back the response only; outcomes come from the engine ===== */
+(function(){
+if(typeof document==='undefined')return;
+const P0=PARAMS; let P=PARAMS; const $=id=>document.getElementById(id);
+const machine=$('machine');
+const KEY={}; P.symbols.forEach(s=>{KEY[s.id]=s.key;});
+const NAME={}; P.symbols.forEach(s=>{NAME[s.key]=s.name;});
+const BETS=[0.1,0.2,0.5,1,2,5,10,20];
+let BUYX=(P.buy_escape_x!=null?P.buy_escape_x:95);
+const TOP=P.escape.floors_top, LV=P.escape.bag_levels;
+const hash=()=>new URLSearchParams((location.hash||'').replace(/^#/,''));
+const seedQ=hash().get('seed');
+const rng=seedQ!=null?mulberry32(+seedQ):(()=>{const b=new Uint32Array(1);return()=>{crypto.getRandomValues(b);return b[0]/4294967296;};})();
+const S={balance:1000,betIdx:3,turbo:false,auto:false,busy:false,esc:false,skip:false,pending:null,
+  st:{spins:0,bet:0,win:0,hits:0,big:0,esc:0,prz:0,jp:0},pile:[],curWin:0,floor:3,port:false};
+const bet=()=>BETS[S.betIdx];
+const fmt=x=>x>=1000?x.toFixed(0):x.toFixed(2);
+document.body.insertAdjacentHTML('afterbegin',ART_DEFS);
+
+/* ---------- layout ---------- */
+function setEsc(v){S.esc=v;document.body.classList.toggle('esc',v);}
+function ts(){return S.skip?0.1:(S.turbo?0.4:1);}
+const wait=ms=>new Promise(r=>setTimeout(r,ms*ts()));
+function toast(t){const e=$('toast');$('toastT').textContent=t;e.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display='none',2200);}
+function stagePos(el){const r=el.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2};}
+function fly(html,from,to,ms,opts){opts=opts||{};return new Promise(res=>{const d=document.createElement('div');d.className='fly';d.innerHTML=html;$('fx').appendChild(d);
+  const a=d.animate([{transform:`translate(${from.x}px,${from.y}px) scale(${opts.s0||1})`},{transform:`translate(${to.x}px,${to.y}px) scale(${opts.s1||.6})`,opacity:opts.fade?0.2:1}],{duration:ms*ts(),easing:opts.ease||'cubic-bezier(.4,0,.2,1)',fill:'forwards'});
+  a.onfinish=()=>{d.remove();res();};});}
+
+/* ---------- reels ---------- */
+const reelsEl=$('reels'); const reels=[];
+for(let r=0;r<5;r++){const d=document.createElement('div');d.className='reel';d.innerHTML='<div class="strip"></div>';reelsEl.appendChild(d);reels.push(d);}
+const cellHTML=k=>`<div class="cell" data-k="${k}">${symSvg(k)}</div>`;
+const randKey=()=>{const a=['VAULT','PAINT','VAN','INSP','OFFICER','FOX','A','K','Q','J','TEN','TEN','J','Q','K','A'];return a[Math.floor(Math.random()*a.length)];};
+function setStrip(r,keys){const st=reels[r].firstChild;st.style.transform='';st.innerHTML=keys.map(cellHTML).join('');}
+function gridKeys(grid,diamonds){const k=[[],[],[]];for(let r=0;r<5;r++)for(let row=0;row<3;row++){const id=grid[row][r];let key=KEY[id];if(key==='DIAMOND'){const d=(diamonds||[]).find(x=>x.reel===r&&x.row===row);key='D_'+(d?d.colour:'plain');}k[row][r]=key;}return k;}
+function setGrid(k){for(let r=0;r<5;r++)setStrip(r,[k[0][r],k[1][r],k[2][r]]);}
+function cell(r,row){return reels[r].firstChild.children[row];}
+function clearHL(){document.querySelectorAll('.cell.win,.cell.dia').forEach(c=>c.classList.remove('win','dia'));$('multBadge').style.display='none';}
+function spinReels(keys,antic,onStop){
+  SND.spin(); const T=S.skip?0.12:S.turbo?0.4:1; const stopAt=[];for(let r=0;r<5;r++)stopAt.push((680+r*250)*T);
+  if(antic){stopAt[3]+=1100*T;stopAt[4]=stopAt[3]+250*T;reels[3].classList.add('antic');SND.antic();}
+  return Promise.all(reels.map((rEl,r)=>new Promise(res=>{
+    const old=[...rEl.firstChild.children].map(c=>c.dataset.k);const N=Math.max(6,Math.round(stopAt[r]/50));
+    const arr=[keys[0][r],keys[1][r],keys[2][r]];{const sp=(P.reels.base||[])[r];if(sp&&sp.length){const o=Math.floor(Math.random()*sp.length);for(let i=0;i<N;i++){const k=sp[(o+i)%sp.length];arr.push(k==='DIAMOND'?'D_plain':k);}}else{for(let i=0;i<N;i++)arr.push(Math.random()<.06?'D_plain':randKey());}}old.forEach(k=>arr.push(k));
+    const cw=rEl.clientWidth||100;const st=rEl.firstChild;st.innerHTML=arr.map(cellHTML).join('');const dist=(N+3)*cw;rEl.classList.add('moving');
+    const a=st.animate([{transform:`translateY(${-dist}px)`},{transform:'translateY(0px)'}],{duration:stopAt[r],easing:'cubic-bezier(.25,.7,.3,1)',fill:'forwards'});
+    setTimeout(()=>rEl.classList.remove('moving'),stopAt[r]*0.85);
+    a.onfinish=()=>{setStrip(r,[keys[0][r],keys[1][r],keys[2][r]]);a.cancel();rEl.classList.remove('antic','moving');SND.stop();if(onStop)onStop(r);res();};
+  })));
+}
+function hlWins(w){w.forEach(x=>(x.positions||[]).forEach(p=>cell(p.reel,p.row).classList.add('win')));}
+
+/* ---------- scene (lurk + ladder) ---------- */
+const FY=f=>452-46*f, FX=f=>(f%2===0?70:220);
+const PILE_POS=[[0,0],[24,0],[48,0],[72,0],[96,0],[12,-20],[36,-20],[60,-20],[84,-20],[24,-40],[48,-40],[72,-40],[36,-60],[60,-60],[48,-78],[0,-12],[100,-14]];
+function buildScene(){
+  let bricks='';for(let y=0;y<440;y+=22){for(let x=(y/22%2)*14;x<290;x+=28)bricks+=`<rect x="${x}" y="${y}" width="26" height="20" fill="#1d2850" opacity="${.35+((x*7+y*3)%5)/25}"/>`;}
+  let wins='';for(let i=0;i<3;i++)for(let j=0;j<4;j++)wins+=`<rect x="${26+j*66}" y="${28+i*64}" width="34" height="42" fill="${(i*5+j*3)%4===0?'#ffd96a':'#0a0f20'}" opacity=".85" stroke="#2a376b" stroke-width="2"/>`;
+  $('scene').innerHTML=`
+  <svg id="lurk" viewBox="0 0 290 500" preserveAspectRatio="xMidYMid slice"><rect width="290" height="500" fill="url(#gWall)"/>${bricks}${wins}<circle cx="250" cy="30" r="14" fill="#fff6d8" opacity=".9"/>
+   <rect y="452" width="290" height="48" fill="#121830"/><rect y="450" width="290" height="4" fill="#2a376b"/>
+   <rect x="262" y="330" width="6" height="122" fill="#39446e"/><circle cx="265" cy="326" r="10" fill="#ffe9a0"/><circle cx="265" cy="326" r="30" fill="#ffe9a0" opacity=".12"/>
+   <g id="pile" transform="translate(150 436)"></g>
+   <g id="ricoL" class="ricoE" style="transform:translate(34px,352px)"><g transform="scale(1.15)"><g id="ricoLi" class="lurkA"></g></g></g>
+   <text x="145" y="488" fill="#6f80c4" font-size="12" text-anchor="middle" font-family="Arial">Rico eyes the pile</text></svg>
+  <svg id="ladder" viewBox="0 0 290 500" preserveAspectRatio="xMidYMid slice" class="hidden"><rect width="290" height="500" fill="url(#gWall)"/>${bricks}
+   <rect x="20" y="${FY(8)-4}" width="250" height="14" fill="#2f3a66"/><rect x="20" y="${FY(8)-18}" width="250" height="6" fill="#3b4880"/>
+   <rect y="452" width="290" height="48" fill="#121830"/><rect y="450" width="290" height="4" fill="#4a5b9a"/><g id="lad"></g>
+   <g id="foxE" transform="translate(190 ${FY(8)-60})"><g transform="scale(1.1)"><g id="foxEi">${foxFig()}</g></g></g>
+   <g id="pol" class="ricoE" style="transform:translate(100px,${FY(0)-52}px)"><g transform="scale(.9)">${policeFig()}</g><g transform="translate(34 0) scale(.9)">${policeFig()}</g></g>
+   <g id="ricoE" class="ricoE" style="transform:translate(52px,${FY(3)-76}px)"><g transform="scale(.82)"><g id="ricoEi"></g></g></g></svg>`;
+  let L='';for(let f=0;f<=8;f++){const y=FY(f);
+    if(f>0&&f<8)L+=`<rect x="36" y="${y}" width="218" height="6" fill="#56638f"/><path d="M36 ${y-20}H254M44 ${y}V${y-20}M100 ${y}V${y-20}M160 ${y}V${y-20}M216 ${y}V${y-20}M250 ${y}V${y-20}" stroke="#56638f" stroke-width="2" fill="none"/>`;
+    if(f<8){const x=FX(f),y2=FY(f+1);L+=`<path d="M${x-9} ${y}V${y2}M${x+9} ${y}V${y2}" stroke="#8d9bd0" stroke-width="3"/>`;for(let yy=y-6;yy>y2+2;yy-=9)L+=`<path d="M${x-9} ${yy}H${x+9}" stroke="#8d9bd0" stroke-width="2"/>`;}
+    L+=`<text x="12" y="${y+4}" font-size="15" font-weight="900" fill="${f===0?'#ff6a6a':f===8?'#7dff9a':'#8fa2e6'}" font-family="Arial">${f===0?'ST':f===8?'RF':f}</text>`;}
+  $('lad').innerHTML=L; ricoPose('lurk');setRicoE('climb');
+  renderPile();
+}
+function ricoPose(p){$('ricoLi').innerHTML=ricoFig(p,true);}
+function setRicoE(p){$('ricoEi').innerHTML=ricoFig(p,true);}
+function renderPile(add){const g=$('pile');g.innerHTML=S.pile.map((c,i)=>{const p=PILE_POS[i%PILE_POS.length];return `<g transform="translate(${p[0]} ${p[1]}) scale(.28)"><g class="${add&&i===S.pile.length-1?'pdia':''}">${diamondInner(c)}</g></g>`;}).join('');}
+function resetPile(){S.pile=['plain','plain','plain','plain'];renderPile();}
+function placeEsc(f,quick){const e=$('ricoE');if(quick)e.style.transition='none';e.style.transform=`translate(${FX(f)-26}px,${FY(f)-76}px)`;if(quick){e.getBoundingClientRect();e.style.transition='';}
+  const pf=Math.max(0,f-2);$('pol').style.transform=`translate(${FX(pf)+(f<=1?34:-30)}px,${FY(pf)-52}px)`;S.floor=f;$('floorV').textContent=f+' / '+TOP;}
+function showScene(which){$('lurk').classList.toggle('hidden',which!=='lurk');$('ladder').classList.toggle('hidden',which!=='ladder');}
+
+/* ---------- side panel ---------- */
+function buildSide(){
+  const bag='<path d="M70 30 Q60 6 80 8 L96 22 L114 4 L132 22 L150 8 Q170 6 160 30 Q222 60 218 128 Q214 172 114 172 Q16 172 12 128 Q8 60 70 30Z" fill="url(#gBag)" stroke="#3a2610" stroke-width="5"/>';
+  $('bagBox').innerHTML=`<svg viewBox="0 0 300 130"><g transform="translate(8 -2) scale(1.2 .74)">${bag}</g><text id="bagNum" x="150" y="96" font-size="70">1000x</text></svg>`;
+  $('lvls').innerHTML=LV.map((v,i)=>`<div data-i="${i}">${v}</div>`).join('');
+}
+let bagVal=1000;
+function setBag(v,dir){bagVal=v;const t=$('bagNum');t.textContent=v+'x';t.setAttribute('font-size',v>=1000?'72':'80');if(dir){t.classList.remove('up','down');void t.getBoundingClientRect();t.classList.add(dir);}
+  const li=LV.indexOf(v);[...$('lvls').children].forEach((d,i)=>d.classList.toggle('cur',i===li));}
+function setGems(spins){$('gemsV').textContent=(P.escape.pocket_gems.base+P.escape.pocket_gems.per_spin*spins)+'x';}
+
+/* ---------- helpers: money display ---------- */
+function setWinText(x){$('win').textContent=fmt(x*bet());S.curWin=x;}
+function countTo(from,to,ms){return new Promise(res=>{const t0=performance.now(),d=Math.max(1,ms*ts());(function f(){const k=Math.min(1,(performance.now()-t0)/d);setWinText(from+(to-from)*k);if(k<1)requestAnimationFrame(f);else res();})();});}
+function msg(t){$('msgMain').textContent=t;}
+async function banner(t,s,ms){$('banT').textContent=t;$('banS').textContent=s||'';$('banner').style.display='block';await wait(ms||1400);$('banner').style.display='none';}
+function winSound(x){const t=x>=20?3:x>=5?2:1;SND.win(t);}
+
+/* ---------- prize reveal / jackpot ---------- */
+const PCOL={green:['#1f9d4a','#7dffa0','GREEN PRIZE'],orange:['#d96a10','#ffc58a','ORANGE PRIZE'],purple:['#7a3cd6','#d9b8ff','PURPLE PRIZE']};
+async function showPrize(p,sameSpinTotal){
+  if(p.name==='jackpot'){
+    SND.jackpot();const ov=$('jpOv');ov.style.display='flex';ov.innerHTML=`<div class="a">JACKPOT</div><div class="b">${p.value.toLocaleString('en-US')}x</div><div style="font-size:34px;font-weight:800;color:#fff;margin-top:6px">${fmt(p.value*bet())}</div>`;
+    for(let i=0;i<46;i++){const e=document.createElement('div');e.className='rain';e.style.left=Math.random()*(innerWidth-60)+'px';e.style.animationDuration=(2+Math.random()*2.5)*ts()+'s';e.style.animationDelay=Math.random()*1.5*ts()+'s';e.innerHTML=symSvg('D_'+['yellow','blue','red','plain'][i%4]);ov.appendChild(e);}
+    await wait(4600);ov.style.display='none';ov.innerHTML='';return;}
+  const c=PCOL[p.name];SND.prize();const ov=$('prizeOv');ov.style.display='flex';
+  const cols=P.colour_prizes.pairs[p.name];
+  ov.innerHTML=`<div class="card" style="background:linear-gradient(${c[0]},#0b0f20);color:${c[1]}"><div class="d">${symSvg('D_'+cols[0])}${symSvg('D_'+cols[1])}</div><div class="n">${c[2]}</div><div class="v">${p.value}x</div></div>`;
+  await wait(2000);ov.style.display='none';
+}
+
+/* ---------- diamond handling ---------- */
+const anticOn=ds=>ds.some(d=>d.reel===1)&&ds.some(d=>d.reel===2);
+async function diamondsLanded(ds,toPile){
+  if(!ds.length)return;
+  ds.forEach(d=>cell(d.reel,d.row).classList.add('dia'));SND.diamond(ds.some(d=>d.colour!=='plain')?ds.find(d=>d.colour!=='plain').colour:'plain');
+  if(toPile){await Promise.all(ds.map((d,i)=>wait(i*160).then(()=>{const from=stagePos(cell(d.reel,d.row)),to=stagePos($('pile'));
+    return fly(symSvg('D_'+d.colour),from,{x:to.x+20,y:to.y-20},650,{s0:1.5,s1:.5}).then(()=>{S.pile.push(d.colour);if(S.pile.length>PILE_POS.length)S.pile.shift();renderPile(true);});})));}
+  else await wait(500);
+}
+
+/* ---------- play: base ---------- */
+async function playBase(st){
+  const keys=gridKeys(st.symbols,st.diamonds);
+  await spinReels(keys,anticOn(st.diamonds),r=>{if(st.diamonds.some(d=>d.reel===r))SND.diamond(st.diamonds.find(d=>d.reel===r).colour);});
+  await diamondsLanded(st.diamonds,true);
+  if(st.colourPrize){await showPrize(st.colourPrize);await countTo(0,st.colourPrize.value,700);}
+  let acc=st.colourPrize?st.colourPrize.value:0;
+  if(st.lineWin>0){hlWins(st.winnings);winSound(st.lineWin);msg('WIN '+fmt(st.lineWin*bet()));await countTo(acc,acc+st.lineWin,600);await wait(450);}
+  else if(!st.colourPrize)msg(st.trigger?'':'No win');
+}
+/* ---------- play: escape ---------- */
+let escTot=0;
+async function pounce(){
+  SND.pounce();const r=$('ricoL'),pile=$('pile');
+  ricoPose('pounce');r.style.transform='translate(150px,340px)';await wait(650);
+  S.pile=[];renderPile();SND.snatch();ricoPose('run');r.style.transform='translate(340px,340px)';await wait(700);
+}
+async function enterEscape(st){
+  setEsc(true);showScene('ladder');SND.musicStart();escTot=0;$('escTot').textContent='0.00';
+  placeEsc(st.startFloor,true);setBag(st.bag);setGems(0);$('spinsV').textContent='-';$('racV').textContent='Rico: on the run';setRicoE('climb');
+  await banner('THE ESCAPE',`Rico starts on floor ${st.startFloor} - bag ${st.bag}x`,1600);
+}
+function leaveEscape(){
+  SND.musicStop();setEsc(false);showScene('lurk');resetPile();const r=$('ricoL');r.style.transition='none';r.style.transform='translate(-120px,352px)';r.getBoundingClientRect();r.style.transition='';ricoPose('lurk');r.style.transform='translate(34px,352px)';
+}
+function loot(){const bp=stagePos($('bagBox'));for(let i=0;i<7;i++){const d=document.createElement('div');d.className='loot';d.style.left=(bp.x-15+(Math.random()*80-40))+'px';d.style.top=(bp.y-5)+'px';d.style.setProperty('--dx',(Math.random()*80-40)+'px');d.style.animationDuration=(0.8+Math.random()*.6)*ts()+'s';d.innerHTML=i%2?symSvg('D_plain'):`<svg viewBox="0 0 30 30"><circle cx="15" cy="15" r="13" fill="url(#gGold)" stroke="#6b4400" stroke-width="2"/><text x="15" y="20" font-size="14" font-weight="900" text-anchor="middle" fill="#6b4400" font-family="Arial">$</text></svg>`;$('fx').appendChild(d);setTimeout(()=>d.remove(),1700*ts());}}
+async function playFree(st){
+  $('spinsV').textContent=st.spins;setGems(st.spins-1);msg('Free spin '+st.spins);$('racV').textContent='Rico: running';
+  const keys0=gridKeys(st.originalSymbols,st.diamonds);
+  await spinReels(keys0,anticOn(st.diamonds),r=>{if(st.diamonds.some(d=>d.reel===r))SND.diamond(st.diamonds.find(d=>d.reel===r).colour);});
+  // raccoon
+  const rc=st.raccoon;
+  if(rc.action){
+    setRicoE('throw');const from=stagePos($('ricoE'));let txt=[];
+    if(rc.wilds.length){txt.push(rc.wilds.length+' wild'+(rc.wilds.length>1?'s':''));
+      for(const w of rc.wilds){const to=stagePos(cell(w.reel,w.row));await fly(`<svg viewBox="0 0 100 100"><use href="#rico_head"/></svg>`,from,to,420,{s0:.6,s1:1.3,ease:'ease-out'});SND.wild();const c=cell(w.reel,w.row);c.dataset.k='WILD';c.innerHTML=symSvg('WILD');c.classList.add('pop');await wait(120);}}
+    if(rc.mult>1){txt.push('x'+rc.mult+' multiplier');SND.mult();const b=$('multBadge');b.textContent='WIN x'+rc.mult;b.style.display='block';b.classList.remove('pop');await wait(500);}
+    $('racV').textContent='Rico throws: '+txt.join(' + ');await wait(350);setRicoE('climb');
+  }
+  // diamonds
+  const cols=st.diamonds.filter(d=>d.colour!=='plain');
+  if(st.diamonds.length){st.diamonds.forEach(d=>cell(d.reel,d.row).classList.add('dia'));SND.diamond(cols.length?cols[0].colour:'plain');await wait(500);}
+  if(st.colourPrize){await showPrize(st.colourPrize);escTot+=st.colourPrize.value;$('escTot').textContent=fmt(escTot*bet());}
+  if(st.lineWin>0){hlWins(st.winnings);winSound(st.lineWin);msg('Line win '+fmt(st.lineWin*bet())+(st.mult>1?'  (x'+st.mult+')':''));escTot+=st.lineWin;$('escTot').textContent=fmt(escTot*bet());await wait(650);}
+  if(st.winAmount-st.exitPay>0)setWinText(st.winAmountAccumulated-st.exitPay);
+  // bag rises: snatch coloured diamonds
+  if(cols.length){SND.snatch();msg('Snatched back! The bag grows');await Promise.all(cols.map(d=>fly(symSvg('D_'+d.colour),stagePos(cell(d.reel,d.row)),stagePos($('bagBox')),650,{s0:1.4,s1:.8})));setBag(st.bagAfter,'up');await wait(350);}
+  // move
+  const d=st.diamonds.length;
+  if(d>0){setRicoE('climb');SND.climb();placeEsc(st.floorAfter);msg(`Diamond${d>1?'s':''}: up ${d} floor${d>1?'s':''}  ->  floor ${st.floorAfter}`);$('floorV').textContent=st.floorAfter+' / '+TOP;await wait(900);}
+  else{SND.slip();setRicoE('slip');const e=$('ricoEi');e.classList.remove('slipA');void e.getBoundingClientRect();e.classList.add('slipA');placeEsc(st.floorAfter);loot();setBag(st.bagAfter,'down');msg(st.bagBefore!==st.bagAfter?`SLIP! Down a floor, the bag drops to ${st.bagAfter}x`:'SLIP! Down a floor (bag already at its minimum)');machine.classList.add('shake');setTimeout(()=>machine.classList.remove('shake'),500);await wait(1000);setRicoE('climb');}
+  setGems(st.spins);
+  if(st.exit){$('multBadge').style.display='none';await endEscape(st);}
+}
+async function endEscape(st){
+  if(st.exit==='roof'){
+    SND.roof();setRicoE('hand');msg('ROOF! Handover to the fox');
+    await fly(`<svg viewBox="0 0 230 178"><path d="M70 30 Q60 6 80 8 L96 22 L114 4 L132 22 L150 8 Q170 6 160 30 Q222 60 218 128 Q214 172 114 172 Q16 172 12 128 Q8 60 70 30Z" fill="url(#gBag)" stroke="#3a2610" stroke-width="6"/></svg>`,stagePos($('bagBox')),stagePos($('foxE')),900,{s0:1.6,s1:.6});
+    escTot+=st.exitPay;$('escTot').textContent=fmt(escTot*bet());
+    await banner('HANDOVER!',`The bag is paid: ${st.exitPay}x = ${fmt(st.exitPay*bet())}`,1900);
+  }else{
+    SND.cornered();setRicoE('cornered');msg('CORNERED at street level');
+    await banner('CORNERED!','The police take the bag...',1500);
+    await fly(`<svg viewBox="0 0 230 178"><path d="M70 30 Q60 6 80 8 L96 22 L114 4 L132 22 L150 8 Q170 6 160 30 Q222 60 218 128 Q214 172 114 172 Q16 172 12 128 Q8 60 70 30Z" fill="url(#gBag)" stroke="#3a2610" stroke-width="6"/></svg>`,stagePos($('bagBox')),stagePos($('pol')),800,{s0:1.6,s1:.3,fade:true});
+    setBag(LV[0]);$('bagNum').textContent='0x';
+    await fly(symSvg('D_plain'),stagePos($('ricoE')),stagePos($('foxE')),700,{s0:.6,s1:.5});
+    escTot+=st.exitPay;$('escTot').textContent=fmt(escTot*bet());
+    const r=$('ricoE');r.style.transition='transform .9s ease-in';r.style.transform=`translate(330px,${FY(0)-76}px)`;
+    await banner('...AND SLIPS AWAY',`Pocket gems tossed to the fox: ${st.exitPay}x = ${fmt(st.exitPay*bet())}`,1900);r.style.transition='';
+  }
+}
+/* mid-escape forced next spin: re-simulate remaining states from the state before this spin */
+function substitute(resp,k,f){
+  const st=resp.states[k],es={floor:st.floorBefore,level:st.bagLevelBefore,spins:st.spins-1,done:false};
+  const nw=escapeContinue(P,rng,es,[f],false);let acc=resp.states[k-1].winAmountAccumulated;
+  nw.forEach((s,i)=>{acc+=s.winAmount;s.winAmountAccumulated=acc;s.stateId=k+i;});
+  resp.states.splice(k,resp.states.length-k,...nw);resp.totalWin=Math.min(P.cap_x||20000,acc);resp.totalWinX=resp.totalWin;resp.forced='mid:'+f;
+  nw[nw.length-1].finalState='true';jsonUpdate(resp);toast('Forced next free spin: '+f);
+}
+async function playRound(resp,charged){
+  S.busy=true;S.skip=false;S.pending=null;S.cur=resp;clearHL();setWinText(0);msg('');
+  const sts=resp.states;let i=0;
+  try{
+    if(sts[0].stateCode==='SPIN'){await playBase(sts[0]);i=1;
+      if(sts[0].trigger){msg('Rico pounces on the pile!');await banner('POUNCE!','Rico grabs the diamonds and runs',900);await pounce();}
+      else await wait(250);}
+    else if(sts[0].stateCode==='BUY'){i=1;SND.buy();await banner('ESCAPE BOUGHT','Rico grabs the loot and runs',1100);}
+    if(sts[i]&&sts[i].stateCode==='ESCAPE_START'){
+      S.inEsc=true;await enterEscape(sts[i]);const base0=sts[0].stateCode==='SPIN'?sts[0].winAmount:0;setWinText(base0);
+      if(sts[i].exit)await endEscape(sts[i]);
+      let k=i+1;
+      while(k<resp.states.length){
+        if(S.pending){const f=S.pending;S.pending=null;substitute(resp,k,f);}
+        const s=resp.states[k];await playFree(s);setWinText(s.winAmountAccumulated);k++;
+      }
+      S.inEsc=false;await wait(500);leaveEscape();
+    }
+  }catch(e){console.error(e);}
+  S.inEsc=false;clearHL();
+  const tw=resp.totalWin;await countTo(S.curWin,tw,500);
+  if(resp.forced){if(charged)S.balance+=charged;msg('FORCED round ('+resp.forced+'): balance and stats unchanged. Total '+fmt(tw*bet()));}
+  else{S.balance+=tw*bet();record(resp);msg(tw>0?'Round win '+fmt(tw*bet())+' ('+(tw%1?tw.toFixed(2):tw)+'x)':'No win');}
+  const wb=resp.price?resp.price:1;await tier(tw/(resp.forced?1:wb),tw);
+  S.busy=false;updateUI();
+  if(S.auto&&!S.busy)setTimeout(()=>{if(S.auto)doSpin();},500*ts());
+}
+async function tier(r,tw){const t=tw>=1000?['EPIC WIN',2]:tw>=200?['SUPER WIN',2]:tw>=50?['MEGA WIN',1.6]:tw>=20?['BIG WIN',1.2]:null;if(!t)return;const e=$('winTier');e.textContent=t[0];e.style.display='block';SND.win(3);await wait(1600*t[1]);e.style.display='none';}
+function record(resp){const s=S.st;s.spins++;s.bet+=(resp.price||1)*bet();s.win+=resp.totalWin*bet();if(resp.totalWin>0)s.hits++;s.big=Math.max(s.big,resp.totalWin*bet());
+  resp.states.forEach(x=>{if(x.stateCode==='ESCAPE_START')s.esc++;if(x.colourPrize){if(x.colourPrize.name==='jackpot')s.jp++;else s.prz++;}});}
+function updateUI(){
+  $('bal').textContent=S.balance.toFixed(2);$('bet').value=String(S.betIdx);$('buyP').textContent=fmt(BUYX*bet());
+  const s=S.st,d='\u2013';
+  $('sess').innerHTML=`<tr><td>Spins</td><td>${s.spins}</td><td>Return</td><td>${s.bet?(100*s.win/s.bet).toFixed(1)+'%':d}</td></tr><tr><td>Hit rate</td><td>${s.spins?(100*s.hits/s.spins).toFixed(1)+'%':d}</td><td>Escapes</td><td>${s.esc}</td></tr><tr><td>Colour prizes</td><td>${s.prz}</td><td>Jackpots</td><td>${s.jp}</td></tr><tr><td>Best</td><td>${s.big?fmt(s.big):'0'}</td><td colspan="2"><button id="rst">Reset session</button></td></tr>`;
+  $('rst').onclick=()=>{S.st={spins:0,bet:0,win:0,hits:0,big:0,esc:0,prz:0,jp:0};S.balance=1000;updateUI();};
+  $('turbo').classList.toggle('on',S.turbo);$('auto').classList.toggle('on',S.auto);
+}
+function jsonUpdate(r){S.lastResp=r;if($('jsonDrawer').classList.contains('open'))renderJson();}
+function renderJson(){const r=S.lastResp;if(!r)return;$('jsonPre').textContent=JSON.stringify(r,null,1);const fs=r.states.filter(x=>x.stateCode==='FREE_SPIN').length;
+  $('jsonSum').textContent=r.roundId+' \u00b7 total '+r.totalWinX+'x \u00b7 '+r.states.length+' states'+(fs?' \u00b7 '+fs+' free spins':'')+(r.forced?' \u00b7 forced: '+r.forced:'');}
+function jsonToggle(v){const d=$('jsonDrawer');const o=v!=null?v:!d.classList.contains('open');d.classList.toggle('open',o);$('jsonB').classList.toggle('on',o);try{localStorage.setItem('ct_json_open',o?'1':'0');}catch(e){}if(o)renderJson();}
+/* ---------- actions ---------- */
+function doSpin(force){
+  if(S.busy){S.skip=true;return;}
+  SND.unlock();const forced=!!force;
+  if(!forced){if(S.balance<bet()-1e-9){toast('Not enough balance');S.auto=false;updateUI();return;}S.balance-=bet();}
+  updateUI();const resp=spinRound(P,rng,force);window.CT.last=resp;jsonUpdate(resp);playRound(resp,forced?0:bet());
+}
+function doBuy(force){
+  if(S.busy)return;SND.unlock();const price=BUYX*bet();
+  if(!force){if(S.balance<price){toast('Not enough balance for the escape');return;}S.balance-=price;}
+  updateUI();const resp=buyEscape(P,rng,force);window.CT.last=resp;jsonUpdate(resp);playRound(resp,force?0:price);
+}
+function devForce(kind,key){
+  SND.unlock();
+  if(kind==='esc'){ // next free spin
+    if(S.busy){if(S.inEsc){S.pending=key;toast('Next free spin: '+key);}else toast('Wait for the escape to start');return;}
+    doSpin('esc_'+key);return;}
+  if(S.busy){toast('Round in progress');return;}
+  if(key==='buy'){doBuy({key:'buy'});return;}
+  doSpin(key);
+}
+/* ---------- panels ---------- */
+function buildPay(){
+  const unit=P.evaluation==='lines10'?'per line':'per way';
+  $('payH').textContent='Paytable (\u00d7 total bet, '+unit+')';
+  const rows=P.symbols.filter(s=>P.paytable[s.key]).sort((a,b)=>P.paytable[b.key][2]-P.paytable[a.key][2]).map(s=>{const p=P.paytable[s.key];return `<tr class="pt"><td title="${s.name}">${symSvg(s.key)}</td><td>${p[0]}</td><td>${p[1]}</td><td>${p[2]}</td></tr>`;}).join('');
+  $('payC').innerHTML=`<table><tr><th></th><th>3</th><th>4</th><th>5</th></tr><tr class="pt"><td>${symSvg('WILD')}</td><td colspan="3" class="mut" style="text-align:left">Raccoon wild, reels 2-5, replaces every paying symbol, never a diamond</td></tr>${rows}<tr class="pt"><td>${symSvg('D_plain')}${symSvg('D_yellow')}</td><td colspan="3" class="mut" style="text-align:left">Diamonds on reels 2-4: scatter, never pays by itself</td></tr></table><p class="mut">${P.evaluation==='lines10'?'10 fixed lines, best win per line.':'243 ways, left to right on adjacent reels.'} Maximum win per round ${(P.cap_x||20000).toLocaleString('en-US')}x.</p>`;
+  const pz=P.colour_prizes,ic=(a,b,c)=>symSvg('D_'+a)+symSvg('D_'+b)+(c?symSvg('D_'+c):'');
+  $('pzC').innerHTML=`<table><tr class="pt"><td>${ic('yellow','blue')}</td><td>Green</td><td>${pz.green}\u00d7</td></tr><tr class="pt"><td>${ic('yellow','red')}</td><td>Orange</td><td>${pz.orange}\u00d7</td></tr><tr class="pt"><td>${ic('blue','red')}</td><td>Purple</td><td>${pz.purple}\u00d7</td></tr><tr class="pt"><td>${ic('yellow','blue','red')}</td><td>Jackpot</td><td>${pz.jackpot.toLocaleString('en-US')}\u00d7</td></tr></table><p class="mut">Paid in the base game and in the escape. The jackpot replaces the colour prizes for that spin. The third diamond can be anything and still moves Rico.</p>`;
+  $('rulesC').innerHTML=`<p>Three diamonds anywhere start the escape. One or two diamonds feed the pile and each such spin gives Rico a fixed chance to pounce. Start floor is drawn from ${Object.keys(P.escape.start_floor_weights).filter(k=>P.escape.start_floor_weights[k]>0).join(', ')} of ${TOP}.</p><p><b>Each free spin, a diamond moves you up a floor; no diamond moves you down a floor and shrinks the bag. Reach the roof and you get the bag; get cornered at street level and you get the pocket gems; you keep all line wins either way.</b></p><p>The bag starts at ${LV[P.escape.bag_start_level]}x (levels ${LV.join(', ')}x): no diamond drops it one level, a coloured diamond raises it one. Pocket gems pay ${P.escape.pocket_gems.base}x + ${P.escape.pocket_gems.per_spin}x per free spin played. Rico acts on about half of the free spins: wilds, a line-win multiplier, or both; multipliers never touch the bag, colour prizes or the jackpot. Buy escape costs ${BUYX}x the bet. RTP 96%.</p>`;
+}
+function buildDev(){
+  const B=(label,kind,key,hi)=>`<button class="btn ${hi?'hi':''}" data-k="${kind}" data-v="${key}">${label}</button>`;
+  const alts=Object.keys(P0.alternatives||{}).filter(k=>k[0]!=='_'&&!(P0.alternatives[k]&&P0.alternatives[k]._demo_hide));
+  const NICE={bag500:'Bag starts at 500',bag1000:'Bag starts at 1000'};
+  let h='<h4>1,000x setting</h4><div class="dgrid" id="variants"><button class="btn on" data-var="">Bag starts at 500 (main)</button>'+alts.map(k=>`<button class="btn" data-var="${k}">${NICE[k]||k}</button>`).join('')+'</div><h4>Base game</h4><div class="dgrid">'+[['Start escape','b','escape'],['Plain diamond','b','diamond_plain'],['Yellow','b','yellow'],['Blue','b','blue'],['Red','b','red'],['Green prize','b','prize_green'],['Orange prize','b','prize_orange'],['Purple prize','b','prize_purple'],['Jackpot','b','jackpot'],['Buy escape (free)','b','buy']].map(a=>B(a[0],a[1],a[2])).join('')+'</div>';
+  h+='<h4>Escape start floor (3-7 normal, 1-8 testing)</h4><div class="dgrid">'+[1,2,3,4,5,6,7,8].map(f=>B('Floor '+f,'b','floor_'+f,f>=3&&f<=7)).join('')+'</div>';
+  h+='<h4>Escape: next free spin (starts an escape if idle)</h4><div class="dgrid">'+[['Plain diamond','plain'],['Yellow','yellow'],['Blue','blue'],['Red','red'],['No diamond','none'],['Green prize','prize_green'],['Orange prize','prize_orange'],['Purple prize','prize_purple'],['Jackpot','jackpot']].map(a=>B(a[0],'esc',a[1])).join('')+'</div>';
+  h+='<p style="font-size:12px;color:#9fb0ee">Forced rounds are marked <code>forced</code> in the response, charge no bet and are excluded from the session strip. URL: <code>#force=escape</code>, <code>#force=floor_5</code>, <code>#force=esc_none</code>, <code>#force=jackpot</code>, <code>#force=buy</code>. Last response is in <code>CT.last</code> (console).</p>';
+  $('devC').innerHTML=h;$('devC').onclick=e=>{const vb=e.target.closest('button[data-var]');if(vb){setVariant(vb.dataset.var);return;}const b=e.target.closest('button[data-k]');if(b)devForce(b.dataset.k==='esc'?'esc':'b',b.dataset.v);};
+}
+function setVariant(name){
+  if(S.busy){toast('Round in progress');return;}
+  const q=JSON.parse(JSON.stringify(P0));
+  if(name){const a=P0.alternatives[name];Object.keys(a).forEach(k=>{if(k[0]==='_')return;const path=k.split('.');let o=q;for(let i=0;i<path.length-1;i++)o=o[path[i]];o[path[path.length-1]]=JSON.parse(JSON.stringify(a[k]));});}
+  P=q;window.CT.PARAMS=P;BUYX=(P.buy_escape_x!=null?P.buy_escape_x:95);S.variant=name;
+  buildPay();setBag(LV[P.escape.bag_start_level]);setGems(0);updateUI();
+  document.querySelectorAll('#variants button').forEach(b=>b.classList.toggle('on',b.dataset.var===name));
+  toast('Setting: '+(name?(name==='bag1000'?'Bag starts at 1000':name):'Bag starts at 500 (main)'));
+}
+/* ---------- simulator ---------- */
+function median(a){if(!a.length)return 0;a.sort((x,y)=>x-y);const m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2;}
+function runSim(N){
+  const r=mulberry32((Date.now()^0x5bd1e995)>>>0);let i=0;const A={tot:0,base:0,pz:0,jp:0,eLine:0,roofPay:0,gems:0,hit:0,hitAny:0,esc:0,roof:0,full:0,escA:0,escB:0,max:0,pzN:0,jpN:0,w3:0,fsLine:0,fs:0,wins:[],lens:[]};
+  const t0=performance.now();$('simRun').disabled=true;$('simOut').className='';
+  (function chunk(){const end=Math.min(N,i+8000);
+    for(;i<end;i++){const q=spinRound(P,r,null,{lean:true});A.tot+=q.totalWin;if(q.totalWin>A.max)A.max=q.totalWin;if(q.totalWin>0)A.hitAny++;
+      const s0=q.states[0];A.base+=s0.lineWin;if(s0.winAmount>0)A.hit++;
+      if(s0.colourPrize){if(s0.colourPrize.name==='jackpot'){A.jp+=s0.prizeWin;A.jpN++;}else{A.pz+=s0.prizeWin;A.pzN++;}}
+      if(q.states.length>1){A.esc++;if(s0.trigger==='A')A.escA++;else A.escB++;let ew=0,len=0,sawRoof=false;
+        for(let k=1;k<q.states.length;k++){const s=q.states[k];ew+=s.winAmount;if(s.stateCode!=='FREE_SPIN'){if(s.exit==='roof'){A.roofPay+=s.exitPay;A.roof++;sawRoof=true;if(s.exitPay>=LV[LV.length-1])A.full++;}continue;}
+          len++;A.eLine+=s.lineWin;A.fsLine+=s.lineWin;A.fs++;if(s.colourPrize){if(s.colourPrize.name==='jackpot'){A.jp+=s.prizeWin;A.jpN++;}else{A.pz+=s.prizeWin;A.pzN++;}}
+          if(s.exit==='roof'){A.roofPay+=s.exitPay;A.roof++;sawRoof=true;if(s.exitPay>=LV[LV.length-1])A.full++;}else if(s.exit==='cornered')A.gems+=s.exitPay;}
+        A.wins.push(ew);A.lens.push(len);if(len<=3)A.w3++;}}
+    $('simBar').style.width=(100*i/N)+'%';$('simSt').textContent=i.toLocaleString('en-US')+' / '+N.toLocaleString('en-US');
+    if(i<N)setTimeout(chunk,0);else done();})();
+  function done(){const f=x=>(100*x/N).toFixed(3)+'%',oneIn=(n,d)=>d?'1 in '+(n/d).toFixed(n/d<100?2:0):'-';
+    const row=(a,b)=>`<tr><td>${a}</td><td>${b}</td></tr>`;
+    $('simOut').innerHTML=`<table>${row('Rounds',N.toLocaleString('en-US')+' ('+((performance.now()-t0)/1000).toFixed(1)+' s)')}${row('<b>Total RTP</b>','<b>'+f(A.tot)+'</b>')}
+    ${row('Base game wins (lines/ways)',f(A.base))}${row('Colour prizes (base + escape)',f(A.pz)+' &nbsp; ('+oneIn(N,A.pzN)+' rounds)')}${row('Jackpot',f(A.jp)+' &nbsp; ('+(A.jpN?oneIn(N,A.jpN):'none seen')+')')}
+    ${row('Escape line wins',f(A.eLine))}${row('Roof bag',f(A.roofPay))}${row('Pocket gems',f(A.gems))}
+    ${row('Hit rate (base spin pays)',(100*A.hit/N).toFixed(2)+'%')}${row('Hit rate (round pays)',(100*A.hitAny/N).toFixed(2)+'%')}
+    ${row('Escape',oneIn(N,A.esc)+' base spins (A: '+A.escA+', B: '+A.escB+')')}${row('Roof reached',A.esc?oneIn(A.esc,A.roof)+' escapes':'-')}
+    ${row('Median escape win',median(A.wins.slice()).toFixed(1)+'x')}${row('Average escape win',(A.esc?A.wins.reduce((a,b)=>a+b,0)/A.esc:0).toFixed(1)+'x')}${row('Median escape length',median(A.lens.slice())+' spins')}${row('Escapes within 3 spins',A.esc?(100*A.w3/A.esc).toFixed(1)+'%':'-')}
+    ${row('Avg free-spin line win',(A.fs?A.fsLine/A.fs:0).toFixed(2)+'x')}${row('1,000x bag',A.full?oneIn(N,A.full)+' base spins':'none seen')}${row('Max win',A.max.toFixed(1)+'x')}</table>`;
+    $('simRun').disabled=false;}
+}
+/* ---------- init ---------- */
+function init(){
+  buildScene();buildSide();buildPay();buildDev();resetPile();renderPile();
+  $('bet').innerHTML=BETS.map((b,i)=>`<option value="${i}">${b.toFixed(2)}</option>`).join('');
+  setGrid([['VAULT','K','A','Q','J'],['FOX','TEN','PAINT','VAN','K'],['Q','OFFICER','INSP','TEN','A']]);setBag(LV[P.escape.bag_start_level]);setGems(0);updateUI();
+  $('spin').onclick=()=>doSpin();$('bet').onchange=()=>{if(S.busy){updateUI();return;}S.betIdx=+$('bet').value;SND.click();updateUI();};
+  $('buy').onclick=()=>doBuy();$('turbo').onclick=()=>{S.turbo=!S.turbo;SND.click();updateUI();};$('auto').onclick=()=>{S.auto=!S.auto;SND.unlock();updateUI();if(S.auto&&!S.busy)doSpin();};
+  $('bSnd').onclick=()=>{SND.unlock();const v=!SND.isOn();SND.setOn(v);$('bSnd').textContent=v?'Sound on':'Sound off';$('bSnd').classList.toggle('on',v);if(v&&S.esc&&S.busy)SND.musicStart();};
+  $('jsonB').onclick=()=>jsonToggle();
+  $('jsonCopy').onclick=()=>{const t=$('jsonPre').textContent;try{navigator.clipboard.writeText(t).then(()=>toast('Copied'),()=>fallbackCopy(t));}catch(e){fallbackCopy(t);}};
+  function fallbackCopy(t){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('Copied');}catch(e){}a.remove();}
+  try{if(localStorage.getItem('ct_json_open')==='1')jsonToggle(true);}catch(e){}
+  $('simRun').onclick=()=>runSim(+$('simN').value);
+  addEventListener('keydown',e=>{if(e.code==='Space'&&!/^(SELECT|INPUT|TEXTAREA)$/.test(e.target.tagName)){e.preventDefault();doSpin();}});
+  document.addEventListener('click',e=>{if(e.target.tagName==='BUTTON')e.target.blur();});
+  addEventListener('pointerdown',()=>SND.unlock(),{once:true});
+  const f=hash().get('force');if(f)setTimeout(()=>{if(f==='buy')devForce('b','buy');else devForce('b',f);},500);
+}
+window.CT={PARAMS:P,setVariant,spinRound,buyEscape,escapeContinue,state:S,devForce,doSpin,last:null,runSim};
+init();
+})();
+
+
+</script>
+</body></html>

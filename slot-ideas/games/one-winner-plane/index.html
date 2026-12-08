@@ -1,0 +1,3956 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found]){display:none!important}</style></head><body>
+<title>1 WINNER PLANE</title>
+<style>
+html,body{background:#0d0f18 !important;color-scheme:dark}
+
+:root{
+  --bg:#0d0f18; --panel:#161a26; --panel2:#1c2131; --line:#242b3d; --line2:#2f3854;
+  --txt:#e8ecf7; --dim:#8b93ab; --dim2:#666e88;
+  --accent:#ff3b3b; --green:#2ee66b; --gold:#ffd23f; --red:#ff5f7a;
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:var(--font);font-size:13px;
+  overflow:hidden;-webkit-font-smoothing:antialiased}
+button{font-family:inherit;cursor:pointer}
+button:disabled{cursor:not-allowed}
+input{font-family:inherit}
+
+.app{height:100vh;display:flex;flex-direction:column;min-height:0}
+
+/* ---------------------------------------------------------------- topbar */
+.topbar{height:50px;flex:0 0 50px;display:flex;align-items:center;gap:12px;padding:0 12px;
+  background:linear-gradient(180deg,#171c2b,#10141f);border-bottom:1px solid var(--line);
+  box-shadow:0 2px 12px rgba(0,0,0,.45);z-index:5}
+.logo{display:flex;align-items:center;gap:7px;font-weight:800;font-size:16px;letter-spacing:2px;
+  color:#fff;user-select:none;white-space:nowrap}
+.logo .mark{color:var(--accent);font-size:18px;transform:translateY(-1px)}
+.logo em{font-style:normal;background:linear-gradient(90deg,#fff,#ff8a8a);-webkit-background-clip:text;
+  background-clip:text;color:transparent}
+.logo .one{color:var(--gold);-webkit-text-fill-color:var(--gold)}
+.sep{width:1px;height:26px;background:var(--line2);flex:0 0 1px}
+.field{display:flex;flex-direction:column;gap:1px;line-height:1}
+.field .lab{font-size:9px;letter-spacing:1.2px;color:var(--dim2);text-transform:uppercase;font-weight:700}
+.bal .val{font-family:var(--mono);font-size:17px;font-weight:700;color:#fff}
+.bal .val::after{content:' cr';font-size:10px;color:var(--dim);font-family:var(--font)}
+select.sel{background:#1b2131;color:var(--txt);border:1px solid var(--line2);border-radius:7px;
+  padding:3px 5px;font-size:12px;font-weight:700;outline:none}
+select.sel:disabled{opacity:.45}
+.spacer{flex:1}
+.btn{background:#1e2434;border:1px solid var(--line2);border-radius:8px;color:#c6cee5;
+  padding:6px 10px;font-size:11px;font-weight:700;letter-spacing:.6px;transition:.12s}
+.btn:hover:not(:disabled){background:#28304a;color:#fff}
+.btn.on{background:linear-gradient(180deg,#ff5252,#e02020);border-color:#ff6b6b;color:#fff;
+  box-shadow:0 0 12px rgba(255,59,59,.35)}
+.btn.ghost{background:transparent}
+.togglewrap{position:relative;display:inline-flex}
+.togglewrap input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;z-index:2}
+.togglewrap .btn{user-select:none}
+
+/* ------------------------------------------------------------------ main */
+.main{flex:1 1 auto;display:flex;min-height:0;gap:10px;padding:8px 10px}
+.stage{flex:1 1 auto;min-width:0;position:relative;border:1px solid #1e2434;border-radius:14px;
+  overflow:hidden;background:#05060b;box-shadow:inset 0 0 60px rgba(0,0,0,.6)}
+#cv{display:block;width:100%;height:100%}
+.stage-ovl{position:absolute;inset:0;pointer-events:none}
+.phase-msg{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);text-align:center;
+  font-size:13px;letter-spacing:5px;font-weight:800;color:rgba(232,236,247,.5);text-transform:uppercase}
+.phase-msg small{display:block;letter-spacing:2px;font-size:10px;color:rgba(139,147,171,.7);
+  margin-top:5px;font-weight:600}
+.seedchip{position:absolute;right:10px;top:10px;background:rgba(10,13,22,.78);border:1px solid var(--line2);
+  border-radius:7px;padding:4px 8px;font-family:var(--mono);font-size:10px;color:#9fb0d6}
+.seedchip b{color:var(--gold);font-weight:700}
+.roundchip b{color:#c3cbe0;font-weight:800}
+.roundchip{position:absolute;left:10px;top:10px;background:rgba(10,13,22,.7);border:1px solid #222a3e;
+  border-radius:7px;padding:4px 8px;font-size:10px;font-weight:700;letter-spacing:1.4px;color:#7f89a4}
+.modechip{position:absolute;left:10px;top:34px;background:rgba(10,13,22,.7);border:1px solid #222a3e;
+  border-radius:7px;padding:3px 8px;font-size:9.5px;font-weight:700;letter-spacing:1.2px;color:#7f89a4}
+.modechip b{color:var(--gold);font-weight:800}
+
+/* ------------------------------------------------------------- side panel */
+.side{flex:0 0 384px;display:flex;flex-direction:column;min-height:0;gap:8px}
+.rows{flex:1 1 auto;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;gap:6px;
+  padding-right:3px;justify-content:center}
+.rows::-webkit-scrollbar{width:7px}
+.rows::-webkit-scrollbar-thumb{background:#242b3d;border-radius:4px}
+.prow{background:var(--panel);border:1px solid #222a3d;border-radius:10px;padding:5px 9px;
+  display:flex;flex-direction:column;gap:3px;transition:border-color .15s,box-shadow .15s,opacity .15s}
+.prow.betted{border-color:#39456b;box-shadow:0 0 0 1px rgba(57,69,107,.5)}
+.prow.flying{border-color:var(--cc);box-shadow:0 0 14px -4px var(--cc)}
+.prow.won{border-color:var(--green);box-shadow:0 0 16px -5px var(--green)}
+.prow.lostrow{opacity:.62}
+.r1{display:flex;align-items:center;gap:6px;line-height:17px;height:17px}
+.dot{width:11px;height:11px;border-radius:50%;background:var(--cc);flex:0 0 11px;
+  box-shadow:0 0 9px -1px var(--cc),inset 0 0 0 1px rgba(255,255,255,.25)}
+.pname{font-weight:700;font-size:13px;flex:0 0 auto}
+.pcap{font-size:9.5px;color:var(--dim2);font-weight:600;flex:0 1 auto;min-width:0;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pcap .flr{color:#7fd7a6}
+.pcap .jk{color:var(--gold)}
+.r1 .grow{flex:1 1 auto;min-width:2px}
+.pmult{font-family:var(--mono);font-size:15px;line-height:17px;font-weight:700;color:#6b748e;
+  flex:0 0 auto}
+.prow.flying .pmult{color:#fff}
+.prow.won .pmult{color:var(--green)}
+.prow.crashed .pmult{color:#98a1ba}
+.badge{font-size:8.5px;font-weight:800;letter-spacing:.9px;padding:2px 5px;border-radius:5px;line-height:10px;
+  background:#232a3d;color:#8d97b3;text-transform:uppercase;white-space:nowrap;flex:0 0 auto}
+.badge.FLYING{background:#20345c;color:#7fb4ff}
+.badge.LOST{background:#3a2030;color:#ff7d9a}
+.badge.CRASHED{background:#332632;color:#c398a8}
+.badge.WON{background:#173d27;color:#5cf29a}
+.r2{display:flex;align-items:center;gap:5px;height:21px}
+.xb{width:22px;height:21px;border-radius:6px;background:#1b2130;border:1px solid #2a3247;
+  color:#7b849f;font-size:11px;line-height:1;padding:0;flex:0 0 auto}
+.xb:hover{background:#33203a;color:#ff7d9a;border-color:#4d2b3c}
+.bet{width:54px;height:21px;background:#10141f;border:1px solid #2a3247;border-radius:6px;
+  color:#fff;font-family:var(--mono);font-size:12.5px;font-weight:700;text-align:center;outline:none;
+  padding:0 2px;-moz-appearance:textfield;flex:0 0 auto}
+.bet::-webkit-outer-spin-button,.bet::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.bet:focus{border-color:#4a5a8c;box-shadow:0 0 0 2px rgba(74,90,140,.25)}
+.chip{height:21px;min-width:26px;padding:0 4px;border-radius:6px;background:#1b2130;
+  border:1px solid #2a3247;color:#a8b2cc;font-size:10.5px;font-weight:700;flex:0 0 auto}
+.chip:hover:not(:disabled){background:#2a344f;color:#fff;border-color:#3b4870}
+.r2 .grow{flex:1 1 auto;min-width:2px}
+.r3{display:flex;align-items:center;height:12px;font-size:9.5px;font-weight:600;color:#5c6480;
+  letter-spacing:.2px;font-family:var(--mono);white-space:nowrap;overflow:hidden}
+.r3 b{color:#7f89a4;font-weight:700}
+.wincell{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--green);white-space:nowrap;
+  flex:0 0 auto}
+.wincell.zero{color:#4a5165}
+.wincell.lost{color:var(--red)}
+
+/* --- density: 6, 7 and 8 rows must all fit at 720p without scrolling --- */
+.rows[data-k="6"],.rows[data-k="7"],.rows[data-k="8"]{gap:4px}
+.rows[data-k="6"] .prow,.rows[data-k="7"] .prow,.rows[data-k="8"] .prow{padding:3px 7px;gap:2px}
+.rows[data-k="6"] .r1,.rows[data-k="7"] .r1,.rows[data-k="8"] .r1{height:16px;line-height:16px}
+.rows[data-k="6"] .pname,.rows[data-k="7"] .pname,.rows[data-k="8"] .pname{font-size:12px}
+.rows[data-k="6"] .pmult,.rows[data-k="7"] .pmult,.rows[data-k="8"] .pmult{font-size:14px;line-height:16px}
+.rows[data-k="6"] .r2,.rows[data-k="7"] .r2,.rows[data-k="8"] .r2{height:19px}
+.rows[data-k="6"] .xb,.rows[data-k="7"] .xb,.rows[data-k="8"] .xb,
+.rows[data-k="6"] .bet,.rows[data-k="7"] .bet,.rows[data-k="8"] .bet,
+.rows[data-k="6"] .chip,.rows[data-k="7"] .chip,.rows[data-k="8"] .chip{height:19px}
+.rows[data-k="6"] .r3{height:11px;font-size:9px}
+/* at k >= 7 the odds line moves into the row's title tooltip */
+.rows[data-k="7"] .r3,.rows[data-k="8"] .r3{display:none}
+.side[data-k="7"] .fly,.side[data-k="8"] .fly{height:44px;font-size:17px}
+.side[data-k="8"] .oddsnote{display:none}
+
+.actions{flex:0 0 auto;display:flex;flex-direction:column;gap:6px}
+.fly{height:52px;border:none;border-radius:12px;font-size:19px;font-weight:800;letter-spacing:4px;
+  color:#fff;background:linear-gradient(180deg,#ff5b4f,#d31414);
+  box-shadow:0 6px 18px -6px rgba(255,59,59,.75),inset 0 1px 0 rgba(255,255,255,.25);transition:.12s}
+.fly:hover:not(:disabled){filter:brightness(1.1)}
+.fly:active:not(:disabled){transform:translateY(1px)}
+.fly:disabled{background:#232939;color:#5b6480;box-shadow:none}
+.fly .tot{display:block;font-size:10px;letter-spacing:1px;font-weight:700;opacity:.85;margin-top:1px}
+.allrow{display:flex;gap:4px;align-items:center;margin:2px 0 0}
+.allrow span{font-size:9.5px;letter-spacing:1.2px;color:#7c86a3;font-weight:700;flex:1}
+.allrow .btn{padding:4px 0;min-width:34px;font-size:11px}
+.act2{display:flex;gap:6px}
+.act2 .btn{flex:1;padding:7px 0}
+.flynote{font-size:10.5px;color:#ff7d7d;text-align:center;font-weight:600;line-height:13px}
+.flynote:empty{display:none}
+.oddsnote{font-size:9.5px;color:var(--dim2);text-align:center;font-weight:600;letter-spacing:.3px}
+
+/* ---------------------------------------------------------------- bottom */
+.bottom{flex:0 0 auto;height:82px;display:flex;align-items:stretch;gap:8px;padding:0 10px 10px}
+.histwrap{flex:1 1 auto;min-width:0;background:var(--panel);border:1px solid #222a3d;border-radius:11px;
+  display:flex;align-items:center;padding:0 8px;position:relative}
+.histlab{position:absolute;left:10px;top:4px;font-size:8.5px;letter-spacing:1.4px;color:var(--dim2);
+  font-weight:800}
+.hist{display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;width:100%;padding:15px 0 4px;height:100%;
+  align-items:center}
+.hist::-webkit-scrollbar{height:6px}
+.hist::-webkit-scrollbar-thumb{background:#242b3d;border-radius:3px}
+.hist .empty{color:var(--dim2);font-size:11px;align-self:center;padding-left:2px}
+.hcard{flex:0 0 auto;background:#11151f;border:1px solid #212838;border-radius:8px;padding:4px 7px 5px;
+  display:flex;flex-direction:column;gap:2px;align-items:center}
+.hcard.jackpot{border-color:#6b581a;box-shadow:0 0 12px -4px var(--gold)}
+.hcard .hn{font-size:8px;color:var(--dim2);font-weight:800;letter-spacing:.6px}
+.hc{display:flex;align-items:center;gap:4px;font-family:var(--mono);font-size:11.5px;font-weight:700;
+  color:#e2e7f3;line-height:13px;white-space:nowrap}
+.hc i{width:8px;height:8px;border-radius:50%;background:var(--cc);flex:0 0 8px;
+  box-shadow:0 0 7px -1px var(--cc)}
+.hc .star{color:var(--gold);font-size:10px;font-family:var(--font)}
+.statsbtn{flex:0 0 auto;width:78px;border-radius:11px}
+
+/* ----------------------------------------------------------- stats panel */
+.stats{position:absolute;left:10px;right:10px;bottom:92px;max-height:66vh;overflow:auto;
+  background:rgba(18,23,35,.97);border:1px solid var(--line2);border-radius:12px;
+  padding:12px 14px;box-shadow:0 18px 40px -12px #000;z-index:6;display:flex;gap:18px;flex-wrap:wrap}
+.stats h3{margin:0 0 7px;font-size:10px;letter-spacing:1.6px;color:var(--dim);text-transform:uppercase}
+.stats table{border-collapse:collapse;font-size:11px}
+.stats th{font-size:9px;letter-spacing:.8px;color:var(--dim2);text-align:right;padding:2px 6px;
+  border-bottom:1px solid var(--line);text-transform:uppercase;font-weight:800}
+.stats th:first-child,.stats td:first-child{text-align:left}
+.stats th.sym{text-transform:none;letter-spacing:0;font-size:11px}
+.stats td{padding:2.5px 6px;text-align:right;font-family:var(--mono);color:#cfd6e8}
+.stats td.nm{font-family:var(--font);font-weight:700;color:#fff}
+.tot-grid{display:grid;grid-template-columns:auto auto;gap:3px 16px;font-size:12px;align-content:start}
+.tot-grid .k{color:var(--dim)}
+.tot-grid .v{font-family:var(--mono);font-weight:700;text-align:right;color:#fff}
+.hidden{display:none!important}
+.note{font-size:10px;color:var(--dim2);max-width:300px;line-height:1.45}
+.note b{color:#9fb0d6}
+</style>
+
+
+<div class="app">
+
+  <header class="topbar">
+    <div class="logo"><span class="mark">&#9992;</span><span class="one">1</span><em>WINNER PLANE</em></div>
+    <div class="sep"></div>
+    <div class="field bal"><span class="lab">Balance</span><span class="val" id="balance" data-value="10000">10000.00</span></div>
+    <button class="btn ghost" id="reset" title="Reset balance to 10 000">RESET</button>
+    <div class="sep"></div>
+    <div class="field"><span class="lab">Planes</span>
+      <select class="sel" id="k-select" title="How many planes are on the apron (3-8)"></select>
+    </div>
+    <div class="field"><span class="lab">Mode</span>
+      <select class="sel" id="mode-select" title="CAPS: game-1 caps. VOLATILITY: same cap, different risk.">
+        <option value="caps">CAPS</option>
+        <option value="volatility">VOLATILITY</option>
+      </select>
+    </div>
+    <div class="field"><span class="lab">RTP</span>
+      <select class="sel" id="rtp-select"></select>
+    </div>
+    <div class="spacer"></div>
+    <span class="togglewrap"><input type="checkbox" id="turbo-toggle" title="Turbo (T)" aria-label="Turbo"><span class="btn" id="turboBtn">TURBO</span></span>
+    <button class="btn" id="muteBtn" title="Mute (M)">SOUND ON</button>
+    <button class="btn" id="seedBtn" title="Provably-fair seed">SEED OFF</button>
+  </header>
+
+  <div class="main">
+    <section class="stage" id="stage">
+      <canvas id="cv"></canvas>
+      <div class="stage-ovl">
+        <div class="roundchip"><span id="roundChip">ROUND 1</span> &middot; <b id="phase">BETTING</b></div>
+        <div class="modechip" id="modeChip">CAPS &middot; <b>5</b> PLANES</div>
+        <div class="seedchip hidden" id="seedChip">seed <b>-</b></div>
+        <div class="phase-msg" id="phaseMsg">Place your bets<small>one plane flies &mdash; press FLY or SPACE</small></div>
+      </div>
+    </section>
+
+    <aside class="side" id="side">
+      <div class="rows" id="rows"></div>
+      <div class="actions">
+        <div class="flynote" id="flyNote"></div>
+        <div class="oddsnote" id="oddsNote">exactly ONE of the 5 planes flies &mdash; 1 in 5 each</div>
+        <button class="fly" id="fly-btn">FLY<span class="tot" id="flyTot">no bets</span></button>
+        <div class="allrow" id="allRow"><span>ALL PLANES</span>
+          <button class="btn allchip" data-v="1">1</button><button class="btn allchip" data-v="5">5</button>
+          <button class="btn allchip" data-v="10">10</button><button class="btn allchip" data-v="50">50</button>
+          <button class="btn allchip" data-v="100">100</button></div>
+        <div class="act2">
+          <button class="btn" id="clearBtn">CLEAR ALL</button>
+          <button class="btn" id="sameBtn">SAME BET</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <footer class="bottom">
+    <div class="histwrap">
+      <span class="histlab">HISTORY &mdash; LAST 20 ROUNDS (WINNER &amp; MULTIPLIER, &#9733; = JACKPOT)</span>
+      <div class="hist" id="history"><span class="empty">No rounds played yet.</span></div>
+    </div>
+    <button class="btn statsbtn" id="statsBtn">STATS</button>
+  </footer>
+
+  <div class="stats hidden" id="statsPanel">
+    <div>
+      <h3>Theoretical table &mdash; <span id="stHead">CAPS &middot; 5 planes &middot; RTP 96%</span></h3>
+      <table>
+        <thead><tr><th>Plane</th><th>Cap M</th><th>Floor s</th><th>Jackpot</th><th class="sym">&alpha;</th>
+          <th>E = k&middot;p</th><th>sd</th>
+          <th>P(&ge;2)</th><th>P(&ge;10)</th><th>P(&ge;100)</th><th>P(cap)</th></tr></thead>
+        <tbody id="stBody"></tbody>
+      </table>
+    </div>
+    <div>
+      <h3>Session</h3>
+      <div class="tot-grid">
+        <span class="k">Rounds</span><span class="v" id="stRounds">0</span>
+        <span class="k">Total bet</span><span class="v" id="stBet">0.00</span>
+        <span class="k">Total won</span><span class="v" id="stWon">0.00</span>
+        <span class="k">Actual RTP</span><span class="v" id="stActual">&mdash;</span>
+        <span class="k">Biggest win</span><span class="v" id="stBest">0.00</span>
+        <span class="k">Jackpots</span><span class="v" id="stJack">0</span>
+        <span class="k">Net</span><span class="v" id="stNet">0.00</span>
+      </div>
+      <p class="note" id="stNote">every bet returns p on average &mdash; 1/k chance to fly &times; k&middot;p flight</p>
+    </div>
+  </div>
+</div>
+
+<script>/* inlined: ../math/winner_math.js */
+/*
+ * winner_math.js — 1 WINNER PLANE v2, mathematics module.
+ *
+ * Plain script (no ES modules, ES2017 syntax only). Attaches exactly one
+ * global: WinnerMath. Also exports via module.exports so it can be require()d
+ * from Node for tests.
+ *
+ * ------------------------------------------------------------------------
+ * The law (PLAN3 section 2) — one family, two modes
+ * ------------------------------------------------------------------------
+ * k planes (k = 3..8) sit on the apron; exactly one flies each round, chosen
+ * uniformly (1/k). Every bet must return the RTP dial p, and a bet on plane i
+ * pays X_i only when i flies, so
+ *
+ *     E[Y_i] = (1/k) * E[X_i] = p     <=>     E[X_i] = k*p  for every plane.
+ *
+ * E = k*p is therefore the ONE number every plane shares (2.7 .. 8.0). What
+ * the modes change is the shape around it.
+ *
+ * A plane is fully described by four numbers (M, s, m, alpha):
+ *
+ *     M      cap                (multiplier never exceeds it)
+ *     s      floor, on the 0.01 grid, 1 <= s < E   (the plane never pays less)
+ *     m      jackpot mass in [0, 1)                (a point mass planted on M)
+ *     alpha  Pareto exponent, solved so that E[X] = k*p
+ *
+ *     with probability m:   X = M                                   (jackpot)
+ *     otherwise (body):     P(X >= x_j) = (x_j/s)^(-alpha)  for x_j >= s
+ *                                       = 1                 for x_j <  s
+ *                           truncated at M, so the body keeps a point mass
+ *                           (M/s)^(-alpha) at the cap on top of m.
+ *
+ * The multiplier lives on the two-decimal grid x_j = j/100, j = 100s .. 100M.
+ * Abel summation against the survival function gives the exact discrete
+ * moments (see MATH3.md section 3):
+ *
+ *     E[X]   = m*M   + (1-m) * E_body
+ *     E[X^2] = m*M^2 + (1-m) * E2_body
+ *
+ *     E_body  = s   + 0.01 * sum_{j=100s+1}^{100M} (x_j/s)^(-alpha)
+ *     E2_body = s^2 +        sum_{j=100s+1}^{100M} (0.02*x_j - 1e-4) * (x_j/s)^(-alpha)
+ *
+ * MODES
+ *   caps        first k of game 1's eight planes with game 1's caps
+ *               (red 100 ... black 1 000 000); s = 1, m = 0. Pure truncated
+ *               Pareto — the *cap* is the personality. alpha < 1 happens here
+ *               (red at k = 8: alpha ~ 0.79); nothing in the machinery cares.
+ *   volatility  every plane capped at M = 10 000 with the same mean, ordered
+ *               by a volatility level lambda_i = -1 + 2i/(k-1):
+ *                 lambda <= 0  floor  s = round2(1 + 0.6*(-lambda)*(E-1)), m = 0
+ *                 lambda >  0  m = lambda*0.7*(E-1)/(M-1), s = 1
+ *                 lambda == 0  pure Pareto (identical to caps with M = 10 000)
+ *               A floor spends mean on a guarantee (variance down); jackpot
+ *               mass parks up to 70 % of the mean on a 10 000x event
+ *               (variance up). Same E, an order of magnitude of sd between
+ *               the ends. See MATH3.md section 2.
+ *
+ * ------------------------------------------------------------------------
+ * Discrete sums without loops
+ * ------------------------------------------------------------------------
+ * 100M reaches 10^8 for the black plane, so the sums are never evaluated term
+ * by term. Substituting u = j/100 turns them into integrals plus
+ * Euler-Maclaurin boundary corrections:
+ *
+ *     sum_{j=a}^{n} f(j) = int_a^n f + (f(a)+f(n))/2 + (f'(n)-f'(a))/12 + R
+ *     |R| <= |f'''(n) - f'''(a)| / 720
+ *
+ * f is completely monotone here (a positive power of 1/u), so the remainder is
+ * bounded by, and has the sign of, the first omitted term. verify.py measures
+ * the true error against exact chunked sums.
+ *
+ * ------------------------------------------------------------------------
+ * Sampling — exactly THREE rng draws per round, always consumed
+ * ------------------------------------------------------------------------
+ *     u1 = rng();  winner  = floor(k * u1)
+ *     u2 = rng();  jackpot = (u2 < m)
+ *     u3 = rng();  v = 1 - u3 in (0,1];  X_body = min(M, floor(100*s*v^(-1/alpha))/100)
+ *                  X = jackpot ? M : X_body
+ *
+ * Check: P(X_body >= x_j) = P(s*v^(-1/alpha) >= j/100) = P(v <= (x_j/s)^(-alpha))
+ *                         = (x_j/s)^(-alpha)   for x_j >= s.
+ * The min() collapses the upper tail onto M, producing the body's point mass.
+ * All three draws are consumed whatever happens, so a seeded stream stays
+ * aligned when the dials (k, mode, RTP) move.
+ */
+(function (root, factory) {
+  'use strict';
+  var api = factory();
+  if (typeof module === 'object' && module !== null && typeof module.exports === 'object') {
+    module.exports = api;
+  }
+  if (root) { root.WinnerMath = api; }
+}(
+  (typeof window !== 'undefined' && window) ||
+  (typeof globalThis !== 'undefined' && globalThis) ||
+  (typeof self !== 'undefined' && self) ||
+  (typeof global !== 'undefined' && global) ||
+  null,
+  function () {
+    'use strict';
+
+    /* ------------------------------------------------------------------ *
+     * Plane table — game 1's eight planes, fixed order (PLAN3 section 1).
+     * The caps belong to the 'caps' mode only, so ALL_PLANES carries none.
+     * ------------------------------------------------------------------ */
+
+    var PLANE_SPEC = [
+      ['red',    'Red',        100],
+      ['blue',   'Blue',       200],
+      ['yellow', 'Yellow',     500],
+      ['green',  'Green',     2000],
+      ['purple', 'Purple',    1000],
+      ['orange', 'Orange',   10000],
+      ['pink',   'Pink',     50000],
+      ['black',  'Black',  1000000]
+    ];
+
+    var ALL_PLANES = Object.freeze(PLANE_SPEC.map(function (s, i) {
+      return Object.freeze({ id: s[0], name: s[1], index: i });
+    }));
+
+    var CAPS = PLANE_SPEC.map(function (s) { return s[2]; });
+
+    var MODES = Object.freeze(['caps', 'volatility']);
+
+    var VOL_CAP = 10000;        // every plane's cap in volatility mode
+    var FLOOR_SHARE = 0.6;      // calm planes spend up to 60 % of (E-1) on a floor
+    var JACKPOT_SHARE = 0.7;    // wild planes park up to 70 % of (E-1) on the cap
+
+    var K_MIN = 3, K_MAX = 8;
+    var GRID = 100;             // two decimals
+
+    /* ------------------------------------------------------------------ *
+     * Small numeric helpers.
+     * ------------------------------------------------------------------ */
+
+    function round2(v) {
+      return Math.round(v * 100) / 100;
+    }
+
+    // (e^t - 1)/t, continuous at t = 0. Math.expm1 is ES2015; the series
+    // fallback keeps the module usable on an engine that lacks it.
+    var expm1 = (typeof Math.expm1 === 'function') ? Math.expm1 : function (t) {
+      if (Math.abs(t) > 1e-5) { return Math.exp(t) - 1; }
+      return t + t * t / 2 + t * t * t / 6;
+    };
+
+    function expm1OverT(t) {
+      if (t === 0) { return 1; }
+      return expm1(t) / t;
+    }
+
+    /**
+     * (U^s - A^s) / s, with the removable singularity at s = 0 evaluated as
+     * its limit ln(U/A).
+     *
+     * Written as A^s * (e^(s*L) - 1)/(s*L) * L with L = ln(U/A): the
+     * cancellation that would wreck the naive form as s -> 0 (alpha -> 1 in
+     * the mean, alpha -> 2 in the second moment) is absorbed into expm1.
+     */
+    function powDiffOverS(A, U, s) {
+      var L = Math.log(U / A);
+      return Math.pow(A, s) * expm1OverT(s * L) * L;
+    }
+
+    /* ------------------------------------------------------------------ *
+     * Validation. Never cache on an unvalidated key.
+     * ------------------------------------------------------------------ */
+
+    function isGrid2(v) {
+      var n = v * GRID;
+      return isFinite(n) && Math.abs(n - Math.round(n)) <= 1e-6 &&
+        Math.abs(Math.round(n)) <= 9007199254740991;
+    }
+
+    function checkCap(cap) {
+      if (typeof cap !== 'number' || !isFinite(cap)) {
+        throw new TypeError('WinnerMath: cap must be a finite number, got ' +
+          (typeof cap) + ' (' + String(cap) + ')');
+      }
+      if (!(cap > 1)) {
+        throw new RangeError('WinnerMath: cap must be > 1, got ' + cap);
+      }
+      if (!isGrid2(cap)) {
+        throw new RangeError('WinnerMath: cap must be a multiple of 0.01 within ' +
+          'safe-integer range, got ' + cap);
+      }
+      return cap;
+    }
+
+    function checkFloor(floor, cap) {
+      if (typeof floor !== 'number' || !isFinite(floor)) {
+        throw new TypeError('WinnerMath: floor must be a finite number, got ' +
+          (typeof floor) + ' (' + String(floor) + ')');
+      }
+      if (!(floor >= 1)) {
+        throw new RangeError('WinnerMath: floor must be >= 1, got ' + floor);
+      }
+      if (!(floor <= cap)) {
+        throw new RangeError('WinnerMath: floor must be <= cap, got floor=' +
+          floor + ', cap=' + cap);
+      }
+      if (!isGrid2(floor)) {
+        throw new RangeError('WinnerMath: floor must be a multiple of 0.01, got ' + floor);
+      }
+      return floor;
+    }
+
+    function checkJackpot(m) {
+      if (typeof m !== 'number' || !isFinite(m)) {
+        throw new TypeError('WinnerMath: jackpot mass must be a finite number, got ' +
+          (typeof m) + ' (' + String(m) + ')');
+      }
+      if (!(m >= 0 && m < 1)) {
+        throw new RangeError('WinnerMath: jackpot mass must be in [0, 1), got ' + m);
+      }
+      return m;
+    }
+
+    function checkAlpha(alpha) {
+      if (typeof alpha !== 'number' || !isFinite(alpha) || alpha <= 0) {
+        throw new RangeError('WinnerMath: alpha must be a finite positive number, got ' +
+          String(alpha));
+      }
+      return alpha;
+    }
+
+    function checkRtp(rtp) {
+      if (typeof rtp !== 'number' || !isFinite(rtp)) {
+        throw new TypeError('WinnerMath: rtp must be a finite number, got ' +
+          (typeof rtp) + ' (' + String(rtp) + ')');
+      }
+      // The dial is 0.90..1.00; a little slack either side keeps rounded
+      // percentages (0.9000000000000001) and experiments working, while a
+      // percent passed as 96 still throws.
+      if (rtp < 0.5 || rtp > 1) {
+        throw new RangeError('WinnerMath: rtp must be a fraction in [0.5, 1] ' +
+          '(0.90..1.00 in play), got ' + rtp);
+      }
+      return rtp;
+    }
+
+    function checkK(k) {
+      if (typeof k !== 'number' || !isFinite(k) || Math.floor(k) !== k) {
+        throw new TypeError('WinnerMath: k must be an integer, got ' + String(k));
+      }
+      if (k < K_MIN || k > K_MAX) {
+        throw new RangeError('WinnerMath: k must be in ' + K_MIN + '..' + K_MAX + ', got ' + k);
+      }
+      return k;
+    }
+
+    function checkMode(mode) {
+      if (MODES.indexOf(mode) < 0) {
+        throw new RangeError('WinnerMath: mode must be one of ' + MODES.join('/') +
+          ', got ' + String(mode));
+      }
+      return mode;
+    }
+
+    /**
+     * Unpack and validate a {cap, floor, jackpot, alpha} spec. floor and
+     * jackpot are optional and default to the pure-Pareto 1 and 0.
+     *
+     * j0 = Math.round(100*floor) is the integer grid index of the floor. It is
+     * computed with round(), never trunc(): 100*3.28 is 327.99999999999994 in
+     * binary floating point, and a body sum that started at j = 328 instead of
+     * 329 would double-count the floor's own atom.
+     */
+    function unpack(spec) {
+      if (!spec || typeof spec !== 'object') {
+        throw new TypeError('WinnerMath: spec must be an object {cap, floor, jackpot, alpha}');
+      }
+      var cap = checkCap(spec.cap);
+      var floor = checkFloor(spec.floor === undefined || spec.floor === null ? 1 : spec.floor, cap);
+      var m = checkJackpot(spec.jackpot === undefined || spec.jackpot === null ? 0 : spec.jackpot);
+      var alpha = checkAlpha(spec.alpha);
+      return {
+        cap: cap,
+        floor: floor,
+        jackpot: m,
+        alpha: alpha,
+        j0: Math.round(GRID * floor),
+        n: Math.round(GRID * cap)
+      };
+    }
+
+    /* ------------------------------------------------------------------ *
+     * Body moments via Euler-Maclaurin.  Both are O(1): a handful of pow()
+     * calls, independent of the cap. Safe to call every frame.
+     *
+     * With w = u/s (so the body law is w^(-alpha) on w in [1, M/s]):
+     *
+     *   E_body  = s + 0.01 * SUM,  SUM = sum_{j=100s+1}^{100M} f(j),  f = (u/s)^(-alpha)
+     *   int f dj = 100*s * (b^(1-a) - a1^(1-a))/(1-a),  a1 = A/s, b = M/s
+     *   f'(j)    = (-alpha/(100 s)) * (u/s)^(-alpha-1)
+     *
+     * Working in w rather than u keeps s^alpha out of the arithmetic entirely
+     * (it would be 2e8 at s = 5, alpha = 12, multiplying a 1e-72 factor).
+     * ------------------------------------------------------------------ */
+
+    function bodyExpectation(q) {
+      var s = q.floor, a = q.alpha;
+      if (q.j0 >= q.n) { return s; }              // floor == cap: degenerate atom
+      var A = (q.j0 + 1) / GRID;                  // first grid point above the floor
+      var a1 = A / s, b = q.cap / s;
+      var integral = GRID * s * powDiffOverS(a1, b, 1 - a);
+      var fA = Math.pow(a1, -a);
+      var fU = Math.pow(b, -a);
+      var dA = (-a / (GRID * s)) * Math.pow(a1, -a - 1);
+      var dU = (-a / (GRID * s)) * Math.pow(b, -a - 1);
+      var sum = integral + (fA + fU) / 2 + (dU - dA) / 12;
+      return s + sum / GRID;
+    }
+
+    /**
+     * E2_body = s^2 + sum (0.02*u - 1e-4) * (u/s)^(-alpha),  u = j/100.
+     *
+     *   int g dj = s * [ 2*s*PD(2-a) - 0.01*PD(1-a) ],  PD(t) = (b^t - a1^t)/t
+     *   g(j)     = (0.02u - 1e-4) * (u/s)^(-a)
+     *   g'(j)    = [ 0.02*(u/s)^(-a) - (a/s)*(0.02u - 1e-4)*(u/s)^(-a-1) ] / 100
+     */
+    function bodySecondMoment(q) {
+      var s = q.floor, a = q.alpha;
+      if (q.j0 >= q.n) { return s * s; }
+      var A = (q.j0 + 1) / GRID;
+      var U = q.cap;
+      var a1 = A / s, b = U / s;
+      var integral = s * (2 * s * powDiffOverS(a1, b, 2 - a) -
+                          0.01 * powDiffOverS(a1, b, 1 - a));
+      var wA = Math.pow(a1, -a);
+      var wU = Math.pow(b, -a);
+      var gA = (0.02 * A - 1e-4) * wA;
+      var gU = (0.02 * U - 1e-4) * wU;
+      var dA = (0.02 * wA - (a / s) * (0.02 * A - 1e-4) * Math.pow(a1, -a - 1)) / GRID;
+      var dU = (0.02 * wU - (a / s) * (0.02 * U - 1e-4) * Math.pow(b, -a - 1)) / GRID;
+      return s * s + integral + (gA + gU) / 2 + (dU - dA) / 12;
+    }
+
+    /**
+     * E[X] = m*M + (1-m)*E_body.   spec = {cap, floor, jackpot, alpha}.
+     */
+    function expectation(spec) {
+      var q = unpack(spec);
+      return q.jackpot * q.cap + (1 - q.jackpot) * bodyExpectation(q);
+    }
+
+    /**
+     * E[X^2] = m*M^2 + (1-m)*E2_body.
+     */
+    function secondMoment(spec) {
+      var q = unpack(spec);
+      return q.jackpot * q.cap * q.cap + (1 - q.jackpot) * bodySecondMoment(q);
+    }
+
+    /**
+     * P(X >= x), jackpot mass included, with x clipped to [1, M]:
+     *   x <= s  -> 1                                (the plane always reaches s)
+     *   x >= M  -> m + (1-m)*(M/s)^(-alpha)         (the total mass at the cap)
+     */
+    function survival(spec, x) {
+      var q = unpack(spec);
+      if (typeof x !== 'number' || isNaN(x)) {
+        throw new TypeError('WinnerMath: x must be a number, got ' + String(x));
+      }
+      var xc = x;
+      if (!(xc > 1)) { xc = 1; }
+      if (xc > q.cap) { xc = q.cap; }
+      var body = (xc <= q.floor) ? 1 : Math.pow(xc / q.floor, -q.alpha);
+      return q.jackpot + (1 - q.jackpot) * body;
+    }
+
+    /* ------------------------------------------------------------------ *
+     * solveAlpha — E[X] = targetE.
+     *
+     * E is strictly decreasing in alpha: every body term (x_j/s)^(-alpha)
+     * with x_j > s is, the floor and jackpot terms are constants, and the
+     * (1-m) weight is positive. So the root is unique on any bracket that
+     * contains it. The module asserts the decrease at the bracket ends AND at
+     * every midpoint it visits, rather than assuming it.
+     *
+     * Plain bisection on [0.02, 12] to 1e-12: ~44 halvings, each two dozen
+     * flops. Newton would save 35 of them and buy nothing measurable — this
+     * runs k times per (mode, k, rtp) and the result is memoised.
+     *
+     * Feasibility. E(alpha -> inf) -> m*M + (1-m)*s and E(alpha -> 0) ->
+     * m*M + (1-m)*(nearly M), so a root exists iff
+     *     (targetE - m*M)/(1-m)  lies in (s, M),
+     * which PLAN3 section 2 guarantees for every (mode, k, rtp) in play; see
+     * MATH3.md section 5. ALPHA_LO = 0.02 makes the low end effectively
+     * "all mass at the cap" (M^0.02 = 1.3 for M = 10^6) and ALPHA_HI = 12
+     * makes the high end effectively "all mass at the floor".
+     * ------------------------------------------------------------------ */
+
+    var ALPHA_LO = 0.02;
+    var ALPHA_HI = 12;
+    var ALPHA_TOL = 1e-12;
+    var ALPHA_MAX_IT = 200;
+
+    function solveAlpha(cap, floor, jackpot, targetE) {
+      checkCap(cap);
+      var s = checkFloor(floor === undefined || floor === null ? 1 : floor, cap);
+      var m = checkJackpot(jackpot === undefined || jackpot === null ? 0 : jackpot);
+      if (typeof targetE !== 'number' || !isFinite(targetE)) {
+        throw new TypeError('WinnerMath.solveAlpha: targetE must be a finite number, got ' +
+          String(targetE));
+      }
+
+      var q = { cap: cap, floor: s, jackpot: m, alpha: 1,
+                j0: Math.round(GRID * s), n: Math.round(GRID * cap) };
+      var E = function (a) {
+        q.alpha = a;
+        return m * cap + (1 - m) * bodyExpectation(q);
+      };
+
+      var lo = ALPHA_LO, hi = ALPHA_HI;
+      var Elo = E(lo), Ehi = E(hi);
+
+      // Assertion 1: E is decreasing across the bracket. (It is, analytically;
+      // a violation means the formulas above have been broken.)
+      if (!(Elo > Ehi)) {
+        throw new RangeError('WinnerMath.solveAlpha: E is not decreasing on [' +
+          lo + ', ' + hi + ']: E(lo)=' + Elo + ' <= E(hi)=' + Ehi);
+      }
+      // Assertion 2: the target is inside it, i.e. the plane is feasible.
+      if (!(Elo >= targetE && targetE >= Ehi)) {
+        throw new RangeError('WinnerMath.solveAlpha: E = ' + targetE +
+          ' is outside [' + Ehi + ', ' + Elo + '] for cap=' + cap +
+          ', floor=' + s + ', jackpot=' + m + ' — infeasible plane');
+      }
+
+      for (var i = 0; i < ALPHA_MAX_IT && (hi - lo) > ALPHA_TOL; i++) {
+        var mid = 0.5 * (lo + hi);
+        var Emid = E(mid);
+        // Assertion 3: monotonicity holds along the path actually walked.
+        if (!(Emid <= Elo && Emid >= Ehi)) {
+          throw new RangeError('WinnerMath.solveAlpha: E is not monotone at alpha=' +
+            mid + ' (E=' + Emid + ' outside [' + Ehi + ', ' + Elo + '])');
+        }
+        if (Emid > targetE) { lo = mid; Elo = Emid; } else { hi = mid; Ehi = Emid; }
+      }
+      return 0.5 * (lo + hi);
+    }
+
+    /* ------------------------------------------------------------------ *
+     * The plane table.
+     *
+     * planes(mode, k, rtp) is THE table: the client renders it, sample()
+     * samples from it, table() decorates it. Memoised per (mode, k, rtp) —
+     * k bisections, once.
+     * ------------------------------------------------------------------ */
+
+    var planeCache = Object.create(null);
+
+    /** lambda_i = -1 + 2i/(k-1): red = -1 (calmest) ... last plane = +1. */
+    function level(i, k) {
+      return -1 + 2 * i / (k - 1);
+    }
+
+    /** Calm planes (lambda <= 0) buy a floor with 60 % of (E-1) at most. */
+    function floorFor(lam, E) {
+      if (lam >= 0) { return 1; }
+      return round2(1 + FLOOR_SHARE * (-lam) * (E - 1));
+    }
+
+    /** Wild planes (lambda > 0) park up to 70 % of (E-1) on the cap. */
+    function jackpotFor(lam, E, cap) {
+      if (lam <= 0) { return 0; }
+      return lam * JACKPOT_SHARE * (E - 1) / (cap - 1);
+    }
+
+    function buildPlanes(mode, k, rtp) {
+      var E = k * rtp;
+      var out = [];
+      for (var i = 0; i < k; i++) {
+        var base = ALL_PLANES[i];
+        var cap, s, m, lam;
+        if (mode === 'caps') {
+          cap = CAPS[i];
+          s = 1;
+          m = 0;
+          lam = null;                       // caps mode has no volatility level
+        } else {
+          cap = VOL_CAP;
+          lam = level(i, k);
+          s = floorFor(lam, E);
+          m = jackpotFor(lam, E, cap);
+        }
+        var alpha = solveAlpha(cap, s, m, E);
+        var spec = { cap: cap, floor: s, jackpot: m, alpha: alpha };
+        var e2 = secondMoment(spec);
+        var varX = e2 - E * E;
+        out.push(Object.freeze({
+          id: base.id,
+          name: base.name,
+          index: i,
+          cap: cap,
+          floor: s,
+          jackpot: m,
+          alpha: alpha,
+          E: E,
+          sd: Math.sqrt(varX > 0 ? varX : 0),
+          level: lam
+        }));
+      }
+      return Object.freeze(out);
+    }
+
+    function planes(mode, k, rtp) {
+      checkMode(mode);
+      checkK(k);
+      checkRtp(rtp);
+      var key = mode + '|' + k + '|' + rtp;
+      var cached = planeCache[key];
+      if (cached !== undefined) { return cached; }
+      var built = buildPlanes(mode, k, rtp);
+      planeCache[key] = built;
+      return built;
+    }
+
+    /**
+     * planes() plus the tail columns the STATS panel shows.
+     * pCap is the TOTAL mass at the cap: m + (1-m)*(M/s)^(-alpha).
+     */
+    function table(mode, k, rtp) {
+      return planes(mode, k, rtp).map(function (p) {
+        var spec = { cap: p.cap, floor: p.floor, jackpot: p.jackpot, alpha: p.alpha };
+        return {
+          id: p.id,
+          name: p.name,
+          index: p.index,
+          cap: p.cap,
+          floor: p.floor,
+          jackpot: p.jackpot,
+          alpha: p.alpha,
+          E: p.E,
+          sd: p.sd,
+          level: p.level,
+          p2: survival(spec, 2),
+          p10: survival(spec, 10),
+          p100: survival(spec, 100),
+          pCap: survival(spec, p.cap),
+          rtp: rtp
+        };
+      });
+    }
+
+    /* ------------------------------------------------------------------ *
+     * Sampling and payout.
+     * ------------------------------------------------------------------ */
+
+    /**
+     * One round. Consumes exactly three rng() draws, in this order:
+     *   1st -> the winning plane, 2nd -> the jackpot coin, 3rd -> the body.
+     * All three are drawn before any branching, so the stream never desyncs.
+     *
+     * Returns { winner, id, cap, floor, jackpot, alpha, multiplier, isJackpot }.
+     */
+    function sample(mode, k, rtp, rng) {
+      var tbl = planes(mode, k, rtp);
+      var r = (typeof rng === 'function') ? rng : Math.random;
+
+      var u1 = r();
+      var u2 = r();
+      var u3 = r();
+
+      var idx = Math.floor(k * u1);
+      if (!(idx >= 0)) { idx = 0; }                 // also catches NaN
+      if (idx > k - 1) { idx = k - 1; }             // defensive: rng() >= 1
+      var p = tbl[idx];
+
+      var isJackpot = (u2 < p.jackpot);
+
+      var x;
+      if (isJackpot) {
+        x = p.cap;
+      } else {
+        var v = 1 - u3;                             // in (0,1]; u3 = 0 -> v = 1
+        var j0 = Math.round(GRID * p.floor);
+        if (!(v > 0)) {
+          x = p.cap;                                // defensive: a broken rng() >= 1
+        } else {
+          var raw = Math.pow(v, -1 / p.alpha);      // >= 1; +Infinity if v underflows
+          x = isFinite(raw) ? Math.floor(j0 * raw) / GRID : p.cap;
+        }
+        if (!(x >= p.floor)) { x = p.floor; }       // v = 1 gives exactly the floor
+        if (!(x < p.cap)) { x = p.cap; }            // cap, and NaN -> cap
+      }
+
+      return {
+        winner: p.index,
+        id: p.id,
+        cap: p.cap,
+        floor: p.floor,
+        jackpot: p.jackpot,
+        alpha: p.alpha,
+        multiplier: round2(x),
+        isJackpot: isJackpot
+      };
+    }
+
+    /**
+     * Payout for a 'bet' placed on plane 'planeId' against a sample() result.
+     * Only the flying plane pays; the other k-1 bets are lost.
+     */
+    function payout(bet, planeId, result) {
+      if (typeof bet !== 'number' || !isFinite(bet)) {
+        throw new TypeError('WinnerMath: bet must be a finite number, got ' + String(bet));
+      }
+      if (!result || planeId !== result.id) { return 0; }
+      return round2(bet * result.multiplier);
+    }
+
+    /* ------------------------------------------------------------------ *
+     * Deterministic PRNG (mulberry32) — byte-for-byte the same as game 1, so
+     * a seed replays identically across all three games.
+     * ------------------------------------------------------------------ */
+
+    function makeRng(seed) {
+      var a;
+      if (typeof seed === 'string') {
+        a = 2166136261 >>> 0;
+        for (var i = 0; i < seed.length; i++) {
+          a ^= seed.charCodeAt(i);
+          a = Math.imul(a, 16777619) >>> 0;
+        }
+      } else if (typeof seed === 'number' && isFinite(seed)) {
+        a = seed >>> 0;
+      } else if (seed === undefined || seed === null) {
+        a = (Math.random() * 4294967296) >>> 0;
+      } else {
+        throw new TypeError('WinnerMath.makeRng: seed must be a number, a string, or omitted');
+      }
+      a = a | 0;
+      return function mulberry32() {
+        a = (a + 0x6D2B79F5) | 0;
+        var t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    return {
+      ALL_PLANES: ALL_PLANES,
+      MODES: MODES,
+      K_MIN: K_MIN,
+      K_MAX: K_MAX,
+      VOL_CAP: VOL_CAP,
+      planes: planes,
+      table: table,
+      expectation: expectation,
+      secondMoment: secondMoment,
+      survival: survival,
+      solveAlpha: solveAlpha,
+      sample: sample,
+      payout: payout,
+      makeRng: makeRng
+    };
+  }
+));
+
+</script>
+<script>/* inlined: ../graphics/graphics.js */
+/* PlanesGfx — procedural Canvas2D graphics for the PLANES crash game.
+ * Aviator (Spribe) inspired look: deep navy/black bg, slow-rotating sunburst,
+ * dotted axis marks, thick trail with translucent fill, side-view prop planes.
+ * Pure Canvas 2D. No images, no external fonts, no network. Attaches window.PlanesGfx only.
+ */
+(function (global) {
+  'use strict';
+
+  var FONT_STACK = "'Inter', system-ui, sans-serif";
+
+  var PALETTE = {
+    red: '#ff3b3b',
+    blue: '#2f7bff',
+    yellow: '#ffd23f',
+    green: '#2ee66b',
+    purple: '#a86bff',
+    orange: '#ff8a1f',
+    pink: '#ff4fa3',
+    black: '#15161b'
+  };
+
+  // Ink variant of PALETTE for canvas text/trails: black is near-invisible on the
+  // navy/black background, so its ink substitute is a legible cool gray instead.
+  var PALETTE_INK = {};
+  for (var __pk in PALETTE) {
+    if (PALETTE.hasOwnProperty(__pk)) PALETTE_INK[__pk] = PALETTE[__pk];
+  }
+  PALETTE_INK.black = '#9aa3bd';
+
+  // ---------- helpers ----------
+
+  function finite(n) {
+    return typeof n === 'number' && isFinite(n);
+  }
+
+  function safeNum(n, fallback) {
+    return finite(n) ? n : fallback;
+  }
+
+  function clamp(v, lo, hi) {
+    return v < lo ? lo : v > hi ? hi : v;
+  }
+
+  // Deterministic pseudo-random in [0,1) from an integer seed (no global RNG state).
+  function hashRand(i) {
+    var x = Math.sin(i * 12.9898 + 78.233) * 43758.5453;
+    return x - Math.floor(x);
+  }
+
+  function hexToRgb(hex) {
+    if (typeof hex !== 'string') return { r: 255, g: 255, b: 255 };
+    var m = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
+    if (!m) return { r: 255, g: 255, b: 255 };
+    var n = parseInt(m[1], 16);
+    return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+  }
+
+  function rgba(hex, a) {
+    var c = hexToRgb(hex);
+    a = finite(a) ? clamp(a, 0, 1) : 1;
+    return 'rgba(' + c.r + ',' + c.g + ',' + c.b + ',' + a + ')';
+  }
+
+  // Ink to draw WITH for a given plane colour: substitutes the legible ink
+  // variant when colorHex is (or matches) the near-black plane colour.
+  function inkFor(colorHex) {
+    if (typeof colorHex === 'string' && colorHex.toLowerCase() === PALETTE.black.toLowerCase()) {
+      return PALETTE_INK.black;
+    }
+    return typeof colorHex === 'string' ? colorHex : '#ffffff';
+  }
+
+  function lighten(hex, amt) {
+    var c = hexToRgb(hex);
+    amt = clamp(safeNum(amt, 0), -1, 1);
+    function mix(ch) {
+      var target = amt >= 0 ? 255 : 0;
+      return Math.round(ch + (target - ch) * Math.abs(amt));
+    }
+    return 'rgb(' + mix(c.r) + ',' + mix(c.g) + ',' + mix(c.b) + ')';
+  }
+
+  function roundRectPath(ctx, x, y, w, h, r) {
+    r = Math.min(r, Math.abs(w) / 2, Math.abs(h) / 2);
+    if (r < 0) r = 0;
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  // ---------- background: offscreen sunburst cache ----------
+
+  var bgCache = {
+    canvas: null,
+    W: 0,
+    H: 0,
+    cx: 0,
+    cy: 0,
+    maxR: 0
+  };
+
+  function ensureBgCache(W, H) {
+    if (bgCache.canvas && bgCache.W === W && bgCache.H === H) return bgCache;
+    var off;
+    try {
+      if (typeof OffscreenCanvas !== 'undefined') {
+        off = new OffscreenCanvas(W, H);
+      } else {
+        off = document.createElement('canvas');
+        off.width = W;
+        off.height = H;
+      }
+    } catch (e) {
+      off = document.createElement('canvas');
+      off.width = W;
+      off.height = H;
+    }
+    var octx = off.getContext('2d');
+    var cx = W * 0.08;
+    var cy = H * 1.02;
+    var maxR = Math.sqrt(W * W + H * H) * 1.15;
+
+    // base vertical gradient: deep navy top -> near-black bottom
+    var g = octx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#0b1026');
+    g.addColorStop(0.55, '#0a0e1f');
+    g.addColorStop(1, '#050609');
+    octx.fillStyle = g;
+    octx.fillRect(0, 0, W, H);
+
+    // subtle radial glow near the origin corner
+    var rg = octx.createRadialGradient(cx, cy, 0, cx, cy, maxR * 0.55);
+    rg.addColorStop(0, 'rgba(60,90,160,0.20)');
+    rg.addColorStop(1, 'rgba(60,90,160,0)');
+    octx.fillStyle = rg;
+    octx.fillRect(0, 0, W, H);
+
+    // sunburst rays
+    var rays = 40;
+    octx.save();
+    octx.translate(cx, cy);
+    for (var i = 0; i < rays; i++) {
+      var a0 = (i / rays) * Math.PI * 2;
+      var width = (Math.PI * 2 / rays) * 0.42;
+      var alpha = (i % 2 === 0) ? 0.05 : 0.028;
+      octx.beginPath();
+      octx.moveTo(0, 0);
+      octx.arc(0, 0, maxR, a0, a0 + width);
+      octx.closePath();
+      octx.fillStyle = 'rgba(160,190,255,' + alpha + ')';
+      octx.fill();
+    }
+    octx.restore();
+
+    // stars
+    for (var s = 0; s < 90; s++) {
+      var sx = hashRand(s * 7 + 1) * W;
+      var sy = hashRand(s * 13 + 2) * H * 0.75;
+      var sr = 0.4 + hashRand(s * 17 + 3) * 1.1;
+      var sa = 0.15 + hashRand(s * 23 + 4) * 0.35;
+      octx.beginPath();
+      octx.fillStyle = 'rgba(255,255,255,' + sa + ')';
+      octx.arc(sx, sy, sr, 0, Math.PI * 2);
+      octx.fill();
+    }
+
+    bgCache.canvas = off;
+    bgCache.W = W;
+    bgCache.H = H;
+    bgCache.cx = cx;
+    bgCache.cy = cy;
+    bgCache.maxR = maxR;
+    return bgCache;
+  }
+
+  // ---------- API ----------
+
+  var PlanesGfx = {};
+
+  PlanesGfx.PALETTE = PALETTE;
+  PlanesGfx.PALETTE_INK = PALETTE_INK;
+
+  PlanesGfx.drawBackground = function (ctx, W, H, tSeconds, phase) {
+    if (!ctx || !finite(W) || !finite(H) || W <= 0 || H <= 0) return;
+    tSeconds = safeNum(tSeconds, 0);
+    ctx.save();
+    try {
+      var cache = ensureBgCache(Math.round(W), Math.round(H));
+      // Draw the cached sunburst; a second faint rotated overlay pass gives motion cheaply
+      ctx.drawImage(cache.canvas, 0, 0);
+
+      var angle = tSeconds * 0.05; // slow rotation
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = phase === 'flying' ? 0.5 : 0.3;
+      ctx.translate(cache.cx, cache.cy);
+      ctx.rotate(angle);
+      ctx.translate(-cache.cx, -cache.cy);
+      // draw a subset of rays directly (cheap: a handful of triangles) for the rotating feel
+      var rays = 10;
+      for (var i = 0; i < rays; i++) {
+        var a0 = (i / rays) * Math.PI * 2;
+        var width = (Math.PI * 2 / rays) * 0.5;
+        ctx.beginPath();
+        ctx.moveTo(cache.cx, cache.cy);
+        ctx.arc(cache.cx, cache.cy, cache.maxR, a0, a0 + width);
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(140,175,255,0.02)';
+        ctx.fill();
+      }
+      ctx.restore();
+    } catch (e) {
+      // never throw
+    }
+    ctx.restore();
+  };
+
+  PlanesGfx.drawRunway = function (ctx, W, H) {
+    if (!ctx || !finite(W) || !finite(H)) return;
+    ctx.save();
+    try {
+      var baseY = H * 0.88;
+      var baseX = W * 0.08;
+
+      // ground line
+      ctx.strokeStyle = 'rgba(150,170,210,0.35)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(0, baseY);
+      ctx.lineTo(W, baseY);
+      ctx.stroke();
+
+      // left vertical axis
+      ctx.beginPath();
+      ctx.moveTo(baseX, 0);
+      ctx.lineTo(baseX, H);
+      ctx.stroke();
+
+      // dotted marks along bottom
+      ctx.fillStyle = 'rgba(150,170,210,0.35)';
+      var stepX = 40;
+      for (var x = baseX; x < W; x += stepX) {
+        ctx.beginPath();
+        ctx.arc(x, baseY, 1.3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      // dotted marks along left
+      var stepY = 40;
+      for (var y = baseY; y > 0; y -= stepY) {
+        ctx.beginPath();
+        ctx.arc(baseX, y, 1.3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } catch (e) {}
+    ctx.restore();
+  };
+
+  PlanesGfx.drawTrail = function (ctx, points, colorHex, alpha) {
+    if (!ctx || !Array.isArray(points) || points.length < 2) return;
+    var pts = [];
+    for (var i = 0; i < points.length; i++) {
+      var p = points[i];
+      if (p && finite(p.x) && finite(p.y)) pts.push(p);
+    }
+    if (pts.length < 2) return;
+    var a = finite(alpha) ? clamp(alpha, 0, 1) : 1;
+    var color = typeof colorHex === 'string' ? colorHex : '#ffffff';
+
+    ctx.save();
+    try {
+      var baseY = pts[0].y;
+
+      // build smooth quadratic path through midpoints (Catmull-like smoothing)
+      function buildPath() {
+        ctx.beginPath();
+        ctx.moveTo(pts[0].x, pts[0].y);
+        for (var j = 1; j < pts.length - 1; j++) {
+          var midX = (pts[j].x + pts[j + 1].x) / 2;
+          var midY = (pts[j].y + pts[j + 1].y) / 2;
+          ctx.quadraticCurveTo(pts[j].x, pts[j].y, midX, midY);
+        }
+        var last = pts[pts.length - 1];
+        ctx.lineTo(last.x, last.y);
+      }
+
+      // fill under the curve down to baseline
+      buildPath();
+      var last = pts[pts.length - 1];
+      ctx.lineTo(last.x, baseY);
+      ctx.lineTo(pts[0].x, baseY);
+      ctx.closePath();
+      ctx.fillStyle = rgba(color, a * 0.18);
+      ctx.fill();
+
+      // stroke the curve
+      buildPath();
+      ctx.lineWidth = 3;
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = rgba(color, a);
+      ctx.shadowColor = rgba(color, a * 0.6);
+      ctx.shadowBlur = 6;
+      ctx.stroke();
+    } catch (e) {}
+    ctx.restore();
+  };
+
+  PlanesGfx.drawPlane = function (ctx, pose, colorHex, opts) {
+    if (!ctx || !pose || !finite(pose.x) || !finite(pose.y)) return;
+    var angle = finite(pose.angle) ? pose.angle : 0;
+    var scale = finite(pose.scale) ? pose.scale : 1;
+    if (scale <= 0) return;
+    var color = typeof colorHex === 'string' ? colorHex : '#ffffff';
+    opts = opts || {};
+    var propAngle = finite(opts.propAngle) ? opts.propAngle : 0;
+    var alpha = finite(opts.alpha) ? clamp(opts.alpha, 0, 1) : 1;
+    var glow = !!opts.glow;
+    var isBlack = color.toLowerCase() === PALETTE.black.toLowerCase();
+
+    ctx.save();
+    try {
+      ctx.translate(pose.x, pose.y);
+      ctx.rotate(angle);
+      ctx.scale(scale, scale);
+      ctx.globalAlpha = alpha;
+
+      var L = 64; // nose-to-tail length reference at scale 1
+      var noseX = L * 0.5;
+      var tailX = -L * 0.5;
+
+      // soft glow behind the plane
+      if (glow || isBlack) {
+        ctx.save();
+        ctx.shadowColor = rgba(isBlack ? '#ffffff' : color, isBlack ? 0.85 : 0.75);
+        ctx.shadowBlur = isBlack ? 22 : 16;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, L * 0.32, L * 0.12, 0, 0, Math.PI * 2);
+        ctx.fillStyle = rgba(color, 0.001); // invisible shape, just to cast the shadow
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // propeller disc (drawn first, partially behind nose) — translucent blur + two blades
+      ctx.save();
+      ctx.translate(noseX + 2, 0);
+      ctx.globalAlpha = alpha * 0.35;
+      ctx.beginPath();
+      ctx.fillStyle = 'rgba(230,230,240,0.5)';
+      ctx.ellipse(0, 0, L * 0.02, L * 0.16, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = alpha * 0.9;
+      ctx.strokeStyle = 'rgba(220,220,230,0.85)';
+      ctx.lineWidth = 1.6;
+      ctx.rotate(propAngle);
+      ctx.beginPath();
+      ctx.moveTo(0, -L * 0.17);
+      ctx.lineTo(0, L * 0.17);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(-L * 0.02, -L * 0.16);
+      ctx.lineTo(L * 0.02, L * 0.16);
+      ctx.stroke();
+      ctx.restore();
+
+      // tail fin
+      ctx.beginPath();
+      ctx.moveTo(tailX + L * 0.10, -L * 0.02);
+      ctx.lineTo(tailX - L * 0.02, -L * 0.20);
+      ctx.lineTo(tailX + L * 0.16, -L * 0.03);
+      ctx.closePath();
+      ctx.fillStyle = lighten(color, isBlack ? 0.5 : -0.15);
+      ctx.fill();
+
+      // wing (lower, behind fuselage silhouette-ish)
+      ctx.beginPath();
+      ctx.moveTo(-L * 0.02, L * 0.02);
+      ctx.lineTo(-L * 0.14, L * 0.22);
+      ctx.lineTo(L * 0.02, L * 0.06);
+      ctx.closePath();
+      ctx.fillStyle = lighten(color, isBlack ? 0.35 : -0.2);
+      ctx.fill();
+
+      // fuselage
+      ctx.beginPath();
+      ctx.moveTo(noseX, 0);
+      ctx.quadraticCurveTo(L * 0.25, -L * 0.11, tailX + L * 0.08, -L * 0.045);
+      ctx.quadraticCurveTo(tailX, 0, tailX + L * 0.08, L * 0.045);
+      ctx.quadraticCurveTo(L * 0.25, L * 0.10, noseX, 0);
+      ctx.closePath();
+      var fuselageFill = isBlack ? lighten(color, 0.12) : color;
+      ctx.fillStyle = fuselageFill;
+      ctx.fill();
+      if (isBlack) {
+        ctx.lineWidth = 1.4;
+        ctx.strokeStyle = 'rgba(255,255,255,0.7)';
+        ctx.stroke();
+      }
+
+      // canopy
+      ctx.beginPath();
+      ctx.ellipse(L * 0.10, -L * 0.05, L * 0.09, L * 0.045, -0.15, 0, Math.PI * 2);
+      ctx.fillStyle = lighten(color, isBlack ? 0.7 : 0.45);
+      ctx.globalAlpha = alpha * 0.9;
+      ctx.fill();
+    } catch (e) {}
+    ctx.restore();
+  };
+
+  PlanesGfx.drawMultiplierLabel = function (ctx, x, y, text, colorHex, state) {
+    if (!ctx || !finite(x) || !finite(y)) return;
+    var color = typeof colorHex === 'string' ? colorHex : '#ffffff';
+    text = text == null ? '' : String(text);
+    ctx.save();
+    try {
+      ctx.font = '600 14px ' + FONT_STACK;
+      var padX = 10, padY = 6;
+      var tw = ctx.measureText(text).width;
+      var w = tw + padX * 2;
+      var h = 22;
+      var rx = x - w / 2, ry = y - h / 2;
+
+      var pillFill, textFill, strokeStyle;
+      var strike = false;
+      if (state === 'flying') {
+        pillFill = 'rgba(10,14,26,0.85)';
+        textFill = color;
+        strokeStyle = rgba(color, 0.7);
+      } else if (state === 'crashed') {
+        pillFill = color;
+        textFill = '#ffffff';
+        strokeStyle = 'rgba(255,255,255,0.4)';
+      } else if (state === 'paid') {
+        pillFill = 'rgba(10,14,26,0.85)';
+        textFill = PALETTE.green;
+        strokeStyle = rgba(PALETTE.green, 0.8);
+      } else if (state === 'failed') {
+        pillFill = 'rgba(60,64,78,0.55)';
+        textFill = 'rgba(220,220,230,0.75)';
+        strokeStyle = 'rgba(140,144,158,0.5)';
+        strike = true;
+      } else {
+        pillFill = 'rgba(10,14,26,0.85)';
+        textFill = '#ffffff';
+        strokeStyle = 'rgba(255,255,255,0.3)';
+      }
+
+      roundRectPath(ctx, rx, ry, w, h, h / 2);
+      ctx.fillStyle = pillFill;
+      ctx.fill();
+      ctx.lineWidth = 1.2;
+      ctx.strokeStyle = strokeStyle;
+      ctx.stroke();
+
+      ctx.fillStyle = textFill;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = '600 14px ' + FONT_STACK;
+      ctx.fillText(text, x, y + 0.5);
+
+      if (strike) {
+        ctx.beginPath();
+        ctx.moveTo(x - tw / 2 - 2, y);
+        ctx.lineTo(x + tw / 2 + 2, y);
+        ctx.strokeStyle = 'rgba(220,220,230,0.75)';
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+      }
+    } catch (e) {}
+    ctx.restore();
+  };
+
+  PlanesGfx.drawExplosion = function (ctx, x, y, tSinceCrash, colorHex) {
+    if (!ctx || !finite(x) || !finite(y)) return;
+    var t = safeNum(tSinceCrash, 0);
+    if (t < 0 || t > 1.2) return;
+    var color = typeof colorHex === 'string' ? colorHex : '#ffffff';
+    ctx.save();
+    try {
+      var n = 18;
+      for (var i = 0; i < n; i++) {
+        var seedA = hashRand(i * 3 + 1);
+        var seedR = hashRand(i * 3 + 2);
+        var seedS = hashRand(i * 3 + 3);
+        var ang = seedA * Math.PI * 2;
+        var speed = 60 + seedR * 140;
+        var life = 0.5 + seedS * 0.6; // particle lifespan within the 1.2s window
+        var pt = clamp(t / life, 0, 1);
+        if (t > life) continue;
+        var dist = speed * t;
+        var px = x + Math.cos(ang) * dist;
+        var py = y + Math.sin(ang) * dist - 40 * t * t; // slight upward drift then gravity-ish
+        var pAlpha = (1 - pt) * 0.9;
+        var pr = 2 + 2.5 * (1 - pt);
+        ctx.beginPath();
+        ctx.fillStyle = rgba(i % 2 === 0 ? color : '#ffe9a8', pAlpha);
+        ctx.arc(px, py, pr, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // expanding smoke ring
+      var ringT = clamp(t / 1.2, 0, 1);
+      var ringR = 8 + ringT * 55;
+      var ringAlpha = (1 - ringT) * 0.35;
+      if (ringAlpha > 0.002) {
+        ctx.beginPath();
+        ctx.strokeStyle = 'rgba(200,200,210,' + ringAlpha + ')';
+        ctx.lineWidth = 6 * (1 - ringT) + 1;
+        ctx.arc(x, y, ringR, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // core flash, quick fade
+      var flashT = clamp(t / 0.25, 0, 1);
+      if (flashT < 1) {
+        ctx.beginPath();
+        ctx.fillStyle = 'rgba(255,240,200,' + (0.8 * (1 - flashT)) + ')';
+        ctx.arc(x, y, 14 * (1 - flashT) + 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } catch (e) {}
+    ctx.restore();
+  };
+
+  PlanesGfx.drawFlewAway = function (ctx, x, y, tSinceCrash, text) {
+    if (!ctx || !finite(x) || !finite(y)) return;
+    var t = safeNum(tSinceCrash, 0);
+    if (t < 0 || t > 1.2) return;
+    text = text == null ? 'FLEW AWAY!' : String(text);
+    ctx.save();
+    try {
+      var scaleT = clamp(t / 0.22, 0, 1);
+      var scale = 0.4 + PlanesGfx.ease.outBack(scaleT) * 0.6;
+      var fadeStart = 0.7;
+      var alpha = t < fadeStart ? 1 : clamp(1 - (t - fadeStart) / (1.2 - fadeStart), 0, 1);
+
+      ctx.translate(x, y);
+      ctx.scale(scale, scale);
+      ctx.globalAlpha = alpha;
+      ctx.font = '800 20px ' + FONT_STACK;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.shadowColor = 'rgba(255,80,80,0.8)';
+      ctx.shadowBlur = 14;
+      ctx.fillStyle = '#ff5b5b';
+      ctx.fillText(text, 0, 0);
+      ctx.shadowBlur = 0;
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+      ctx.strokeText(text, 0, 0);
+    } catch (e) {}
+    ctx.restore();
+  };
+
+  PlanesGfx.drawWinBadge = function (ctx, x, y, text, colorHex, t) {
+    if (!ctx || !finite(x) || !finite(y)) return;
+    var color = typeof colorHex === 'string' ? colorHex : PALETTE.green;
+    text = text == null ? '' : String(text);
+    var tt = safeNum(t, 0);
+    ctx.save();
+    try {
+      var pulse = 1 + Math.sin(tt * 5.5) * 0.06;
+      ctx.translate(x, y);
+      ctx.scale(pulse, pulse);
+      ctx.font = '700 16px ' + FONT_STACK;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.shadowColor = rgba(PALETTE.green, 0.9);
+      ctx.shadowBlur = 16;
+      ctx.fillStyle = PALETTE.green;
+      ctx.fillText(text, 0, 0);
+      ctx.shadowBlur = 0;
+    } catch (e) {}
+    ctx.restore();
+  };
+
+  // ---------- 1-WINNER-PLANE additions (PLAN2.md §3.3) ----------
+
+  // Tarmac / hangar apron under the bottom-left parked row. Draw AFTER drawRunway —
+  // it lays a low-contrast pavement band over that stretch of the ground line, with
+  // chevron taxi marks and a few edge lights, so the parked planes read as sitting on
+  // an apron rather than floating on bare sky.
+  PlanesGfx.drawApron = function (ctx, W, H) {
+    if (!ctx || !finite(W) || !finite(H) || W <= 0 || H <= 0) return;
+    ctx.save();
+    try {
+      var baseY = H * 0.88; // same ground line drawRunway uses
+      var stripW = W * 0.40;
+      var topY = baseY - H * 0.055;
+      var botY = baseY + H * 0.014;
+      var h = botY - topY;
+
+      // low-contrast pavement fill, subtle gradient so it stays quiet against the navy sky
+      var g = ctx.createLinearGradient(0, topY, 0, botY);
+      g.addColorStop(0, 'rgba(42,50,78,0.45)');
+      g.addColorStop(1, 'rgba(18,22,38,0.60)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, topY, stripW, h);
+
+      // apron boundary (top edge) + faint far-edge fade
+      ctx.strokeStyle = 'rgba(150,170,210,0.22)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, topY + 0.5);
+      ctx.lineTo(stripW, topY + 0.5);
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(150,170,210,0.12)';
+      ctx.beginPath();
+      ctx.moveTo(0, botY - 0.5);
+      ctx.lineTo(stripW, botY - 0.5);
+      ctx.stroke();
+
+      // chevron taxi marks, low alpha
+      ctx.strokeStyle = 'rgba(210,220,240,0.09)';
+      ctx.lineWidth = 3;
+      ctx.lineJoin = 'round';
+      var spacing = 26;
+      for (var cx = 12; cx < stripW - 8; cx += spacing) {
+        ctx.beginPath();
+        ctx.moveTo(cx, botY - 3);
+        ctx.lineTo(cx + 10, topY + h * 0.5);
+        ctx.lineTo(cx, topY + 3);
+        ctx.stroke();
+      }
+
+      // a few edge lights along the BACK edge of the apron (above the parked planes, so a
+      // plane's tag drawn later never covers them), spanning roughly the parked-row span
+      var lx0 = W * 0.05, lx1 = W * 0.36;
+      var n = 6;
+      for (var i = 0; i < n; i++) {
+        var lx = n > 1 ? lx0 + (lx1 - lx0) * (i / (n - 1)) : lx0;
+        var flick = 0.55 + 0.35 * hashRand(i * 5 + 11);
+        ctx.save();
+        ctx.shadowColor = 'rgba(255,214,140,0.55)';
+        ctx.shadowBlur = 4;
+        ctx.fillStyle = 'rgba(255,214,140,' + (0.30 * flick).toFixed(3) + ')';
+        ctx.beginPath();
+        ctx.arc(lx, topY + 2, 1.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    } catch (e) {}
+    ctx.restore();
+  };
+
+  // Soft downward cone of light plus a pulsing ground ring, centred on a plane at (x,y).
+  // intensity01 fades the whole effect in/out (0 = invisible); t drives the ring pulse.
+  PlanesGfx.drawSpotlight = function (ctx, x, y, colorHex, intensity01, t) {
+    if (!ctx || !finite(x) || !finite(y)) return;
+    // 'lighter' blending makes a literally-black cone/ring a no-op, so light with the
+    // legible ink variant of the plane colour rather than the raw (near-black) hex.
+    var color = inkFor(colorHex);
+    var intensity = finite(intensity01) ? clamp(intensity01, 0, 1) : 1;
+    if (intensity <= 0.002) return;
+    var tt = safeNum(t, 0);
+
+    ctx.save();
+    try {
+      ctx.globalCompositeOperation = 'lighter';
+
+      // cone from above
+      var apexY = y - Math.min(260, y + 40);
+      var topHalfW = 9;
+      var botHalfW = 58;
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(x - topHalfW, apexY);
+      ctx.lineTo(x + topHalfW, apexY);
+      ctx.lineTo(x + botHalfW, y);
+      ctx.lineTo(x - botHalfW, y);
+      ctx.closePath();
+      var cone = ctx.createLinearGradient(0, apexY, 0, y);
+      cone.addColorStop(0, rgba(color, 0));
+      cone.addColorStop(0.6, rgba(color, 0.075 * intensity));
+      cone.addColorStop(1, rgba(color, 0.20 * intensity));
+      ctx.fillStyle = cone;
+      ctx.fill();
+      ctx.restore();
+
+      // soft pool of light where the cone meets the ground
+      ctx.save();
+      var pool = ctx.createRadialGradient(x, y + 3, 0, x, y + 3, botHalfW * 0.9);
+      pool.addColorStop(0, rgba(color, 0.30 * intensity));
+      pool.addColorStop(1, rgba(color, 0));
+      ctx.fillStyle = pool;
+      ctx.beginPath();
+      ctx.ellipse(x, y + 3, botHalfW * 0.9, botHalfW * 0.3, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // pulsing ring on the ground
+      var pulse = 0.5 + 0.5 * Math.sin(tt * 3.2);
+      var ringR = 24 + pulse * 9;
+      ctx.save();
+      ctx.beginPath();
+      ctx.ellipse(x, y + 3, ringR, ringR * 0.32, 0, 0, Math.PI * 2);
+      ctx.lineWidth = 2.4;
+      ctx.strokeStyle = rgba(color, (0.42 + 0.3 * pulse) * intensity);
+      ctx.shadowColor = rgba(color, 0.7 * intensity);
+      ctx.shadowBlur = 14;
+      ctx.stroke();
+      ctx.restore();
+    } catch (e) {}
+    ctx.restore();
+  };
+
+  // Small two-line tag centred under a parked/flying plane: bold name, small cap text.
+  // state: 'idle' (muted), 'lit' (bright, coloured border), 'winner' (bright + glow), 'dim' (very faded).
+  // compact (optional, PLAN3.md §3.3): draws a single narrow line "Name · capText"
+  // in a smaller font (~70px max width) instead of the two-line box, so a row of up
+  // to 8 tags (one per plane, n up to 8) fits without overlapping. Falsy/omitted
+  // compact keeps the original two-line layout byte-for-byte — purely additive.
+  PlanesGfx.drawPlaneTag = function (ctx, x, y, name, capText, colorHex, state, compact) {
+    if (!ctx || !finite(x) || !finite(y)) return;
+    var color = typeof colorHex === 'string' ? colorHex : '#ffffff';
+    var ink = inkFor(color);
+    name = name == null ? '' : String(name);
+    capText = capText == null ? '' : String(capText);
+    if (state !== 'lit' && state !== 'winner' && state !== 'dim') state = 'idle';
+    compact = !!compact;
+
+    ctx.save();
+    try {
+      var style;
+      if (state === 'winner') {
+        style = {
+          alpha: 1, bg: rgba(ink, 0.16), border: rgba(ink, 0.95), borderW: 1.6,
+          nameFill: ink, glow: rgba(ink, 0.85), glowBlur: 16,
+          capFill: 'rgba(236,239,252,0.88)', scale: 1.06
+        };
+      } else if (state === 'lit') {
+        style = {
+          alpha: 1, bg: 'rgba(10,14,26,0.82)', border: rgba(ink, 0.7), borderW: 1.2,
+          nameFill: ink, glow: rgba(ink, 0.35), glowBlur: 6,
+          capFill: 'rgba(210,216,240,0.75)', scale: 1
+        };
+      } else if (state === 'dim') {
+        style = {
+          alpha: 0.26, bg: 'rgba(8,10,18,0.40)', border: 'rgba(255,255,255,0.06)', borderW: 1,
+          nameFill: 'rgba(200,204,222,0.7)', glow: null, glowBlur: 0,
+          capFill: 'rgba(160,164,186,0.55)', scale: 1
+        };
+      } else {
+        style = {
+          alpha: 0.62, bg: 'rgba(10,14,26,0.55)', border: 'rgba(255,255,255,0.14)', borderW: 1,
+          nameFill: 'rgba(224,228,248,0.82)', glow: null, glowBlur: 0,
+          capFill: 'rgba(160,168,196,0.7)', scale: 1
+        };
+      }
+
+      ctx.globalAlpha = style.alpha;
+      ctx.translate(x, y);
+      ctx.scale(style.scale, style.scale);
+
+      if (compact) {
+        var lineFont = '700 8px ' + FONT_STACK;
+        var sep = ' · '; // " · "
+        var lineText = capText ? name + sep + capText : name;
+        ctx.font = lineFont;
+        var lineW = ctx.measureText(lineText).width;
+        var maxW = 60; // fits within an n=8 parkedPose slot spacing (~68px on a 900px canvas)
+        var cBoxW = Math.min(lineW + 8, maxW);
+        var cBoxH = 16;
+        var cbx = -cBoxW / 2, cby = 2;
+
+        roundRectPath(ctx, cbx, cby, cBoxW, cBoxH, 6);
+        ctx.fillStyle = style.bg;
+        ctx.fill();
+        ctx.lineWidth = style.borderW;
+        ctx.strokeStyle = style.border;
+        ctx.stroke();
+
+        // clip text to the box so an over-length name/cap combo truncates on the
+        // right (name stays readable) instead of spilling into a neighbouring tag
+        // or, if centred, cropping symmetrically and losing the leading letters
+        ctx.save();
+        roundRectPath(ctx, cbx + 1, cby + 1, Math.max(0, cBoxW - 2), Math.max(0, cBoxH - 2), 5);
+        ctx.clip();
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        if (style.glow) {
+          ctx.shadowColor = style.glow;
+          ctx.shadowBlur = style.glowBlur * 0.6;
+        }
+        ctx.font = lineFont;
+        ctx.fillStyle = style.nameFill;
+        ctx.fillText(lineText, cbx + 4, cby + cBoxH / 2 + 0.5);
+        ctx.restore();
+        ctx.restore();
+        return;
+      }
+
+      var nameFont = '700 12px ' + FONT_STACK;
+      var capFont = '500 10px ' + FONT_STACK;
+      ctx.font = nameFont;
+      var nameW = ctx.measureText(name).width;
+      ctx.font = capFont;
+      var capW = ctx.measureText(capText).width;
+      var boxW = Math.max(nameW, capW) + 16;
+      var boxH = 34;
+      var bx = -boxW / 2, by = 2;
+
+      roundRectPath(ctx, bx, by, boxW, boxH, 7);
+      ctx.fillStyle = style.bg;
+      ctx.fill();
+      ctx.lineWidth = style.borderW;
+      ctx.strokeStyle = style.border;
+      ctx.stroke();
+
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      if (style.glow) {
+        ctx.shadowColor = style.glow;
+        ctx.shadowBlur = style.glowBlur;
+      }
+      ctx.font = nameFont;
+      ctx.fillStyle = style.nameFill;
+      ctx.fillText(name, 0, by + 12);
+      ctx.shadowBlur = 0;
+      ctx.font = capFont;
+      ctx.fillStyle = style.capFill;
+      ctx.fillText(capText, 0, by + 25);
+    } catch (e) {}
+    ctx.restore();
+  };
+
+  // Big centred reveal text in the upper-middle sky (clear of the parked row / runway).
+  // Pop-in with overshoot over 0..0.35s, then holds with a slight breathing scale.
+  PlanesGfx.drawWinnerBanner = function (ctx, W, H, text, colorHex, t) {
+    if (!ctx || !finite(W) || !finite(H)) return;
+    var color = typeof colorHex === 'string' ? colorHex : '#ffffff';
+    var ink = inkFor(color);
+    text = text == null ? '' : String(text);
+    var tt = safeNum(t, 0);
+    if (tt < 0) return;
+
+    ctx.save();
+    try {
+      var x = W * 0.5;
+      var y = H * 0.24;
+
+      var popT = clamp(tt / 0.35, 0, 1);
+      var pop = PlanesGfx.ease.outBack(popT);
+      var breathe = tt > 0.35 ? 1 + Math.sin((tt - 0.35) * 2.4) * 0.018 : 1;
+      var scale = pop * breathe;
+      var alpha = clamp(tt / 0.12, 0, 1);
+      if (scale <= 0 || alpha <= 0) { ctx.restore(); return; }
+
+      ctx.translate(x, y);
+      ctx.scale(scale, scale);
+      ctx.globalAlpha = alpha;
+
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = '900 52px ' + FONT_STACK;
+
+      ctx.shadowColor = rgba(color, 0.85);
+      ctx.shadowBlur = 34;
+      ctx.fillStyle = ink;
+      ctx.fillText(text, 0, 0);
+      ctx.shadowBlur = 0;
+
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+      ctx.strokeText(text, 0, 0);
+
+      var tw = ctx.measureText(text).width;
+      ctx.fillStyle = rgba(color, 0.8);
+      ctx.fillRect(-tw / 2, 32, tw, 3);
+    } catch (e) {}
+    ctx.restore();
+  };
+
+  // Small ribbon badge for a plane's guaranteed floor, e.g. "≥ 3.28x" (PLAN3.md §3.3,
+  // volatility mode's calm/floor planes). Compact — reads clearly on the dark sky without
+  // competing with the plane tag beneath it: bright ink text, subtle glow, pointed ribbon
+  // tails so it doesn't look like a plain pill.
+  PlanesGfx.drawFloorRibbon = function (ctx, x, y, text, colorHex) {
+    if (!ctx || !finite(x) || !finite(y)) return;
+    var color = typeof colorHex === 'string' ? colorHex : '#ffffff';
+    var ink = inkFor(color);
+    text = text == null ? '' : String(text);
+
+    ctx.save();
+    try {
+      ctx.translate(x, y);
+
+      var font = '700 10px ' + FONT_STACK;
+      ctx.font = font;
+      var tw = ctx.measureText(text).width;
+      var padX = 7;
+      var bodyW = tw + padX * 2;
+      var h = 15;
+      var tailW = 4;
+      var bx = -bodyW / 2, by = -h / 2;
+
+      // pointed ribbon tails, drawn first (behind the body), slightly darker
+      ctx.beginPath();
+      ctx.moveTo(bx, by);
+      ctx.lineTo(bx - tailW, 0);
+      ctx.lineTo(bx, by + h);
+      ctx.closePath();
+      ctx.moveTo(bx + bodyW, by);
+      ctx.lineTo(bx + bodyW + tailW, 0);
+      ctx.lineTo(bx + bodyW, by + h);
+      ctx.closePath();
+      ctx.fillStyle = rgba(ink, 0.30);
+      ctx.fill();
+
+      // ribbon body
+      roundRectPath(ctx, bx, by, bodyW, h, 3);
+      ctx.fillStyle = rgba(ink, 0.16);
+      ctx.fill();
+      ctx.lineWidth = 1.1;
+      ctx.strokeStyle = rgba(ink, 0.85);
+      ctx.shadowColor = rgba(ink, 0.55);
+      ctx.shadowBlur = 5;
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = ink;
+      ctx.font = font;
+      ctx.fillText(text, 0, 0.5);
+    } catch (e) {}
+    ctx.restore();
+  };
+
+  // Small pulsing 5-point star with glow, for planes carrying jackpot mass (PLAN3.md §3.3,
+  // volatility mode's wild planes). t (seconds) drives a gentle pulse + slow spin so it
+  // reads as "live" without being distracting parked next to a plane tag.
+  PlanesGfx.drawJackpotStar = function (ctx, x, y, t, colorHex) {
+    if (!ctx || !finite(x) || !finite(y)) return;
+    var color = typeof colorHex === 'string' ? colorHex : PALETTE.yellow;
+    var ink = inkFor(color);
+    var tt = safeNum(t, 0);
+
+    ctx.save();
+    try {
+      var pulse = 0.85 + 0.15 * Math.sin(tt * 3.6);
+      var rOuter = 7 * pulse;
+      var rInner = rOuter * 0.42;
+
+      ctx.translate(x, y);
+      ctx.rotate(tt * 0.6);
+
+      ctx.beginPath();
+      for (var i = 0; i < 10; i++) {
+        var ang = (Math.PI / 5) * i - Math.PI / 2;
+        var r = (i % 2 === 0) ? rOuter : rInner;
+        var px = Math.cos(ang) * r;
+        var py = Math.sin(ang) * r;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+
+      ctx.shadowColor = rgba(ink, 0.9);
+      ctx.shadowBlur = 10 + 4 * pulse;
+      ctx.fillStyle = ink;
+      ctx.globalAlpha = 0.75 + 0.25 * pulse;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = 'rgba(255,255,255,0.6)';
+      ctx.stroke();
+    } catch (e) {}
+    ctx.restore();
+  };
+
+  // ---------- easing (shared minimal set for internal use; not part of contract but harmless) ----------
+  PlanesGfx.ease = {
+    outCubic: function (t) { t = clamp(safeNum(t, 0), 0, 1); return 1 - Math.pow(1 - t, 3); },
+    inCubic: function (t) { t = clamp(safeNum(t, 0), 0, 1); return t * t * t; },
+    inOutQuad: function (t) {
+      t = clamp(safeNum(t, 0), 0, 1);
+      return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+    },
+    outBack: function (t) {
+      t = clamp(safeNum(t, 0), 0, 1);
+      var c1 = 1.70158, c3 = c1 + 1;
+      return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+    }
+  };
+
+  global.PlanesGfx = PlanesGfx;
+})(typeof window !== 'undefined' ? window : this);
+
+</script>
+<script>/* inlined: ../animation/animation.js */
+/* PLANES — animation/animation.js
+ * Plain script. Attaches exactly one global: window.PlanesAnim
+ * Implements contract §3.3. No ES modules, no fetch, no assets, no dependency
+ * on graphics.js or planes_math.js.
+ *
+ * ---------------------------------------------------------------------------
+ * multiplierAt(t) / timeFor(x)
+ *
+ *   ln x = a*t + b*t^2   (x(0) = 1, monotone increasing for t >= 0)
+ *
+ * a, b were solved exactly from the 2x2 linear system
+ *   ln(100)     = a*6  + b*36
+ *   ln(1000000) = a*14 + b*196
+ * (i.e. "100x at t=6s" and "1,000,000x at t=14s" hit exactly), giving
+ *   a = 0.6030580005460598
+ *   b = 0.027411727297548146
+ *
+ * Achieved anchor times (multiplierAt / timeFor are exact inverses):
+ *   2x         ->  t = 1.0948964293 s   (target ~1.1 s)
+ *   10x        ->  t = 3.3178210633 s   (target ~3.4 s)
+ *   100x       ->  t = 6.0000000000 s   (target 6 s, exact by construction)
+ *   10 000x    ->  t = 10.3775583264 s  (target ~10 s)
+ *   1 000 000x ->  t = 14.0000000000 s  (target 14 s, exact by construction)
+ * ---------------------------------------------------------------------------
+ */
+(function (global) {
+  'use strict';
+
+  // ---- small numeric helpers -----------------------------------------
+  function isNum(v) {
+    return typeof v === 'number' && isFinite(v);
+  }
+  function num(v, fallback) {
+    return isNum(v) ? v : fallback;
+  }
+  function clamp(v, lo, hi) {
+    return v < lo ? lo : v > hi ? hi : v;
+  }
+
+  // ---- easing -----------------------------------------------------------
+  var ease = {
+    outCubic: function (t) {
+      t = clamp(num(t, 0), 0, 1);
+      var p = 1 - t;
+      return 1 - p * p * p;
+    },
+    inCubic: function (t) {
+      t = clamp(num(t, 0), 0, 1);
+      return t * t * t;
+    },
+    inOutQuad: function (t) {
+      t = clamp(num(t, 0), 0, 1);
+      return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+    },
+    outBack: function (t) {
+      t = clamp(num(t, 0), 0, 1);
+      var c1 = 1.70158;
+      var c3 = c1 + 1;
+      return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+    }
+  };
+
+  function tweenNumber(from, to, t, dur) {
+    from = num(from, 0);
+    to = num(to, 0);
+    t = num(t, 0);
+    dur = num(dur, 0);
+    if (dur <= 0) return to;
+    var p = clamp(t / dur, 0, 1);
+    var e = ease.outCubic(p);
+    return from + (to - from) * e;
+  }
+
+  // ---- multiplier curve ---------------------------------------------------
+  var A = 0.6030580005460598;
+  var B = 0.027411727297548146;
+
+  function multiplierAt(t) {
+    t = num(t, 0);
+    if (t <= 0) return 1;
+    var lnx = A * t + B * t * t;
+    return Math.exp(lnx);
+  }
+
+  function timeFor(x) {
+    x = num(x, 1);
+    if (!(x > 1)) return 0;
+    var lnx = Math.log(x);
+    // B*t^2 + A*t - lnx = 0, positive root
+    var disc = A * A + 4 * B * lnx;
+    if (disc < 0) disc = 0; // numerical safety, shouldn't happen for x>=1
+    var t = (-A + Math.sqrt(disc)) / (2 * B);
+    return t > 0 ? t : 0;
+  }
+
+  function flightDuration(finalX) {
+    return timeFor(finalX);
+  }
+
+  // ---- layout constants ---------------------------------------------------
+  var ORIGIN_FX = 0.08; // fraction of W
+  var ORIGIN_FY = 0.88; // fraction of H
+  var CRUISE_FX = 0.80; // horizontal saturation, fraction of W
+  var LANE_TOP_F = 0.15; // fraction of H, lane 0
+  var LANE_BOT_F = 0.75; // fraction of H, lane k-1
+
+  function safeWH(W, H) {
+    return { W: num(W, 1280), H: num(H, 720) };
+  }
+
+  function originPose(W, H) {
+    var wh = safeWH(W, H);
+    return { x: ORIGIN_FX * wh.W, y: ORIGIN_FY * wh.H, angle: 0, scale: 1 };
+  }
+
+  function laneAltitude(laneIdx, k, H) {
+    H = num(H, 720);
+    var kk = Math.max(1, Math.floor(num(k, 1)));
+    var li = clamp(Math.floor(num(laneIdx, 0)), 0, Math.max(0, kk - 1));
+    if (kk <= 1) return LANE_TOP_F * H;
+    var frac = li / (kk - 1);
+    return (LANE_TOP_F + frac * (LANE_BOT_F - LANE_TOP_F)) * H;
+  }
+
+  function sProgress(t) {
+    // horizontal progress, 0 -> 1, saturating
+    return 1 - Math.exp(-t / 2.2);
+  }
+
+  function climbProgress(t) {
+    // concave climb curve: exponential saturation shaped by easeOutCubic
+    var raw = 1 - Math.exp(-t / 1.6);
+    return ease.outCubic(clamp(raw, 0, 1));
+  }
+
+  function bobOffset(t, laneIdx) {
+    if (t <= 2.5) return 0;
+    var ramp = ease.outCubic(clamp((t - 2.5) / 0.5, 0, 1));
+    var phase = laneIdx * 1.3;
+    return 6 * Math.sin(t * 1.8 + phase) * ramp;
+  }
+
+  // Position-only, no angle (angle needs a finite-difference of this).
+  function rawPosition(t, laneIdx, k, W, H) {
+    var wh = safeWH(W, H);
+    var ox = ORIGIN_FX * wh.W;
+    var oy = ORIGIN_FY * wh.H;
+    var yLane = laneAltitude(laneIdx, k, wh.H);
+    var tt = Math.max(0, num(t, 0));
+
+    var x = ox + (CRUISE_FX * wh.W - ox) * sProgress(tt);
+    var y = oy - (oy - yLane) * climbProgress(tt) + bobOffset(tt, laneIdx);
+    return { x: x, y: y };
+  }
+
+  function planePose(t, laneIdx, k, W, H, finalX) {
+    try {
+      if (!isNum(t) || !isNum(laneIdx) || !isNum(k)) {
+        return originPose(W, H);
+      }
+      var wh = safeWH(W, H);
+      var tt = Math.max(0, t);
+
+      var p1 = rawPosition(tt, laneIdx, k, wh.W, wh.H);
+      var dt = 0.05;
+      var p0 = rawPosition(Math.max(0, tt - dt), laneIdx, k, wh.W, wh.H);
+      var dx = p1.x - p0.x;
+      var dy = p1.y - p0.y;
+      var angle = Math.atan2(dy, dx);
+      if (!isFinite(angle)) angle = 0;
+      angle = clamp(angle, -0.9, 0.15);
+
+      var kk = Math.max(1, Math.floor(num(k, 1)));
+      var scale = kk >= 7 ? 0.85 : 1;
+
+      return { x: p1.x, y: p1.y, angle: angle, scale: scale };
+    } catch (e) {
+      return originPose(W, H);
+    }
+  }
+
+  function trail(t, laneIdx, k, W, H, finalX, n) {
+    try {
+      n = Math.floor(num(n, 0));
+      var tt = Math.max(0, num(t, 0));
+      if (n <= 0) return [];
+      var pts = [];
+      for (var i = 0; i < n; i++) {
+        var ti = n === 1 ? tt : (i / (n - 1)) * tt;
+        var pose = planePose(ti, laneIdx, k, W, H, finalX);
+        pts.push({ x: pose.x, y: pose.y });
+      }
+      return pts;
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function failedPose(tSinceTakeoff, laneIdx, k, W, H) {
+    try {
+      if (!isNum(tSinceTakeoff)) return originPose(W, H);
+      var wh = safeWH(W, H);
+      var ox = ORIGIN_FX * wh.W;
+      var oy = ORIGIN_FY * wh.H;
+      var dur = 0.35;
+      var p = clamp(Math.max(0, tSinceTakeoff) / dur, 0, 1);
+      var e = ease.outCubic(p);
+      var x = ox + 40 * e;
+      var y = oy - 20 * e;
+      var angle = 0.5 * e;
+      return { x: x, y: y, angle: angle, scale: 1 };
+    } catch (e) {
+      return originPose(W, H);
+    }
+  }
+
+  function crashPose(tSinceCrash, pose0) {
+    try {
+      var p0 = pose0 && isNum(pose0.x) && isNum(pose0.y)
+        ? pose0
+        : { x: 0, y: 0, angle: 0, scale: 1 };
+      var x0 = num(p0.x, 0);
+      var y0 = num(p0.y, 0);
+      var a0 = num(p0.angle, 0);
+      var s0 = num(p0.scale, 1);
+
+      var t = Math.max(0, num(tSinceCrash, 0));
+      var AX = 900; // px/s^2 to the right
+      var AY = -500; // px/s^2 upward (negative y)
+
+      var x = x0 + 0.5 * AX * t * t;
+      var y = y0 + 0.5 * AY * t * t;
+
+      var dur = 0.8;
+      var p = clamp(t / dur, 0, 1);
+      var e = ease.outCubic(p);
+      var angle = a0 + (-0.35 - a0) * e;
+
+      var alpha = clamp(1 - t / dur, 0, 1);
+
+      return { x: x, y: y, angle: angle, scale: s0, alpha: alpha };
+    } catch (e) {
+      return { x: 0, y: 0, angle: 0, scale: 1, alpha: 0 };
+    }
+  }
+
+  /* ---------------------------------------------------------------------
+   * WINNER-variant additions (PLAN2.md §3.2). Everything above this point
+   * is game 1's original code, untouched (signatures + behaviour intact).
+   * These new functions are additive only: window.PlanesAnim.parkedPose,
+   * .selection, .winnerPose, .winnerTrail, .TAXI.
+   * ---------------------------------------------------------------------
+   * parkedPose (PLAN3.md §3.2): n planes in a row on the apron, x spread
+   * from PARK_X0 (≈5% W) to min(30 + 4n, 58)% W — widening as n grows so
+   * 8 planes still read as a spaced-out row rather than a smear (58% W of
+   * a 900px canvas ≈ 522px, giving ≈68px between centres at n=8, comfortably
+   * more than a plane's ≈40px footprint at the n=8 scale below). Scale is
+   * 0.8 for n<=5, linearly shrinking to 0.62 at n=8 (parkedScale()).
+   * Alternate planes (even/odd i) are staggered +-6px in y so the row reads
+   * as parked aircraft, not a flat line. ground level (PARK_Y), angle 0.
+   *
+   * selection: deterministic roulette. Step clock stepFrac(t) =
+   * totalSteps * easeOutCubic(t/dur); totalSteps = 2*n + winnerIdx so that
+   * (a) totalSteps ≡ winnerIdx (mod n) → the swept index lands exactly on
+   * winnerIdx once stepFrac reaches totalSteps, and (b) totalSteps >= 2n
+   * guarantees >= 2 full cyclic sweeps before landing. easeOutCubic's
+   * derivative -> 0 as t -> dur, so the time between successive integer
+   * steps grows near the end (visibly decelerating), while step (the
+   * integer step count) still increases by exactly 1 per highlight change.
+   * At t >= dur, stepFrac clamps to totalSteps exactly (outCubic(1) === 1
+   * exactly in floating point), so index === winnerIdx and stays there.
+   *
+   * winnerPose/winnerTrail: t in [0, TAXI) blends parkedPose(i) ->
+   * the runway origin (ease in-out on position/angle/scale); t >= TAXI
+   * delegates to the existing planePose/trail with laneIdx=0, k=1 so the
+   * winning plane gets the whole sky. planePose's laneAltitude() already
+   * guards k<=1 (returns LANE_TOP_F*H = 15% H directly, no division by
+   * k-1), so k=1 does not degenerate — no special-casing was needed.
+   * ------------------------------------------------------------------ */
+
+  var PARK_X0 = 0.05; // fraction of W, leftmost parked plane
+  var PARK_X1_BASE = 0.30; // fraction of W, base term of the rightmost-plane formula
+  var PARK_X1_PER_N = 0.04; // fraction of W added per plane, before the cap
+  var PARK_X1_CAP = 0.58; // fraction of W, max rightmost-plane spread (hit at n=7,8)
+  var PARK_Y = 0.88; // fraction of H, apron ground level
+  var PARK_SCALE_MAX = 0.8; // scale for n <= 5
+  var PARK_SCALE_MIN = 0.62; // scale at n = 8 (linear between n=5 and n=8)
+  var PARK_YSTAGGER = 6; // px, alternate (even/odd i) y offset
+
+  var TAXI = 0.6; // seconds, parked -> runway origin
+
+  // fraction of W for the rightmost parked plane, given n planes: widens with n,
+  // capped at PARK_X1_CAP so the row never overruns a 900px-wide canvas.
+  function parkX1Frac(n) {
+    var raw = PARK_X1_BASE + PARK_X1_PER_N * n;
+    return raw < PARK_X1_CAP ? Math.max(raw, PARK_X0) : PARK_X1_CAP;
+  }
+
+  // scale for a parked plane: 0.8 for n<=5, linearly down to 0.62 at n=8 and beyond.
+  function parkedScale(n) {
+    if (n <= 5) return PARK_SCALE_MAX;
+    if (n >= 8) return PARK_SCALE_MIN;
+    return PARK_SCALE_MAX - (PARK_SCALE_MAX - PARK_SCALE_MIN) * (n - 5) / 3;
+  }
+
+  function parkedPose(i, n, W, H) {
+    try {
+      var wh = safeWH(W, H);
+      var nn = Math.max(1, Math.floor(num(n, 1)));
+      var ii = clamp(Math.floor(num(i, 0)), 0, nn - 1);
+      var x1 = parkX1Frac(nn);
+      var xFrac;
+      if (nn <= 1) {
+        xFrac = (PARK_X0 + x1) / 2;
+      } else {
+        xFrac = PARK_X0 + (ii / (nn - 1)) * (x1 - PARK_X0);
+      }
+      var yOff = (ii % 2 === 0) ? -PARK_YSTAGGER : PARK_YSTAGGER;
+      return { x: xFrac * wh.W, y: PARK_Y * wh.H + yOff, angle: 0, scale: parkedScale(nn) };
+    } catch (e) {
+      var wh2 = safeWH(W, H);
+      return { x: PARK_X0 * wh2.W, y: PARK_Y * wh2.H, angle: 0, scale: PARK_SCALE_MAX };
+    }
+  }
+
+  function selection(t, n, winnerIdx, dur) {
+    try {
+      var nn = Math.max(1, Math.floor(num(n, 1)));
+      var wIdx = clamp(Math.floor(num(winnerIdx, 0)), 0, nn - 1);
+      var d = num(dur, 1.6);
+      if (!(d > 0)) d = 1.6;
+      var totalSteps = 2 * nn + wIdx;
+      var tt = Math.max(0, num(t, 0));
+      var p = clamp(tt / d, 0, 1);
+      var e = ease.outCubic(p);
+      var stepFrac = totalSteps * e;
+      var step = Math.floor(stepFrac);
+      if (step < 0) step = 0;
+      if (step > totalSteps) step = totalSteps;
+      var index = step % nn;
+      var done = tt >= d;
+      if (done) {
+        // floating-point safety net: guarantee an exact landing at/after dur
+        step = totalSteps;
+        index = wIdx;
+      }
+      return { index: index, progress: p, done: done, step: step };
+    } catch (e) {
+      return { index: 0, progress: 0, done: false, step: 0 };
+    }
+  }
+
+  function winnerPose(t, i, n, W, H, finalX) {
+    try {
+      var wh = safeWH(W, H);
+      var tt = Math.max(0, num(t, 0));
+      if (tt < TAXI) {
+        var from = parkedPose(i, n, wh.W, wh.H);
+        var to = { x: ORIGIN_FX * wh.W, y: ORIGIN_FY * wh.H, angle: 0, scale: 1 };
+        var p = clamp(tt / TAXI, 0, 1);
+        var e = ease.inOutQuad(p);
+        return {
+          x: from.x + (to.x - from.x) * e,
+          y: from.y + (to.y - from.y) * e,
+          angle: from.angle + (to.angle - from.angle) * e,
+          scale: from.scale + (to.scale - from.scale) * e
+        };
+      }
+      return planePose(tt - TAXI, 0, 1, wh.W, wh.H, finalX);
+    } catch (e) {
+      return originPose(W, H);
+    }
+  }
+
+  function winnerTrail(t, i, n, W, H, finalX, nPts) {
+    try {
+      var tt = Math.max(0, num(t, 0));
+      if (tt < TAXI) return [];
+      return trail(tt - TAXI, 0, 1, W, H, finalX, nPts);
+    } catch (e) {
+      return [];
+    }
+  }
+
+  var PlanesAnim = {
+    multiplierAt: multiplierAt,
+    timeFor: timeFor,
+    flightDuration: flightDuration,
+    speed: 1, // 1 (normal) or 3 (turbo). All functions here operate in
+              // "game seconds" — the client is responsible for scaling
+              // wall-clock elapsed time by PlanesAnim.speed before calling
+              // multiplierAt/timeFor/planePose/trail/failedPose/crashPose.
+    planePose: planePose,
+    trail: trail,
+    failedPose: failedPose,
+    crashPose: crashPose,
+    ease: ease,
+    tweenNumber: tweenNumber,
+    // ---- WINNER-variant additions (PLAN2.md §3.2) ----
+    parkedPose: parkedPose,
+    selection: selection,
+    winnerPose: winnerPose,
+    winnerTrail: winnerTrail,
+    TAXI: TAXI
+  };
+
+  global.PlanesAnim = PlanesAnim;
+})(typeof window !== 'undefined' ? window : this);
+
+</script>
+<script>/* inlined: ../sound/sound.js */
+/* PlanesSound — pure WebAudio synthesis, no files/fetch. Attaches window.PlanesSound. */
+(function () {
+  'use strict';
+
+  var ctx = null;
+  var masterGain = null;      // final gain -> destination
+  var compressor = null;      // dynamics compressor before master gain
+  var catGain = { ui: null, engines: null, fx: null };
+  var muted = false;
+  var volume = 0.8;
+  var noiseBuffer = null;     // shared white-noise buffer
+  var engines = Object.create(null); // id -> voice
+
+  function safeCall(fn) { try { fn(); } catch (e) { /* never throw */ } }
+  function now() { return ctx ? ctx.currentTime : 0; }
+  // ctx existing is enough to schedule: a suspended context (no gesture yet,
+  // or an OfflineAudioContext before startRendering) simply produces no
+  // audible output until it resumes/renders — the browser handles the
+  // "skip while suspended" behavior for us, so we don't gate on ctx.state.
+  function ready() { return !!(ctx && masterGain); }
+
+  // ---- init / master chain ----
+
+  function buildNoiseBuffer() {
+    var len = Math.max(1, Math.floor(ctx.sampleRate * 1.0));
+    var buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    var data = buf.getChannelData(0);
+    for (var i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+    return buf;
+  }
+
+  function init() {
+    safeCall(function () {
+      if (!ctx) {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        ctx = new AC();
+
+        masterGain = ctx.createGain();
+        masterGain.gain.value = muted ? 0 : volume;
+
+        compressor = ctx.createDynamicsCompressor();
+        try {
+          compressor.threshold.value = -18;
+          compressor.knee.value = 24;
+          compressor.ratio.value = 4;
+          compressor.attack.value = 0.003;
+          compressor.release.value = 0.25;
+        } catch (e) {}
+
+        catGain.ui = ctx.createGain(); catGain.ui.gain.value = 0.9;
+        catGain.engines = ctx.createGain(); catGain.engines.gain.value = 0.8;
+        catGain.fx = ctx.createGain(); catGain.fx.gain.value = 0.9;
+
+        catGain.ui.connect(compressor);
+        catGain.engines.connect(compressor);
+        catGain.fx.connect(compressor);
+        compressor.connect(masterGain);
+        masterGain.connect(ctx.destination);
+
+        noiseBuffer = buildNoiseBuffer();
+      }
+      if (ctx.state === 'suspended' && ctx.resume) {
+        var p = ctx.resume();
+        if (p && p.catch) p.catch(function () {});
+      }
+    });
+  }
+
+  function rampGain(param, target, dur) {
+    var t = now();
+    try {
+      param.cancelScheduledValues(t);
+      param.setTargetAtTime(target, t, dur || 0.02);
+    } catch (e) {}
+  }
+
+  function setMuted(b) {
+    safeCall(function () {
+      muted = !!b;
+      if (masterGain) rampGain(masterGain.gain, muted ? 0 : volume, 0.03);
+    });
+  }
+
+  function setVolume(v01) {
+    safeCall(function () {
+      volume = Math.max(0, Math.min(1, v01));
+      if (masterGain && !muted) rampGain(masterGain.gain, volume, 0.03);
+    });
+  }
+
+  function isMuted() { return muted; }
+
+  // ---- small helpers --------------------------------------------------------
+
+  function mkGain(dest, v) {
+    var g = ctx.createGain();
+    g.gain.value = v == null ? 0 : v;
+    g.connect(dest);
+    return g;
+  }
+
+  function envAD(gainParam, peak, attack, decay, startAt) {
+    // click-free attack/decay envelope using linear ramps + exp tail
+    var t0 = startAt == null ? now() : startAt;
+    gainParam.cancelScheduledValues(t0);
+    gainParam.setValueAtTime(0.0001, t0);
+    gainParam.linearRampToValueAtTime(peak, t0 + attack);
+    gainParam.setTargetAtTime(0.0001, t0 + attack, decay);
+  }
+
+  function stopNodeSoon(node, gainParam, when, extra) {
+    // fade to (near) zero then disconnect, no clicks
+    var t = when;
+    try {
+      gainParam.cancelScheduledValues(t);
+      gainParam.setTargetAtTime(0.0001, t, 0.05);
+    } catch (e) {}
+    setTimeout(function () {
+      safeCall(function () { node.disconnect(); });
+      if (extra) safeCall(extra);
+    }, 250);
+  }
+
+  function playTone(dest, freq, type, peak, attack, decay, detune, startOffset) {
+    var t0 = now() + (startOffset || 0);
+    var osc = ctx.createOscillator();
+    osc.type = type || 'sine';
+    osc.frequency.setValueAtTime(freq, t0);
+    if (detune) osc.detune.value = detune;
+    var g = mkGain(dest, 0.0001);
+    osc.connect(g);
+    osc.start(t0);
+    envAD(g.gain, peak, attack, decay, t0);
+    var stopAt = t0 + attack + decay * 6 + 0.05;
+    osc.stop(stopAt);
+    osc.onended = function () { safeCall(function () { g.disconnect(); }); };
+    return { osc: osc, gain: g, t0: t0 };
+  }
+
+  function playNoiseBurst(dest, duration, filterFreq, filterType, peak, startOffset) {
+    if (!noiseBuffer) return null;
+    var t0 = now() + (startOffset || 0);
+    var src = ctx.createBufferSource();
+    src.buffer = noiseBuffer;
+    src.loop = true;
+    var filt = ctx.createBiquadFilter();
+    filt.type = filterType || 'bandpass';
+    filt.frequency.value = filterFreq || 1000;
+    var g = mkGain(dest, 0.0001);
+    src.connect(filt); filt.connect(g);
+    src.start(t0);
+    envAD(g.gain, peak, Math.min(0.01, duration * 0.2), duration * 0.3, t0);
+    var stopAt = t0 + duration + 0.1;
+    g.gain.setTargetAtTime(0.0001, t0 + duration * 0.6, duration * 0.25);
+    src.stop(stopAt);
+    src.onended = function () { safeCall(function () { g.disconnect(); filt.disconnect(); }); };
+    return { src: src, gain: g, filt: filt, t0: t0 };
+  }
+
+  // ---- simple UI/FX sounds ---------------------------------------------------
+
+  function click() {
+    safeCall(function () {
+      if (!ready()) return;
+      playTone(catGain.ui, 1200, 'square', 0.15, 0.002, 0.03);
+    });
+  }
+
+  function betPlaced() {
+    safeCall(function () {
+      if (!ready()) return;
+      playTone(catGain.ui, 1400, 'sine', 0.2, 0.002, 0.05);
+      playTone(catGain.ui, 2100, 'sine', 0.12, 0.002, 0.05, 0, 0.02);
+    });
+  }
+
+  function betCleared() {
+    safeCall(function () {
+      if (!ready()) return;
+      playTone(catGain.ui, 900, 'sine', 0.18, 0.002, 0.06);
+      playTone(catGain.ui, 500, 'sine', 0.15, 0.002, 0.08, 0, 0.05);
+    });
+  }
+
+  function roundEnd() {
+    safeCall(function () {
+      if (!ready()) return;
+      playTone(catGain.fx, 660, 'sine', 0.14, 0.005, 0.15);
+      playTone(catGain.fx, 550, 'sine', 0.12, 0.005, 0.2, 0, 0.12);
+    });
+  }
+
+  // ---- takeoff / failed / crash ----------------------------------------------
+
+  function takeoff(k) {
+    safeCall(function () {
+      if (!ready()) return;
+      var n = Math.max(1, Math.min(8, k || 1));
+      var dur = 0.8;
+      // whoosh: filtered noise sweep, cutoff rising
+      var t0 = now();
+      var src = ctx.createBufferSource();
+      src.buffer = noiseBuffer; src.loop = true;
+      var filt = ctx.createBiquadFilter();
+      filt.type = 'bandpass';
+      filt.Q.value = 0.9;
+      filt.frequency.setValueAtTime(300, t0);
+      filt.frequency.linearRampToValueAtTime(2600, t0 + dur);
+      var wg = mkGain(catGain.fx, 0.0001);
+      src.connect(filt); filt.connect(wg);
+      src.start(t0);
+      envAD(wg.gain, 0.22 + Math.min(0.15, n * 0.015), 0.05, 0.35, t0);
+      wg.gain.setTargetAtTime(0.0001, t0 + dur * 0.7, 0.15);
+      src.stop(t0 + dur + 0.1);
+      src.onended = function () { safeCall(function () { wg.disconnect(); filt.disconnect(); }); };
+
+      // prop spin-up: rising sawtooth
+      var osc = ctx.createOscillator();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(60, t0);
+      osc.frequency.linearRampToValueAtTime(220, t0 + dur);
+      var og = mkGain(catGain.fx, 0.0001);
+      var of = ctx.createBiquadFilter();
+      of.type = 'lowpass';
+      of.frequency.setValueAtTime(500, t0);
+      of.frequency.linearRampToValueAtTime(1800, t0 + dur);
+      osc.connect(of); of.connect(og);
+      osc.start(t0);
+      envAD(og.gain, 0.18, 0.05, 0.4, t0);
+      og.gain.setTargetAtTime(0.0001, t0 + dur * 0.75, 0.15);
+      osc.stop(t0 + dur + 0.1);
+      osc.onended = function () { safeCall(function () { og.disconnect(); of.disconnect(); }); };
+    });
+  }
+
+  function failed(id) {
+    safeCall(function () {
+      if (!ready()) return;
+      var t0 = now();
+      // 3 descending noise bursts (sputter)
+      var freqs = [1400, 1000, 650];
+      for (var i = 0; i < 3; i++) {
+        playNoiseBurst(catGain.fx, 0.06, freqs[i], 'bandpass', 0.25, i * 0.09);
+      }
+      // low thud
+      var osc = ctx.createOscillator();
+      osc.type = 'sine';
+      var tt = t0 + 0.32;
+      osc.frequency.setValueAtTime(120, tt);
+      osc.frequency.exponentialRampToValueAtTime(45, tt + 0.2);
+      var g = mkGain(catGain.fx, 0.0001);
+      osc.connect(g);
+      osc.start(tt);
+      envAD(g.gain, 0.35, 0.005, 0.18, tt);
+      osc.stop(tt + 0.35);
+      osc.onended = function () { safeCall(function () { g.disconnect(); }); };
+    });
+  }
+
+  function crash(id, multiplier) {
+    safeCall(function () {
+      if (!ready()) return;
+      var m = Math.max(1, multiplier || 1);
+      var logm = Math.log10(m);
+      var dur = 0.4 + 0.15 * logm;
+      var brightness = 800 + logm * 900;
+      var t0 = now();
+
+      // pop: short filtered noise burst
+      var pop = ctx.createBufferSource();
+      pop.buffer = noiseBuffer; pop.loop = true;
+      var pf = ctx.createBiquadFilter();
+      pf.type = 'lowpass';
+      pf.frequency.value = Math.min(8000, brightness * 1.3);
+      var pg = mkGain(catGain.fx, 0.0001);
+      pop.connect(pf); pf.connect(pg);
+      pop.start(t0);
+      envAD(pg.gain, 0.4, 0.002, 0.09, t0);
+      pop.stop(t0 + 0.2);
+      pop.onended = function () { safeCall(function () { pg.disconnect(); pf.disconnect(); }); };
+
+      // whoosh-away: pitched sine rising then fading
+      var osc = ctx.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(220, t0);
+      osc.frequency.linearRampToValueAtTime(220 + brightness, t0 + dur);
+      var og = mkGain(catGain.fx, 0.0001);
+      var of = ctx.createBiquadFilter();
+      of.type = 'lowpass';
+      of.frequency.setValueAtTime(600, t0);
+      of.frequency.linearRampToValueAtTime(Math.min(9000, brightness * 2), t0 + dur * 0.6);
+      osc.connect(of); of.connect(og);
+      osc.start(t0);
+      envAD(og.gain, 0.22, 0.02, dur * 0.4, t0);
+      og.gain.setTargetAtTime(0.0001, t0 + dur * 0.5, dur * 0.3);
+      osc.stop(t0 + dur + 0.1);
+      osc.onended = function () { safeCall(function () { og.disconnect(); of.disconnect(); }); };
+    });
+  }
+
+  // ---- engines (per-plane looping voices) -------------------------------------
+
+  function activeVoiceCount() {
+    var n = 0;
+    for (var k in engines) if (engines.hasOwnProperty(k)) n++;
+    return n;
+  }
+
+  function rescaleVoiceGains() {
+    var n = Math.max(1, activeVoiceCount());
+    var scale = 1 / Math.sqrt(n);
+    for (var id in engines) {
+      if (!engines.hasOwnProperty(id)) continue;
+      var v = engines[id];
+      if (v.stopping) continue;
+      rampGain(v.outGain.gain, 0.5 * scale, 0.08);
+    }
+  }
+
+  function engineStart(id) {
+    safeCall(function () {
+      if (!ready()) return;
+      if (engines[id]) return; // idempotent
+      if (activeVoiceCount() >= 8) return; // cap at 8 voices
+      var t0 = now();
+
+      var osc1 = ctx.createOscillator();
+      osc1.type = 'sawtooth';
+      osc1.frequency.value = 70;
+      var osc2 = ctx.createOscillator();
+      osc2.type = 'triangle';
+      osc2.frequency.value = 70;
+      osc2.detune.value = 9;
+
+      var filt = ctx.createBiquadFilter();
+      filt.type = 'lowpass';
+      filt.frequency.value = 500;
+      filt.Q.value = 0.7;
+
+      var mixGain = ctx.createGain();
+      mixGain.gain.value = 1;
+
+      // LFO for subtle prop-flutter amplitude modulation
+      var lfo = ctx.createOscillator();
+      lfo.type = 'sine';
+      lfo.frequency.value = 5.5;
+      var lfoGain = ctx.createGain();
+      lfoGain.gain.value = 0.08;
+      lfo.connect(lfoGain);
+      lfoGain.connect(mixGain.gain);
+
+      var outGain = ctx.createGain();
+      outGain.gain.value = 0.0001;
+
+      osc1.connect(filt);
+      osc2.connect(filt);
+      filt.connect(mixGain);
+      mixGain.connect(outGain);
+      outGain.connect(catGain.engines);
+
+      osc1.start(t0); osc2.start(t0); lfo.start(t0);
+
+      engines[id] = {
+        osc1: osc1, osc2: osc2, filt: filt, mixGain: mixGain,
+        lfo: lfo, lfoGain: lfoGain, outGain: outGain, stopping: false
+      };
+
+      rescaleVoiceGains();
+    });
+  }
+
+  function engineUpdate(id, multiplier) {
+    safeCall(function () {
+      if (!ready()) return;
+      var v = engines[id];
+      if (!v || v.stopping) {
+        engineStart(id);
+        v = engines[id];
+        if (!v) return;
+      }
+      var m = Math.max(1, multiplier || 1);
+      var logm = Math.log10(m);
+      var f = 70 * Math.pow(2, logm * 0.55);
+      var t = now();
+      try {
+        v.osc1.frequency.cancelScheduledValues(t);
+        v.osc1.frequency.setTargetAtTime(f, t, 0.15);
+        v.osc2.frequency.cancelScheduledValues(t);
+        v.osc2.frequency.setTargetAtTime(f, t, 0.15);
+        var cutoff = 500 + logm * 700;
+        v.filt.frequency.cancelScheduledValues(t);
+        v.filt.frequency.setTargetAtTime(Math.min(9000, cutoff), t, 0.15);
+      } catch (e) {}
+    });
+  }
+
+  function engineStop(id) {
+    safeCall(function () {
+      var v = engines[id];
+      if (!v || v.stopping) return;
+      v.stopping = true;
+      delete engines[id];
+      var t = now();
+      try {
+        v.outGain.gain.cancelScheduledValues(t);
+        v.outGain.gain.setTargetAtTime(0.0001, t, 0.05);
+      } catch (e) {}
+      var stopAt = t + 0.15;
+      safeCall(function () {
+        v.osc1.stop(stopAt); v.osc2.stop(stopAt); v.lfo.stop(stopAt);
+      });
+      setTimeout(function () {
+        safeCall(function () {
+          v.osc1.disconnect(); v.osc2.disconnect(); v.filt.disconnect();
+          v.mixGain.disconnect(); v.lfo.disconnect(); v.lfoGain.disconnect();
+          v.outGain.disconnect();
+        });
+      }, 250);
+      rescaleVoiceGains();
+    });
+  }
+
+  // ---- win (bell-like envelope helper) ----------------------------------------
+
+  function bellNote(dest, freq, peak, dur, startOffset) {
+    var t0 = now() + (startOffset || 0);
+    var osc = ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.value = freq;
+    var osc2 = ctx.createOscillator();
+    osc2.type = 'sine';
+    osc2.frequency.value = freq * 2;
+    var g = mkGain(dest, 0.0001);
+    var g2 = mkGain(dest, 0.0001);
+    osc.connect(g); osc2.connect(g2);
+    osc.start(t0); osc2.start(t0);
+    envAD(g.gain, peak, 0.008, dur * 0.5, t0);
+    envAD(g2.gain, peak * 0.28, 0.008, dur * 0.35, t0);
+    var stopAt = t0 + dur + 0.2;
+    osc.stop(stopAt); osc2.stop(stopAt);
+    osc.onended = function () { safeCall(function () { g.disconnect(); }); };
+    osc2.onended = function () { safeCall(function () { g2.disconnect(); }); };
+  }
+
+  function win(ratio) {
+    safeCall(function () {
+      if (!ready()) return;
+      var r = Math.max(0, ratio || 0);
+      if (r < 2) {
+        bellNote(catGain.fx, 880, 0.2, 0.18, 0);
+      } else if (r < 10) {
+        bellNote(catGain.fx, 660, 0.2, 0.22, 0);
+        bellNote(catGain.fx, 831, 0.2, 0.3, 0.12); // major third above
+      } else if (r < 100) {
+        var notes = [523.25, 659.25, 783.99, 1046.5]; // C E G C arpeggio
+        for (var i = 0; i < notes.length; i++) {
+          bellNote(catGain.fx, notes[i], 0.2, 0.28, i * 0.09);
+        }
+      } else {
+        // 1.5s fanfare: major chord arpeggio + shimmer
+        var chord = [523.25, 659.25, 783.99, 1046.5, 1318.5];
+        for (var j = 0; j < chord.length; j++) {
+          bellNote(catGain.fx, chord[j], 0.22, 0.5, j * 0.12);
+        }
+        // shimmer: high sparkly notes
+        var shimmer = [1567.98, 2093.0, 1760.0, 2637.02];
+        for (var s = 0; s < shimmer.length; s++) {
+          bellNote(catGain.fx, shimmer[s], 0.1, 0.35, 0.5 + s * 0.18);
+        }
+      }
+    });
+  }
+
+  // ---- 1-WINNER-PLANE additions: roulette tick / winner reveal / taxi --------
+
+  function rouletteTick(stepIndex, total) {
+    safeCall(function () {
+      if (!ready()) return;
+      var n = Math.max(1, total || 1);
+      var idx = Math.max(0, stepIndex || 0);
+      var frac = Math.min(1, idx / n);
+      var freq = 340 + frac * 260; // pitch rises slightly as the wheel slows
+      // woody click: brief bandpass noise burst (body) + a very short pitched
+      // tick (attack) — both fully decayed well within ~30 ms.
+      playNoiseBurst(catGain.ui, 0.022, freq * 2.1, 'bandpass', 0.15);
+      playTone(catGain.ui, freq, 'triangle', 0.09, 0.001, 0.016);
+    });
+  }
+
+  function winnerReveal(planeIdx) {
+    safeCall(function () {
+      if (!ready()) return;
+      var idx = Math.max(0, Math.min(4, planeIdx == null ? 0 : planeIdx));
+      var frac = idx / 4; // 0 (red) .. 1 (black)
+      var dur = 0.5 + frac * 0.3; // 0.5s .. 0.8s
+      // rising root -> fifth sting; base pitch and peak brightness both climb
+      // with planeIdx so the black-plane sting is higher and a touch longer.
+      var roots = [523.25, 587.33, 659.25, 783.99, 880.0]; // C5 D5 E5 G5 A5
+      var base = roots[idx];
+      var peak = 0.2 + frac * 0.06;
+      bellNote(catGain.fx, base, peak, dur * 0.55, 0);
+      bellNote(catGain.fx, base * 1.5, peak, dur * 0.6, dur * 0.16); // fifth, rings in a beat later
+      if (idx >= 2) {
+        // extra shimmer octave for the brighter, higher-value planes
+        bellNote(catGain.fx, base * 2, 0.1 + frac * 0.08, dur * 0.45, dur * 0.3);
+      }
+    });
+  }
+
+  function taxi() {
+    safeCall(function () {
+      if (!ready()) return;
+      var t0 = now();
+      var dur = 0.6;
+
+      // rising sawtooth rev through a sweeping lowpass, matching takeoff()'s
+      // prop-spin-up timbre so the handoff to engineStart() is seamless.
+      var osc = ctx.createOscillator();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(85, t0);
+      osc.frequency.linearRampToValueAtTime(175, t0 + dur * 0.7);
+      var filt = ctx.createBiquadFilter();
+      filt.type = 'lowpass';
+      filt.frequency.setValueAtTime(380, t0);
+      filt.frequency.linearRampToValueAtTime(1300, t0 + dur * 0.7);
+      var g = mkGain(catGain.fx, 0.0001);
+      osc.connect(filt); filt.connect(g);
+      osc.start(t0);
+      // swell up then ease back down (hand-off point) rather than a hard stop
+      g.gain.cancelScheduledValues(t0);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.linearRampToValueAtTime(0.2, t0 + dur * 0.55);
+      g.gain.setTargetAtTime(0.0001, t0 + dur * 0.75, 0.12);
+      var stopAt = t0 + dur + 0.2;
+      osc.stop(stopAt);
+      osc.onended = function () { safeCall(function () { g.disconnect(); filt.disconnect(); }); };
+
+      // quieter detuned flutter layer for texture
+      var osc2 = ctx.createOscillator();
+      osc2.type = 'triangle';
+      osc2.frequency.setValueAtTime(87, t0);
+      osc2.frequency.linearRampToValueAtTime(178, t0 + dur * 0.7);
+      var g2 = mkGain(catGain.fx, 0.0001);
+      osc2.connect(g2);
+      osc2.start(t0);
+      envAD(g2.gain, 0.06, dur * 0.5, dur * 0.2, t0);
+      osc2.stop(stopAt);
+      osc2.onended = function () { safeCall(function () { g2.disconnect(); }); };
+    });
+  }
+
+  // ---- public API ----------------------------------------------------------
+
+  var PlanesSound = {
+    init: init,
+    setMuted: setMuted,
+    setVolume: setVolume,
+    isMuted: isMuted,
+    click: click,
+    betPlaced: betPlaced,
+    betCleared: betCleared,
+    takeoff: takeoff,
+    engineStart: engineStart,
+    engineUpdate: engineUpdate,
+    engineStop: engineStop,
+    failed: failed,
+    crash: crash,
+    win: win,
+    roundEnd: roundEnd,
+    rouletteTick: rouletteTick,
+    winnerReveal: winnerReveal,
+    taxi: taxi
+  };
+
+  window.PlanesSound = PlanesSound;
+})();
+
+</script>
+
+<script>
+(function () {
+'use strict';
+
+/* ======================================================= safety wrappers == */
+var warned = Object.create(null);
+function safe(key, fn, fallback) {
+  try { return fn(); }
+  catch (e) {
+    if (!warned[key]) { warned[key] = 1; console.warn('[winner] module call failed: ' + key + ' -> ' + (e && e.message)); }
+    return fallback;
+  }
+}
+function isPose(p) { return p && typeof p.x === 'number' && isFinite(p.x) && typeof p.y === 'number' && isFinite(p.y); }
+function isFn(o, n) { return !!o && typeof o[n] === 'function'; }
+function num(v) { return typeof v === 'number' && isFinite(v); }
+
+var SETTLE_DWELL = 1.0;            // wall-clock seconds
+var K_MIN = 3, K_MAX = 8, K_DEF = 5;
+var MODES = ['caps', 'volatility'];
+var VOL_CAP = 10000;
+
+/* the eight planes in game-1 colour order; caps here are only the CAPS-mode fallback */
+var FALLBACK_ALL = [
+  { id: 'red', name: 'Red', index: 0, cap: 100 },
+  { id: 'blue', name: 'Blue', index: 1, cap: 200 },
+  { id: 'yellow', name: 'Yellow', index: 2, cap: 500 },
+  { id: 'green', name: 'Green', index: 3, cap: 2000 },
+  { id: 'purple', name: 'Purple', index: 4, cap: 1000 },
+  { id: 'orange', name: 'Orange', index: 5, cap: 10000 },
+  { id: 'pink', name: 'Pink', index: 6, cap: 50000 },
+  { id: 'black', name: 'Black', index: 7, cap: 1000000 }
+];
+
+/* -------------------------------------------------------------- maths --- */
+function allPlanes() {
+  var v = safe('WinnerMath.ALL_PLANES', function () { return window.WinnerMath.ALL_PLANES; }, null);
+  if (v && v.length === 8 && v[0] && v[0].id) {
+    return v.map(function (p, i) {
+      var fb = FALLBACK_ALL[i] || FALLBACK_ALL[0];
+      return { id: p.id || fb.id, name: p.name || fb.name,
+               index: num(p.index) ? p.index : i, cap: num(p.cap) ? p.cap : fb.cap };
+    });
+  }
+  return FALLBACK_ALL.slice();
+}
+
+function fallbackTable(mode, k, rtp) {           // only used when WinnerMath.planes is unusable
+  var all = allPlanes(), E = k * rtp, out = [];
+  for (var i = 0; i < k; i++) {
+    var b = all[i], lvl = k > 1 ? (-1 + (2 * i) / (k - 1)) : 0;
+    var cap = mode === 'volatility' ? VOL_CAP : b.cap;
+    var floor = 1, jack = 0;
+    if (mode === 'volatility') {
+      if (lvl <= 0) floor = Math.round((1 + 0.6 * (-lvl) * (E - 1)) * 100) / 100;
+      else jack = lvl * 0.7 * (E - 1) / (cap - 1);
+    }
+    out.push({ id: b.id, name: b.name, index: i, cap: cap, floor: floor, jackpot: jack,
+               alpha: 1.2, E: E, sd: 0, level: mode === 'volatility' ? lvl : 0 });
+  }
+  return out;
+}
+
+function normRow(r, fb, k, rtp) {
+  return {
+    id: r.id || fb.id, name: r.name || fb.name, index: num(r.index) ? r.index : fb.index,
+    cap: num(r.cap) && r.cap > 1 ? r.cap : fb.cap,
+    floor: num(r.floor) && r.floor >= 1 ? r.floor : 1,
+    jackpot: num(r.jackpot) && r.jackpot >= 0 && r.jackpot < 1 ? r.jackpot : 0,
+    alpha: num(r.alpha) ? r.alpha : fb.alpha,
+    E: num(r.E) ? r.E : k * rtp,
+    sd: num(r.sd) ? r.sd : 0,
+    level: num(r.level) ? r.level : fb.level,
+    p2: num(r.p2) ? r.p2 : null, p10: num(r.p10) ? r.p10 : null,
+    p100: num(r.p100) ? r.p100 : null, pCap: num(r.pCap) ? r.pCap : null
+  };
+}
+
+var M = {
+  planes: function (mode, k, rtp) {
+    var v = safe('WinnerMath.planes', function () { return window.WinnerMath.planes(mode, k, rtp); }, null);
+    var fb = fallbackTable(mode, k, rtp);
+    if (!v || v.length !== k) return fb;
+    var out = [], i;
+    for (i = 0; i < k; i++) {
+      if (!v[i] || !v[i].id) return fb;
+      out.push(normRow(v[i], fb[i], k, rtp));
+    }
+    return out;
+  },
+  table: function (mode, k, rtp) {
+    var v = safe('WinnerMath.table', function () { return window.WinnerMath.table(mode, k, rtp); }, null);
+    var fb = M.planes(mode, k, rtp);
+    if (!v || v.length !== k) return fb;
+    var out = [], i;
+    for (i = 0; i < k; i++) {
+      if (!v[i] || !v[i].id) return fb;
+      out.push(normRow(v[i], fb[i], k, rtp));
+    }
+    return out;
+  },
+  sample: function (mode, k, rtp, rng) {
+    var r = safe('WinnerMath.sample', function () { return window.WinnerMath.sample(mode, k, rtp, rng); }, null);
+    var rows = ROWS;
+    if (!r || !num(r.winner) || r.winner < 0 || r.winner >= k || !num(r.multiplier)) {
+      var wi = Math.floor((rng ? rng() : Math.random()) * k) % k;
+      if (!(wi >= 0)) wi = 0;
+      r = { winner: wi, multiplier: rows[wi] ? rows[wi].floor : 1, isJackpot: false };
+    }
+    var spec = rows[r.winner] || rows[0];
+    if (!r.id) r.id = spec.id;
+    if (!num(r.cap)) r.cap = spec.cap;
+    if (!num(r.floor)) r.floor = spec.floor;
+    if (!num(r.jackpot)) r.jackpot = spec.jackpot;
+    if (!num(r.alpha)) r.alpha = spec.alpha;
+    if (r.multiplier < r.floor) r.multiplier = r.floor;
+    if (r.multiplier > r.cap) r.multiplier = r.cap;
+    r.multiplier = Math.floor(r.multiplier * 100) / 100;
+    r.isJackpot = !!r.isJackpot;
+    return r;
+  },
+  payout: function (bet, planeId, res) {
+    var v = safe('WinnerMath.payout', function () { return window.WinnerMath.payout(bet, planeId, res); }, null);
+    if (!num(v) || v < 0) v = (res && planeId === res.id) ? Math.round(bet * res.multiplier * 100) / 100 : 0;
+    return v;
+  },
+  makeRng: function (seed) { return safe('WinnerMath.makeRng', function () { return window.WinnerMath.makeRng(seed); }, null); }
+};
+
+/* ---------------------------------------------------------- animation --- */
+function fbParked(i, n, W, H) {
+  var span = Math.min(30 + 4 * n, 58) / 100;
+  var u = n <= 1 ? 0.5 : i / (n - 1);
+  var sc = n <= 5 ? 0.8 : 0.8 - (0.18 * (n - 5)) / 3;
+  return { x: W * (0.05 + (span - 0.05) * u), y: H * 0.88 + (i % 2 ? 6 : -6), angle: 0, scale: sc };
+}
+var A = {
+  get speed() { return safe('PlanesAnim.speed', function () { return window.PlanesAnim.speed; }, 1) || 1; },
+  setSpeed: function (s) { safe('PlanesAnim.speed=', function () { window.PlanesAnim.speed = s; }, null); },
+  get TAXI() {
+    var v = safe('PlanesAnim.TAXI', function () { return window.PlanesAnim.TAXI; }, null);
+    return (num(v) && v >= 0) ? v : 0.6;
+  },
+  multiplierAt: function (t) {
+    var v = safe('PlanesAnim.multiplierAt', function () { return window.PlanesAnim.multiplierAt(t); }, 1);
+    return (num(v) && v >= 1) ? v : 1;
+  },
+  timeFor: function (x) {
+    if (!(x > 1)) return 0;
+    var v = safe('PlanesAnim.timeFor', function () { return window.PlanesAnim.timeFor(x); }, null);
+    return (num(v) && v >= 0) ? v : 0;
+  },
+  flightDuration: function (x) {
+    var v = safe('PlanesAnim.flightDuration', function () { return window.PlanesAnim.flightDuration(x); }, null);
+    if (!num(v) || v < 0) v = 5;
+    return v;
+  },
+  parkedPose: function (i, n, W, H) {
+    var p = null;
+    if (isFn(window.PlanesAnim, 'parkedPose'))
+      p = safe('PlanesAnim.parkedPose', function () { return window.PlanesAnim.parkedPose(i, n, W, H); }, null);
+    return isPose(p) ? p : fbParked(i, n, W, H);
+  },
+  winnerPose: function (t, i, n, W, H, fx) {
+    var p = null;
+    if (isFn(window.PlanesAnim, 'winnerPose'))
+      p = safe('PlanesAnim.winnerPose', function () { return window.PlanesAnim.winnerPose(t, i, n, W, H, fx); }, null);
+    if (isPose(p)) return p;
+    var TX = A.TAXI, o = { x: W * 0.08, y: H * 0.88 };
+    if (t < TX) {
+      var p0 = A.parkedPose(i, n, W, H), e = 1 - Math.pow(1 - Math.max(0, t / TX), 3);
+      return { x: p0.x + (o.x - p0.x) * e, y: p0.y + (o.y - p0.y) * e, angle: 0,
+               scale: (p0.scale || 0.8) + (1 - (p0.scale || 0.8)) * e };
+    }
+    var q = safe('PlanesAnim.planePose', function () { return window.PlanesAnim.planePose(t - TX, 0, 1, W, H, fx); }, null);
+    return isPose(q) ? q : { x: o.x, y: o.y, angle: 0, scale: 1 };
+  },
+  winnerTrail: function (t, i, n, W, H, fx, nPts) {
+    var p = null;
+    if (isFn(window.PlanesAnim, 'winnerTrail'))
+      p = safe('PlanesAnim.winnerTrail', function () { return window.PlanesAnim.winnerTrail(t, i, n, W, H, fx, nPts); }, null);
+    if (p && p.length && isPose(p[0])) return p;
+    if (p && p.length === 0) return p;
+    var TX = A.TAXI;
+    if (t <= TX) return [];
+    var q = safe('PlanesAnim.trail', function () { return window.PlanesAnim.trail(t - TX, 0, 1, W, H, fx, nPts); }, null);
+    return (q && q.length && isPose(q[0])) ? q : [];
+  },
+  crashPose: function (t, p0) {
+    var p = safe('PlanesAnim.crashPose', function () { return window.PlanesAnim.crashPose(t, p0); }, null);
+    return isPose(p) ? p : p0;
+  },
+  tween: function (from, to, t, dur) {
+    var v = safe('PlanesAnim.tweenNumber', function () { return window.PlanesAnim.tweenNumber(from, to, t, dur); }, null);
+    return num(v) ? v : to;
+  }
+};
+
+/* ----------------------------------------------------------- graphics --- */
+function uiColor(hex) {          // keep near-black plane colours legible in DOM chrome
+  var m = /^#([0-9a-f]{6})$/i.exec(hex || '');
+  if (!m) return hex || '#ffffff';
+  var n = parseInt(m[1], 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+  var lum = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+  return lum < 0.18 ? '#9aa3bd' : hex;
+}
+var FALLBACK_PAL = {
+  red: '#ff3b3b', blue: '#2f7bff', yellow: '#ffd23f', green: '#2ee66b',
+  purple: '#a86bff', orange: '#ff8a1f', pink: '#ff4fa3', black: '#15161b'
+};
+function colorOf(id) {
+  var p = safe('PlanesGfx.PALETTE', function () { return window.PlanesGfx.PALETTE; }, null);
+  var c = p && p[id];
+  return (typeof c === 'string' && c) ? c : (FALLBACK_PAL[id] || '#ffffff');
+}
+function inkOf(id) {
+  var p = safe('PlanesGfx.PALETTE_INK', function () { return window.PlanesGfx.PALETTE_INK; }, null);
+  var c = p && p[id];
+  return (typeof c === 'string' && c) ? c : uiColor(colorOf(id));
+}
+var GOLD = '#ffd23f';
+var G = {
+  bg: function (ctx, W, H, t, ph) { safe('PlanesGfx.drawBackground', function () { window.PlanesGfx.drawBackground(ctx, W, H, t, ph); }, null); },
+  runway: function (ctx, W, H) { safe('PlanesGfx.drawRunway', function () { window.PlanesGfx.drawRunway(ctx, W, H); }, null); },
+  trail: function (ctx, pts, c, a) { safe('PlanesGfx.drawTrail', function () { window.PlanesGfx.drawTrail(ctx, pts, c, a); }, null); },
+  plane: function (ctx, pose, c, o) { safe('PlanesGfx.drawPlane', function () { window.PlanesGfx.drawPlane(ctx, pose, c, o); }, null); },
+  label: function (ctx, x, y, txt, c, st) { safe('PlanesGfx.drawMultiplierLabel', function () { window.PlanesGfx.drawMultiplierLabel(ctx, x, y, txt, c, st); }, null); },
+  boom: function (ctx, x, y, t, c) { safe('PlanesGfx.drawExplosion', function () { window.PlanesGfx.drawExplosion(ctx, x, y, t, c); }, null); },
+  flew: function (ctx, x, y, t, txt) { safe('PlanesGfx.drawFlewAway', function () { window.PlanesGfx.drawFlewAway(ctx, x, y, t, txt); }, null); },
+  badge: function (ctx, x, y, txt, c, t) { safe('PlanesGfx.drawWinBadge', function () { window.PlanesGfx.drawWinBadge(ctx, x, y, txt, c, t); }, null); },
+
+  apron: function (ctx, W, H, n) {
+    if (isFn(window.PlanesGfx, 'drawApron')) {
+      if (safe('PlanesGfx.drawApron', function () { window.PlanesGfx.drawApron(ctx, W, H); return 1; }, null)) return;
+    }
+    var wpx = Math.min(0.30 + 0.04 * n, 0.58) + 0.05;
+    ctx.save();
+    ctx.fillStyle = 'rgba(120,138,180,0.085)';
+    ctx.fillRect(W * 0.015, H * 0.805, W * wpx, H * 0.125);
+    ctx.strokeStyle = 'rgba(160,178,220,0.18)'; ctx.lineWidth = 1;
+    ctx.strokeRect(W * 0.015 + 0.5, H * 0.805 + 0.5, W * wpx, H * 0.125);
+    ctx.strokeStyle = 'rgba(160,178,220,0.10)';
+    for (var i = 1; i < n; i++) {
+      var x = W * (0.015 + wpx * i / n);
+      ctx.beginPath(); ctx.moveTo(x, H * 0.815); ctx.lineTo(x, H * 0.925); ctx.stroke();
+    }
+    ctx.restore();
+  },
+  spot: function (ctx, x, y, c, k, t) {
+    if (isFn(window.PlanesGfx, 'drawSpotlight')) {
+      if (safe('PlanesGfx.drawSpotlight', function () { window.PlanesGfx.drawSpotlight(ctx, x, y, c, k, t); return 1; }, null)) return;
+    }
+    k = k === undefined ? 1 : k;
+    ctx.save();
+    var g = ctx.createRadialGradient(x, y - 6, 2, x, y - 6, 70);
+    g.addColorStop(0, 'rgba(255,255,255,' + (0.28 * k).toFixed(3) + ')');
+    g.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y - 6, 70, 0, 6.283); ctx.fill();
+    ctx.globalAlpha = 0.8 * k; ctx.strokeStyle = c; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.ellipse(x, y + 11, 34, 8.5, 0, 0, 6.283); ctx.stroke();
+    ctx.restore();
+  },
+  tag: function (ctx, x, y, name, capTxt, c, state, compact) {
+    if (isFn(window.PlanesGfx, 'drawPlaneTag')) {
+      if (safe('PlanesGfx.drawPlaneTag', function () {
+        window.PlanesGfx.drawPlaneTag(ctx, x, y, name, capTxt, c, state, compact); return 1;
+      }, null)) return;
+    }
+    ctx.save();
+    ctx.globalAlpha = state === 'dim' ? 0.4 : 1;
+    ctx.textAlign = 'center';
+    var lit = (state === 'lit' || state === 'winner');
+    if (compact) {
+      ctx.font = '800 8.5px system-ui,-apple-system,sans-serif';
+      ctx.fillStyle = lit ? c : '#9aa3bd';
+      ctx.fillText(String(name) + ' · ' + (capTxt || ''), x, y + 26);
+    } else {
+      ctx.font = '800 10px system-ui,-apple-system,sans-serif';
+      ctx.fillStyle = lit ? c : '#9aa3bd';
+      ctx.fillText(String(name).toUpperCase(), x, y + 26);
+      ctx.font = '700 8px ui-monospace,Menlo,monospace';
+      ctx.fillStyle = lit ? 'rgba(255,255,255,.75)' : '#5f6880';
+      ctx.fillText(capTxt || '', x, y + 36);
+    }
+    ctx.restore();
+  },
+  floorRibbon: function (ctx, x, y, text, c) {
+    if (isFn(window.PlanesGfx, 'drawFloorRibbon')) {
+      if (safe('PlanesGfx.drawFloorRibbon', function () {
+        window.PlanesGfx.drawFloorRibbon(ctx, x, y, text, c); return 1;
+      }, null)) return;
+    }
+    ctx.save();
+    ctx.font = '800 8px ui-monospace,Menlo,monospace';
+    var w = ctx.measureText(text).width + 8;
+    ctx.fillStyle = 'rgba(20,60,40,.72)';
+    ctx.beginPath(); ctx.rect(x - w / 2, y - 6, w, 11); ctx.fill();
+    ctx.strokeStyle = c; ctx.globalAlpha = 0.75; ctx.lineWidth = 1; ctx.stroke();
+    ctx.globalAlpha = 1; ctx.fillStyle = '#8ef0bb';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(text, x, y);
+    ctx.restore();
+  },
+  jackpotStar: function (ctx, x, y, t, c) {
+    if (isFn(window.PlanesGfx, 'drawJackpotStar')) {
+      if (safe('PlanesGfx.drawJackpotStar', function () {
+        window.PlanesGfx.drawJackpotStar(ctx, x, y, t, c); return 1;
+      }, null)) return;
+    }
+    var k = 0.72 + 0.28 * Math.sin((t || 0) * 4);
+    ctx.save();
+    ctx.globalAlpha = k;
+    ctx.fillStyle = GOLD;
+    ctx.font = '800 11px system-ui,-apple-system,sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.shadowColor = GOLD; ctx.shadowBlur = 8 * k;
+    ctx.fillText('★', x, y);
+    ctx.restore();
+  },
+  banner: function (ctx, W, H, text, c, t) {
+    if (isFn(window.PlanesGfx, 'drawWinnerBanner')) {
+      if (safe('PlanesGfx.drawWinnerBanner', function () { window.PlanesGfx.drawWinnerBanner(ctx, W, H, text, c, t); return 1; }, null)) return;
+    }
+    var k = Math.min(1, Math.max(0, t / 0.35));
+    ctx.save();
+    ctx.globalAlpha = k;
+    ctx.translate(W / 2, H * 0.20);
+    var s = 0.75 + 0.25 * k;
+    ctx.scale(s, s);
+    ctx.textAlign = 'center';
+    ctx.font = '800 32px system-ui,-apple-system,sans-serif';
+    ctx.shadowColor = c; ctx.shadowBlur = 22;
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(text || '', 0, 0);
+    ctx.shadowBlur = 0;
+    ctx.font = '800 11px system-ui,sans-serif';
+    ctx.fillStyle = c;
+    ctx.fillText('THE ONE WINNER', 0, 20);
+    ctx.restore();
+  }
+};
+
+var SND = {};
+['init', 'click', 'betPlaced', 'betCleared', 'takeoff', 'engineStart', 'engineUpdate', 'engineStop',
+ 'failed', 'crash', 'win', 'roundEnd', 'setMuted', 'setVolume',
+ 'winnerReveal', 'taxi'].forEach(function (n) {
+  SND[n] = function (a, b) {
+    if (!isFn(window.PlanesSound, n)) return;
+    safe('PlanesSound.' + n, function () { window.PlanesSound[n](a, b); }, null);
+  };
+});
+
+/* ================================================================ state == */
+var LS_BAL = 'winner.balance.v2', LS_CFG = 'winner.cfg.v2';
+function lsGet(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } }
+function lsSet(k, v) { try { window.localStorage.setItem(k, v); } catch (e) { } }
+
+var S = {
+  phase: 'BETTING', k: K_DEF, mode: 'caps', rtp: 0.96, turbo: false, muted: false, seedOn: false,
+  balance: 10000, bets: {}, lastBets: null, seed: null,
+  round: 0, history: [], stats: { rounds: 0, bet: 0, won: 0, best: 0, jackpots: 0 },
+  result: null, act: null, bannerT0: 0, t0: 0, gameT: 0, settleStart: null,
+  balShown: 10000, balFrom: 10000, balTweenT0: 0
+};
+
+var ALL8 = allPlanes();
+var ROWS = [];                     // current WinnerMath.planes(mode, k, rtp)
+
+(function loadCfg() {
+  var b = parseFloat(lsGet(LS_BAL));
+  if (isFinite(b) && b >= 0) S.balance = Math.round(b * 100) / 100;
+  S.balShown = S.balance;
+  try {
+    var c = JSON.parse(lsGet(LS_CFG) || 'null');
+    if (c) {
+      if (c.rtp >= 0.9 && c.rtp <= 1) S.rtp = c.rtp;
+      if (num(c.k) && c.k >= K_MIN && c.k <= K_MAX) S.k = c.k | 0;
+      if (MODES.indexOf(c.mode) >= 0) S.mode = c.mode;
+      S.turbo = !!c.turbo; S.muted = !!c.muted; S.seedOn = !!c.seedOn;
+      if (c.bets && typeof c.bets === 'object') S.bets = c.bets;
+    }
+  } catch (e) { }
+})();
+function saveBal() { lsSet(LS_BAL, String(S.balance)); }
+function saveCfg() {
+  lsSet(LS_CFG, JSON.stringify({ k: S.k, mode: S.mode, rtp: S.rtp, turbo: S.turbo,
+    muted: S.muted, seedOn: S.seedOn, bets: S.bets }));
+}
+
+/* =============================================================== helpers == */
+function money(n) {
+  var s = (Math.round(n * 100) / 100).toFixed(2);
+  var parts = s.split('.');
+  parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  return parts.join('.');
+}
+function intFmt(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
+function multTxt(x) { return (Math.floor(x * 100) / 100).toFixed(2) + 'x'; }
+function shortMult(x) {
+  if (x >= 1e6) return (x / 1e6).toFixed(x >= 1e7 ? 0 : 2) + 'M';
+  if (x >= 1e4) return (x / 1e3).toFixed(1) + 'k';
+  if (x >= 1000) return x.toFixed(0);
+  return x.toFixed(2);
+}
+function floorTxt(s) { return (Math.round(s * 100) / 100).toFixed(2) + 'x'; }
+function oneInN(m) { return m > 0 ? '1 in ' + intFmt(1 / m) : '—'; }
+function $(id) { return document.getElementById(id); }
+function capTxt(cap) { return intFmt(cap) + 'x'; }
+/* Compact tags share a narrow stand and PlanesGfx.drawPlaneTag clips the compact line
+ * ("<name> · <cap>") to a 60 px box, so "Orange · 10 000x" would be cut mid-glyph.
+ * Shorten the cap, then measure with the module's own font and drop it entirely if even
+ * the short form does not fit. */
+var COMPACT_MAXW = 55;              // 60 px box less the module's padding, plus 3 px of slack
+                                    // (a sub-pixel trim is invisible; 6 px eats a whole glyph)
+var capFitCache = Object.create(null);
+function capTxtShort(cap) {
+  if (cap >= 1e6) return (cap / 1e6) + 'M';
+  if (cap >= 1e3) return (cap / 1e3) + 'k';
+  return String(cap);
+}
+function capTxtFit(name, cap) {
+  var key = name + '|' + cap;
+  if (capFitCache[key] !== undefined) return capFitCache[key];
+  var short = capTxtShort(cap), out = short;
+  try {
+    ctx.save();
+    ctx.font = "700 8px 'Inter', system-ui, sans-serif";
+    if (ctx.measureText(name + ' · ' + short).width > COMPACT_MAXW) out = '';
+    ctx.restore();
+  } catch (e) { out = short; }
+  return (capFitCache[key] = out);
+}
+function isFloorPlane(r) { return r.floor > 1.0001; }
+function isJackPlane(r) { return r.jackpot > 0; }
+
+/* subtitle per §3.4 */
+function subtitle(r) {
+  if (S.mode !== 'volatility') return 'up to ' + capTxt(r.cap);
+  if (isFloorPlane(r)) return capTxt(r.cap) + ' · <span class="flr">floor ' + floorTxt(r.floor) + '</span>';
+  if (isJackPlane(r)) return capTxt(r.cap) + ' · <span class="jk">jackpot ' + oneInN(r.jackpot) + '</span>';
+  return capTxt(r.cap) + ' · balanced';
+}
+
+/* ============================================================== dom rows == */
+var rowsEl = $('rows'), rowEls = {};
+
+function buildRows() {
+  ROWS = M.planes(S.mode, S.k, S.rtp);
+  rowsEl.innerHTML = '';
+  rowEls = {};
+  (function dropHiddenBets() {          // a plane that is no longer on the apron holds no stake
+    var live = {};
+    ROWS.forEach(function (p) { live[p.id] = 1; });
+    Object.keys(S.bets).forEach(function (id) { if (!live[id]) S.bets[id] = 0; });
+  })();
+  rowsEl.dataset.k = String(S.k);
+  $('side').dataset.k = String(S.k);
+  ROWS.forEach(function (p) {
+    if (typeof S.bets[p.id] !== 'number') S.bets[p.id] = 0;
+    var d = document.createElement('div');
+    d.className = 'prow plane-row'; d.dataset.id = p.id;
+    d.style.setProperty('--cc', uiColor(colorOf(p.id)));
+    d.innerHTML =
+      '<div class="r1"><span class="dot"></span><span class="pname">' + p.name + '</span>' +
+      '<span class="pcap" data-el="cap">' + subtitle(p) + '</span><span class="grow"></span>' +
+      '<span class="pmult" data-el="mult">' + multTxt(p.floor) + '</span>' +
+      '<span class="badge READY" data-el="badge">READY</span></div>' +
+      '<div class="r2"><button class="xb" data-act="clear" title="Clear bet">&#10005;</button>' +
+      '<input class="bet bet-input" data-el="bet" type="number" min="0" max="1000" step="1" value="0" ' +
+      'inputmode="numeric" title="Bet 0-1000, click to edit">' +
+      '<button class="chip" data-add="1">1</button><button class="chip" data-add="5">5</button>' +
+      '<button class="chip" data-add="10">10</button><button class="chip" data-add="50">50</button>' +
+      '<button class="chip" data-add="100">100</button><span class="grow"></span>' +
+      '<span class="wincell win zero" data-el="win" data-win="0">&mdash;</span></div>' +
+      '<div class="r3" data-el="odds"></div>';
+    rowsEl.appendChild(d);
+    rowEls[p.id] = {
+      root: d,
+      cap: d.querySelector('[data-el=cap]'),
+      mult: d.querySelector('[data-el=mult]'),
+      badge: d.querySelector('[data-el=badge]'),
+      bet: d.querySelector('[data-el=bet]'),
+      win: d.querySelector('[data-el=win]'),
+      odds: d.querySelector('[data-el=odds]')
+    };
+    var el = rowEls[p.id];
+    el.bet.value = String(S.bets[p.id] || 0);
+    el.bet.addEventListener('input', function () {
+      var v = parseInt(el.bet.value, 10);
+      if (!isFinite(v) || v < 0) v = 0;
+      if (v > 1000) { v = 1000; el.bet.value = '1000'; }
+      S.bets[p.id] = v; syncBets(); saveCfg();
+    });
+    el.bet.addEventListener('blur', function () { setBet(p.id, S.bets[p.id] || 0); });
+    d.querySelectorAll('.chip').forEach(function (c) {
+      c.addEventListener('click', function () {
+        if (S.phase !== 'BETTING') return;
+        setBet(p.id, Math.min(1000, (S.bets[p.id] || 0) + parseInt(c.dataset.add, 10)));
+        SND.betPlaced(); SND.init();
+      });
+    });
+    d.querySelector('[data-act=clear]').addEventListener('click', function () {
+      if (S.phase !== 'BETTING') return;
+      setBet(p.id, 0); SND.betCleared();
+    });
+  });
+  resetRows(); renderOdds(); syncBets(); renderModeChip();
+}
+
+function setBet(id, v) {
+  if (!rowEls[id]) return;
+  v = Math.max(0, Math.min(1000, Math.round(v || 0)));
+  S.bets[id] = v;
+  rowEls[id].bet.value = String(v);
+  syncBets(); saveCfg();
+}
+function totalBet() { return ROWS.reduce(function (s, p) { return s + (S.bets[p.id] || 0); }, 0); }
+
+/* ================================================================= view === */
+function syncBets() {
+  ROWS.forEach(function (p) {
+    rowEls[p.id].root.classList.toggle('betted', S.phase === 'BETTING' && (S.bets[p.id] || 0) > 0);
+  });
+  var tot = totalBet(), can = S.phase === 'BETTING' && tot >= 1 && tot <= S.balance;
+  var note = '';
+  if (S.phase !== 'BETTING') note = 'Round in progress…';
+  else if (tot > S.balance) note = 'Total bet ' + money(tot) + ' exceeds balance ' + money(S.balance);
+  else if (tot < 1) note = 'Place at least one bet';
+  $('flyNote').textContent = note;
+  $('fly-btn').disabled = !can;
+  $('flyTot').textContent = tot > 0 ? 'total ' + money(tot) + ' cr' : 'no bets';
+  $('clearBtn').disabled = S.phase !== 'BETTING';
+  $('sameBtn').disabled = S.phase !== 'BETTING' || !S.lastBets;
+  $('rtp-select').disabled = S.phase !== 'BETTING';
+  $('k-select').disabled = S.phase !== 'BETTING';
+  $('mode-select').disabled = S.phase !== 'BETTING';
+  $('reset').disabled = S.phase !== 'BETTING';
+  ROWS.forEach(function (p) { rowEls[p.id].bet.disabled = S.phase !== 'BETTING'; });
+}
+function renderBalance() {                 // textContent stays float()-parseable
+  var b = $('balance');
+  b.dataset.value = String(Math.round(S.balance * 100) / 100);
+  b.textContent = (Math.round(S.balShown * 100) / 100).toFixed(2);
+}
+function renderModeChip() {
+  $('modeChip').innerHTML = (S.mode === 'volatility' ? 'VOLATILITY' : 'CAPS') +
+    ' &middot; <b>' + S.k + '</b> PLANES';
+  $('oddsNote').textContent = 'exactly ONE of the ' + S.k + ' planes flies — 1 in ' + S.k + ' each';
+}
+function setPhaseMsg() {
+  var m = $('phaseMsg');
+  if (S.phase === 'BETTING') {
+    m.classList.remove('hidden');
+    m.innerHTML = 'Place your bets<small>one plane flies &mdash; press FLY or SPACE</small>';
+  } else m.classList.add('hidden');
+  $('roundChip').textContent = 'ROUND ' + (S.round + 1);
+  $('phase').textContent = S.phase;
+}
+function setRowState(id, state, mult, winTxt, winVal, cls) {
+  var el = rowEls[id];
+  if (!el) return;
+  if (el.mult.textContent !== mult) el.mult.textContent = mult;
+  if (el.badge.textContent !== state) { el.badge.textContent = state; el.badge.className = 'badge ' + state; }
+  el.root.classList.toggle('flying', state === 'FLYING');
+  el.root.classList.toggle('won', state === 'WON');
+  el.root.classList.toggle('crashed', state === 'CRASHED');
+  el.root.classList.toggle('lostrow', state === 'LOST' || state === 'PARKED');
+  el.win.dataset.win = String(Math.round((winVal || 0) * 100) / 100);
+  el.win.textContent = winTxt;
+  el.win.className = 'wincell win' + (cls ? ' ' + cls : '');
+}
+function resetRows() {
+  ROWS.forEach(function (p) { setRowState(p.id, 'READY', multTxt(p.floor), '—', 0, 'zero'); });
+}
+
+function renderHistory() {
+  var h = $('history');
+  if (!S.history.length) { h.innerHTML = '<span class="empty">No rounds played yet.</span>'; return; }
+  var out = '';
+  for (var i = S.history.length - 1; i >= 0; i--) {
+    var r = S.history[i], c = uiColor(colorOf(r.id));
+    out += '<div class="hcard' + (r.isJackpot ? ' jackpot' : '') + '"><span class="hn">#' + r.n + '</span>' +
+      '<span class="hc" data-id="' + r.id + '" data-jackpot="' + (r.isJackpot ? 1 : 0) + '" style="--cc:' + c + '"><i></i>' +
+      shortMult(r.multiplier) + (r.isJackpot ? '<span class="star">★</span>' : '') + '</span></div>';
+  }
+  h.innerHTML = out;
+}
+
+function pct(v) { return num(v) ? (v * 100).toFixed(v * 100 < 1 ? 2 : 1) + '%' : '?'; }
+
+function renderOdds() {                      // "1/k to fly · ≥2x 47 % · ≥10x 8 % · sd 11"
+  var rows = M.table(S.mode, S.k, S.rtp), byId = {};
+  rows.forEach(function (r) { byId[r.id] = r; });
+  ROWS.forEach(function (p) {
+    var r = byId[p.id], el = rowEls[p.id];
+    if (!el) return;
+    if (!r || !num(r.p2)) { el.odds.textContent = ''; el.root.removeAttribute('title'); return; }
+    var html = '1/' + S.k + ' to fly &nbsp;&middot;&nbsp; &ge;2x&nbsp;<b>' + pct(r.p2) + '</b>' +
+      '&nbsp;&nbsp;&middot;&nbsp; &ge;10x&nbsp;<b>' + pct(r.p10) + '</b>' +
+      '&nbsp;&nbsp;&middot;&nbsp; sd&nbsp;<b>' + (num(r.sd) ? r.sd.toFixed(r.sd < 100 ? 1 : 0) : '?') + '</b>';
+    el.odds.innerHTML = html;
+    el.root.title = el.odds.textContent;     // at k >= 7 the line is hidden; the tooltip carries it
+  });
+}
+
+function renderStats() {
+  $('stHead').textContent = (S.mode === 'volatility' ? 'VOLATILITY' : 'CAPS') +
+    ' · ' + S.k + ' planes · RTP ' + Math.round(S.rtp * 100) + '%';
+  var rows = M.table(S.mode, S.k, S.rtp), body = '';
+  function fx(v, d) { return num(v) ? v.toFixed(d) : '?'; }
+  function ex(v) { return num(v) ? (v < 1e-4 ? v.toExponential(2) : v.toFixed(5)) : '?'; }
+  for (var i = 0; i < rows.length; i++) {
+    var r = rows[i];
+    body += '<tr data-id="' + r.id + '"><td class="nm" style="color:' + uiColor(colorOf(r.id)) + '">' + r.name + '</td>' +
+      '<td>' + intFmt(r.cap) + '</td>' +
+      '<td>' + fx(r.floor, 2) + '</td>' +
+      '<td>' + (r.jackpot > 0 ? oneInN(r.jackpot) : '—') + '</td>' +
+      '<td>' + fx(r.alpha, 6) + '</td>' +
+      '<td>' + fx(r.E, 4) + '</td>' +
+      '<td>' + fx(r.sd, 2) + '</td>' +
+      '<td>' + fx(r.p2, 4) + '</td>' +
+      '<td>' + fx(r.p10, 4) + '</td>' +
+      '<td>' + fx(r.p100, 5) + '</td>' +
+      '<td>' + ex(r.pCap) + '</td></tr>';
+  }
+  $('stBody').innerHTML = body || '<tr><td colspan="11">WinnerMath.table unavailable</td></tr>';
+  var st = S.stats;
+  $('stRounds').textContent = st.rounds;
+  $('stBet').textContent = money(st.bet);
+  $('stWon').textContent = money(st.won);
+  $('stActual').textContent = st.bet > 0 ? (100 * st.won / st.bet).toFixed(2) + '%' : '—';
+  $('stBest').textContent = money(st.best);
+  $('stJack').textContent = st.jackpots;
+  $('stNet').textContent = (st.won - st.bet >= 0 ? '+' : '') + money(st.won - st.bet);
+  $('stNote').innerHTML = 'every bet returns <b>p</b> on average &mdash; 1/' + S.k +
+    ' chance to fly &times; k&middot;p flight (p = ' + Math.round(S.rtp * 100) +
+    '%, so E[X] = ' + (S.k * S.rtp).toFixed(2) + ' for whichever plane flies).';
+}
+
+/* ============================================================== controls == */
+(function initSelectors() {
+  var s = $('rtp-select'), o = '';
+  for (var p = 90; p <= 100; p++) o += '<option value="' + p + '">' + p + '%</option>';
+  s.innerHTML = o;
+  s.value = String(Math.round(S.rtp * 100));
+
+  var ks = $('k-select'), ko = '';
+  for (var k = K_MIN; k <= K_MAX; k++) ko += '<option value="' + k + '">' + k + '</option>';
+  ks.innerHTML = ko;
+  ks.value = String(S.k);
+
+  $('mode-select').value = S.mode;
+})();
+$('rtp-select').addEventListener('change', function () {
+  if (S.phase !== 'BETTING') return;
+  S.rtp = (parseInt($('rtp-select').value, 10) || 96) / 100;
+  buildRows(); renderStats(); saveCfg(); SND.click();
+});
+$('k-select').addEventListener('change', function () {
+  if (S.phase !== 'BETTING') { $('k-select').value = String(S.k); return; }
+  var k = parseInt($('k-select').value, 10) || K_DEF;
+  S.k = Math.max(K_MIN, Math.min(K_MAX, k));
+  buildRows(); renderStats(); saveCfg(); SND.click();
+});
+$('mode-select').addEventListener('change', function () {
+  if (S.phase !== 'BETTING') { $('mode-select').value = S.mode; return; }
+  var m = $('mode-select').value;
+  S.mode = MODES.indexOf(m) >= 0 ? m : 'caps';
+  buildRows(); renderStats(); saveCfg(); SND.click();
+});
+function setTurbo(on) {
+  S.turbo = !!on;
+  var newSpeed = S.turbo ? 3 : 1;
+  if (S.phase === 'FLYING' || S.phase === 'SETTLE') S.t0 = performance.now() - (S.gameT * 1000) / newSpeed;
+  A.setSpeed(newSpeed);
+  $('turboBtn').classList.toggle('on', S.turbo);
+  $('turboBtn').textContent = S.turbo ? 'TURBO 3x' : 'TURBO';
+  $('turbo-toggle').checked = S.turbo;
+  saveCfg();
+}
+function setMuted(on) {
+  S.muted = !!on;
+  SND.setMuted(S.muted);
+  $('muteBtn').classList.toggle('on', S.muted);
+  $('muteBtn').textContent = S.muted ? 'MUTED' : 'SOUND ON';
+  saveCfg();
+}
+function setSeedOn(on) {
+  S.seedOn = !!on;
+  $('seedBtn').classList.toggle('on', S.seedOn);
+  $('seedBtn').textContent = S.seedOn ? 'SEED ON' : 'SEED OFF';
+  $('seedChip').classList.toggle('hidden', !S.seedOn);
+  saveCfg();
+}
+$('turbo-toggle').addEventListener('change', function (e) { setTurbo(e.target.checked); SND.click(); });
+$('muteBtn').addEventListener('click', function () { SND.init(); setMuted(!S.muted); });
+$('seedBtn').addEventListener('click', function () { setSeedOn(!S.seedOn); SND.click(); });
+$('reset').addEventListener('click', function () {
+  if (S.phase !== 'BETTING') return;
+  S.balance = 10000; S.balShown = 10000; saveBal(); renderBalance(); syncBets(); SND.click();
+});
+$('clearBtn').addEventListener('click', function () {
+  if (S.phase !== 'BETTING') return;
+  ROWS.forEach(function (p) { setBet(p.id, 0); });
+  SND.betCleared();
+});
+Array.prototype.forEach.call(document.querySelectorAll('.allchip'), function (b) {
+  b.addEventListener('click', function () {
+    if (S.phase !== 'BETTING') return;
+    var v = parseInt(b.getAttribute('data-v'), 10);
+    ROWS.forEach(function (p) { setBet(p.id, v); });
+    SND.betPlaced();
+  });
+});
+$('sameBtn').addEventListener('click', function () {
+  if (S.phase !== 'BETTING' || !S.lastBets) return;
+  ROWS.forEach(function (p) { setBet(p.id, S.lastBets[p.id] || 0); });
+  SND.betPlaced();
+});
+$('statsBtn').addEventListener('click', function () {
+  var p = $('statsPanel'), hid = p.classList.toggle('hidden');
+  $('statsBtn').classList.toggle('on', !hid);
+  if (!hid) renderStats();
+  SND.click();
+});
+$('fly-btn').addEventListener('click', function () { SND.init(); startRound(); });
+document.addEventListener('keydown', function (e) {
+  var t = e.target, tag = t && t.tagName;
+  if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') {
+    if (e.code === 'Space') return;
+    if (e.key === 'Enter') t.blur();
+    return;
+  }
+  if (e.code === 'Space') { e.preventDefault(); SND.init(); startRound(); }
+  else if (e.key === 't' || e.key === 'T') setTurbo(!S.turbo);
+  else if (e.key === 'm' || e.key === 'M') { SND.init(); setMuted(!S.muted); }
+});
+
+/* ========================================================= state machine == */
+/* §3.4: instant selection — FLY goes straight to FLYING with the spotlight, the banner,
+ * winnerReveal and the taxi all in the SAME frame. There is no SELECTING phase. */
+function startRound() {
+  if (S.phase !== 'BETTING') return;
+  var tot = totalBet();
+  if (tot < 1 || tot > S.balance) { syncBets(); return; }
+
+  var rng = null;
+  if (S.seedOn) {                              // ONE seeded rng for the whole round (3 draws)
+    S.seed = (Math.random() * 4294967296) >>> 0;
+    rng = M.makeRng(S.seed);
+    $('seedChip').innerHTML = 'seed <b>' + S.seed + '</b>';
+  } else { S.seed = null; }
+
+  S.balance = Math.round((S.balance - tot) * 100) / 100;
+  S.balFrom = S.balShown; S.balTweenT0 = performance.now();
+  saveBal();
+  S.lastBets = {};
+  ROWS.forEach(function (p) { S.lastBets[p.id] = S.bets[p.id] || 0; });
+
+  S.result = M.sample(S.mode, S.k, S.rtp, rng || undefined);
+  var spec = ROWS[S.result.winner] || ROWS[0];
+  var fx = S.result.multiplier;
+  var floor = spec.floor;
+  var sOff = A.timeFor(floor);                 // floor planes skip the 1.00 -> s part of the climb
+  S.act = {
+    id: spec.id, name: spec.name, cap: spec.cap, index: S.result.winner,
+    floor: floor, jackpot: spec.jackpot, isJackpot: !!S.result.isJackpot,
+    bet: S.bets[spec.id] || 0, finalX: fx,
+    sOff: sOff,
+    dur: Math.max(0.3, A.flightDuration(fx) - sOff),
+    shown: floor, win: 0, done: false, endT: 0, engineOn: false,
+    color: colorOf(spec.id), ink: inkOf(spec.id)
+  };
+
+  /* ---- everything below happens in the same frame as the FLY press ---- */
+  S.phase = 'FLYING';
+  S.t0 = performance.now(); S.gameT = 0;
+  S.bannerT0 = S.t0;
+  S.settleStart = null;
+  resetRows();
+  setRowState(S.act.id, 'FLYING', multTxt(floor), '—', 0, 'zero');
+  ROWS.forEach(function (p) {
+    if (p.id === S.act.id) return;
+    var bet = S.bets[p.id] || 0;
+    if (bet > 0) setRowState(p.id, 'LOST', '—', 'LOST', 0, 'lost');
+    else setRowState(p.id, 'PARKED', '—', '—', 0, 'zero');
+  });
+  SND.winnerReveal(S.result.winner);
+  SND.taxi();
+  setPhaseMsg(); syncBets(); renderBalance();
+}
+
+function tickRound(now) {
+  var speed = A.speed || 1;
+  S.gameT = ((now - S.t0) / 1000) * speed;
+  var t = S.gameT, a = S.act, TX = A.TAXI;
+
+  if (!a.engineOn && t >= TX) { a.engineOn = true; SND.engineStart(a.id); SND.takeoff(1); }
+
+  if (!a.done) {
+    var tf = Math.max(0, t - TX);
+    var m = Math.min(Math.max(a.floor, A.multiplierAt(tf + a.sOff)), a.finalX);
+    a.shown = m;
+    if (tf >= a.dur) {
+      a.shown = a.finalX; a.done = true; a.endT = t;
+      a.win = a.bet > 0 ? M.payout(a.bet, a.id, S.result) : 0;
+      a.state = a.bet > 0 ? 'WON' : 'CRASHED';
+      if (a.win > 0) {
+        S.balFrom = S.balShown; S.balTweenT0 = now;
+        S.balance = Math.round((S.balance + a.win) * 100) / 100;
+        saveBal(); renderBalance();
+        SND.win(a.win / a.bet);
+      }
+      SND.engineStop(a.id); SND.crash(a.id, a.finalX);
+      setRowState(a.id, a.state, multTxt(a.finalX),
+        a.win > 0 ? '+' + money(a.win) : '—', a.win, a.win > 0 ? '' : 'zero');
+    } else {
+      SND.engineUpdate(a.id, m);
+      setRowState(a.id, 'FLYING', multTxt(m), '—', 0, 'zero');
+    }
+  }
+
+  if (a.done && S.settleStart === null) { S.settleStart = t; S.phase = 'SETTLE'; syncBets(); setPhaseMsg(); }
+  // settle dwell is human read-time: 1.0 s wall-clock regardless of turbo
+  if (S.settleStart !== null && t >= S.settleStart + SETTLE_DWELL * speed) endRound();
+}
+
+function endRound() {
+  var a = S.act;
+  S.round += 1;
+  S.history.push({ n: S.round, id: a.id, name: a.name, multiplier: a.finalX,
+                   isJackpot: !!a.isJackpot, floor: a.floor, win: a.win, bet: a.bet });
+  if (S.history.length > 20) S.history.shift();
+
+  var bet = totalBet(), won = a.win;
+  S.stats.rounds += 1;
+  S.stats.bet = Math.round((S.stats.bet + bet) * 100) / 100;
+  S.stats.won = Math.round((S.stats.won + won) * 100) / 100;
+  if (won > S.stats.best) S.stats.best = won;
+  if (a.isJackpot) S.stats.jackpots += 1;
+
+  S.phase = 'BETTING'; S.settleStart = null;
+  S.balShown = S.balance;                  // settle the counter before anyone reads it
+  SND.roundEnd();
+  renderHistory(); renderStats(); setPhaseMsg(); syncBets(); renderBalance();
+}
+
+/* ================================================================ canvas == */
+var cv = $('cv'), ctx = cv.getContext('2d'), W = 800, H = 450, dpr = 1;
+function resize() {
+  var r = $('stage').getBoundingClientRect();
+  W = Math.max(200, Math.round(r.width)); H = Math.max(150, Math.round(r.height));
+  dpr = Math.min(3, window.devicePixelRatio || 1);
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  cv.style.width = W + 'px'; cv.style.height = H + 'px';
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+if (window.ResizeObserver) { new ResizeObserver(resize).observe($('stage')); }
+window.addEventListener('resize', resize);
+
+function labelX(x) { return Math.max(52, Math.min(x + 54, W - 46)); }
+
+/* alternate tags sit 12 px lower once 7+ planes share the apron */
+function tagDrop(i) { return (S.k >= 7 && (i % 2) === 1) ? 12 : 0; }
+
+function drawParked(i, alpha, tagState, propA, tNow) {
+  var p = ROWS[i];
+  if (!p) return null;
+  var pose = A.parkedPose(i, S.k, W, H);
+  var compact = S.k >= 6;
+  var drop = tagDrop(i);
+  G.plane(ctx, pose, colorOf(p.id), { propAngle: propA, alpha: alpha, glow: false });
+  ctx.save();
+  ctx.globalAlpha = alpha < 1 ? Math.max(alpha, 0.45) : 1;
+  G.tag(ctx, pose.x, pose.y + drop, p.name,
+    compact ? capTxtFit(p.name, p.cap) : capTxt(p.cap), inkOf(p.id), tagState, compact);
+  if (isFloorPlane(p)) G.floorRibbon(ctx, pose.x, pose.y + drop + (compact ? 36 : 46),
+    '≥ ' + floorTxt(p.floor), '#2ee66b');
+  // the star rides above the nose, clear of the tag text and of the neighbouring stand
+  if (isJackPlane(p)) G.jackpotStar(ctx, pose.x, pose.y - 24 * (pose.scale || 0.8) - 8, tNow, GOLD);
+  ctx.restore();
+  return pose;
+}
+
+function draw(now) {
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  var bgPhase = (S.phase === 'FLYING') ? 'flying' : (S.phase === 'SETTLE' ? 'settle' : 'betting');
+  G.bg(ctx, W, H, now / 1000, bgPhase);
+  G.runway(ctx, W, H);
+  G.apron(ctx, W, H, S.k);
+  var propA = (now / 1000) * 3, tNow = now / 1000;
+
+  if (S.phase === 'BETTING' || !S.act) {
+    for (var i = 0; i < ROWS.length; i++) drawParked(i, 1, 'idle', propA, tNow);
+    return;
+  }
+
+  /* ------- FLYING / SETTLE ------- */
+  var a = S.act, wi = a.index, t = S.gameT, TX = A.TAXI;
+  for (var q = 0; q < ROWS.length; q++) {
+    if (q === wi) continue;
+    drawParked(q, 0.35, 'dim', propA, tNow);
+  }
+  var wPark = A.parkedPose(wi, S.k, W, H);        // the winner's now-empty stand keeps its tag
+  G.tag(ctx, wPark.x, wPark.y + tagDrop(wi), a.name,
+    S.k >= 6 ? capTxtFit(a.name, a.cap) : capTxt(a.cap), inkOf(a.id), 'winner', S.k >= 6);
+
+  var pose = A.winnerPose(t < TX ? t : t + a.sOff, wi, S.k, W, H, a.finalX);
+
+  // spotlight on the winner from t = 0, following it through the taxi and fading after takeoff
+  var spotK = t <= TX ? 1 : Math.max(0, 1 - (t - TX) / 0.45);
+  if (spotK > 0.02) {
+    var sp = a.done ? wPark : pose;
+    G.spot(ctx, sp.x, sp.y, a.ink, spotK, t);
+  }
+
+  // banner from t = 0; fades 2.5 -> 3.5 s so the climb is not read through the letters
+  var tb = ((now - S.bannerT0) / 1000) * (A.speed || 1);
+  var bAlpha = tb < 2.5 ? 1 : Math.max(0, 1 - (tb - 2.5));
+  if (bAlpha > 0) {
+    ctx.save(); ctx.globalAlpha = bAlpha;
+    G.banner(ctx, W, H, a.name.toUpperCase() + ' FLIES!', a.ink, tb);
+    ctx.restore();
+  }
+
+  if (!a.done) {
+    var pts = A.winnerTrail(t < TX ? t : t + a.sOff, wi, S.k, W, H, a.finalX, 40);
+    if (pts && pts.length > 1) G.trail(ctx, pts, a.ink, 0.9);
+    G.plane(ctx, pose, a.color, { propAngle: t * 40, alpha: 1, glow: true });
+    // during the taxi (t < TAXI) the multiplier label is not drawn
+    if (t >= TX) G.label(ctx, labelX(pose.x), pose.y, multTxt(a.shown), a.ink, 'flying');
+  } else {
+    var tsc = t - a.endT;
+    var p0 = A.winnerPose(a.endT + a.sOff, wi, S.k, W, H, a.finalX);
+    var pts2 = A.winnerTrail(a.endT + a.sOff, wi, S.k, W, H, a.finalX, 40);
+    if (pts2 && pts2.length > 1 && tsc < 0.8) G.trail(ctx, pts2, a.ink, Math.max(0, 0.6 * (1 - tsc / 0.8)));
+    var cpose = A.crashPose(tsc, p0);
+    var al = Math.max(0, 1 - tsc / 0.8);
+    if (al > 0.02) G.plane(ctx, cpose, a.color, { propAngle: t * 40, alpha: al, glow: false });
+    G.boom(ctx, p0.x, p0.y, tsc, a.isJackpot ? GOLD : a.color);
+    if (a.isJackpot) {
+      // jackpot crash: gold "JACKPOT 10 000x!" banner instead of FLEW AWAY
+      ctx.save(); ctx.globalAlpha = Math.max(0, Math.min(1, 1 - (tsc - 2.2)));
+      G.banner(ctx, W, H, 'JACKPOT ' + capTxt(a.cap) + '!', GOLD, tsc);
+      ctx.restore();
+    } else {
+      G.flew(ctx, Math.max(70, p0.x - 78), p0.y - 14, tsc, 'FLEW AWAY!');
+    }
+    if (tsc < 1.4) G.label(ctx, labelX(p0.x), p0.y, multTxt(a.finalX),
+      a.isJackpot ? GOLD : a.ink, a.win > 0 ? 'paid' : 'crashed');
+    if (a.win > 0 && tsc < 2.5) G.badge(ctx, labelX(p0.x), p0.y - 26, '+' + money(a.win), a.ink, tsc);
+  }
+}
+
+/* ============================================================== rAF loop == */
+function frame(now) {
+  requestAnimationFrame(frame);
+  try {
+    if (S.phase === 'FLYING' || S.phase === 'SETTLE') tickRound(now);
+    if (Math.abs(S.balShown - S.balance) > 0.005) {
+      S.balShown = A.tween(S.balFrom, S.balance, (now - S.balTweenT0) / 1000, 0.55);
+      renderBalance();
+    } else if (S.balShown !== S.balance) { S.balShown = S.balance; renderBalance(); }
+  } catch (e) {
+    if (!warned.tick) { warned.tick = 1; console.warn('[winner] tick error: ' + (e && e.message)); }
+  }
+  try { draw(now); } catch (e) {
+    if (!warned.draw) { warned.draw = 1; console.warn('[winner] draw error: ' + (e && e.message)); }
+  }
+}
+
+/* ================================================================= boot === */
+buildRows();
+setTurbo(S.turbo); setMuted(S.muted); setSeedOn(S.seedOn);
+renderBalance(); renderHistory(); renderStats();
+setPhaseMsg(); resize();
+requestAnimationFrame(frame);
+
+/* small, read-only handle for the smoke tests */
+var HANDLE = {
+  get phase() { return S.phase; },
+  get balance() { return S.balance; },
+  get round() { return S.round; },
+  get history() { return S.history; },
+  get result() { return S.result; },
+  get winnerId() { return S.act ? S.act.id : null; },
+  get k() { return S.k; },
+  get mode() { return S.mode; },
+  get rtp() { return S.rtp; },
+  planes: function () {
+    return ROWS.map(function (p) {
+      return { id: p.id, name: p.name, cap: p.cap, floor: p.floor, jackpot: p.jackpot,
+               alpha: p.alpha, E: p.E, sd: p.sd, level: p.level };
+    });
+  },
+  bets: function () { var o = {}; ROWS.forEach(function (p) { o[p.id] = S.bets[p.id] || 0; }); return o; },
+  setBet: setBet,
+  setK: function (k) {
+    if (S.phase !== 'BETTING') return false;
+    k = Math.max(K_MIN, Math.min(K_MAX, k | 0));
+    S.k = k; $('k-select').value = String(k);
+    buildRows(); renderStats(); saveCfg();
+    return true;
+  },
+  setMode: function (m) {
+    if (S.phase !== 'BETTING' || MODES.indexOf(m) < 0) return false;
+    S.mode = m; $('mode-select').value = m;
+    buildRows(); renderStats(); saveCfg();
+    return true;
+  },
+  fly: startRound
+};
+window.WINNER = HANDLE;
+window.PLANES = HANDLE;      // alias so game-1 tooling keeps working
+})();
+</script>
+<a href="../../index.html" style="position:fixed;z-index:2147483647;left:50%;transform:translateX(-50%);top:calc(4px + env(safe-area-inset-top,0px));font:600 11px/1 system-ui,sans-serif;padding:6px 9px;border-radius:999px;background:rgba(20,24,32,.72);color:#fff;text-decoration:none;opacity:.75" aria-label="Back to all games">&#8592; All games</a></body></html>

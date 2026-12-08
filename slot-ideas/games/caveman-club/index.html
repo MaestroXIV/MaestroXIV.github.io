@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caveman Club</title>
+<style>
+:root{--stone:#cdb48c;--stone2:#a98c62;--ink:#2a1c12;--ochre:#c9772b;--red:#b3261e;--fire:#ffb347;--bg:#17100b}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:#eadcc3;font-family:Georgia,'Times New Roman',serif;-webkit-tap-highlight-color:transparent}
+button{font-family:inherit;cursor:pointer}
+#wrap{position:relative;margin:0 auto;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;overflow:hidden;
+ background:radial-gradient(ellipse at 78% 40%,#6b4423 0%,#3a2616 38%,#1c130c 78%)}
+#stage.portrait{width:720px;height:1120px;background:radial-gradient(ellipse at 60% 62%,#6b4423 0%,#3a2616 40%,#1c130c 80%)}
+#rock{position:absolute;inset:0;width:100%;height:100%;opacity:.55;pointer-events:none}
+#title{position:absolute;left:70px;top:22px;font-size:44px;font-weight:bold;letter-spacing:2px;color:#f1d9a8;text-shadow:0 3px 0 #5a2d12,0 0 22px rgba(255,150,60,.45)}
+#title small{font-size:17px;letter-spacing:1px;color:#d8b98a;margin-left:14px;font-weight:normal;text-shadow:none}
+#frame{position:absolute;left:60px;top:96px;width:770px;height:440px;padding:10px;border-radius:18px;transform-origin:0 0;
+ background:linear-gradient(160deg,#5b4330,#33241a);box-shadow:inset 0 0 0 3px #7d6046,0 14px 30px rgba(0,0,0,.6)}
+#reels{position:relative;width:750px;height:420px;display:flex;border-radius:10px;overflow:hidden;background:#241811}
+.reel{position:relative;width:150px;height:420px;overflow:hidden;border-right:2px solid #1b120c}
+.reel:last-child{border-right:0}
+.reel.antic{box-shadow:inset 0 0 0 4px #ffb347,inset 0 0 40px rgba(255,160,60,.8);z-index:2}
+.cell{position:absolute;left:0;width:150px;height:140px;padding:5px;transition:top .26s cubic-bezier(.5,0,.8,.4),opacity .2s,transform .2s}
+.strip .cell{position:static;transition:none}
+.strip{position:absolute;left:0;top:0;width:150px;will-change:transform}
+.cell svg{width:100%;height:100%;display:block;border-radius:12px}
+.cell.win svg{box-shadow:0 0 0 4px #ffe08a,0 0 22px 6px rgba(255,200,90,.9);animation:pulse .5s ease-in-out infinite alternate}
+.cell.lit svg{box-shadow:0 0 0 5px #ff5a1f,0 0 30px 10px rgba(255,90,30,.95);animation:pulse .28s ease-in-out infinite alternate}
+.cell.dim{opacity:.45}
+.cell.gone{opacity:0;transform:scale(.3) rotate(18deg)}
+.cell.smash{opacity:0;transform:scale(1.5) rotate(-25deg)}
+@keyframes pulse{from{transform:scale(1)}to{transform:scale(1.06)}}
+#lines{position:absolute;left:10px;top:10px;width:750px;height:420px;pointer-events:none;z-index:3}
+#pop{position:absolute;left:10px;top:10px;width:750px;height:420px;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:5;font-size:64px;font-weight:bold;color:#fff3c4;text-shadow:0 4px 0 #6b2a0c,0 0 26px #ff8a2a;opacity:0;transition:opacity .15s,transform .25s;transform:scale(.6)}
+#pop.on{opacity:1;transform:scale(1)}
+#burst{position:absolute;left:10px;top:10px;width:750px;height:420px;pointer-events:none;z-index:4}
+.star{position:absolute;width:150px;height:140px;background:radial-gradient(circle,#fff 0%,#ffd27a 25%,rgba(255,120,30,.7) 45%,transparent 68%);animation:boom .38s ease-out forwards}
+@keyframes boom{from{transform:scale(.2);opacity:1}to{transform:scale(1.7);opacity:0}}
+#stage.shake{animation:shake .28s linear}
+@keyframes shake{0%,100%{transform:var(--tf)}25%{transform:var(--tf) translate(-7px,4px)}50%{transform:var(--tf) translate(6px,-5px)}75%{transform:var(--tf) translate(-4px,-3px)}}
+#man{position:absolute;left:880px;top:150px;width:330px;height:440px;transform-origin:50% 100%}
+#man svg{width:100%;height:100%;overflow:visible}
+#manBody{animation:bob 2.6s ease-in-out infinite;transform-origin:150px 400px}
+@keyframes bob{0%,100%{transform:translateY(0) scaleY(1)}50%{transform:translateY(3px) scaleY(.985)}}
+#arm{transform-origin:104px 196px;transform:rotate(14deg);transition:transform .34s cubic-bezier(.3,1.4,.5,1)}
+#arm.up{transform:rotate(48deg);transition:transform .16s ease-out}
+#arm.down{transform:rotate(-112deg);transition:transform .09s ease-in}
+#tablet{position:absolute;left:1092px;top:84px;width:160px;height:84px;border-radius:14px;background:linear-gradient(160deg,#d8c19a,#9d8058);box-shadow:inset 0 0 0 3px #6d5236,0 8px 16px rgba(0,0,0,.5);color:var(--ink);text-align:center;transform-origin:50% 50%;transition:transform .2s}
+#tablet b{display:block;font-size:46px;line-height:52px;color:#8f1d12}
+#tablet span{display:block;font-size:13px;letter-spacing:.5px}
+#tablet.bump{transform:scale(1.28) rotate(-4deg)}
+#tablet.hot b{color:#e0401a;text-shadow:0 0 14px rgba(255,120,40,.9)}
+#hud{position:absolute;left:0;top:596px;width:1280px;height:124px;background:linear-gradient(#2a1c12,#140d08);border-top:3px solid #6d5236;display:flex;align-items:center;gap:14px;padding:0 26px}
+.box{background:#1b120c;border:2px solid #5b4330;border-radius:10px;padding:8px 14px;min-width:150px}
+.box i{display:block;font-style:normal;font-size:13px;letter-spacing:1px;color:#b89b72;text-transform:uppercase}
+.box b{font-size:26px;color:#fbe6b8;font-variant-numeric:tabular-nums}
+#winBox b{color:#ffd15c}
+.rb{width:44px;height:44px;border-radius:50%;border:2px solid #7d6046;background:#3a2616;color:#fbe6b8;font-size:24px;line-height:1}
+.pill{height:54px;padding:0 16px;border-radius:12px;border:2px solid #7d6046;background:#3a2616;color:#fbe6b8;font-size:17px}
+.pill.on{background:#8f4a16;border-color:#ffb347}
+#buy{background:linear-gradient(#7a2416,#4d130b);border-color:#e0703a;line-height:1.15}
+#buy small{display:block;font-size:13px;color:#ffcf9a}
+#spin{margin-left:auto;width:108px;height:108px;border-radius:50%;border:4px solid #ffcf7a;background:radial-gradient(circle at 35% 30%,#ffb04a,#c4541a 60%,#7a2a0c);color:#fff;font-size:26px;font-weight:bold;text-shadow:0 2px 0 #5a2008;box-shadow:0 6px 0 #4d1a08,0 10px 20px rgba(0,0,0,.6)}
+#spin:active{transform:translateY(4px);box-shadow:0 2px 0 #4d1a08}
+button:disabled{opacity:.45;cursor:default}
+#top{position:absolute;right:22px;top:20px;display:flex;gap:8px}
+#top button{height:40px;padding:0 14px;border-radius:10px;border:2px solid #7d6046;background:rgba(40,26,16,.85);color:#fbe6b8;font-size:15px}
+#hunt{position:absolute;left:60px;top:96px;width:770px;height:440px;border-radius:18px;background:radial-gradient(ellipse at 60% 60%,#7a4a22,#2a1a10 80%);box-shadow:inset 0 0 0 4px #ffb347;z-index:8;display:none;overflow:hidden;transform-origin:0 0}
+#hunt.on{display:block}
+#huntT{position:absolute;left:170px;right:0;top:14px;text-align:center;font-size:30px;font-weight:bold;color:#ffe0a0;text-shadow:0 3px 0 #5a2d12}
+#huntS{position:absolute;left:170px;right:0;top:54px;text-align:center;font-size:18px;color:#f1d9a8}
+#ladder{position:absolute;left:14px;top:12px;bottom:12px;width:150px;display:flex;flex-direction:column-reverse;gap:3px}
+#ladder div{flex:1;border-radius:6px;background:#3a2616;border:1px solid #6d5236;color:#cbb086;font-size:16px;display:flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums;transition:all .12s}
+#ladder div.cur{background:#ffb347;color:#3a1608;font-weight:bold;transform:scale(1.08);box-shadow:0 0 16px rgba(255,170,70,.9)}
+#ladder div.past{background:#6b3d16;color:#ffd9a0}
+#mam{position:absolute;left:270px;top:92px;width:420px;height:330px;transition:transform .1s}
+#mam.hit{animation:flinch .4s}
+@keyframes flinch{0%{transform:translate(0,0) rotate(0)}30%{transform:translate(26px,-10px) rotate(5deg)}100%{transform:none}}
+#huntMsg{position:absolute;left:170px;right:0;top:170px;text-align:center;font-size:70px;font-weight:bold;color:#fff3c4;text-shadow:0 4px 0 #6b2a0c,0 0 26px #ff8a2a;opacity:0;transition:opacity .12s,transform .2s;transform:scale(.6);pointer-events:none}
+#huntMsg.on{opacity:1;transform:scale(1)}
+#big{position:absolute;inset:0;z-index:12;display:none;align-items:center;justify-content:center;flex-direction:column;background:rgba(10,6,3,.72);text-align:center}
+#big.on{display:flex}
+#bigT{font-size:86px;font-weight:bold;color:#ffd15c;text-shadow:0 5px 0 #7a2a0c,0 0 40px #ff7a1a;animation:pulse .5s infinite alternate}
+#bigV{font-size:60px;color:#fff;margin-top:8px;font-variant-numeric:tabular-nums}
+#stage.portrait #title{left:24px;top:18px;font-size:36px}
+#stage.portrait #title small{display:none}
+#stage.portrait #top{right:14px;top:16px}
+#stage.portrait #frame,#stage.portrait #hunt{left:15px;top:84px;transform:scale(.896)}
+#stage.portrait #man{left:330px;top:452px;transform:scale(.86)}
+#stage.portrait #tablet{left:70px;top:560px;transform:scale(1.15)}
+#stage.portrait #tablet.bump{transform:scale(1.45) rotate(-4deg)}
+#stage.portrait #hud{top:880px;width:720px;height:240px;flex-wrap:wrap;gap:10px;padding:14px 18px;align-content:center}
+#stage.portrait .box{min-width:130px}
+#stage.portrait #spin{width:100px;height:100px}
+#under{max-width:1280px;margin:0 auto;padding:10px 14px 40px;font-family:system-ui,-apple-system,Segoe UI,sans-serif;font-size:14px;color:#d9c7a6}
+#strip{display:flex;flex-wrap:wrap;gap:6px 18px;padding:8px 12px;background:#20160f;border:1px solid #4a3626;border-radius:8px;align-items:center}
+#strip b{color:#fbe6b8;font-variant-numeric:tabular-nums}
+#under button{background:#33241a;color:#fbe6b8;border:1px solid #6d5236;border-radius:8px;padding:7px 12px;font-size:14px;font-family:inherit}
+#under button:hover{background:#4a3424}
+.panel{margin-top:10px;padding:12px;background:#20160f;border:1px solid #4a3626;border-radius:8px;display:none}
+.panel.on{display:block}
+.panel h3{margin:0 0 8px;font-size:15px;color:#fbe6b8}
+.tabs{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+table{border-collapse:collapse;font-variant-numeric:tabular-nums}
+td,th{padding:3px 12px 3px 0;text-align:left;font-weight:normal}
+th{color:#b89b72}
+.forced{color:#ffb347}
+.lgrid{display:inline-grid;grid-template-columns:repeat(5,9px);gap:1px;margin:0 10px 8px 0;vertical-align:middle}
+.lgrid i{width:9px;height:9px;background:#3a2a1e}.lgrid i.o{background:#ffb347}
+.pt{display:flex;flex-wrap:wrap;gap:10px}
+.pt div{display:flex;gap:8px;align-items:center;background:#2a1c12;border-radius:8px;padding:6px 10px}
+.pt svg{width:54px;height:50px;border-radius:6px}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+ <svg id="rock" viewBox="0 0 1280 720" preserveAspectRatio="none"><g fill="none" stroke="#000" stroke-opacity=".35" stroke-width="3" stroke-linecap="round">
+  <path d="M0 90 Q200 60 380 84 T760 70 T1280 96"/><path d="M0 580 Q300 560 620 584 T1280 570"/><path d="M860 0 Q880 200 850 380 T870 600"/><path d="M1240 0 Q1210 260 1250 520"/></g>
+  <g fill="#ffb347" fill-opacity=".10"><circle cx="1050" cy="330" r="260"/><circle cx="1050" cy="330" r="150"/></g>
+  <g fill="#000" fill-opacity=".28"><ellipse cx="1045" cy="588" rx="190" ry="20"/></g></svg>
+ <div id="title">CAVEMAN CLUB<small>10 lines &middot; cascades &middot; he smashes, the multiplier climbs</small></div>
+ <div id="top"><button id="bSound">Sound on</button></div>
+ <div id="frame"><div id="reels"></div><svg id="lines" viewBox="0 0 750 420"></svg><div id="burst"></div><div id="pop"></div></div>
+ <div id="hunt"><div id="ladder"></div><div id="huntT">MAMMOTH HUNT</div><div id="huntS"></div><div id="mam"></div><div id="huntMsg"></div></div>
+ <div id="tablet"><b id="multV">&times;1</b><span>next cascades</span></div>
+ <div id="man"></div>
+ <div id="hud">
+  <div class="box"><i>Balance</i><b id="bal">1000.00</b></div>
+  <button class="rb" id="betM" aria-label="Bet down">&minus;</button>
+  <div class="box" style="min-width:104px"><i>Bet</i><b id="bet">1.00</b></div>
+  <button class="rb" id="betP" aria-label="Bet up">+</button>
+  <div class="box" id="winBox"><i>Win</i><b id="win">0.00</b></div>
+  <button class="pill" id="buy">Buy hunt<small id="buyP"></small></button>
+  <button class="pill" id="auto">Auto</button>
+  <button class="pill" id="turbo">Turbo</button>
+  <button id="spin">SPIN</button>
+ </div>
+ <div id="big"><div id="bigT"></div><div id="bigV"></div></div>
+</div></div>
+<div id="under">
+ <div id="strip"></div>
+ <div class="tabs"><button data-p="pForce">Force outcome</button><button data-p="pSim">Simulator</button><button data-p="pRules">Rules and paytable</button><button id="reset">Reset session</button></div>
+ <div class="panel on" id="pForce"><h3>Force outcome (free round, marked forced, not counted in the session)</h3><div id="forceB" style="display:flex;flex-wrap:wrap;gap:8px"></div></div>
+ <div class="panel" id="pSim"><h3>Simulator (same engine as the game)</h3><button data-n="100000">Run 100k</button> <button data-n="1000000">Run 1M</button> <span id="simP"></span><div id="simO" style="margin-top:10px"></div></div>
+ <div class="panel" id="pRules"></div>
+</div>
+<script>
+// Caveman Club - single math engine (pitch tier). Pure functions of an RNG, no DOM.
+// The demo page inlines this file; tools/sim.js runs the same file headless in Node.
+(function (root) {
+  'use strict';
+  function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+  const SYMBOLS = ['J', 'Q', 'K', 'A', 'Deer', 'Horse', 'Bison', 'Hunter', 'Wild', 'Mammoth'];
+  const WILD = 8, SCAT = 9;
+  const LINES = [
+    [1, 1, 1, 1, 1], [0, 0, 0, 0, 0], [2, 2, 2, 2, 2], [0, 1, 2, 1, 0], [2, 1, 0, 1, 2],
+    [0, 0, 1, 2, 2], [2, 2, 1, 0, 0], [1, 0, 0, 0, 1], [1, 2, 2, 2, 1], [0, 1, 1, 1, 0]];
+  // x total bet for 3 / 4 / 5 of a kind, left to right on a line
+  const PAY = [
+    [0.2, 1, 3], [0.2, 1, 3], [0.2, 1.5, 5], [0.2, 1.5, 5],
+    [0.8, 3, 10], [1, 4, 15], [1.5, 6, 30], [2, 10, 60]];
+  const LADDER = [5, 10, 15, 20, 25, 30, 40, 50, 75, 100, 125, 200, 500];
+  const CFG = {
+    gameId: 'caveman_club', rtpVersion: 96,
+    // symbol counts on each 100-stop first-drop strip: J Q K A Deer Horse Bison Hunter Wild Mammoth
+    counts: [
+      [17, 17, 15, 15, 12, 10, 8, 6, 0, 0],
+      [18, 18, 15, 14, 11, 9, 7, 5, 3, 8],
+      [18, 18, 15, 14, 11, 9, 7, 5, 3, 8],
+      [18, 18, 15, 14, 11, 9, 7, 5, 3, 8],
+      [17, 17, 15, 15, 12, 10, 8, 6, 0, 0]],
+    stackReels: [0, 1, 2], stackP: [0.45, 0.35, 0.20], stripSeed: 3,
+    // weights of the symbols that fall in during cascades (richer than the first drop)
+    cascW: [
+      [40, 40, 10, 5, 2, 1, 1, 1, 0, 0],
+      [36, 36, 9, 4, 2, 1, 1, 1, 16.3, 1],
+      [36, 36, 9, 4, 2, 1, 1, 1, 16.3, 1],
+      [36, 36, 9, 4, 2, 1, 1, 1, 16.3, 1],
+      [40, 40, 10, 5, 2, 1, 1, 1, 0, 0]],
+    pRescue: 0.22,   // dead first drop: chance the caveman clubs out one symbol to make a win
+    pGift: 0,        // gift smash removed in v1.2 (was 0.30): the multiplier rises only through lit symbols
+    huntSwings: 3, huntMiss: 0.5935,           // mammoth hunt: swings at the start, chance a swing misses
+    huntGain: [0.86, 0.08, 0.04, 0.015, 0.005], // rungs gained by a hit: 1, 2, 3, 4, 5 (3+ = mass hit)
+    huntExtra: 0.06,                           // chance a hit also adds one extra swing
+    buyPrice: 26.5
+  };
+  CFG.cascT = CFG.cascW.map(w => w.reduce((a, b) => a + b, 0));
+
+  const STRIPS = (function () {
+    const rnd = mulberry32(CFG.stripSeed * 7 + 1);
+    return CFG.counts.map((cnt, r) => {
+      const blocks = [];
+      cnt.forEach((n, s) => {
+        let left = n;
+        while (left > 0) {
+          let h = 1;
+          if (CFG.stackReels.includes(r) && s < WILD) { const u = rnd(); h = u < CFG.stackP[0] ? 1 : (u < CFG.stackP[0] + CFG.stackP[1] ? 2 : 3); }
+          h = Math.min(h, left); left -= h; blocks.push(new Array(h).fill(s));
+        }
+      });
+      for (let i = blocks.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); const t = blocks[i]; blocks[i] = blocks[j]; blocks[j] = t; }
+      return blocks.flat();
+    });
+  })();
+
+  // grid g[reel][row], row 0 = top. Cell index = reel*3+row.
+  function evalGrid(g, detail) {
+    let total = 0; const hits = new Uint8Array(15); const wins = detail ? [] : null;
+    for (let l = 0; l < 10; l++) {
+      const L = LINES[l]; const s = g[0][L[0]];
+      if (s >= WILD) continue;
+      let n = 1;
+      for (let c = 1; c < 5; c++) { const x = g[c][L[c]]; if (x === s || x === WILD) n++; else break; }
+      if (n >= 3) {
+        const p = PAY[s][n - 3]; total += p;
+        for (let c = 0; c < n; c++) hits[c * 3 + L[c]]++;
+        if (detail) wins.push({ lineId: l + 1, symbolId: s, count: n, pay: p });
+      }
+    }
+    return { total, hits, wins };
+  }
+
+  // Mammoth hunt v2: starts with huntSwings swings. A miss uses one up; a hit gives the swing
+  // back (costs nothing), gains 1-5 rungs (3+ = mass hit) and may add one extra swing.
+  // Ends when no swings are left or the top rung is reached. Draws per swing: outcome, then
+  // (on a hit) the extra-swing chance.
+  function huntDraw(rng, fixed) {
+    let rung = 0, left = CFG.huntSwings, i = 0; const swings = []; const top = LADDER.length - 1;
+    while (left > 0 && rung < top) {
+      let k = 0, extra = false;
+      if (fixed) k = fixed[i] || 0;
+      else {
+        let u = rng();
+        if (u >= CFG.huntMiss) { u = (u - CFG.huntMiss) / (1 - CFG.huntMiss); k = 1; while (k < 5 && u >= CFG.huntGain[k - 1]) { u -= CFG.huntGain[k - 1]; k++; } extra = rng() < CFG.huntExtra; }
+      }
+      if (k === 0) left--; else { rung = Math.min(top, rung + k); if (extra) left++; }
+      swings.push({ gained: k, mass: k >= 3, extra: extra, left: left, rung: rung, reward: LADDER[rung] });
+      i++;
+    }
+    return { swings, pay: LADDER[rung] };
+  }
+
+  // One paid round. Returns totals; with detail=true also everything the client animates.
+  // RNG draw order: 5 stops; rescue chance (dead drop only) then rescue pick; per cascade step:
+  // gift chance (+ gift pick) when applicable, then refill symbols reel by reel, top-down;
+  // finally hunt swings.
+  function round(rng, detail) {
+    const g = [[], [], [], [], []];
+    for (let c = 0; c < 5; c++) { const p = Math.floor(rng() * 100); for (let r = 0; r < 3; r++) g[c][r] = STRIPS[c][(p + r) % 100]; }
+    const out = { winX: 0, lineX: 0, multX: 0, rescueX: 0, huntX: 0, rescue: 0, lit: 0, gift: 0, steps: 0, mult: 1, hunt: 0 };
+    const d = detail ? { screen: g.map(c => c.slice()), rescue: null, steps: [], hunt: null } : null;
+    let ev = evalGrid(g, detail);
+    let rescued = false;
+    if (ev.total === 0 && rng() < CFG.pRescue) {
+      const cand = []; let tw = 0;
+      for (let c = 0; c < 5; c++) for (let r = 0; r < 3; r++) {
+        if (g[c][r] === SCAT) continue;
+        const col = g[c].slice();
+        for (let k = r; k > 0; k--) g[c][k] = g[c][k - 1];
+        for (let s = 0; s < 8; s++) { g[c][0] = s; const e = evalGrid(g, false); if (e.total > 0) { const w = 1 / (e.total + 0.3); cand.push([c, r, s, w]); tw += w; } }
+        g[c] = col;
+      }
+      if (cand.length) {
+        let u = rng() * tw, pick = cand[cand.length - 1];
+        for (let i = 0; i < cand.length; i++) { u -= cand[i][3]; if (u <= 0) { pick = cand[i]; break; } }
+        const c = pick[0], r = pick[1];
+        for (let k = r; k > 0; k--) g[c][k] = g[c][k - 1]; g[c][0] = pick[2];
+        out.rescue = 1; rescued = true;
+        if (d) d.rescue = { reel: c, row: r, symbolId: pick[2], after: g.map(x => x.slice()) };
+        ev = evalGrid(g, detail);
+      }
+    }
+    let mult = 1, step = 0;
+    while (ev.total > 0) {
+      step++;
+      const w = Math.round(ev.total * mult * 100) / 100;
+      out.winX += w;
+      if (rescued) out.rescueX += w; else { out.lineX += ev.total; out.multX += ev.total * (mult - 1); }
+      const lit = []; for (let i = 0; i < 15; i++) if (ev.hits[i] >= 2) lit.push(i);
+      let gift = -1, add = 0;
+      if (lit.length) { add = lit.length; out.lit += lit.length; }
+      else if (CFG.pGift > 0 && step === 1 && !rescued && rng() < CFG.pGift) {
+        const hs = []; for (let i = 0; i < 15; i++) if (ev.hits[i]) hs.push(i);
+        gift = hs[Math.floor(rng() * hs.length)]; add = 1; out.gift = 1;
+      }
+      const st = d ? { grid: g.map(c => c.slice()), wins: ev.wins, hits: Array.from(ev.hits), lit: lit, gift: gift, multiplier: mult, winX: w, multiplierAfter: mult + add } : null;
+      mult += add;
+      for (let c = 0; c < 5; c++) {
+        const keep = []; for (let r = 0; r < 3; r++) if (!ev.hits[c * 3 + r]) keep.push(g[c][r]);
+        while (keep.length < 3) {
+          const W = CFG.cascW[c]; let u = rng() * CFG.cascT[c], s = 0;
+          for (; s < 9; s++) { u -= W[s]; if (u < 0) break; }
+          keep.unshift(s);
+        }
+        g[c] = keep;
+      }
+      if (d) { st.gridAfter = g.map(c => c.slice()); d.steps.push(st); }
+      ev = evalGrid(g, detail);
+    }
+    out.steps = step; out.mult = mult;
+    let sc = 0; for (let c = 1; c < 4; c++) if (g[c].indexOf(SCAT) >= 0) sc++;
+    out.scatters = sc;
+    if (sc >= 3) {
+      const h = huntDraw(rng); out.hunt = 1; out.huntX = h.pay; out.winX += h.pay;
+      if (d) d.hunt = h;
+    }
+    out.winX = Math.round(out.winX * 100) / 100;
+    if (d) { d.finalGrid = g.map(c => c.slice()); out.detail = d; }
+    return out;
+  }
+
+  function buyRound(rng, fixed) {
+    const h = huntDraw(rng, fixed);
+    return { winX: h.pay, lineX: 0, multX: 0, rescueX: 0, huntX: h.pay, rescue: 0, lit: 0, gift: 0, steps: 0, mult: 1, hunt: 1, scatters: 3, bought: true,
+      detail: { screen: null, rescue: null, steps: [], hunt: h, finalGrid: null } };
+  }
+
+  const FORCE = {
+    rescue: o => o.rescue === 1 && o.steps === 1,
+    smash: o => o.lit > 0 && !o.rescue && o.steps === 1,
+    cascade: o => o.steps >= 3 && o.mult >= 4,
+    bigwin: o => o.winX >= 40 && !o.hunt,
+    nearmiss: o => o.scatters === 2 && o.winX === 0 && o.detail.screen[1].indexOf(SCAT) >= 0 && o.detail.screen[2].indexOf(SCAT) >= 0,
+    hunt: o => o.hunt === 1,
+    hunt500: null,
+    masshit: o => o.hunt === 1 && o.detail.hunt.swings.some(x => x.mass) && o.detail.hunt.swings.some(x => x.extra)
+  };
+  function forcedRound(rng, key) {
+    if (key === 'hunt500') { return buyRound(rng, [4, 4, 4]); }
+    const pred = FORCE[key]; if (!pred) return round(rng, true);
+    for (let i = 0; i < 400000; i++) { const o = round(rng, true); if (pred(o)) return o; }
+    return round(rng, true);
+  }
+
+  // Server-style response built from a round (same shape family as the other demos).
+  function toResponse(o, bet, roundId, forced) {
+    const grid = g => [0, 1, 2].map(r => g.map(c => c[r]));
+    const states = []; let acc = 0; const d = o.detail;
+    if (o.bought) states.push({ stateId: 0, stateCode: 'BUY', price: CFG.buyPrice * bet, winAmount: 0, winAmountAccumulated: 0, finalState: 'false' });
+    else {
+      const base = Math.round((o.winX - o.huntX) * 100) / 100; acc = base * bet;
+      states.push({
+        stateId: 0, stateCode: 'SPIN', originalSymbols: grid(d.screen), finalSymbols: grid(d.finalGrid),
+        rescue: d.rescue ? { reel: d.rescue.reel, row: d.rescue.row, newSymbolId: d.rescue.symbolId } : null,
+        cascades: d.steps.map((s, i) => ({
+          step: i + 1, symbols: grid(s.grid), multiplier: s.multiplier,
+          winnings: s.wins.map(w => ({ lineId: w.lineId, symbolId: w.symbolId, count: w.count, multiplier: w.pay, winAmount: Math.round(w.pay * s.multiplier * bet * 100) / 100, positions: LINES[w.lineId - 1].slice(0, w.count).map((row, reel) => ({ row, reel })) })),
+          smashed: s.lit.concat(s.gift >= 0 ? [s.gift] : []).map(i => ({ reel: Math.floor(i / 3), row: i % 3 })),
+          multiplierAfter: s.multiplierAfter, winAmount: Math.round(s.winX * bet * 100) / 100, symbolsAfter: grid(s.gridAfter)
+        })),
+        winAmount: Math.round(acc * 100) / 100, winAmountAccumulated: Math.round(acc * 100) / 100, finalState: d.hunt ? 'false' : 'true'
+      });
+    }
+    if (d.hunt) {
+      states.push({ stateId: states.length, stateCode: 'MAMMOTH_HUNT', ladder: LADDER, startSwings: CFG.huntSwings, swings: d.hunt.swings.map((s, i) => ({ swing: i + 1, hit: s.gained > 0, massHit: s.mass, rungsGained: s.gained, extraSwing: s.extra, swingsLeft: s.left, rung: s.rung, reward: s.reward })),
+        winAmount: d.hunt.pay * bet, winAmountAccumulated: Math.round((acc + d.hunt.pay * bet) * 100) / 100, finalState: 'true' });
+    }
+    return { roundId, gameId: CFG.gameId, rtpVersion: CFG.rtpVersion, bet, totalWin: Math.round(o.winX * bet * 100) / 100, totalWinX: o.winX, forced: forced || null, states, storageData: {} };
+  }
+
+  function newStats() { return { n: 0, win: 0, sq: 0, line: 0, mult: 0, resc: 0, hunt: 0, hits: 0, rescN: 0, litN: 0, giftN: 0, swingN: 0, huntN: 0, casc2: 0, max: 0, dry: 0, maxDry: 0 }; }
+  function addStats(S, o) {
+    S.n++; S.win += o.winX; S.sq += o.winX * o.winX; S.line += o.lineX; S.mult += o.multX; S.resc += o.rescueX; S.hunt += o.huntX;
+    if (o.rescue) S.rescN++; if (o.lit) S.litN++; if (o.gift) S.giftN++; if (o.rescue || o.lit || o.gift) S.swingN++;
+    if (o.hunt) S.huntN++; if (o.steps >= 2) S.casc2++; if (o.winX > S.max) S.max = o.winX;
+    if (o.winX > 0) { S.hits++; S.dry = 0; } else { S.dry++; if (S.dry > S.maxDry) S.maxDry = S.dry; }
+  }
+
+  const api = { mulberry32, SYMBOLS, WILD, SCAT, LINES, PAY, LADDER, CFG, STRIPS, evalGrid, round, buyRound, forcedRound, toResponse, newStats, addStats, FORCE };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.CavemanEngine = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+(function(){
+'use strict';
+const E=CavemanEngine,$=id=>document.getElementById(id);
+const CW=150,CH=140;
+const sleep=ms=>new Promise(r=>setTimeout(r,S.turbo?ms*0.4:ms));
+const S={bal:1000,bets:[0.2,0.5,1,2,5,10],bi:2,busy:false,auto:false,turbo:false,sound:true,n:0,
+ ses:{spins:0,bet:0,win:0,hits:0,max:0,hunts:0,swings:0,buys:0}};
+const rng=()=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]/4294967296;};
+
+/* ---------- art ---------- */
+const tile=(a,b,rim)=>'<rect x="2" y="2" width="96" height="90" rx="10" fill="'+a+'"/><rect x="2" y="2" width="96" height="90" rx="10" fill="url(#tg)"/><rect x="3.5" y="3.5" width="93" height="87" rx="9" fill="none" stroke="'+rim+'" stroke-width="2.5"/><path d="M12 80 q20 -6 34 2 t40 -4" stroke="'+b+'" stroke-width="2" fill="none" opacity=".5"/><path d="M70 12 q10 6 18 2" stroke="'+b+'" stroke-width="2" fill="none" opacity=".5"/>';
+const L=(d,c,w)=>'<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round"/>';
+const card=(ch,c)=>'<text x="50" y="70" text-anchor="middle" font-family="Georgia,serif" font-weight="bold" font-size="66" fill="'+c+'" stroke="#2a1c12" stroke-width="1.5" paint-order="stroke">'+ch+'</text><g fill="'+c+'" opacity=".75"><circle cx="16" cy="18" r="3.5"/><circle cx="84" cy="76" r="3.5"/><circle cx="24" cy="12" r="2"/><circle cx="78" cy="84" r="2"/></g>';
+const ART=[
+ ()=>tile('#c9b48e','#8a7354','#8a7354')+card('J','#5b4636'),
+ ()=>tile('#c9b48e','#8a7354','#8a7354')+card('Q','#8a5a2b'),
+ ()=>tile('#c9b48e','#8a7354','#8a7354')+card('K','#a8501e'),
+ ()=>tile('#c9b48e','#8a7354','#8a7354')+card('A','#b3261e'),
+ ()=>tile('#e2cfa6','#a98c62','#a8501e')+'<ellipse cx="46" cy="54" rx="24" ry="11" fill="#a8501e"/>'+L('M66 50 L76 32','#a8501e',7)+'<ellipse cx="81" cy="29" rx="8" ry="4.5" fill="#a8501e"/>'+L('M76 26 L70 10 M73 18 L64 13 M79 25 L80 8 M80 15 L88 9','#5b2a10',2.6)+L('M30 60 L26 84 M38 63 L41 84 M56 63 L54 84 M64 60 L69 84','#a8501e',4.5)+L('M22 52 L16 48','#a8501e',4),
+ ()=>tile('#e2cfa6','#a98c62','#7a3b1d')+'<ellipse cx="45" cy="54" rx="27" ry="13" fill="#7a3b1d"/>'+L('M66 50 L78 30','#7a3b1d',12)+'<ellipse cx="84" cy="30" rx="10" ry="5.5" transform="rotate(25 84 30)" fill="#7a3b1d"/>'+L('M70 28 L62 44 M74 24 L66 38','#2a1c12',3)+L('M19 50 Q8 56 10 74','#2a1c12',4)+L('M28 62 L24 85 M38 65 L40 85 M54 65 L52 85 M64 62 L70 85','#7a3b1d',5),
+ ()=>tile('#ead9b4','#a98c62','#3b2a22')+'<ellipse cx="44" cy="52" rx="29" ry="17" fill="#3b2a22"/><circle cx="60" cy="42" r="17" fill="#3b2a22"/><circle cx="79" cy="54" r="11" fill="#3b2a22"/>'+L('M74 44 Q72 34 80 34 M84 45 Q90 38 92 44','#f1e3c2',3)+L('M80 64 L80 72','#3b2a22',5)+L('M26 62 L24 84 M36 66 L37 84 M56 66 L56 84 M66 62 L68 84','#3b2a22',6)+L('M16 46 Q8 52 12 62','#3b2a22',3)+'<circle cx="82" cy="52" r="1.8" fill="#f1e3c2"/>',
+ ()=>tile('#f0dfba','#a98c62','#b3261e')+'<circle cx="46" cy="22" r="8.5" fill="#b3261e"/>'+L('M46 30 L46 58 M46 58 L34 84 M46 58 L60 84 M46 38 L66 30 M46 40 L28 48','#b3261e',6)+L('M22 12 L88 40','#3b2a22',3.2)+'<path d="M88 40 l-10 -1 l5 -8 z" fill="#3b2a22"/>'+L('M24 36 Q14 48 24 60','#3b2a22',3),
+ ()=>tile('#2e1f15','#5b4330','#ffb347')+'<g fill="#d8341f"><ellipse cx="50" cy="56" rx="17" ry="18"/></g>'+L('M38 46 L30 24 M45 40 L42 14 M53 40 L56 13 M60 44 L69 20 M65 58 L82 48','#d8341f',8)+'<text x="50" y="88" text-anchor="middle" font-family="Georgia,serif" font-weight="bold" font-size="17" fill="#ffe08a" stroke="#2a1c12" stroke-width="3" paint-order="stroke">WILD</text>',
+ ()=>tile('#3a2616','#6d5236','#ffd15c')+'<circle cx="50" cy="46" r="38" fill="none" stroke="#ffd15c" stroke-width="2" stroke-dasharray="3 5"/>'+mammoth('#b0703a','#fff3d6')+'<text x="50" y="89" text-anchor="middle" font-family="Georgia,serif" font-weight="bold" font-size="15" fill="#ffd15c" stroke="#2a1c12" stroke-width="3" paint-order="stroke">HUNT</text>'
+];
+function mammoth(c,tusk){return '<ellipse cx="42" cy="44" rx="27" ry="19" fill="'+c+'"/><circle cx="66" cy="34" r="16" fill="'+c+'"/>'+L('M76 40 Q86 52 78 66 Q76 70 82 70',c,7)+L('M70 46 Q78 60 90 54',tusk,4)+L('M24 56 L23 74 M36 60 L36 74 M50 60 L50 74 M60 56 L61 74',c,8)+L('M16 40 Q10 46 13 54',c,3)+'<circle cx="70" cy="32" r="2" fill="#2a1c12"/>'+L('M30 30 l-3 6 M40 27 l-2 6 M50 27 l-1 6',' #5b2a10',2);}
+function symSVG(id){return '<svg viewBox="0 0 100 94" preserveAspectRatio="none"><defs><linearGradient id="tg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></linearGradient></defs>'+ART[id]()+'</svg>';}
+$('man').innerHTML='<svg viewBox="0 0 300 420"><defs>'+
+ '<radialGradient id="sk" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#f0b98a"/><stop offset=".6" stop-color="#c98652"/><stop offset="1" stop-color="#7d4a26"/></radialGradient>'+
+ '<radialGradient id="fur" cx=".35" cy=".25" r=".9"><stop offset="0" stop-color="#f2b24a"/><stop offset=".7" stop-color="#c7781f"/><stop offset="1" stop-color="#7a430f"/></radialGradient>'+
+ '<linearGradient id="wood" x1="0" x2="1"><stop offset="0" stop-color="#5a3518"/><stop offset=".45" stop-color="#a86a34"/><stop offset="1" stop-color="#4a2a12"/></linearGradient>'+
+ '<radialGradient id="hair" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#6b4226"/><stop offset="1" stop-color="#2a1608"/></radialGradient></defs>'+
+ '<g id="manBody">'+
+ '<rect x="112" y="300" width="34" height="92" rx="16" fill="url(#sk)"/><rect x="160" y="300" width="34" height="92" rx="16" fill="url(#sk)"/>'+
+ '<ellipse cx="124" cy="398" rx="30" ry="13" fill="url(#sk)"/><ellipse cx="182" cy="398" rx="30" ry="13" fill="url(#sk)"/>'+
+ '<ellipse cx="152" cy="236" rx="74" ry="88" fill="url(#sk)"/>'+
+ '<path d="M84 250 Q78 180 150 170 Q200 164 226 196 L222 290 Q226 330 196 338 L176 316 L156 340 L132 318 L108 338 Q80 320 84 250 Z" fill="url(#fur)"/>'+
+ '<g fill="#5a2d0c"><ellipse cx="120" cy="230" rx="8" ry="6"/><ellipse cx="160" cy="210" rx="9" ry="6"/><ellipse cx="196" cy="246" rx="8" ry="6"/><ellipse cx="140" cy="276" rx="9" ry="6"/><ellipse cx="184" cy="296" rx="8" ry="5"/><ellipse cx="108" cy="290" rx="7" ry="5"/></g>'+
+ '<path d="M214 200 Q262 214 252 272 Q246 296 226 290 Q214 284 222 264 Q228 236 204 226 Z" fill="url(#sk)"/>'+
+ '<path d="M92 92 Q84 40 150 34 Q216 38 210 96 Q222 150 196 176 Q150 204 106 176 Q80 150 92 92 Z" fill="url(#hair)"/>'+
+ '<ellipse cx="150" cy="108" rx="48" ry="46" fill="url(#sk)"/>'+
+ '<path d="M104 118 Q100 176 150 186 Q200 176 196 118 Q184 150 150 148 Q116 150 104 118 Z" fill="url(#hair)"/>'+
+ '<path d="M104 84 Q150 66 196 84 L196 94 Q150 80 104 94 Z" fill="#3a200e"/>'+
+ '<ellipse cx="132" cy="104" rx="9" ry="10" fill="#fff"/><ellipse cx="170" cy="104" rx="9" ry="10" fill="#fff"/><circle cx="129" cy="106" r="4.5" fill="#20120a"/><circle cx="167" cy="106" r="4.5" fill="#20120a"/>'+
+ '<ellipse cx="150" cy="124" rx="13" ry="10" fill="#b5713f"/><path d="M130 150 Q150 166 172 150 Q150 158 130 150 Z" fill="#fff" stroke="#3a200e" stroke-width="2"/>'+
+ '</g>'+
+ '<g id="arm"><path d="M60 30 Q40 6 62 -20 Q84 -44 106 -22 Q122 -2 104 26 L96 120 L72 120 Z" fill="url(#wood)" stroke="#2a1608" stroke-width="3"/>'+
+ '<g fill="#3a200e"><circle cx="66" cy="0" r="5"/><circle cx="96" cy="-6" r="5"/><circle cx="82" cy="20" r="4"/><circle cx="80" cy="-24" r="4"/></g>'+
+ '<path d="M118 200 Q84 206 70 170 L64 120 Q62 100 84 100 Q104 100 104 122 L106 158 Q124 166 126 184 Z" fill="url(#sk)"/></g></svg>';
+$('mam').innerHTML='<svg viewBox="0 0 100 80" style="width:100%;height:100%">'+mammoth('#d9a468','#fff3d6')+'</svg>';
+
+/* ---------- sound ---------- */
+let AC=null;
+function ac(){if(!S.sound)return null;try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();}catch(e){AC=null;}return AC;}
+function tone(f,d,type,g,slide){const a=ac();if(!a)return;const o=a.createOscillator(),v=a.createGain();o.type=type||'triangle';o.frequency.value=f;if(slide)o.frequency.exponentialRampToValueAtTime(slide,a.currentTime+d);v.gain.setValueAtTime(g||.12,a.currentTime);v.gain.exponentialRampToValueAtTime(.001,a.currentTime+d);o.connect(v).connect(a.destination);o.start();o.stop(a.currentTime+d);}
+function noise(d,g,hp){const a=ac();if(!a)return;const n=a.sampleRate*d,b=a.createBuffer(1,n,a.sampleRate),x=b.getChannelData(0);for(let i=0;i<n;i++)x[i]=(Math.random()*2-1)*(1-i/n);const s=a.createBufferSource(),v=a.createGain(),f=a.createBiquadFilter();f.type=hp?'highpass':'lowpass';f.frequency.value=hp||900;v.gain.value=g||.2;s.buffer=b;s.connect(f).connect(v).connect(a.destination);s.start();}
+const SFX={stop:()=>{tone(90,.12,'sine',.25,50);noise(.06,.12);},thwack:()=>{tone(140,.2,'square',.16,40);noise(.16,.35);},shatter:()=>noise(.25,.2,2500),
+ win:t=>{const n=[392,494,587,784,988];for(let i=0;i<=Math.min(t,4);i++)setTimeout(()=>tone(n[i],.18,'triangle',.13),i*80);},
+ mult:()=>tone(520,.22,'sawtooth',.08,1040),whoosh:()=>noise(.3,.12,600),drum:()=>{tone(70,.3,'sine',.4,38);},rung:i=>tone(330+i*45,.12,'square',.07),
+ spin:()=>tone(220,.08,'sine',.05,160),big:()=>{[523,659,784,1047,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.3,'triangle',.14),i*140));}};
+
+/* ---------- reels ---------- */
+const reelsEl=$('reels');const cols=[],cells=[[],[],[],[],[]];
+for(let c=0;c<5;c++){const d=document.createElement('div');d.className='reel';reelsEl.appendChild(d);cols.push(d);}
+function mk(id){const d=document.createElement('div');d.className='cell';d.innerHTML=symSVG(id);return d;}
+function setGrid(g){for(let c=0;c<5;c++){cols[c].innerHTML='';cells[c]=[];for(let r=0;r<3;r++){const e=mk(g[c][r]);e.style.top=r*CH+'px';cols[c].appendChild(e);cells[c].push(e);}}}
+let shown=[[4,0,5],[1,8,2],[6,9,3],[0,7,1],[2,5,6]];setGrid(shown);
+async function spinReels(g){
+ const antic=g[1].indexOf(E.SCAT)>=0&&g[2].indexOf(E.SCAT)>=0;
+ const ps=[];
+ for(let c=0;c<5;c++){
+  const k=7+c*3+(antic&&c>=3?14:0);const st=document.createElement('div');st.className='strip';
+  const seq=g[c].slice();for(let i=0;i<k;i++)seq.push(Math.floor(Math.random()*8));for(let r=0;r<3;r++)seq.push(shown[c][r]);
+  seq.forEach(s=>st.appendChild(mk(s)));cols[c].innerHTML='';cols[c].appendChild(st);
+  const dur=(S.turbo?.4:1)*(520+c*210+(antic&&c>=3?1300:0));
+  const a=st.animate([{transform:'translateY('+(-(k+3)*CH)+'px)'},{transform:'translateY(0)'}],{duration:dur,easing:'cubic-bezier(.25,.6,.3,1.06)',fill:'forwards'});
+  ps.push(a.finished.then(()=>{SFX.stop();cols[c].classList.remove('antic');
+   if(antic&&c===2){cols[3].classList.add('antic');SFX.drum();}
+   cols[c].innerHTML='';cells[c]=[];for(let r=0;r<3;r++){const e=mk(g[c][r]);e.style.top=r*CH+'px';cols[c].appendChild(e);cells[c].push(e);}}));
+ }
+ await Promise.all(ps);shown=g.map(x=>x.slice());
+}
+function burst(idx){const b=$('burst');idx.forEach(i=>{const s=document.createElement('div');s.className='star';s.style.left=Math.floor(i/3)*CW+'px';s.style.top=(i%3)*CH+'px';b.appendChild(s);setTimeout(()=>s.remove(),420);});}
+async function swing(idx){
+ const arm=$('arm');arm.classList.add('up');await sleep(170);arm.classList.remove('up');arm.classList.add('down');SFX.whoosh();await sleep(95);
+ SFX.thwack();SFX.shatter();burst(idx);const st=$('stage');st.classList.remove('shake');void st.offsetWidth;st.classList.add('shake');
+ idx.forEach(i=>{const e=cells[Math.floor(i/3)][i%3];if(e){e.classList.remove('win','lit');e.classList.add('smash');}});
+ await sleep(240);arm.classList.remove('down');S.ses.swings++;
+}
+async function cascade(hits,after){
+ for(let c=0;c<5;c++){const keep=[];for(let r=0;r<3;r++){const e=cells[c][r];if(hits[c*3+r])setTimeout(()=>e.remove(),300);else keep.push(e);}
+  const n=3-keep.length;const fresh=[];for(let i=0;i<n;i++){const e=mk(after[c][i]);e.style.top=(i-n)*CH-20+'px';cols[c].appendChild(e);fresh.push(e);}
+  cells[c]=fresh.concat(keep);}
+ void reelsEl.offsetWidth;
+ for(let c=0;c<5;c++)cells[c].forEach((e,r)=>{e.style.top=r*CH+'px';});
+ await sleep(330);SFX.stop();shown=after.map(x=>x.slice());
+}
+function drawLines(wins){const cols6=['#ffe08a','#ff9a4a','#fff','#ffd15c','#ffb38a','#f7e7b0'];
+ $('lines').innerHTML=wins.map((w,i)=>{const L2=E.LINES[w.lineId-1];const pts=L2.slice(0,w.count).map((r,c)=>(c*CW+CW/2)+','+(r*CH+CH/2)).join(' ');return '<polyline points="'+pts+'" fill="none" stroke="'+cols6[i%6]+'" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>';}).join('');}
+function pop(t){const p=$('pop');p.textContent=t;p.classList.add('on');setTimeout(()=>p.classList.remove('on'),S.turbo?350:700);}
+function setMult(m,bump){$('multV').innerHTML='&times;'+m;const t=$('tablet');t.classList.toggle('hot',m>1);if(bump){t.classList.add('bump');SFX.mult();setTimeout(()=>t.classList.remove('bump'),260);}}
+const f2=x=>x.toFixed(2);
+let shownWin=0;
+function addWin(x){shownWin+=x;$('win').textContent=f2(shownWin);}
+
+/* ---------- hunt ---------- */
+$('ladder').innerHTML=E.LADDER.map(v=>'<div>'+v+'x</div>').join('');
+function setRung(r){[...$('ladder').children].forEach((e,i)=>{e.className=i===r?'cur':(i<r?'past':'');});}
+function setLeft(n){$('huntS').innerHTML='Swings left: <b style="font-size:26px;color:#ffd15c;letter-spacing:6px">'+(n>0?String.fromCharCode(9679).repeat(n):'-')+'</b>';}
+async function playHunt(h,bet){
+ const H=$('hunt');H.classList.add('on');setRung(0);let left=E.CFG.huntSwings;setLeft(left);SFX.drum();await sleep(900);
+ let rung=0;const msg=$('huntMsg');
+ for(let i=0;i<h.swings.length;i++){
+  const sw=h.swings[i],g=sw.gained;
+  const arm=$('arm');arm.classList.add('up');await sleep(260);arm.classList.remove('up');arm.classList.add('down');SFX.whoosh();await sleep(95);
+  if(g>0){SFX.thwack();if(sw.mass){SFX.shatter();const st=$('stage');st.classList.remove('shake');void st.offsetWidth;st.classList.add('shake');}
+   const m=$('mam');m.classList.remove('hit');void m.offsetWidth;m.classList.add('hit');msg.textContent=sw.mass?'MASS HIT! +'+g:'HIT!';}
+  else msg.textContent='MISS';
+  msg.classList.add('on');await sleep(240);arm.classList.remove('down');S.ses.swings++;
+  for(let k=0;k<g&&rung<E.LADDER.length-1;k++){rung++;setRung(rung);SFX.rung(rung);await sleep(sw.mass?120:170);}
+  await sleep(sw.mass?520:360);
+  if(sw.extra){msg.textContent='+1 SWING';SFX.mult();setLeft(sw.left);await sleep(620);}
+  setLeft(sw.left);msg.classList.remove('on');await sleep(170);
+ }
+ msg.textContent=h.pay+'x';msg.classList.add('on');SFX.big();addWin(h.pay*bet);await sleep(1500);msg.classList.remove('on');H.classList.remove('on');
+}
+
+/* ---------- round ---------- */
+async function play(o,bet){
+ const d=o.detail;$('lines').innerHTML='';
+ if(d.screen){
+  SFX.spin();await spinReels(d.screen);cols.forEach(c=>c.classList.remove('antic'));
+  if(d.rescue){await sleep(260);const i=d.rescue.reel*3+d.rescue.row;const hm=new Array(15).fill(0);hm[i]=1;cells[d.rescue.reel][d.rescue.row].classList.add('lit');await sleep(260);await swing([i]);await cascade(hm,d.rescue.after);await sleep(120);}
+  for(const st of d.steps){
+   for(let c=0;c<5;c++)for(let r=0;r<3;r++)cells[c][r].classList.add(st.hits[c*3+r]?'win':'dim');
+   drawLines(st.wins);const tier=st.winX>=20?4:st.winX>=5?3:st.winX>=1?2:st.winX>=0.5?1:0;SFX.win(tier);
+   pop('+'+f2(st.winX*bet)+(st.multiplier>1?'  ('+String.fromCharCode(215)+st.multiplier+')':''));addWin(st.winX*bet);
+   await sleep(640);
+   const sm=st.lit.concat(st.gift>=0?[st.gift]:[]);
+   if(sm.length){sm.forEach(i=>{const e=cells[Math.floor(i/3)][i%3];e.classList.remove('win');e.classList.add('lit');});await sleep(330);await swing(sm);setMult(st.multiplierAfter,true);await sleep(200);}
+   $('lines').innerHTML='';
+   for(let c=0;c<5;c++)for(let r=0;r<3;r++){const e=cells[c][r];e.classList.remove('dim');if(st.hits[c*3+r]&&!e.classList.contains('smash'))e.classList.add('gone');}
+   await sleep(230);await cascade(st.hits,st.gridAfter);await sleep(140);
+  }
+ }
+ if(d.hunt){if(d.screen){for(let c=1;c<4;c++)cells[c].forEach((e,r)=>{if(shown[c][r]===E.SCAT)e.classList.add('lit');});SFX.big();pop('MAMMOTH HUNT');await sleep(1100);cells.forEach(col=>col.forEach(e=>e.classList.remove('lit')));}await playHunt(d.hunt,bet);}
+ if(o.winX>=15){const B=$('big');$('bigT').textContent=o.winX>=100?'MAMMOTH WIN':o.winX>=40?'HUGE WIN':'BIG WIN';B.classList.add('on');SFX.big();
+  const T=S.turbo?500:1400,t0=performance.now();await new Promise(res=>{(function tick(t){const k=Math.min(1,(t-t0)/T);$('bigV').textContent=f2(o.winX*bet*k);if(k<1)requestAnimationFrame(tick);else res();})(t0);});
+  await sleep(900);B.classList.remove('on');}
+}
+function ui(){
+ $('bal').textContent=f2(S.bal);$('bet').textContent=f2(S.bets[S.bi]);$('buyP').textContent=f2(E.CFG.buyPrice*S.bets[S.bi]);
+ ['spin','buy','betM','betP'].forEach(id=>$(id).disabled=S.busy);
+ document.querySelectorAll('#forceB button').forEach(b=>b.disabled=S.busy);
+ $('auto').classList.toggle('on',S.auto);$('turbo').classList.toggle('on',S.turbo);
+ const s=S.ses;$('strip').innerHTML='<span>Session</span><span>Spins <b>'+s.spins+'</b></span><span>Buys <b>'+s.buys+'</b></span><span>Bet <b>'+f2(s.bet)+'</b></span><span>Win <b>'+f2(s.win)+'</b></span><span>RTP <b>'+(s.bet?(100*s.win/s.bet).toFixed(1)+'%':'-')+'</b></span><span>Hit rate <b>'+(s.spins?(100*s.hits/s.spins).toFixed(1)+'%':'-')+'</b></span><span>Biggest <b>'+s.max.toFixed(1)+'x</b></span><span>Hunts <b>'+s.hunts+'</b></span><span>Caveman swings <b>'+s.swings+'</b></span><span id="last"></span>';
+}
+async function go(mode,key){
+ if(S.busy)return;const bet=S.bets[S.bi];const cost=mode==='buy'?E.CFG.buyPrice*bet:mode==='spin'?bet:0;
+ if(S.bal<cost){S.auto=false;ui();return;}
+ S.busy=true;S.bal-=cost;shownWin=0;$('win').textContent='0.00';setMult(1,false);ui();
+ const o=mode==='buy'?E.buyRound(rng):mode==='force'?E.forcedRound(rng,key):E.round(rng,true);
+ S.last=E.toResponse(o,bet,'CC-'+String(++S.n).padStart(6,'0'),mode==='force'?key:null);window.__lastResponse=S.last;
+ const sw0=S.ses.swings;
+ try{await play(o,bet);}catch(err){console.error(err);$('hunt').classList.remove('on');$('big').classList.remove('on');setGrid(shown);}
+ $('win').textContent=f2(o.winX*bet);
+ if(mode==='force'){S.ses.swings=sw0;}
+ else{S.bal+=o.winX*bet;const s=S.ses;if(mode==='buy')s.buys++;else{s.spins++;if(o.winX>0)s.hits++;}s.bet+=cost;s.win+=o.winX*bet;if(o.winX>s.max)s.max=o.winX;if(o.hunt)s.hunts++;}
+ S.busy=false;ui();
+ if(mode==='force')$('last').innerHTML='<span class="forced">Last round forced: '+key+', '+o.winX+'x</span>';
+ if(S.auto&&mode==='spin'){await sleep(350);if(S.auto)go('spin');}
+}
+$('spin').onclick=()=>go('spin');$('buy').onclick=()=>{S.auto=false;go('buy');};
+$('auto').onclick=()=>{S.auto=!S.auto;ui();if(S.auto)go('spin');};
+$('turbo').onclick=()=>{S.turbo=!S.turbo;ui();};
+$('betM').onclick=()=>{S.bi=Math.max(0,S.bi-1);ui();};$('betP').onclick=()=>{S.bi=Math.min(S.bets.length-1,S.bi+1);ui();};
+$('bSound').onclick=()=>{S.sound=!S.sound;$('bSound').textContent=S.sound?'Sound on':'Sound off';};
+$('reset').onclick=()=>{S.ses={spins:0,bet:0,win:0,hits:0,max:0,hunts:0,swings:0,buys:0};S.bal=1000;ui();};
+document.addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();go('spin');}});
+const FL={rescue:'Rescue swing (dead spin saved)',smash:'Multiplier smash',cascade:'Long cascade, multiplier 4+',bigwin:'Big win 40x+',nearmiss:'Near miss (2 mammoths)',hunt:'Mammoth hunt',masshit:'Hunt with mass hit and extra swing',hunt500:'Hunt to the top (500x)'};
+$('forceB').innerHTML=Object.keys(FL).map(k=>'<button data-k="'+k+'">'+FL[k]+'</button>').join('');
+$('forceB').onclick=e=>{const k=e.target.dataset.k;if(k){S.auto=false;go('force',k);}};
+document.querySelectorAll('.tabs button[data-p]').forEach(b=>b.onclick=()=>{const p=$(b.dataset.p),on=p.classList.contains('on');document.querySelectorAll('.panel').forEach(x=>x.classList.remove('on'));if(!on)p.classList.add('on');});
+
+/* ---------- simulator ---------- */
+let simRun=false;
+$('pSim').addEventListener('click',e=>{const N=+e.target.dataset.n;if(!N||simRun)return;simRun=true;const r=E.mulberry32((Math.random()*2**31)|0),St=E.newStats();let i=0;const t0=performance.now();
+ (function chunk(){const end=Math.min(N,i+25000);for(;i<end;i++)E.addStats(St,E.round(r,false));$('simP').textContent=' '+Math.round(100*i/N)+'%';
+  if(i<N)setTimeout(chunk,0);else{simRun=false;const p=x=>(100*x/N).toFixed(2)+'%',sd=Math.sqrt(St.sq/N-(St.win/N)**2),inN=x=>x?'1 in '+(N/x).toFixed(1):'-';
+   $('simP').textContent=' done in '+((performance.now()-t0)/1000).toFixed(1)+' s';
+   $('simO').innerHTML='<table><tr><th>Rounds</th><td>'+N.toLocaleString()+'</td></tr><tr><th>RTP</th><td>'+p(St.win)+' (95% interval +/- '+(196*sd/Math.sqrt(N)).toFixed(2)+'%)</td></tr><tr><th>Hit rate</th><td>'+p(St.hits)+'</td></tr><tr><th>SD per round</th><td>'+sd.toFixed(2)+'x</td></tr>'+
+   '<tr><th>RTP: line wins at 1x</th><td>'+p(St.line)+'</td></tr><tr><th>RTP: multiplier extra</th><td>'+p(St.mult)+'</td></tr><tr><th>RTP: rescue-swing rounds</th><td>'+p(St.resc)+'</td></tr><tr><th>RTP: mammoth hunt</th><td>'+p(St.hunt)+'</td></tr>'+
+   '<tr><th>Rescue swing</th><td>'+inN(St.rescN)+'</td></tr><tr><th>Multiplier smash (lit symbols)</th><td>'+inN(St.litN)+'</td></tr><tr><th>Any caveman swing</th><td>'+inN(St.swingN)+'</td></tr>'+
+   '<tr><th>Spins with a second cascade</th><td>'+p(St.casc2)+'</td></tr><tr><th>Mammoth hunt</th><td>'+inN(St.huntN)+', mean '+(St.huntN?(St.hunt/St.huntN).toFixed(1):'-')+'x</td></tr><tr><th>Largest win</th><td>'+St.max+'x</td></tr><tr><th>Longest dry streak</th><td>'+St.maxDry+' spins</td></tr></table>';}})();});
+
+/* ---------- rules ---------- */
+(function(){const C=E.CFG;let h='<h3>Paytable (x total bet, 3 / 4 / 5 of a kind, left to right)</h3><div class="pt">';
+ for(let s=7;s>=0;s--)h+='<div>'+symSVG(s)+'<span>'+E.SYMBOLS[s]+'<br><b>'+E.PAY[s].join(' / ')+'</b></span></div>';
+ h+='<div>'+symSVG(8)+'<span>Wild, reels 2 to 4<br>substitutes for all paying symbols</span></div><div>'+symSVG(9)+'<span>Mammoth, reels 2 to 4<br>3 start the Mammoth Hunt</span></div></div>';
+ h+='<h3 style="margin-top:12px">The 10 lines</h3>'+E.LINES.map(L2=>'<span class="lgrid">'+[0,1,2].map(r=>L2.map(x=>'<i'+(x===r?' class="o"':'')+'></i>').join('')).join('')+'</span>').join('');
+ h+='<h3 style="margin-top:8px">Rules</h3><ul style="margin:0;padding-left:18px;line-height:1.6">'+
+ '<li>Winning symbols are removed, the symbols above drop and new ones fall in. This repeats until there is no win.</li>'+
+ '<li>A symbol that sits on two or more winning lines lights up. The caveman smashes every lit symbol, and each one adds +1 to the multiplier.</li>'+
+ '<li>The multiplier applies to all later cascades of the same spin and resets on the next spin.</li>'+
+ '<li>Nothing else changes the multiplier.</li>'+
+ '<li>On a spin with no win he sometimes ('+Math.round(C.pRescue*100)+'% of dead spins) clubs out one symbol so that the symbol falling in completes a win.</li>'+
+ '<li>Mammoth Hunt: a mammoth on each of reels 2, 3 and 4 when the cascades end. No reels: the caveman starts with '+C.huntSwings+' swings. A miss uses one up; a hit costs nothing and raises the reward up the ladder '+E.LADDER.join(', ')+'. A mass hit raises it 3 rungs or more, and some hits add an extra swing. The hunt ends when no swings are left or the top is reached. The reward starts at '+E.LADDER[0]+'x.</li>'+
+ '<li>Buy hunt costs '+C.buyPrice+'x the bet.</li><li>Pitch build, 96% version only. Malfunction voids all pays and plays.</li></ul>';
+ $('pRules').innerHTML=h;})();
+
+/* ---------- layout ---------- */
+function fit(){const w=window.innerWidth,h=window.innerHeight,port=w<h*0.8;const st=$('stage');st.classList.toggle('portrait',port);
+ const W=port?720:1280,H=port?1120:720;const sc=Math.min(w/W,port?(h/H):Math.max(.3,(h-46)/H),1.5);
+ st.style.setProperty('--tf','scale('+sc+')');st.style.transform='scale('+sc+')';const wr=$('wrap');wr.style.width=W*sc+'px';wr.style.height=H*sc+'px';}
+window.addEventListener('resize',fit);fit();ui();
+window.__game={S,go,E};
+})();
+</script>
+</body>
+</html>
