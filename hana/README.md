@@ -9,7 +9,7 @@ Datoteke, ki se začnejo z `_`, se ne prikažejo (npr. `_predloga.md`).
 ```
 ---
 title: Naslov
-suit: spades      # spades=igra nosilca, hearts=obramba, diamonds=licitacija, clubs=izpad
+suit: spades      # spades=izvajalski problemi, hearts=obramba, diamonds=licitacija, clubs=atake
 date: 2026-12-09
 ---
 ```
