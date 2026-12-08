@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A4 → US Letter with cut lines</title>
+<style>
+  :root { --ink:#1d2330; --muted:#667085; --line:#d9dde5; --bg:#f6f7f9; --acc:#2f6fed; --cut:#e5484d; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; color:var(--ink); background:var(--bg); }
+  header { padding:22px 24px 6px; max-width:1100px; margin:auto; }
+  h1 { font-size:22px; margin:0 0 4px; }
+  header p { margin:0; color:var(--muted); }
+  main { max-width:1100px; margin:auto; padding:14px 24px 40px; display:grid; grid-template-columns: 1fr 330px; gap:20px; }
+  @media (max-width:860px){ main { grid-template-columns:1fr; } }
+  .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:16px; }
+  #drop { border:2px dashed #b8c0cc; border-radius:12px; padding:26px; text-align:center; cursor:pointer; background:#fff; transition:.15s; }
+  #drop.over { border-color:var(--acc); background:#eef3ff; }
+  #drop b { color:var(--acc); }
+  #files { margin:10px 0 0; padding:0; list-style:none; font-size:14px; }
+  #files li { display:flex; justify-content:space-between; padding:4px 2px; border-bottom:1px solid #eef0f3; }
+  #files li button { border:0; background:none; color:var(--muted); cursor:pointer; font-size:16px; }
+  label.row { display:block; margin:0 0 12px; }
+  label.row > span { display:block; font-size:13px; color:var(--muted); margin-bottom:3px; }
+  select, input[type=number] { width:100%; padding:7px 8px; border:1px solid var(--line); border-radius:8px; font:inherit; background:#fff; }
+  .two { display:flex; gap:8px; } .two > * { flex:1; }
+  .chk { display:flex; gap:8px; align-items:center; margin:0 0 10px; font-size:14px; }
+  .btn { display:inline-block; padding:10px 16px; border-radius:9px; border:0; font:600 15px system-ui; cursor:pointer; background:var(--acc); color:#fff; text-decoration:none; }
+  .btn:disabled { opacity:.45; cursor:default; }
+  .btn.ghost { background:#fff; color:var(--acc); border:1px solid var(--acc); }
+  #stats { font-size:14px; margin:10px 0 0; }
+  #stats div { display:flex; justify-content:space-between; padding:2px 0; }
+  #stats b { font-variant-numeric:tabular-nums; }
+  .warn { color:#b54708; font-size:13px; margin-top:8px; }
+  .tip { font-size:13px; color:var(--muted); background:#fffbe6; border:1px solid #f5e3a3; border-radius:8px; padding:8px 10px; margin-top:12px; }
+  #schema { width:100%; max-width:260px; display:block; margin:6px auto 0; }
+  #previewWrap { margin-top:16px; display:none; }
+  #preview { width:100%; height:78vh; border:1px solid var(--line); border-radius:10px; background:#fff; }
+  .actions { display:flex; gap:10px; align-items:center; margin-top:14px; flex-wrap:wrap; }
+  #msg { font-size:14px; color:var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <h1>A4 printer → US paper size, with cut lines</h1>
+  <p>Drop a PDF (or images). Each page is fitted into a US Letter frame on an A4 sheet, and lines show where to cut. Everything runs in your browser; the file is never uploaded.</p>
+</header>
+<main>
+  <section>
+    <div id="drop" tabindex="0">
+      <div><b>Choose files</b> or drop them here</div>
+      <div style="font-size:13px;color:var(--muted);margin-top:4px">PDF, JPG, PNG (Word/other: save as PDF first)</div>
+      <input id="file" type="file" accept="application/pdf,image/*" multiple hidden>
+    </div>
+    <ul id="files"></ul>
+    <div class="actions">
+      <button id="go" class="btn" disabled>Make PDF</button>
+      <a id="dl" class="btn ghost" style="display:none">Download</a>
+      <span id="msg"></span>
+    </div>
+    <div class="tip">Print the result at <b>Actual size / 100%</b> (not “Fit to page”), on A4. Check: the little bar in the cut-off strip should measure 50 mm.</div>
+    <div id="previewWrap"><iframe id="preview" title="Preview"></iframe></div>
+  </section>
+
+  <aside class="card">
+    <label class="row"><span>Target size</span>
+      <select id="target">
+        <option value="letter" selected>US Letter — 8.5 × 11 in</option>
+        <option value="legal">US Legal — 8.5 × 14 in</option>
+        <option value="half">Half Letter — 5.5 × 8.5 in</option>
+        <option value="custom">Custom…</option>
+      </select>
+    </label>
+    <div class="two" id="customRow" style="display:none">
+      <label class="row"><span>Width (mm)</span><input id="cw" type="number" step="0.1" value="215.9"></label>
+      <label class="row"><span>Height (mm)</span><input id="ch" type="number" step="0.1" value="279.4"></label>
+    </div>
+    <label class="row"><span>Scaling</span>
+      <select id="mode">
+        <option value="fit" selected>Shrink to fit A4 (recommended)</option>
+        <option value="actual">100% size (edges cut off)</option>
+      </select>
+    </label>
+    <div class="two">
+      <label class="row"><span>Position</span>
+        <select id="align">
+          <option value="center" selected>Centred</option>
+          <option value="top">Top edge (fewer cuts)</option>
+        </select>
+      </label>
+      <label class="row"><span>Edge margin (mm)</span><input id="margin" type="number" min="0" max="30" step="0.5" value="0"></label>
+    </div>
+    <label class="row"><span>Cut marks</span>
+      <select id="marks">
+        <option value="lines" selected>Dashed lines across the sheet</option>
+        <option value="ends">Short marks at the paper edges only</option>
+        <option value="none">None</option>
+      </select>
+    </label>
+    <label class="chk"><input id="rot" type="checkbox" checked> Rotate landscape pages to fit</label>
+    <label class="chk"><input id="lab" type="checkbox" checked> Label + 50 mm check bar in the waste strip</label>
+
+    <svg id="schema" viewBox="-6 -6 222 318"></svg>
+    <div id="stats"></div>
+    <div id="warn" class="warn"></div>
+  </aside>
+</main>
+
+<script src="pdf-lib.min.js"></script>
+<script src="core.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+let sources = [];
+let lastUrl = null;
+
+function opts() {
+  const t = $('target').value;
+  let name, w, h;
+  if (t === 'custom') { name = 'Custom'; w = +$('cw').value || 215.9; h = +$('ch').value || 279.4; }
+  else ({ name, w, h } = LetterCore.TARGETS[t]);
+  return {
+    targetName: name, targetW: w, targetH: h,
+    mode: $('mode').value, align: $('align').value,
+    margin: Math.max(0, +$('margin').value || 0),
+    marks: $('marks').value, autoRotate: $('rot').checked, label: $('lab').checked,
+  };
+}
+
+function draw() {
+  $('customRow').style.display = $('target').value === 'custom' ? 'flex' : 'none';
+  const o = opts(), L = LetterCore.layout(o);
+  const Y = v => L.sh - v; // svg y grows downward
+  const fx = L.x, fy = Y(L.y + L.fh);
+  const cuts = [];
+  if (L.cutTop) cuts.push(`<line x1="-4" x2="214" y1="${Y(L.y + L.fh)}" y2="${Y(L.y + L.fh)}"/>`);
+  if (L.cutBottom) cuts.push(`<line x1="-4" x2="214" y1="${Y(L.y)}" y2="${Y(L.y)}"/>`);
+  if (L.cutLeft) cuts.push(`<line y1="-4" y2="301" x1="${L.x}" x2="${L.x}"/>`);
+  if (L.cutRight) cuts.push(`<line y1="-4" y2="301" x1="${L.x + L.fw}" x2="${L.x + L.fw}"/>`);
+  $('schema').innerHTML = `
+    <defs><clipPath id="sheet"><rect width="210" height="297"/></clipPath></defs>
+    <rect width="210" height="297" fill="#fff" stroke="#98a2b3" stroke-width="1"/>
+    <g clip-path="url(#sheet)">
+      <rect x="${fx}" y="${fy}" width="${L.fw}" height="${L.fh}" fill="#e8efff" stroke="#2f6fed" stroke-width="1"/>
+      ${[...Array(9)].map((_, i) => `<rect x="${fx + L.fw*0.12}" y="${fy + L.fh*(0.1 + i*0.085)}" width="${L.fw*(i%3==2?0.5:0.76)}" height="${L.fh*0.025}" fill="#b9c9f3"/>`).join('')}
+    </g>
+    <g stroke="#e5484d" stroke-width="1.2" stroke-dasharray="5 3">${cuts.join('')}</g>
+    <text x="105" y="${fy + L.fh/2}" text-anchor="middle" font-size="13" fill="#2f6fed" font-family="system-ui">${o.targetName}</text>
+    <text x="105" y="306" text-anchor="middle" font-size="8" fill="#667085" font-family="system-ui">A4 sheet 210 × 297 mm</text>`;
+
+  const mm = v => v.toFixed(1).replace(/\.0$/, '');
+  const inch = v => (v / 25.4).toFixed(2);
+  const vis = { w: Math.min(L.fw, L.sw), h: Math.min(L.fh, L.sh) };
+  $('stats').innerHTML = `
+    <div><span>Scale</span><b>${(L.scale*100).toFixed(1)}%</b></div>
+    <div><span>Piece after cutting</span><b>${mm(vis.w)} × ${mm(vis.h)} mm</b></div>
+    <div><span></span><b style="font-weight:400;color:var(--muted)">${inch(vis.w)} × ${inch(vis.h)} in</b></div>
+    <div><span>Cuts per sheet</span><b>${[L.cutTop,L.cutBottom,L.cutLeft,L.cutRight].filter(Boolean).length}</b></div>`;
+
+  let w = '';
+  if (L.cropsSides || L.cropsTopBottom) {
+    w = `At 100% the ${o.targetName} frame is wider/taller than A4, so ${L.cropsSides ? mm((L.fw - L.sw)/2) + ' mm is lost on each side' : ''}${L.cropsSides && L.cropsTopBottom ? ' and ' : ''}${L.cropsTopBottom ? mm((L.fh - L.sh)/2) + ' mm top and bottom' : ''}.`;
+  } else if (L.scale < 1) {
+    w = `US paper is ${mm(o.targetW)} mm wide but A4 only 210 mm, so a full-size sheet can't be cut out of A4. The page is shrunk to ${(L.scale*100).toFixed(1)}% and keeps the exact US proportions.`;
+  }
+  if (o.margin === 0 && !L.cutLeft && o.mode === 'fit') w += (w ? ' ' : '') + 'Most printers leave ~4 mm blank at the edges; if your document has text near the sides, set an edge margin of 4–5 mm.';
+  $('warn').textContent = w;
+}
+
+function listFiles() {
+  $('files').innerHTML = sources.map((s, i) =>
+    `<li><span>${s.name.replace(/</g,'&lt;')} <span style="color:var(--muted)">(${(s.bytes.length/1024).toFixed(0)} KB)</span></span><button data-i="${i}" title="Remove">×</button></li>`).join('');
+  $('go').disabled = !sources.length;
+}
+$('files').onclick = e => { if (e.target.dataset.i) { sources.splice(+e.target.dataset.i, 1); listFiles(); } };
+
+async function addFiles(list) {
+  for (const f of list) sources.push({ name: f.name, type: f.type, bytes: new Uint8Array(await f.arrayBuffer()) });
+  listFiles();
+  if (sources.length) run();
+}
+const drop = $('drop');
+drop.onclick = () => $('file').click();
+drop.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') $('file').click(); };
+$('file').onchange = e => { addFiles([...e.target.files]); e.target.value = ''; };
+['dragenter','dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave','drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', e => addFiles([...e.dataTransfer.files]));
+
+async function run() {
+  if (!sources.length) return;
+  $('go').disabled = true; $('msg').textContent = 'Working…';
+  try {
+    const o = opts();
+    const res = await LetterCore.build(PDFLib, sources, o);
+    if (lastUrl) URL.revokeObjectURL(lastUrl);
+    lastUrl = URL.createObjectURL(new Blob([res.bytes], { type: 'application/pdf' }));
+    const base = sources[0].name.replace(/\.[^.]+$/, '');
+    const tag = { letter: 'letter', legal: 'legal', half: 'half-letter', custom: 'custom' }[$('target').value];
+    $('dl').href = lastUrl; $('dl').download = `${base}-${tag}-on-A4.pdf`; $('dl').style.display = '';
+    $('preview').src = lastUrl; $('previewWrap').style.display = 'block';
+    $('msg').textContent = `${res.pages} page${res.pages === 1 ? '' : 's'} ready.`;
+  } catch (err) {
+    console.error(err);
+    $('msg').textContent = 'Could not read that file: ' + (err.message || err);
+  }
+  $('go').disabled = false;
+}
+$('go').onclick = run;
+document.querySelectorAll('aside select, aside input').forEach(el => el.addEventListener('change', () => { draw(); if (sources.length) run(); }));
+draw();
+</script>
+</body>
+</html>
