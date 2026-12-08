@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scattered Cherries</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#12060c;font-family:"Trebuchet MS",system-ui,sans-serif;color:#fff;overflow:hidden}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{position:relative;width:1280px;height:720px;transform-origin:center;background:radial-gradient(ellipse at 50% 40%,#5a1030 0%,#2a0716 55%,#12060c 100%);border-radius:14px;overflow:hidden;box-shadow:0 0 60px #000}
+#stage:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 2px,transparent 2px 40px);pointer-events:none}
+#title{position:absolute;top:14px;left:0;right:0;text-align:center;font-size:44px;font-weight:900;letter-spacing:3px;color:#ffd84a;text-shadow:0 3px 0 #a3360c,0 0 18px #ff3b5c}
+#title small{display:block;font-size:13px;letter-spacing:6px;color:#ffb3c4;text-shadow:none;font-weight:600}
+#cabinet{position:absolute;left:385px;top:96px;width:510px;height:510px;border-radius:18px;padding:8px;background:linear-gradient(#ffd84a,#c8780e);box-shadow:0 0 0 4px #5a1a06,0 0 40px rgba(255,190,60,.35)}
+#cv{width:494px;height:494px;display:block;border-radius:12px;background:#fff8ee}
+.lineTag{position:absolute;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:16px;border:3px solid #fff;box-shadow:0 2px 4px #000}
+#paytable{position:absolute;left:28px;top:110px;width:330px;background:rgba(0,0,0,.35);border:1px solid rgba(255,216,74,.35);border-radius:14px;padding:10px 14px}
+#paytable h3{margin:0 0 6px;font-size:15px;color:#ffd84a;letter-spacing:2px}
+.pr{display:flex;align-items:center;gap:8px;margin:4px 0;font-size:15px}.pr img{width:34px;height:34px}.pr b{color:#ffd84a}
+.dp{font-size:12px;color:#ffe9a8;line-height:1.35}
+#right{position:absolute;right:24px;top:110px;width:306px}
+.box{background:rgba(0,0,0,.35);border:1px solid rgba(255,216,74,.35);border-radius:14px;padding:10px 14px;margin-bottom:10px;font-size:13px}
+.box h3{margin:0 0 6px;font-size:15px;color:#ffd84a;letter-spacing:2px}
+#bar{position:absolute;left:0;right:0;bottom:0;height:96px;background:linear-gradient(#2b0a17,#14040a);border-top:2px solid #ffd84a;display:flex;align-items:center;justify-content:center;gap:22px}
+.meter{text-align:center;min-width:130px}.meter div:first-child{font-size:11px;letter-spacing:3px;color:#ffb3c4}.meter div:last-child{font-size:26px;font-weight:900;color:#ffd84a}
+button{font-family:inherit;cursor:pointer;border:0;border-radius:10px;font-weight:800;color:#fff}
+.sm{background:#5b1d33;padding:8px 12px;font-size:14px;border:1px solid #a0466a}.sm.on{background:#c8780e;border-color:#ffd84a}
+#spin{width:110px;height:110px;margin-top:-34px;border-radius:50%;font-size:22px;background:radial-gradient(circle at 40% 35%,#ff7a8f,#c8102e 60%,#6b0013);border:5px solid #ffd84a;box-shadow:0 0 22px #ff3b5c}
+#spin:disabled{filter:grayscale(.5) brightness(.8)}
+#top{position:absolute;top:12px;right:14px;display:flex;gap:6px;z-index:20}
+#topl{position:absolute;top:12px;left:14px;display:flex;gap:6px;z-index:20}
+.drawer{position:absolute;top:56px;right:10px;bottom:106px;width:470px;background:rgba(10,3,7,.96);border:1px solid #ffd84a;border-radius:12px;padding:12px;z-index:30;display:none;overflow:auto;font-size:13px}
+.drawer.open{display:block}
+.drawer pre{white-space:pre-wrap;font-size:11.5px;color:#c9ffd9;margin:6px 0}
+.drawer table{border-collapse:collapse;width:100%}.drawer td,.drawer th{border-bottom:1px solid #3a1a26;padding:3px 5px;text-align:right}.drawer td:first-child,.drawer th:first-child{text-align:left}
+#forceBox button{margin:3px;background:#3a1a26;border:1px solid #a0466a;padding:7px 9px;font-size:12px}
+#session{font-size:12px;color:#ffb3c4;line-height:1.55}
+#session button{background:none;color:#ffd84a;text-decoration:underline;font-weight:600;padding:0 4px}
+#banner{position:absolute;left:385px;width:510px;top:270px;text-align:center;font-size:56px;font-weight:900;color:#ffd84a;text-shadow:0 4px 0 #a3360c,0 0 30px #ff3b5c;pointer-events:none;opacity:0;transition:opacity .25s,transform .25s;transform:scale(.6)}
+#banner.show{opacity:1;transform:scale(1)}#banner small{display:block;font-size:34px;color:#fff}
+#msg{position:absolute;left:385px;width:510px;top:616px;text-align:center;font-size:16px;color:#ffe9a8;height:22px}
+.prog{height:8px;background:#3a1a26;border-radius:4px;overflow:hidden;margin:6px 0}.prog div{height:100%;width:0;background:#ffd84a}
+</style></head><body>
+<div id="wrap"><div id="stage">
+ <div id="topl"><button class="sm" id="bRules">Rules</button><button class="sm" id="bSnd">♪ ON</button></div>
+ <div id="top"><button class="sm" id="bJson">{ } JSON</button><button class="sm" id="bDev">Force</button><button class="sm" id="bSim">Simulator</button></div>
+ <div id="title">SCATTERED CHERRIES<small>3 REELS · 5 LINES · EVERY LOOSE CHERRY PAYS</small></div>
+ <div id="paytable"></div>
+ <div id="cabinet"><canvas id="cv" width="988" height="988"></canvas></div>
+ <div id="lineTags"></div>
+ <div id="right">
+  <div class="box"><h3>LAST WIN</h3><div id="lastWin" style="min-height:96px;line-height:1.5">Spin to play.</div></div>
+  <div class="box"><h3>SESSION</h3><div id="session"></div></div>
+  <div class="box"><h3>HOW IT PAYS</h3>Only 3 in a row on a line pays. Every cherry on screen that is not part of a line win pays <b style="color:#ffd84a">0.2× bet</b>. Diamonds pay more per line the more diamond lines hit at once — full screen pays <b style="color:#ffd84a">1000×</b>.</div>
+ </div>
+ <div id="banner"></div><div id="msg"></div>
+ <div id="bar">
+  <div class="meter"><div>BALANCE</div><div id="mBal">0</div></div>
+  <div style="display:flex;align-items:center;gap:6px"><button class="sm" id="bMinus">−</button><div class="meter" style="min-width:100px"><div>BET</div><div id="mBet">1</div></div><button class="sm" id="bPlus">+</button></div>
+  <button id="spin">SPIN</button>
+  <div class="meter"><div>WIN</div><div id="mWin">0.00</div></div>
+  <div style="display:flex;flex-direction:column;gap:6px"><button class="sm" id="bAuto">AUTO</button><button class="sm" id="bTurbo">TURBO</button></div>
+ </div>
+ <div class="drawer" id="dJson"><div style="display:flex;justify-content:space-between;align-items:center"><b id="jSum">No round yet</b><button class="sm" id="bCopy">Copy</button></div><pre id="jPre"></pre></div>
+ <div class="drawer" id="dDev"><h3 style="margin:0;color:#ffd84a">Force outcome</h3><p style="margin:4px 0 8px;color:#ffb3c4">Stops are picked from the real strips. Forced rounds are marked in the JSON and left out of session stats. URL: #force=&lt;key&gt;</p><div id="forceBox"></div></div>
+ <div class="drawer" id="dSim"><h3 style="margin:0;color:#ffd84a">Simulator</h3>
+  <div style="margin:8px 0"><button class="sm" data-n="100000">100k</button> <button class="sm" data-n="1000000">1M</button> <button class="sm" id="bExact">Exact (full cycle)</button></div>
+  <div class="prog"><div id="simProg"></div></div><div id="simOut">Runs the same engine as the game, in chunks.</div></div>
+ <div class="drawer" id="dRules" style="left:10px;right:auto"></div>
+</div></div>
+<script>
+// Scattered Cherries engine — pure, no DOM.
+const SC = (() => {
+  const SYM = ["DIAMOND","COCKTAIL","BELL","GRAPE","ORANGE","CHERRY"];
+  const D=0,CH=5;
+  const PAY = [0,20,15,10,5,2];               // 3-on-line, x total bet
+  const DIAMOND_PAY = [0,20,30,50,100,200];    // per line, by number of diamond lines
+  const STRAY = 0.2;                           // each cherry not in a line win
+  const LINES = [[1,1,1],[0,0,0],[2,2,2],[0,1,2],[2,1,0]]; // row per reel
+  const STRIPS = [[2,4,1,1,1,3,4,4,1,3,3,3,4,4,4,4,3,4,4,3,1,1,1,1,2,4,4,3,4,1,4,5,5,5,4,4,4,1,1,1,0,0,0,3,4,4,3,4,1],[1,5,5,5,2,4,1,2,2,1,1,1,1,2,5,5,3,1,2,0,0,0,1,2,1,2,5,5,2,1,2,2,2,2,1,1,1,1,2],[2,4,4,3,4,0,0,0,2,2,2,4,5,5,3,2,4,4,4,4,4,3,4,1,4,2,4,3,4,4,3,4,4,4,4,2,2,2,2,4,5,5,4,3,4,4,2,4,3,4,4,4,4,4,3,4]];
+  const REDRAW = {lo:0.2, hi:0.8, mode:'one'}; // a round paying 0.2-0.8x is discarded and redrawn once; the redraw stands
+  const isSmall=t=>t>=REDRAW.lo-1e-9&&t<=REDRAW.hi+1e-9;
+  function evaluate(grid){ // grid[reel][row]
+    const wins=[]; const used=new Set(); let nD=0;
+    LINES.forEach((ln,i)=>{const s=grid[0][ln[0]];
+      if(grid[1][ln[1]]===s&&grid[2][ln[2]]===s){wins.push({lineId:i+1,symbolId:s});if(s===D)nD++;
+        ln.forEach((r,c)=>used.add(c*3+r));}});
+    let total=0;
+    const winnings=wins.map(w=>{const m=w.symbolId===D?DIAMOND_PAY[nD]:PAY[w.symbolId];total+=m;
+      const ln=LINES[w.lineId-1];
+      return {lineId:w.lineId,symbolId:w.symbolId,count:3,multiplier:m,winAmount:m,positions:ln.map((r,c)=>({row:r,reel:c}))};});
+    const stray=[];
+    for(let c=0;c<3;c++)for(let r=0;r<3;r++)if(grid[c][r]===CH&&!used.has(c*3+r))stray.push({row:r,reel:c});
+    if(stray.length){const m=+(STRAY*stray.length).toFixed(2);total+=m;
+      winnings.push({lineId:0,symbolId:CH,count:stray.length,multiplier:m,winAmount:m,positions:stray,type:"SCATTERED_CHERRY"});}
+    return {winnings,total:+total.toFixed(2),nD};
+  }
+  function gridAt(stops){return stops.map((s,c)=>{const S=STRIPS[c],L=S.length;return [S[s%L],S[(s+1)%L],S[(s+2)%L]];});}
+  function spin(rng,bet=1,forcedStops=null,forced=null){
+    let stops=forcedStops||STRIPS.map(S=>Math.floor(rng()*S.length)); let grid=gridAt(stops); let ev=evaluate(grid); let discarded=null;
+    if(!forcedStops&&isSmall(ev.total)){discarded={stops,totalWinX:ev.total};stops=STRIPS.map(S=>Math.floor(rng()*S.length));grid=gridAt(stops);ev=evaluate(grid);}
+    const sym=[0,1,2].map(r=>grid.map(col=>col[r])); // rows x reels
+    const winAmount=+(ev.total*bet).toFixed(2);
+    return {gameId:"scattered_cherries",rtpVersion:96,bet,totalWin:winAmount,totalWinX:ev.total,forced,stops,redraw:discarded,
+      states:[{stateId:0,stateCode:"SPIN",originalSymbols:sym,finalSymbols:sym,
+        winnings:ev.winnings.map(w=>({...w,winAmount:+(w.multiplier*bet).toFixed(2)})),
+        winAmount,winAmountAccumulated:winAmount,finalState:"true"}],storageData:{}};
+  }
+  function exact(){ // full enumeration
+    const [A,B,C]=STRIPS; let n=0,sum=0,sum2=0,hits=0; const comp={line:0,diamond:0,stray:0}; const freq={};
+    for(let a=0;a<A.length;a++)for(let b=0;b<B.length;b++)for(let c=0;c<C.length;c++){
+      const ev=evaluate(gridAt([a,b,c])); n++; sum+=ev.total; sum2+=ev.total*ev.total; if(ev.total>0)hits++;
+      for(const w of ev.winnings){ if(w.lineId===0)comp.stray+=w.winAmount; else if(w.symbolId===0)comp.diamond+=w.winAmount; else comp.line+=w.winAmount;}
+      if(ev.nD)freq["D"+ev.nD]=(freq["D"+ev.nD]||0)+1;
+      const k=Math.round(ev.total*10)/10; if(k>=20)freq.big20=(freq.big20||0)+1;}
+    const rtp=sum/n; return {cycle:n,rtp,hit:hits/n,sd:Math.sqrt(sum2/n-rtp*rtp),comp:{line:comp.line/n,diamond:comp.diamond/n,stray:comp.stray/n},freq};
+  }
+  return {REDRAW,isSmall,SYM,PAY,DIAMOND_PAY,STRAY,LINES,STRIPS,evaluate,gridAt,spin,exact};
+})();
+if(typeof module!=="undefined")module.exports=SC;
+
+window.addEventListener('error',e=>{const m=document.getElementById('msg');if(m)m.textContent='Error: '+e.message;});
+// ---------- art ----------
+const SVG={
+0:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><linearGradient id="a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e9fdff"/><stop offset=".5" stop-color="#57d6f2"/><stop offset="1" stop-color="#0b6fa8"/></linearGradient></defs><polygon points="50,90 8,38 24,16 76,16 92,38" fill="url(#a)" stroke="#063f63" stroke-width="3" stroke-linejoin="round"/><polygon points="24,16 36,38 50,16" fill="#fff" opacity=".75"/><polygon points="50,16 64,38 76,16" fill="#bff4ff" opacity=".7"/><polygon points="8,38 36,38 50,90" fill="#9ae8fa" opacity=".55"/><polygon points="92,38 64,38 50,90" fill="#0b5b8f" opacity=".45"/><polyline points="8,38 92,38" stroke="#063f63" stroke-width="2" fill="none"/><polyline points="36,38 50,90 64,38" stroke="#063f63" stroke-width="1.5" fill="none"/><circle cx="28" cy="24" r="3" fill="#fff"/></svg>`,
+1:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9ad0"/><stop offset="1" stop-color="#d1146e"/></linearGradient></defs><path d="M70 10 L52 40" stroke="#2c8f3a" stroke-width="3"/><path d="M58 4 Q74 -2 90 12 Q74 10 58 4Z" fill="#ffd84a" stroke="#a36a00" stroke-width="2"/><path d="M14 22 L86 22 L50 60 Z" fill="#ffffff" fill-opacity=".35" stroke="#5a1a33" stroke-width="3" stroke-linejoin="round"/><path d="M22 30 L78 30 L50 60 Z" fill="url(#g)"/><circle cx="62" cy="30" r="7" fill="#e1102e" stroke="#7a0014" stroke-width="2"/><rect x="47" y="58" width="6" height="26" fill="#e9e9f2" stroke="#5a1a33" stroke-width="2"/><ellipse cx="50" cy="88" rx="20" ry="5" fill="#e9e9f2" stroke="#5a1a33" stroke-width="3"/><path d="M26 26 L40 26" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/></svg>`,
+2:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><radialGradient id="b" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff6b0"/><stop offset=".45" stop-color="#ffc41f"/><stop offset="1" stop-color="#b86a00"/></radialGradient></defs><circle cx="50" cy="12" r="6" fill="#ffc41f" stroke="#7a4300" stroke-width="3"/><path d="M50 16 C28 16 26 38 24 56 C22 68 14 72 12 78 L88 78 C86 72 78 68 76 56 C74 38 72 16 50 16Z" fill="url(#b)" stroke="#7a4300" stroke-width="3" stroke-linejoin="round"/><rect x="10" y="76" width="80" height="8" rx="4" fill="#e09a10" stroke="#7a4300" stroke-width="3"/><circle cx="50" cy="90" r="7" fill="#ffc41f" stroke="#7a4300" stroke-width="3"/><path d="M36 28 C32 40 32 52 30 62" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".7" fill="none"/></svg>`,
+3:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><radialGradient id="p" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#e2b6ff"/><stop offset=".5" stop-color="#8b2fd1"/><stop offset="1" stop-color="#3d0a6b"/></radialGradient></defs><path d="M50 18 Q52 8 60 4" stroke="#6b3e12" stroke-width="4" fill="none"/><path d="M52 14 Q70 2 84 14 Q70 24 52 14Z" fill="#3fae4a" stroke="#1d5e24" stroke-width="2"/>${[[34,26],[50,24],[66,26],[26,40],[42,40],[58,40],[74,40],[34,54],[50,54],[66,54],[42,68],[58,68],[50,82]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="10" fill="url(#p)" stroke="#2a0550" stroke-width="2"/><circle cx="${x-3}" cy="${y-4}" r="2.4" fill="#fff" opacity=".7"/>`).join('')}</svg>`,
+4:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><radialGradient id="o" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffe0a0"/><stop offset=".45" stop-color="#ff8a12"/><stop offset="1" stop-color="#b34700"/></radialGradient></defs><circle cx="50" cy="55" r="36" fill="url(#o)" stroke="#7a2e00" stroke-width="3"/>${Array.from({length:22},(_,i)=>{const a=i*2.4,r=8+(i*13)%26;return `<circle cx="${50+Math.cos(a)*r}" cy="${55+Math.sin(a)*r}" r="1.3" fill="#c25a00" opacity=".6"/>`}).join('')}<path d="M50 20 Q52 12 56 10" stroke="#6b3e12" stroke-width="4" fill="none"/><path d="M54 16 Q72 2 86 16 Q70 26 54 16Z" fill="#3fae4a" stroke="#1d5e24" stroke-width="2"/><ellipse cx="36" cy="40" rx="8" ry="5" fill="#fff" opacity=".55" transform="rotate(-30 36 40)"/></svg>`,
+5:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><radialGradient id="c" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#ff9aa6"/><stop offset=".5" stop-color="#e1102e"/><stop offset="1" stop-color="#6b0013"/></radialGradient></defs><path d="M30 68 Q40 30 62 10 M70 66 Q66 34 62 10" stroke="#3b6e1a" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M62 10 Q80 0 92 14 Q76 22 62 10Z" fill="#3fae4a" stroke="#1d5e24" stroke-width="2"/><circle cx="30" cy="72" r="18" fill="url(#c)" stroke="#4a000c" stroke-width="3"/><circle cx="70" cy="70" r="18" fill="url(#c)" stroke="#4a000c" stroke-width="3"/><ellipse cx="24" cy="65" rx="5" ry="3.5" fill="#fff" opacity=".7"/><ellipse cx="64" cy="63" rx="5" ry="3.5" fill="#fff" opacity=".7"/></svg>`};
+const IMG={};for(const k in SVG){const i=new Image();i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(SVG[k]);IMG[k]=i;}
+const NAMES=["Diamond","Cocktail","Bell","Grape","Orange","Cherry"];
+const LCOL=["#ffd84a","#40c4ff","#7CFF6B","#ff5ad1","#ff8a2a"];
+// ---------- sound ----------
+const SND={ctx:null,on:true,
+ init(){if(!this.ctx){try{this.ctx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}},
+ tone(f,d,type='sine',v=.12,t0=0){if(!this.on||!this.ctx)return;const c=this.ctx,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.value=f;const t=c.currentTime+t0;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.02)},
+ spin(){this.tone(180,.12,'triangle',.08)},stop(){this.tone(110,.12,'square',.07);this.tone(70,.15,'sine',.12)},
+ tease(){for(let i=0;i<6;i++)this.tone(500+i*80,.12,'triangle',.05,i*.12)},
+ cherry(){this.tone(1320,.12,'sine',.08);this.tone(1760,.15,'sine',.06,.06)},
+ win(t){const n=[523,659,784,1047,1319,1568];const k=Math.min(6,2+t*2);for(let i=0;i<k;i++)this.tone(n[i%6]*(i>=6?2:1),.25,'triangle',.09,i*.09)},
+ big(){for(let r=0;r<3;r++)[523,659,784,1047].forEach((f,i)=>this.tone(f*(1+r*.5),.3,'square',.05,r*.45+i*.08))}};
+// ---------- state ----------
+const BETS=[0.1,0.2,0.5,1,2,5,10];
+const S={bal:1000,betI:3,spinning:false,auto:false,turbo:false,last:null,pos:[0,0,0],hl:null,t:0,
+ ses:{n:0,bet:0,win:0,hits:0,big:0,dl:[0,0,0,0,0,0],cherry:0}};
+let roundNo=0;
+const rng=()=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]/4294967296};
+function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+const $=id=>document.getElementById(id);
+const fmt=x=>(+x).toFixed(2);
+// ---------- layout ----------
+function fit(){const s=Math.min(innerWidth/1280,innerHeight/720);$('stage').style.transform=`scale(${s})`;}
+addEventListener('resize',fit);fit();
+const LIM=SC.LINES;
+(function tags(){const box=$('lineTags');const order=[[2,3],[0,1],[1,2],[3,0],[4,2]];// lineIdx -> [side,row]
+ const yOf=r=>96+8+r*164.7+82;
+ LIM.forEach((ln,i)=>{for(const side of [0,1]){const d=document.createElement('div');d.className='lineTag';d.textContent=i+1;d.style.background=LCOL[i];d.style.color='#000';
+   let y;if(i<3)y=yOf(ln[0]);else y=side===0?yOf(ln[0])-(i===3?50:-50):yOf(ln[2])+(i===3?50:-50);
+   if(i>=3)y=side===0?yOf(ln[0]):yOf(ln[2]);
+   d.style.top=(y-17+(i>=3?(side===0?(i===3?-38:38):(i===3?38:-38)):0))+'px';d.style.left=side===0?'343px':'903px';box.appendChild(d);}});})();
+function buildPaytable(){let h='<h3>PAYTABLE (× BET)</h3>';
+ h+=`<div class="pr"><img src="${IMG[0].src}"><div><b>3 Diamonds</b><div class="dp">per line, by diamond lines hit:<br>1 line ${SC.DIAMOND_PAY[1]} · 2 lines ${SC.DIAMOND_PAY[2]} each<br>3 lines ${SC.DIAMOND_PAY[3]} each · 4 lines ${SC.DIAMOND_PAY[4]} each<br>5 lines (full screen) ${SC.DIAMOND_PAY[5]} each = ${5*SC.DIAMOND_PAY[5]}</div></div></div>`;
+ for(let s=1;s<=5;s++)h+=`<div class="pr"><img src="${IMG[s].src}"><span>3 ${s===5?'Cherries':NAMES[s]+'s'}</span><b style="margin-left:auto">${SC.PAY[s]}×</b></div>`;
+ h+=`<div class="pr"><img src="${IMG[5].src}"><span>each loose cherry</span><b style="margin-left:auto">${SC.STRAY}×</b></div>`;
+ $('paytable').innerHTML=h;
+ $('dRules').innerHTML=`<h3 style="margin:0;color:#ffd84a">Rules</h3><p>3 reels, 3 rows, 5 fixed lines: 1 middle, 2 top, 3 bottom, 4 diagonal top-left to bottom-right, 5 diagonal bottom-left to top-right. Pays are multiples of the total bet. Only three identical symbols on a line pay; there are no wilds and no 2-of-a-kind pays.</p><p>Diamond lines pay according to how many diamond lines are hit in the same spin: ${SC.DIAMOND_PAY.slice(1).map((p,i)=>`${i+1} → ${p}× each`).join(', ')}. A full screen of diamonds pays 5 × ${SC.DIAMOND_PAY[5]} = ${5*SC.DIAMOND_PAY[5]}× (maximum win).</p><p>Cocktail ${SC.PAY[1]}×, Bell ${SC.PAY[2]}×, Grape ${SC.PAY[3]}×, Orange ${SC.PAY[4]}×, Cherry ${SC.PAY[5]}×.</p><p>A round whose first draw would pay between ${SC.REDRAW.lo}× and ${SC.REDRAW.hi}× is redrawn once before it is shown; the redraw stands whatever it pays.</p><p>Scattered cherries: every cherry on screen that is not part of any winning line pays ${SC.STRAY}× bet, added to line wins.</p><p>RTP 96.13% (exact, with the redraw, full reel cycle of ${SC.STRIPS.map(s=>s.length).join('×')} = ${SC.STRIPS.reduce((a,s)=>a*s.length,1).toLocaleString()} stops). Malfunction voids all pays.</p>`;}
+// ---------- render ----------
+const cv=$('cv'),cx=cv.getContext('2d');const CW=988/3,CH=988/3;
+function symAt(c,p){const S=SC.STRIPS[c],L=S.length;return S[((Math.floor(p)%L)+L)%L];}
+function draw(){cx.clearRect(0,0,988,988);
+ for(let c=0;c<3;c++){const p=S.pos[c];const fr=p-Math.floor(p);
+  cx.save();cx.beginPath();cx.rect(c*CW,0,CW,988);cx.clip();
+  cx.fillStyle=c%2?'#fff3e0':'#fffaf2';cx.fillRect(c*CW,0,CW,988);
+  for(let r=-1;r<=3;r++){const s=symAt(c,Math.floor(p)+r);const y=(r-fr)*CH;
+   const inHl=S.hl&&S.hl.cells.has(c*3+r)&&fr===0;const dim=S.hl&&!inHl&&fr===0;
+   let sc=1;if(inHl){sc=1+.07*Math.sin(S.t*8);}
+   cx.globalAlpha=dim?.35:1;const m=24;const w=(CW-2*m)*sc;
+   if(IMG[s].complete)cx.drawImage(IMG[s],c*CW+CW/2-w/2,y+CH/2-w/2,w,w);}
+  cx.globalAlpha=1;
+  if(S.tease===c){cx.fillStyle=`rgba(255,216,74,${.25+.15*Math.sin(S.t*10)})`;cx.fillRect(c*CW,0,CW,988);}
+  cx.restore();
+  if(c)(cx.fillStyle='#e0b070',cx.fillRect(c*CW-2,0,4,988));}
+ if(S.hl){const shown=S.hl.show;
+  for(const w of S.hl.wins){if(shown!=null&&shown!==w)continue;
+   if(w.lineId){const ln=LIM[w.lineId-1];cx.strokeStyle=LCOL[w.lineId-1];cx.lineWidth=12;cx.lineCap='round';cx.shadowColor='#000';cx.shadowBlur=8;cx.beginPath();
+    ln.forEach((r,c)=>{const x=c*CW+CW/2,y=r*CH+CH/2;c?cx.lineTo(x,y):cx.moveTo(x-CW/2+10,y);});cx.lineTo(2*CW+CW-10,ln[2]*CH+CH/2);cx.stroke();cx.shadowBlur=0;}
+   else{for(const p of w.positions){const x=p.reel*CW+CW/2,y=p.row*CH+CH/2;cx.strokeStyle='#ff3b5c';cx.lineWidth=8;cx.beginPath();cx.arc(x,y,CW*.42,0,7);cx.stroke();
+     cx.font='900 54px Trebuchet MS';cx.textAlign='center';cx.lineWidth=8;cx.strokeStyle='#4a000c';cx.strokeText('+'+SC.STRAY,x,y+CH*.42);cx.fillStyle='#ffd84a';cx.fillText('+'+SC.STRAY,x,y+CH*.42);}}}}
+}
+function loop(ts){S.t=ts/1000;draw();requestAnimationFrame(loop);}requestAnimationFrame(loop);
+// ---------- spin playback ----------
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function anim(c,target,dur){return new Promise(res=>{const L=SC.STRIPS[c].length;const p0=S.pos[c];let pf=target;const spins=Math.max(2,Math.round(dur/90));
+  while(pf<p0+spins)pf+=L;const t0=performance.now();
+  function step(now){let u=Math.min(1,(now-t0)/dur);const e=u<1?1-Math.pow(1-u,3):1;let p=p0+(pf-p0)*e;
+   if(u>=.92&&u<1)p=pf+Math.sin((u-.92)/.08*Math.PI)*.08;S.pos[c]=u>=1?target:p;if(u<1)requestAnimationFrame(step);else{S.pos[c]=target;res();}}
+  requestAnimationFrame(step);});}
+function teaseCheck(stops){// two diamonds on reels 1-2 on some line
+ const g=SC.gridAt(stops);return LIM.some(ln=>g[0][ln[0]]===0&&g[1][ln[1]]===0);}
+async function play(forceKey){try{await playInner(forceKey);}catch(e){console.error(e);$('msg').textContent='Error: '+e.message;S.spinning=false;S.auto=false;$('spin').disabled=false;upd();}}
+async function playInner(forceKey){
+ if(S.spinning)return;SND.init();const bet=BETS[S.betI];
+ if(!forceKey&&S.bal<bet){$('msg').textContent='Not enough balance';S.auto=false;upd();return;}
+ S.spinning=true;$('spin').disabled=true;S.hl=null;S.tease=null;$('banner').className='';$('mWin').textContent='0.00';$('msg').textContent='';
+ let stops=null;if(forceKey){stops=FORCE[forceKey].find();}
+ const resp=SC.spin(rng,bet,stops,forceKey||null);roundNo++;resp.roundId='SC-'+String(roundNo).padStart(6,'0');
+ S.bal-=bet;upd();
+ const tb=S.turbo?.45:1;SND.spin();
+ const tease=teaseCheck(resp.stops);
+ const ps=[anim(0,resp.stops[0],900*tb).then(()=>SND.stop()),anim(1,resp.stops[1],1250*tb).then(()=>{SND.stop();if(tease){S.tease=2;SND.tease();}}),
+  anim(2,resp.stops[2],(tease?2600:1600)*tb).then(()=>{SND.stop();S.tease=null;})];
+ await Promise.all(ps);
+ const st=resp.states[0];S.last=resp;showJson();
+ const winX=resp.totalWinX;
+ if(winX>0){const cells=new Set();st.winnings.forEach(w=>w.positions.forEach(p=>cells.add(p.reel*3+p.row)));S.hl={wins:st.winnings,cells,show:null};
+  const tier=winX>=1000?4:winX>=100?3:winX>=25?2:winX>=10?1:0;
+  if(st.winnings.some(w=>!w.lineId))SND.cherry();
+  if(tier)SND.big();else if(st.winnings.some(w=>w.lineId))SND.win(winX>=2?1:0);
+  if(tier){$('banner').innerHTML=['','BIG WIN','MEGA WIN','SUPER WIN','DIAMOND SCREEN'][tier]+`<small id="bnum">0.00</small>`;$('banner').className='show';}
+  await countUp(resp.totalWin,tier?1500+tier*700:500,tier);
+  S.bal+=resp.totalWin;
+  $('lastWin').innerHTML=st.winnings.map(w=>w.lineId?`<span style="color:${LCOL[w.lineId-1]}">■</span> Line ${w.lineId}: 3 ${NAMES[w.symbolId]} → <b>${fmt(w.winAmount)}</b>`:`🍒 ${w.count} loose cherr${w.count>1?'ies':'y'} → <b>${fmt(w.winAmount)}</b>`).join('<br>')+`<br><b style="color:#ffd84a">Total ${fmt(resp.totalWin)} (${winX}×)</b>`;
+ }else{$('lastWin').textContent='No win.';}
+ if(!forceKey){const s=S.ses;s.n++;s.bet+=bet;s.win+=resp.totalWin;if(winX>0)s.hits++;if(resp.totalWin>s.big)s.big=resp.totalWin;
+  const nd=st.winnings.filter(w=>w.lineId&&w.symbolId===0).length;if(nd)s.dl[nd]++;if(st.winnings.some(w=>!w.lineId))s.cherry++;}
+ upd();
+ if(winX>0&&st.winnings.length>1&&!S.auto){cycleWins(st.winnings,resp);}
+ if(S.auto)await sleep(winX>0?(S.turbo?350:900):(S.turbo?80:250));
+ S.spinning=false;$('spin').disabled=false;
+ if(S.auto)play();
+}
+function cycleWins(ws,resp){let i=0;const id=setInterval(()=>{if(S.last!==resp||S.spinning){clearInterval(id);return;}S.hl.show=ws[i%ws.length];i++;if(i>ws.length*2){S.hl.show=null;clearInterval(id);}},1100);}
+function countUp(v,ms,tier){return new Promise(res=>{const t0=performance.now();function f(n){const u=Math.min(1,(n-t0)/ms);const x=v*u;$('mWin').textContent=fmt(x);if(tier&&$('bnum'))$('bnum').textContent=fmt(x);if(u<1)requestAnimationFrame(f);else{setTimeout(()=>{if(tier)$('banner').className='';},S.auto?500:1400);res();}}requestAnimationFrame(f);});}
+function upd(){$('mBal').textContent=fmt(S.bal);$('mBet').textContent=fmt(BETS[S.betI]);
+ const s=S.ses;$('session').innerHTML=`Spins ${s.n} · Bet ${fmt(s.bet)} · Won ${fmt(s.win)}<br>RTP ${s.bet?(s.win/s.bet*100).toFixed(1):'–'}% · Hit ${s.n?(s.hits/s.n*100).toFixed(1):'–'}% · Biggest ${fmt(s.big)}<br>Diamond lines 1/2/3/4/5: ${s.dl.slice(1).join('/')} <br>Loose-cherry pays ${s.cherry} <button id="bReset">Reset session</button>`;
+ $('bReset').onclick=()=>{S.ses={n:0,bet:0,win:0,hits:0,big:0,dl:[0,0,0,0,0,0],cherry:0};upd();};
+ $('bAuto').classList.toggle('on',S.auto);$('bTurbo').classList.toggle('on',S.turbo);$('bSnd').textContent=SND.on?'♪ ON':'♪ OFF';}
+function showJson(){const r=S.last;if(!r)return;$('jPre').textContent=JSON.stringify(r,null,1);
+ $('jSum').textContent=`${r.redraw?'[redrawn from '+r.redraw.totalWinX+'×] ':''}${r.roundId} · bet ${fmt(r.bet)} · win ${fmt(r.totalWin)} (${r.totalWinX}×)${r.forced?' · forced: '+r.forced:''}`;}
+// ---------- force ----------
+const CYC=SC.STRIPS.map(s=>s.length);const NCYC=CYC[0]*CYC[1]*CYC[2];
+function stopsOf(i){return [Math.floor(i/(CYC[1]*CYC[2])),Math.floor(i/CYC[2])%CYC[1],i%CYC[2]];}
+function finder(pred){return()=>{for(let k=0;k<60000;k++){const i=Math.floor(Math.random()*NCYC),s=stopsOf(i),ev=SC.evaluate(SC.gridAt(s));if(pred(ev,s))return s;}
+ const o=Math.floor(Math.random()*NCYC);for(let k=0;k<NCYC;k++){const s=stopsOf((o+k)%NCYC),ev=SC.evaluate(SC.gridAt(s));if(pred(ev,s))return s;}return null;};}
+const lines=ev=>ev.winnings.filter(w=>w.lineId);const loose=ev=>ev.winnings.find(w=>!w.lineId);
+const FORCE={
+ d1:{label:'1 diamond line (20×)',find:finder(ev=>ev.nD===1)},d2:{label:'2 diamond lines (2×30)',find:finder(ev=>ev.nD===2)},
+ d3:{label:'3 diamond lines (3×50)',find:finder(ev=>ev.nD===3)},d4:{label:'4 diamond lines (4×100)',find:finder(ev=>ev.nD===4)},
+ d5:{label:'Full screen diamonds (1000×)',find:finder(ev=>ev.nD===5)},
+ cocktail:{label:'3 Cocktails',find:finder(ev=>lines(ev).some(w=>w.symbolId===1))},bell:{label:'3 Bells',find:finder(ev=>lines(ev).some(w=>w.symbolId===2))},
+ grape:{label:'3 Grapes',find:finder(ev=>lines(ev).some(w=>w.symbolId===3))},orange:{label:'3 Oranges',find:finder(ev=>lines(ev).some(w=>w.symbolId===4))},
+ cherry:{label:'3 Cherries on a line',find:finder(ev=>lines(ev).some(w=>w.symbolId===5))},
+ multi:{label:'2+ different line wins',find:finder(ev=>new Set(lines(ev).map(w=>w.symbolId)).size>=2)},
+ multi3:{label:'3 line wins',find:finder(ev=>lines(ev).length>=3&&!ev.nD)},
+ loose3:{label:'3+ loose cherries',find:finder(ev=>{const l=loose(ev);return l&&l.count>=3;})},
+ lineloose:{label:'Line win + loose cherry',find:finder(ev=>lines(ev).length&&loose(ev))},
+ near:{label:'Diamond near miss (tease)',find:finder((ev,st)=>ev.nD===0&&teaseCheck(st))},
+ big:{label:'Biggest non-diamond win',find:()=>{let m=0,best=[];for(let i=0;i<NCYC;i++){const s=stopsOf(i),ev=SC.evaluate(SC.gridAt(s));if(ev.nD)continue;if(ev.total>m){m=ev.total;best=[s];}else if(ev.total===m)best.push(s);}return best[Math.floor(Math.random()*best.length)];}},
+ lose:{label:'No win',find:finder(ev=>ev.total===0)}};
+(function(){const b=$('forceBox');for(const k in FORCE){const e=document.createElement('button');e.textContent=FORCE[k].label;e.onclick=()=>{if(!S.spinning)play(k)};b.appendChild(e);}})();
+// ---------- simulator ----------
+function simReport(n,acc,label){n=acc.n||n;const r=acc.win/n;const sd=Math.sqrt(acc.w2/n-r*r);const ci=1.96*sd/Math.sqrt(n);
+ const row=(k,v)=>`<tr><td>${k}</td><td>${v}</td></tr>`;const inN=c=>c?'1 in '+(n/c).toFixed(c>n/1000?1:0):'–';
+ let h=`<p><b>${label}</b></p><table>`+row('Total RTP',(r*100).toFixed(3)+'%'+(label.startsWith('Exact')?'':` ± ${(ci*100).toFixed(2)}`))+row('Hit rate (any win)',(acc.hits/n*100).toFixed(2)+'%')+row('Line-win hit rate',(acc.lh/n*100).toFixed(2)+'%')+row('SD per round',sd.toFixed(2))+row('Largest win',acc.max+'×')+row('Redrawn (0.2–0.8× drawn first)',((acc.rd||0)/n*100).toFixed(2)+'% of rounds');
+ h+=`<tr><th>Component</th><th>RTP · freq</th></tr>`;for(let s=0;s<6;s++)h+=row(NAMES[s]+' lines',(acc.sym[s]/n*100).toFixed(2)+'% · '+inN(acc.symC[s]));
+ h+=row('Loose cherries',(acc.stray/n*100).toFixed(2)+'% · '+inN(acc.strayC));
+ h+=`<tr><th>Big wins</th><th>freq</th></tr>`;[20,40,100].forEach(k=>h+=row(k+'×+',inN(acc.ge[k])));const lt=acc.lc.reduce((x,y)=>x+y,0);h+=`<tr><th>Loose-cherry pay</th><th>share</th></tr>`;[1,2,3,4,5].forEach(k=>h+=row((k*0.2).toFixed(1)+'×'+(k===5?'+':''),((k===5?acc.lc.slice(5).reduce((x,y)=>x+y,0):acc.lc[k])/lt*100).toFixed(1)+'%'));
+ h+=`<tr><th>Diamond lines</th><th>freq</th></tr>`;for(let d=1;d<=5;d++)h+=row(d+' line'+(d>1?'s':''),inN(acc.dl[d]));
+ h+=`<tr><th>Win size</th><th>share of rounds</th></tr>`;const lb=['0','<1×','1–5×','5–20×','20–100×','100×+'];acc.bk.forEach((c,i)=>h+=row(lb[i],(c/n*100).toFixed(2)+'%'));
+ $('simOut').innerHTML=h+'</table>';}
+function newAcc(){return{win:0,w2:0,hits:0,lh:0,max:0,sym:[0,0,0,0,0,0],symC:[0,0,0,0,0,0],stray:0,strayC:0,dl:[0,0,0,0,0,0],bk:[0,0,0,0,0,0],ge:{20:0,40:0,100:0},lc:[0,0,0,0,0,0,0,0,0,0]};}
+function addAcc(a,ev,q=1){const t=ev.total;a.n=(a.n||0)+q;a.win+=t*q;a.w2+=t*t*q;if(t>0)a.hits+=q;if(t>a.max)a.max=t;let lh=0;
+ for(const w of ev.winnings){if(w.lineId){a.sym[w.symbolId]+=w.winAmount*q;a.symC[w.symbolId]+=q;lh=q;}else{a.stray+=w.winAmount*q;a.strayC+=q;}}
+ for(const k of [20,40,100])if(t>=k)a.ge[k]+=q;const L=ev.winnings.find(w=>!w.lineId);if(L)a.lc[L.count]+=q;a.lh+=lh;if(ev.nD)a.dl[ev.nD]+=q;a.bk[t===0?0:t<1?1:t<5?2:t<20?3:t<100?4:5]+=q;}
+document.querySelectorAll('#dSim [data-n]').forEach(b=>b.onclick=()=>{if(simBusy)return;simBusy=true;const N=+b.dataset.n;const a=newAcc();let done=0;const st=SC.STRIPS;
+ function chunk(){const end=Math.min(N,done+50000);for(;done<end;done++){let ev=SC.evaluate(SC.gridAt(st.map(s=>Math.floor(Math.random()*s.length))));if(SC.isSmall(ev.total)){a.rd=(a.rd||0)+1;ev=SC.evaluate(SC.gridAt(st.map(s=>Math.floor(Math.random()*s.length))));}addAcc(a,ev);}
+  $('simProg').style.width=(done/N*100)+'%';if(done<N)setTimeout(chunk,0);else{simBusy=false;}if(done>=N)simReport(N,a,`${N.toLocaleString()} random rounds`);}chunk();});
+function mergeAcc(x,y,f){for(const k in y){if(k==='max'){x.max=Math.max(x.max,y.max);continue;}const v=y[k];if(typeof v==='number')x[k]=(x[k]||0)+v*f;else if(Array.isArray(v))v.forEach((e,i)=>x[k][i]=(x[k][i]||0)+e*f);else if(v&&typeof v==='object')for(const j in v)x[k][j]=(x[k][j]||0)+v[j]*f;}}
+let simBusy=false;
+$('bExact').onclick=()=>{if(simBusy)return;simBusy=true;const all=newAcc(),ns=newAcc();let i=0,nS=0;$('simOut').textContent='Counting every reel position…';
+ function chunk(){const end=Math.min(NCYC,i+20000);for(;i<end;i++){const ev=SC.evaluate(SC.gridAt(stopsOf(i)));addAcc(all,ev);if(SC.isSmall(ev.total))nS++;else addAcc(ns,ev);}
+  $('simProg').style.width=(i/NCYC*100)+'%';if(i<NCYC){setTimeout(chunk,0);return;}
+  const P=nS/NCYC,a=newAcc();mergeAcc(a,ns,1);mergeAcc(a,all,P);a.n=NCYC;a.rd=nS;simBusy=false;simReport(NCYC,a,`Exact: full cycle, ${NCYC.toLocaleString()} stop combinations`);}
+ chunk();};
+// ---------- controls ----------
+const drawers=['dJson','dDev','dSim','dRules'];function tog(id){const o=!$(id).classList.contains('open');drawers.forEach(d=>$(d).classList.remove('open'));if(o)$(id).classList.add('open');try{localStorage.setItem('sc_json',$('dJson').classList.contains('open')?'1':'0')}catch(e){}}
+$('bJson').onclick=()=>tog('dJson');$('bDev').onclick=()=>tog('dDev');$('bSim').onclick=()=>tog('dSim');$('bRules').onclick=()=>tog('dRules');
+$('bCopy').onclick=()=>{try{navigator.clipboard.writeText($('jPre').textContent)}catch(e){}};
+$('spin').onclick=()=>play();$('bMinus').onclick=()=>{if(!S.spinning&&S.betI>0)S.betI--;upd()};$('bPlus').onclick=()=>{if(!S.spinning&&S.betI<BETS.length-1)S.betI++;upd()};
+$('bAuto').onclick=()=>{S.auto=!S.auto;upd();if(S.auto&&!S.spinning)play();};$('bTurbo').onclick=()=>{S.turbo=!S.turbo;upd()};$('bSnd').onclick=()=>{SND.on=!SND.on;upd()};
+addEventListener('keydown',e=>{if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();play();}});
+try{if(localStorage.getItem('sc_json')==='1')$('dJson').classList.add('open')}catch(e){}
+S.pos=[0,0,0].map((_,c)=>Math.floor(Math.random()*SC.STRIPS[c].length));
+buildPaytable();upd();
+const hf=(location.hash.match(/force=(\w+)/)||[])[1];if(hf&&FORCE[hf])setTimeout(()=>play(hf),600);
+</script></body></html>
