@@ -15,8 +15,14 @@ date: 2026-12-09
 ```
 (`suit` sprejme tudi pik/srce/karo/križ ali S/H/D/C.)
 
+## Zgradba karte (dve strani)
+1. stran — teorija: vse od glave do vrstice `+++`
+2. stran — problem: od `+++` do `???`
+3. rešitev (skrita): pod `???`
+
 ## Oznake
 - `!S !H !D !C` → ♠ ♥ ♦ ♣ (pravilne barve)
+- `+++` v svoji vrstici → konec teorije, začetek problema
 - `???` v svoji vrstici → vse pod njo je skrita rešitev
 - Roke (PBN, vrstni red ♠.♥.♦.♣, T = 10, `-` = renons); izpusti roke, ki jih ne pokažeš:
   ````
@@ -31,7 +37,5 @@ date: 2026-12-09
   N: 1C P 1H P ?
   ```
   ````
-
-Karte v vsaki barvi dobijo range 2, 3 … K, A po datumu — 13 kart na barvo = cel špil.
 
 Hitro z telefona: GitHub → Add file → Create new file v `hana/posts/`.

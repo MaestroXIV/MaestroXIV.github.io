@@ -3,6 +3,10 @@ title: Naslov karte
 suit: spades
 date: 2026-12-09
 ---
+Teorija: kratka razlaga ideje (nekaj odstavkov).
+
++++
+
 Kratek opis situacije. Barve v besedilu: !S !H !D !C → ♠ ♥ ♦ ♣
 
 ```deal

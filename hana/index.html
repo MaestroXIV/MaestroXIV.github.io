@@ -53,12 +53,12 @@
   .pc.red{color:var(--red)}
   .corner{position:absolute;font-family:Georgia,serif;text-align:center;line-height:1;font-weight:bold}
   .corner b{display:block;font-size:1.25rem}
-  .corner span{font-size:1.05rem}
+  .corner span{font-size:1.6rem}
   .corner.tl{top:10px;left:11px} .corner.br{bottom:10px;right:11px;transform:rotate(180deg)}
   .pip{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:7.5rem;opacity:.07;pointer-events:none}
   .pc .body{margin:34px 10px 0;color:var(--ink);display:flex;flex-direction:column;flex:1}
   .pc .cat{font-size:.68rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted)}
-  .pc .title{font-family:Georgia,serif;font-size:1.08rem;line-height:1.25;margin-top:6px}
+  .pc .title{font-family:Georgia,serif;font-size:1.12rem;line-height:1.25;margin-top:4px}
   .pc .date{margin-top:auto;margin-bottom:26px;font-size:.75rem;color:var(--muted)}
   .pc .badge{position:absolute;top:10px;right:10px;background:var(--gold);color:#3b2a00;font-size:.62rem;font-weight:700;padding:3px 7px;border-radius:20px;letter-spacing:.5px}
   .pc.read{opacity:.62}
@@ -101,6 +101,14 @@
   .solution{margin-top:16px;padding:16px 18px;background:#eef5f0;border-radius:12px;display:none}
   .solution.show{display:block}
   .solution h3{margin:0 0 6px;font-family:Georgia,serif;font-weight:normal}
+  .tabs{display:flex;gap:6px;margin:4px 0 16px;border-bottom:1px solid #e6dfcc}
+  .tab{flex:1;border:0;background:none;font:inherit;padding:10px 6px;cursor:pointer;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-1px}
+  .tab b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#eee8d8;font-size:.8rem;margin-right:4px}
+  .tab.on{color:var(--ink);border-bottom-color:var(--felt)}
+  .tab.on b{background:var(--felt);color:#f3efe3}
+  .page{display:none;animation:fl .25s ease}
+  .page.on{display:block}
+  @keyframes fl{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:none}}
   .nav{display:flex;justify-content:space-between;margin-top:22px;gap:10px}
   .nav button{flex:1}
   footer{color:#f3efe3;opacity:.5;text-align:center;font-size:.75rem;padding-bottom:24px}
@@ -127,7 +135,7 @@
   <div class="grid" id="grid"></div>
   <div class="empty" id="empty" hidden></div>
 </main>
-<footer>Vsaka barva ima 13 kart: od dvojke do asa. Zberi cel špil.</footer>
+<footer>Vsaka karta: najprej malo teorije, nato problem.</footer>
 
 <div id="view"><div class="paper" id="paper"></div></div>
 
@@ -142,7 +150,6 @@ const SUITS = {
   clubs:    {sym:"♣", red:false, name:"Izpad",         short:"Križ"},
 };
 const ORDER = ["spades","hearts","diamonds","clubs"];
-const RANKS = ["2","3","4","5","6","7","8","9","10","J","Q","K","A"];
 const LS = {
   get(k,d){ try{ const v=localStorage.getItem(k); return v==null?d:JSON.parse(v);}catch(e){return d} },
   set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
@@ -186,12 +193,15 @@ function parse(name, text){
   let suit = (meta.suit||meta.barva||"").toLowerCase();
   const alias = {pik:"spades",spade:"spades",srce:"hearts",heart:"hearts",karo:"diamonds",diamond:"diamonds",kriz:"clubs","križ":"clubs",club:"clubs",s:"spades",h:"hearts",d:"diamonds",c:"clubs"};
   suit = alias[suit] || suit; if(!SUITS[suit]) suit = "spades";
-  const parts = text.split(/^\?\?\?\s*$/m);
+  let theory = "", rest = text;
+  const tp = text.split(/^\+\+\+\s*$/m);
+  if(tp.length>1){ theory = tp[0]; rest = tp.slice(1).join("\n"); }
+  const parts = rest.split(/^\?\?\?\s*$/m);
   return {
     id: name.replace(/\.md$/i,""),
     title: meta.title || meta.naslov || name.replace(/\.md$/i,"").replace(/^\d{4}-\d{2}-\d{2}-?/,"").replace(/-/g," "),
     date: meta.date || meta.datum || (dm?dm[1]:""),
-    suit, problem: parts[0].trim(), solution: (parts.slice(1).join("\n")).trim()
+    suit, theory: theory.trim(), problem: parts[0].trim(), solution: (parts.slice(1).join("\n")).trim()
   };
 }
 
@@ -250,17 +260,13 @@ function md(src){
 }
 
 /* ---------- UI ---------- */
-function rankOf(p){
-  const same = posts.filter(q=>q.suit===p.suit).sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id));
-  return RANKS[same.indexOf(p) % 13];
-}
 function renderSuits(){
   document.getElementById("suits").innerHTML = ORDER.map(k=>{
     const s = SUITS[k], n = posts.filter(p=>p.suit===k).length, r = posts.filter(p=>p.suit===k && read[p.id]).length;
     return `<button class="chip ${filter===k?"on":""}" data-s="${k}">
       <span class="sym ${s.red?"red":""}">${s.sym}</span> <b>${s.short}</b>
-      <span class="lbl">${s.name}</span><span class="cnt">${r}/${n} prebranih · ${Math.min(n,13)}/13 kart</span>
-      <div class="bar"><i style="width:${Math.min(n,13)/13*100}%"></i></div></button>`;
+      <span class="lbl">${s.name}</span><span class="cnt">${n} ${n%100===1?"karta":n%100===2?"karti":(n%100===3||n%100===4)?"karte":"kart"} · ${r} prebranih</span>
+      <div class="bar"><i style="width:${n?r/n*100:0}%"></i></div></button>`;
   }).join("");
   document.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{ filter = filter===b.dataset.s?null:b.dataset.s; LS.set("hb_filter",filter); render(); });
   const total = posts.length, done = posts.filter(p=>read[p.id]).length;
@@ -271,12 +277,12 @@ function renderGrid(){
   const list = posts.filter(p=>(!filter||p.suit===filter) && (!hide||!read[p.id]));
   const g = document.getElementById("grid"), e = document.getElementById("empty");
   g.innerHTML = list.map(p=>{
-    const s = SUITS[p.suit], r = rankOf(p);
+    const s = SUITS[p.suit];
     return `<div class="pc ${s.red?"red":""} ${read[p.id]?"read":""}" data-id="${p.id}">
-      <div class="corner tl"><b>${r}</b><span>${s.sym}</span></div>
-      <div class="corner br"><b>${r}</b><span>${s.sym}</span></div>
+      <div class="corner tl"><span>${s.sym}</span></div>
+      <div class="corner br"><span>${s.sym}</span></div>
       <div class="pip">${s.sym}</div><span class="badge">NOVO</span>
-      <div class="body"><span class="cat">${s.name}</span><span class="title">${esc(p.title)}</span>
+      <div class="body"><span class="title">${esc(p.title)}</span>
       <span class="date">${fmtDate(p.date)}</span></div><span class="done">✓ prebrano</span></div>`;
   }).join("");
   e.hidden = list.length>0;
@@ -296,20 +302,39 @@ function openPost(id){
   const ans = LS.get("hb_ans_"+p.id, "");
   document.getElementById("paper").innerHTML = `
     <button class="x" aria-label="Zapri" onclick="location.hash=''">×</button>
-    <span class="tag"><span class="${s.red?"red":""}">${s.sym}</span> ${s.name} · ${rankOf(p)}${s.sym}</span>
+    <span class="tag"><span class="${s.red?"red":""}">${s.sym}</span> ${s.name}</span>
     <h2>${esc(p.title)}</h2><div class="meta">${fmtDate(p.date)}</div>
-    <div class="content">${md(p.problem)}</div>
+    <div class="tabs">
+      <button class="tab" data-pg="1"><b>1</b> Teorija</button>
+      <button class="tab" data-pg="2"><b>2</b> Problem</button>
+    </div>
+    <div class="page" id="pg1"><div class="content">${md(p.theory)||"<p><i>Ta karta nima teorije.</i></p>"}</div>
+      <button class="btn" id="toProblem">Naprej na problem →</button></div>
+    <div class="page" id="pg2"><div class="content">${md(p.problem)}</div>
     ${p.solution ? `<div class="answer">
       <label for="ans">Tvoj odgovor (ostane samo na tvojem telefonu):</label>
       <textarea id="ans" placeholder="Kaj bi naredila in zakaj?">${esc(ans)}</textarea>
       <button class="btn" id="show">Pokaži rešitev</button>
       <div class="solution" id="sol"><h3>Rešitev</h3><div class="content">${md(p.solution)}</div></div>
     </div>` : ""}
+    </div>
     <div><button class="btn ${read[p.id]?"ghost":""}" id="mark" style="${p.solution?"display:none":""}">${read[p.id]?"Označi kot neprebrano":"Prebrano ✓"}</button></div>
     <div class="nav">
       <button class="btn ghost" ${prev?"":"disabled"} onclick="location.hash='${prev?prev.id:""}'">← starejša</button>
       <button class="btn ghost" ${next?"":"disabled"} onclick="location.hash='${next?next.id:""}'">novejša →</button>
     </div>`;
+  const go = (n)=>{
+    document.querySelectorAll(".page").forEach(e=>e.classList.toggle("on", e.id==="pg"+n));
+    document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on", t.dataset.pg==n));
+    document.getElementById("mark").parentElement.style.display = n==2?"":"none";
+    v.scrollTop = 0;
+  };
+  document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>go(+t.dataset.pg));
+  document.getElementById("toProblem").onclick = ()=>go(2);
+  let x0=null; const paper=document.getElementById("paper");
+  paper.ontouchstart = e=>{ x0=e.touches[0].clientX; };
+  paper.ontouchend = e=>{ if(x0==null) return; const dx=e.changedTouches[0].clientX-x0; x0=null;
+    if(Math.abs(dx)>70 && !e.target.closest("textarea,.deal,table")) go(dx<0?2:1); };
   const ta = document.getElementById("ans");
   if(ta) ta.oninput = ()=>LS.set("hb_ans_"+p.id, ta.value);
   const mark = document.getElementById("mark");
@@ -317,6 +342,7 @@ function openPost(id){
   const showBtn = document.getElementById("show");
   if(showBtn) showBtn.onclick = ()=>{ document.getElementById("sol").classList.add("show"); showBtn.style.display="none"; mark.style.display=""; setRead(true); mark.textContent="Označi kot neprebrano"; mark.classList.add("ghost"); };
   mark.onclick = ()=>{ const on=!read[p.id]; setRead(on); mark.textContent = on?"Označi kot neprebrano":"Prebrano ✓"; mark.classList.toggle("ghost",on); };
+  go(p.theory?1:2);
   v.classList.add("open"); v.scrollTop = 0; document.body.style.overflow="hidden";
 }
 document.getElementById("view").addEventListener("click",e=>{ if(e.target.id==="view") location.hash=""; });

@@ -1,8 +1,19 @@
 ---
-title: Zadrži asa!
+title: Zadrževanje (hold-up) v BA
 suit: spades
 date: 2026-12-08
 ---
+Pri igri v brez adutov je glavni boj **tempo**: kdo bo prej razvil svojo dolgo barvo.
+
+Nasprotnika običajno izpadeta s svojo najdaljšo barvo. Če imaš v njej le enega zaustavljača (npr. asa), ga ni treba vzeti takoj.
+
+**Zadrževanje** (angl. *hold-up*) pomeni, da štih namerno spustiš, da enemu nasprotniku zmanjka kart v tej barvi. Ko kasneje pride na vodstvo prav on, te barve ne more več igrati partnerju.
+
+Kolikokrat spustiti? Hitro pravilo: preštej, koliko kart imata nasprotnika skupaj v barvi, in zadržuj, dokler »nevarnemu« nasprotniku ne zmanjka kart.
+
+Kdaj **ne** zadržuješ: če bi s tem tvegala, da nasprotnik zamenja barvo v nekaj še bolj nevarnega, ali če lahko vse štihe dobiš brez prepuščanja vodstva.
+
++++
 Igraš **3BA** kot Jug. Zahod izpade !SQ.
 
 ```deal
