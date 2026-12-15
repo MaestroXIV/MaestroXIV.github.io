@@ -1,5 +1,5 @@
 // Network first, cache fallback, own files only. Google requests are never touched.
-const CACHE = "tracker-spike-v1";
+const CACHE = "tracker-spike-v2";
 const SHELL = ["./", "index.html", "app.js", "config.js", "manifest.webmanifest", "icon-192.png"];
 
 self.addEventListener("install", (e) => {
