@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0d4f5c">
+<title>Tracker sync test</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#f3f6f7;--card:#fff;--ink:#12262b;--mut:#526a71;--line:#d8e1e3;--pri:#0d4f5c;--on:#fff;--ok:#17693f;--bad:#a8321f;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1a1e;--card:#15262b;--ink:#e6f0f2;--mut:#9db4ba;--line:#2a4047;--pri:#8ad3e0;--on:#08282f;--ok:#7fd6a4;--bad:#ff9d8a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;padding:max(20px,env(safe-area-inset-top)) 16px 48px}
+main{max-width:600px;margin:auto;display:grid;gap:14px}
+h1{font-size:1.5rem;line-height:1.2;margin:0}h2{font-size:1.08rem;margin:0 0 4px}
+p{margin:0 0 10px}.mut{color:var(--mut);font-size:.92rem}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+button,.btn{font:inherit;font-weight:600;min-height:46px;padding:10px 16px;border-radius:10px;border:1px solid var(--pri);background:var(--pri);color:var(--on);cursor:pointer}
+button.sec{background:transparent;color:var(--pri)}button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #e39b2d;outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+input{font:inherit;width:100%;min-height:46px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);margin:4px 0 10px}
+label{font-size:.92rem;font-weight:600}
+.out{margin-top:10px;font-size:.94rem;overflow-wrap:anywhere}.out:empty{display:none}.ok{color:var(--ok)}.bad{color:var(--bad)}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.8rem;margin:10px 0 0;max-height:320px;overflow:auto}
+a{color:var(--pri)}[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Tracker sync test</h1>
+    <p class="mut" id="env"></p>
+  </header>
+
+  <section id="s-config" hidden>
+    <h2>Client ID</h2>
+    <p class="mut">Paste the OAuth client ID from Google Cloud. It stays in this browser.</p>
+    <label for="cid">Client ID</label>
+    <input id="cid" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="1234567890-abc.apps.googleusercontent.com">
+    <button id="b-cid">Save client ID</button>
+    <div class="out" id="o-cid" role="status"></div>
+  </section>
+
+  <section>
+    <h2>1. Connect Google Drive</h2>
+    <p class="mut" id="tok">Not connected.</p>
+    <div class="row">
+      <button id="b-connect" disabled>Connect Drive</button>
+      <button id="b-renew" class="sec" disabled>Renew now</button>
+    </div>
+    <div class="out" id="o-connect" role="status"></div>
+    <div id="seen" hidden>
+      <p class="mut" style="margin-top:10px">What did you see?</p>
+      <div class="row">
+        <button class="sec" data-seen="nothing visible">Nothing</button>
+        <button class="sec" data-seen="window flashed and closed by itself">A flash</button>
+        <button class="sec" data-seen="had to tap in the Google window">I had to tap</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="s-gregor">
+    <h2>2. Gregor: create the sheets</h2>
+    <p class="mut">Creates one private and one shared test sheet in your Drive, writes a row to each and reads it back. Running it on a second device should find the same sheets.</p>
+    <button id="b-create" disabled>Create or find sheets</button>
+    <div class="out" id="o-create" role="status"></div>
+  </section>
+
+  <section id="s-share">
+    <h2>3. Gregor: share with Hana</h2>
+    <p class="mut">Google emails her a link that opens step 4.</p>
+    <label for="mail">Hana's Google account</label>
+    <input id="mail" type="email" autocomplete="off">
+    <button id="b-share" disabled>Share and send email</button>
+    <div class="out" id="o-share" role="status"></div>
+  </section>
+
+  <section id="s-pick">
+    <h2>4. Hana: pick the shared sheet, once, on a computer</h2>
+    <p class="mut">Connect in step 1 with Hana's account first. The picker shows one file; select it.</p>
+    <button id="b-pick" disabled>Open file picker</button>
+    <div class="out" id="o-pick" role="status"></div>
+    <details style="margin-top:10px"><summary class="mut">Only if the picker says the developer key is invalid</summary>
+      <label for="key">Picker API key</label>
+      <input id="key" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <p class="mut">Used for this visit only, not stored.</p>
+    </details>
+  </section>
+
+  <section>
+    <h2>5. Hana: check on her phone</h2>
+    <p class="mut">After step 4, connect on her phone and tap this. It should find the shared sheet and write to it with no picker.</p>
+    <button id="b-check" disabled>Find and write to shared sheet</button>
+    <div class="out" id="o-check" role="status"></div>
+  </section>
+
+  <section>
+    <h2>6. After an hour</h2>
+    <p class="mut">Close the app, open it again more than an hour later. It tries to renew by itself, then tap Renew now in step 1. Both results land in the report.</p>
+  </section>
+
+  <section>
+    <h2>Report</h2>
+    <p class="mut">Contains no email addresses, tokens or file IDs.</p>
+    <div class="row">
+      <button id="b-copy">Copy report</button>
+      <button id="b-forget" class="sec">Reset this browser</button>
+    </div>
+    <div class="out" id="o-copy" role="status"></div>
+    <pre id="log"></pre>
+  </section>
+</main>
+<script src="config.js"></script>
+<script src="app.js"></script>
+<script src="https://accounts.google.com/gsi/client" async onload="spikeGisReady()" onerror="spikeGisFailed()"></script>
+</body>
+</html>
