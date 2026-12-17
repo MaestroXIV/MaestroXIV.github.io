@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sprite Animator</title>
+<meta name="description" content="Turn a sprite strip or sheet into an animation: GIF, APNG, WebM, transparent sprite sheet or PNG frames.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%2326282b'/><path d='M5 3.5v9l7-4.5z' fill='%238fd0ea'/></svg>">
+<style>
+:root{color-scheme:dark;--bg:#242628;--panel:#2e3134;--well:#1c1e20;--line:#44484c;--text:#eceeef;--dim:#a9afb4;--blue:#8fd0ea;--ink:#10262f;--red:#ff9d8a}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh;min-height:100dvh;display:grid;grid-template:auto minmax(280px,1fr) auto/minmax(0,1fr) 320px;grid-template-areas:"head side" "stage side" "film side"}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+header{grid-area:head;display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;padding:14px 20px}
+h1{font-size:17px;font-weight:650;margin:0}
+#status{color:var(--dim);flex:1 1 160px;min-width:0;overflow-wrap:anywhere}
+.btn{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px 14px;min-height:38px}
+.btn:hover{border-color:var(--dim)}
+.btn:disabled{opacity:.45;cursor:default}
+.main{background:var(--blue);border-color:var(--blue);color:var(--ink);font-weight:600}
+.main:hover{background:#b0dff2}
+#stage{grid-area:stage;position:relative;margin:0 20px;border-radius:8px;overflow:hidden;background:var(--well);min-height:280px}
+#view{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation}
+.checker{background:repeating-conic-gradient(#3a3d40 0 25%,#303336 0 50%) 0 0/24px 24px!important}
+#drop{position:absolute;inset:0;display:grid;place-items:center;background:#1c1e20e6;border:2px dashed var(--blue);border-radius:8px;font-size:18px;pointer-events:none}
+#film{grid-area:film;padding:12px 20px 18px;min-width:0}
+#bar{display:flex;align-items:center;gap:12px;margin-bottom:10px;flex-wrap:wrap}
+#play{min-width:82px}
+#info{color:var(--dim);font-variant-numeric:tabular-nums}
+#cells{display:flex;gap:8px;overflow-x:auto;padding:3px 3px 8px}
+.cell{flex:0 0 116px;background:var(--panel);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.cell.on{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}
+.cell.off .pic canvas{opacity:.18}
+.pic{display:block;width:100%;height:76px;border:0;padding:0;position:relative}
+.pic canvas{width:100%;height:100%;display:block;object-fit:contain}
+.pic span{position:absolute;left:6px;top:4px;font-size:12px;color:var(--text);text-shadow:0 0 3px #000,0 0 3px #000}
+.row{white-space:nowrap;display:flex;align-items:center;justify-content:space-between;padding:2px}
+.row button{background:none;border:0;min-width:24px;height:30px;border-radius:4px;padding:0 4px}
+.row button:hover{background:var(--line)}
+.row b{font-weight:500;font-size:12.5px;font-variant-numeric:tabular-nums}
+aside{grid-area:side;background:var(--panel);border-left:1px solid var(--line);padding:16px 18px 24px;max-height:100dvh;overflow:auto;position:sticky;top:0}
+section+section{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+h2{font-size:14px;font-weight:650;margin:0 0 10px}
+.f{display:grid;grid-template-columns:94px minmax(0,1fr);align-items:center;gap:10px;margin:8px 0;min-height:34px}
+.f>label,.f>.l{color:var(--dim)}
+.f .v{display:flex;gap:8px;align-items:center;min-width:0}
+input[type=number]{width:52px;background:var(--well);border:1px solid var(--line);border-radius:5px;padding:6px 8px;height:34px}
+input[type=range]{flex:1;min-width:0;accent-color:var(--blue);height:28px}
+output{min-width:46px;text-align:right;font-variant-numeric:tabular-nums}
+input[type=color]{width:38px;height:30px;padding:2px;background:var(--well);border:1px solid var(--line);border-radius:5px}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--blue);margin:0}
+.seg{display:flex;flex:1;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--well)}
+.seg button{flex:1 1 auto;font-size:13px;background:none;border:0;padding:6px 4px;min-height:34px;color:var(--dim);white-space:nowrap}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--blue);color:var(--ink);font-weight:600}
+.seg button:focus-visible{outline-offset:-3px}
+.sw{width:32px;height:32px;border-radius:5px;border:1px solid var(--line);padding:0}
+.sw[aria-pressed=true]{outline:2px solid var(--blue);outline-offset:1px}
+.note{color:var(--dim);font-size:13px;margin:8px 0 0}
+#out{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+#msg{margin:10px 0 0}#msg:empty{display:none}
+#msg.err{color:var(--red)}
+@media(max-width:860px){
+ body{display:block}
+ #stage{height:52vh;margin:0 12px}
+ header,#film{padding-left:12px;padding-right:12px}
+ aside{position:static;max-height:none;border-left:0;border-top:1px solid var(--line)}
+ .cell{flex-basis:140px}
+ .row button{min-width:32px;height:38px}
+ .seg button,input[type=number]{min-height:40px}
+}
+</style>
+</head>
+<body>
+<header>
+ <h1>Sprite Animator</h1>
+ <span id="status" role="status"></span>
+ <button class="btn main" id="open">Open sprite</button>
+ <input type="file" id="file" accept="image/*" multiple hidden>
+</header>
+<div id="stage" class="checker"><canvas id="view" role="img" aria-label="Animation preview"></canvas><div id="drop" hidden>Drop the image to open it</div></div>
+<div id="film">
+ <div id="bar"><button class="btn" id="play">Pause</button><span id="info"></span></div>
+ <div id="cells"></div>
+</div>
+<aside>
+ <section><h2>Sheet</h2>
+  <div class="f"><label for="cols">Cols × rows</label><div class="v"><input type="number" id="cols" min="1" max="64"><input type="number" id="rows" min="1" max="64" aria-label="Rows"><button class="btn" id="auto" style="padding:6px 7px;font-size:13px;min-height:34px">Detect</button></div></div>
+  <div class="f"><label for="keyOn">Key out</label><div class="v"><input type="checkbox" id="keyOn"><input type="color" id="key" aria-label="Background colour"></div></div>
+  <div class="f"><label for="strength">Removal</label><div class="v"><input type="range" id="strength" min="0" max="100"><output id="strengthO"></output></div></div>
+  <div class="f"><label for="feather">Edge fade</label><div class="v"><input type="range" id="feather" min="0" max="80"><output id="featherO"></output></div></div>
+ </section>
+ <section><h2>Motion</h2>
+  <div class="f"><label for="fps">Speed</label><div class="v"><input type="range" id="fps" min="1" max="40"><output id="fpsO"></output></div></div>
+  <div class="f"><span class="l">Repeat</span><div class="seg" data-k="mode" role="group" aria-label="Repeat"><button data-v="loop">Loop</button><button data-v="pong">Ping-pong</button><button data-v="once">Once</button></div></div>
+  <div class="f"><span class="l">In-betweens</span><div class="seg" data-k="tween" role="group" aria-label="In-between frames"><button data-v="0">0</button><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button></div></div>
+  <div class="f"><span class="l">Position</span><div class="seg" data-k="lock" role="group" aria-label="Position"><button data-v="0">As drawn</button><button data-v="1">Lock in place</button></div></div>
+ </section>
+ <section><h2>Download</h2>
+  <div class="f"><span class="l">Backdrop</span><div class="v" id="bgs"><button class="sw checker" data-bg="" aria-label="Transparent" title="Transparent"></button><button class="sw" data-bg="#101114" aria-label="Near black" style="background:#101114"></button><button class="sw" data-bg="#ffffff" aria-label="White" style="background:#fff"></button><input type="color" id="bgc" value="#14304a" aria-label="Custom backdrop colour"></div></div>
+  <div class="f"><label for="scale">Size</label><div class="v"><input type="range" id="scale" min="10" max="100" step="5"><output id="scaleO"></output></div></div>
+  <div id="out"><button class="btn main" data-x="gif">GIF</button><button class="btn main" data-x="apng">APNG</button><button class="btn" data-x="webm">WebM</button><button class="btn" data-x="sheet">Sheet + JSON</button><button class="btn" data-x="zip">PNG frames</button></div>
+  <p id="msg" role="status"></p>
+  <p class="note" id="gifnote">GIF has no soft transparency, so glows get hard edges. Use APNG, or choose a backdrop colour for the GIF.</p>
+  <p class="note">The JSON loads in PixiJS as an animated sprite. Images stay on your computer; nothing is uploaded.</p>
+ </section>
+</aside>
+<script type="module" src="app.js"></script>
+</body>
+</html>
