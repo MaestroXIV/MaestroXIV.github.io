@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Bridge room in 3D</title>
-<meta name="claude:search" content="Interactive 3D viewer of a room with a green floor and a tournament bridge table in the middle. The table has a diagonal screen with a sliding flap, a bidding tray with a board, and four bidding boxes. Deal a board, place bids from the bidding boxes onto the tray, pass the tray under the screen, then play the cards trick by trick for all four seats. A cabinet with a chess set, a jigsaw and board games stands in the corner. Drag to orbit, or sit at any seat. A recording mode saves a clean 1080p video, a lesson mode loads a PBN file so the other players bid and play from it while you stay in one chair, and a VR mode for headsets uses your own hands and can record the session.">
+<meta name="claude:search" content="Interactive 3D bridge table in a room with a green floor: diagonal screen, tray, bidding boxes and a games cabinet. Deal a board, bid from the boxes, pass the tray and play the cards from any seat. A lesson maker builds a deal, auction, play and comments by clicking, with random deals to order, or a PBN file is loaded, and the other players follow it while you keep one chair. Recording mode saves a clean 1080p video; VR mode uses your own hands and can record the session.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{color-scheme:dark}
@@ -35,7 +35,15 @@ body.rec{background:#000}body.rec #bar,body.rec #play,body.rec #auc{display:none
 #strip{position:fixed;left:0;right:0;bottom:0;padding:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;background:#14211c;font-size:14px}#strip span{display:flex;gap:6px;align-items:center}#rgo,.main{background:#cf1b2b}#rgo{min-width:138px}#rgo,#ptime{font-variant-numeric:tabular-nums}#ptime{min-width:86px;justify-content:center}#rnext{background:#ffc94d;color:#14211c}#pseek{width:min(320px,40vw)}
 .lnote{margin:0;padding:8px 12px;background:#fff6dc;color:#222;border-radius:6px;width:100%;max-width:760px;font-size:16px}#strip .lnote{flex:1 0 100%;max-width:1100px;font-size:17px}.lnote.off{display:none}.lesc{justify-content:center}.lesc:empty{display:none}.go{background:#ffc94d;color:#14211c;font-weight:600}
 textarea,select{width:100%;font:14px/1.4 ui-monospace,Menlo,monospace;background:#0f1a16;color:#fff;border:1px solid #4a6256;border-radius:6px;padding:8px}textarea{font-size:16px}select{width:auto;font:16px inherit;min-height:44px;max-width:100%}#lerr{color:#ffd27a}
-#ldiag{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:15px;justify-items:center}#ldiag div{display:grid}#ldiag i{font-style:normal}#ldiag .hN,#ldiag .hS{grid-column:1/-1}
+.diag{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:15px;justify-items:center}.diag div{display:grid}.diag i{font-style:normal}.diag .hN,.diag .hS{grid-column:1/-1}
+#mk{width:min(720px,94vw)}#mk input:not([type=number]){width:100%;margin-top:4px}input{font:16px/1.3 inherit;font-family:inherit;min-height:44px;background:#0f1a16;color:#fff;border:1px solid #4a6256;border-radius:6px;padding:6px 10px}#mkmsg{color:#ffd27a}#mkmsg:empty{display:none}
+#mkseat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}#mkseat button{display:grid;padding:6px 2px;color:#222;justify-items:center;white-space:normal;line-height:1.2}#mkseat small{font-size:13px}#mkseat [aria-pressed=true]{outline:4px solid #ffc94d}
+.sN{background:#cfe3ff}.sE{background:#ffdfb3}.sS{background:#cdf3c6}.sW{background:#f3cdef}
+#mkdeck{margin-top:8px}#mkdeck div{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:3px;margin-bottom:3px}.k{padding:0;min-height:46px;background:#fdfcf8;font-size:17px;line-height:1.1;display:grid;place-content:center;justify-items:center}.k.sN{background:#cfe3ff}.k.sE{background:#ffdfb3}.k.sS{background:#cdf3c6}.k.sW{background:#f3cdef}.k i{font-style:normal}.k.fix{box-shadow:inset 0 0 0 3px #14211c}
+.strip13{display:flex;gap:3px;margin:6px 0;justify-content:center}.strip13 .k{flex:1 1 0;max-width:50px}.strip13:empty{display:none}#mkhand .k:disabled{opacity:1}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center}summary::before{content:'▸';margin-right:8px}details[open] summary::before{content:'▾'}#mkcond div{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-bottom:6px}#mkcond b{width:52px}#mkcond input{width:64px}
+#mkauc{margin:10px auto;border-collapse:collapse}#mkauc th,#mkauc td{width:76px;text-align:center;padding:2px}#mkauc th{background:#2f8f55}#mkauc th.v{background:#cf1b2b}#mkauc button{width:100%}.has::after{content:' ✎'}
+#mktr div{display:grid;grid-template-columns:28px repeat(4,minmax(0,1fr));gap:4px;align-items:center;margin-bottom:4px}#mktr button{background:#fdfcf8;padding:0 2px}#mktr small{color:#555}#mktr [aria-pressed=true],#mkauc [aria-pressed=true]{outline:3px solid #ffc94d}#mktr{max-height:240px;overflow:auto;padding:3px}#mkintro{float:right}
 dialog{max-height:92vh;overflow:auto;max-width:min(560px,94vw);border:0;border-radius:10px;background:#1b2b25;color:#fff;padding:20px}dialog::backdrop{background:#000a}dialog h2{margin:0 0 8px;font-size:22px}dialog p{margin:8px 0}dialog video{width:100%}.btns{display:flex;gap:8px;flex-wrap:wrap}
 .file{position:relative;display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border-radius:6px;background:#2c4238;font-size:15px}.file input{position:absolute;inset:0;opacity:0;cursor:pointer}.file:focus-within{outline:3px solid #ffc94d}
 @media(max-width:600px){#bar{justify-content:start}button{font-size:14px;padding:0 9px}#auc{font-size:13px}#auc th,#auc td{width:34px;padding:1px}#hand button{font-size:16px}}
@@ -44,13 +52,13 @@ dialog{max-height:92vh;overflow:auto;max-width:min(560px,94vw);border:0;border-r
 </head><body>
 <div id="msg">Loading the bridge room…</div>
 <div id="bar">
+ <div role="group" aria-label="Modes"><button id="lesson">Lesson</button><button id="make">Create lesson</button><button id="recmode">Record</button><button id="vrmode">VR</button></div>
  <div role="group" aria-label="Viewpoint">
   <button data-v="room" aria-pressed="true">Room</button><button data-v="top">Top</button><button data-v="N">North</button><button data-v="E">East</button><button data-v="S">South</button><button data-v="W">West</button><button data-v="games">Games</button>
  </div>
  <div role="group" aria-label="Table">
   <button id="tray">Pass the tray</button><button id="flap">Open the flap</button><button id="chairs">Hide chairs</button>
  </div>
- <div role="group" aria-label="Modes"><button id="lesson">Lesson</button><button id="recmode">Record</button><button id="vrmode">VR</button></div>
 </div>
 <div id="strip" hidden>
  <p class="lnote" id="rnote" hidden></p>
@@ -58,12 +66,26 @@ dialog{max-height:92vh;overflow:auto;max-width:min(560px,94vw);border:0;border-r
  <span id="pbox" hidden><button id="pplay">Play</button><input type="range" id="pseek" min="0" max="1000" value="0" aria-label="Position"><span id="ptime"></span><button id="pview">Eye view</button></span>
  <span id="rseat"></span><button id="rtop">Top</button><button id="rnext" hidden></button><button id="rbots">Others play</button><button id="rundo">Undo</button><button id="rdeal">New deal</button><span id="rles" class="lesc" hidden></span><button id="rhide">Hide controls (H)</button><button id="rexit">Exit</button><span id="rmsg" aria-live="polite"></span>
 </div>
-<dialog id="lesd" aria-labelledby="lesh"><h2 id="lesh">Lesson from a PBN file</h2><p>You sit in one chair for the whole deal. The others bid and play from the file.</p>
+<dialog id="lesd" aria-labelledby="lesh"><h2 id="lesh">Start a lesson</h2><p>You sit in one chair for the whole deal. The others bid and play from the file.</p>
  <textarea id="ltext" rows="5" spellcheck="false" aria-label="PBN text" placeholder="Paste the PBN here"></textarea>
- <p class="btns"><label class="file">Open a file<input type="file" id="lfile" accept=".pbn,.txt,text/plain"></label><button id="lex">Example</button><select id="lpick" aria-label="Board" hidden></select></p><p id="lerr" aria-live="polite"></p>
- <div id="lbox" hidden><p id="lsum"></p><div id="ldiag"></div><p>Your chair</p><div class="btns" id="lseat"></div>
+ <p class="btns"><label class="file">Open a file<input type="file" id="lfile" accept=".pbn,.txt,text/plain"></label><button id="lnew">Create a lesson</button><button id="ledit" hidden>Edit</button><button id="lex">Example</button><select id="lpick" aria-label="Board" hidden></select></p><p id="lerr" aria-live="polite"></p>
+ <div id="lbox" hidden><p id="lsum"></p><div id="ldiag" class="diag"></div><p>Your chair</p><div class="btns" id="lseat"></div>
  <p class="btns"><button id="lskip" aria-pressed="false">Skip the bidding</button><button id="lpace" aria-pressed="false">Others wait for me</button></p></div>
  <p class="btns"><button id="lgo" class="main" disabled>Start the lesson</button><button id="llink" hidden>Copy link for the headset</button><button id="lclose">Close</button></p></dialog>
+<dialog id="mk" aria-labelledby="mktitle"><h2 id="mktitle">Create a lesson</h2>
+ <div class="btns" id="mktabs"><button type="button" data-t="hands">Hands</button><button type="button" data-t="bid">Bidding</button><button type="button" data-t="play">Play</button><button type="button" id="mkall">Random lesson</button></div>
+ <p id="mkmsg" aria-live="polite"></p>
+ <div id="mk-hands"><p>Choose a player, then click that player's cards. Random deals keep the cards you picked, which have a dark frame.</p><div id="mkseat"></div><div id="mkdeck"></div>
+  <p class="btns"><button type="button" id="mkrand" class="go">Deal the rest at random</button><button type="button" id="mkclear">Clear the cards</button></p>
+  <details><summary>Conditions for the random deal</summary><div id="mkcond"></div></details>
+  <p class="btns"><label>Dealer <select id="mkdeal"><option value="0">North</option><option value="1">East</option><option value="2">South</option><option value="3">West</option></select></label><label>Vulnerable <select id="mkvul"><option value="0">nobody</option><option value="1">North-South</option><option value="2">East-West</option><option value="3">everybody</option></select></label><button type="button" id="mkdv">Random</button></p>
+  <p><label>Name of the lesson <input id="mkname" maxlength="80" placeholder="Lesson"></label></p></div>
+ <div id="mk-bid" hidden><p id="mkturn"></p><div class="strip13" id="mkhand"></div><div class="row" id="mklv"></div><div class="row" id="mkst"></div><table id="mkauc" aria-label="Auction"></table>
+  <p class="btns"><button type="button" id="mksug" class="go">Suggest a contract</button><button type="button" id="mkcun">Undo</button><button type="button" id="mkccl">Clear the bidding</button></p></div>
+ <div id="mk-play" hidden><p id="mkpt"></p><div class="strip13" id="mkph"></div><p class="btns"><button type="button" id="mkpn" class="go">Choose a card for me</button><button type="button" id="mkpa">Play to the end</button><button type="button" id="mkpu">Undo</button><button type="button" id="mkpc">Clear the play</button></p><div id="mktr"></div></div>
+ <p><label for="mknote" id="mknl">Comment at the start</label> <button type="button" id="mkintro" hidden>Comment at the start</button><input id="mknote" maxlength="400" placeholder="What you want to say here (only you see it)"></p>
+ <div id="mkdiag" class="diag"></div>
+ <p class="btns"><button type="button" id="mkuse" class="main">Use this lesson</button><button type="button" id="mksave">Save as a file</button><button type="button" id="mknew">Start over</button><button type="button" id="mkclose">Close</button></p></dialog>
 <dialog id="vrd" aria-labelledby="vrh"><h2 id="vrh">VR</h2><p>Sit down, look straight ahead and enter. Pinch a card or a bid and drop it on the table; push the tray under the screen. Point and pinch to play from dummy.</p>
  <p>To make a video, choose Record in the Menu beside your cards. Turn on your voice first.</p>
  <p class="btns"><button id="vrgo" class="main" disabled>Enter VR</button><button id="vrvoice" aria-pressed="false">Voice</button></p>
@@ -465,12 +487,12 @@ function parsePBN(text){
   if(m=rest.match(/^\s+/)){i+=m[0].length;continue}
   if(src[i]==='{'){let e=src.indexOf('}',i);if(e<0)e=src.length;b?.items.push({sec,note:src.slice(i+1,e).replace(/\s+/g,' ').trim()});i=e+1;continue}
   if(src[i]===';'){let e=src.indexOf('\n',i);if(e<0)e=src.length;b?.items.push({sec,note:src.slice(i+1,e).trim()});i=e;continue}
-  if(m=rest.match(/^\[\s*(\w+)\s*"((?:[^"\\]|\\.)*)"\s*\]/)){const k=m[1],v=m[2].replace(/\\(.)/g,'$1');i+=m[0].length;
-   if(!b||(k!=='Note'&&k in b.tags)){b={tags:{},items:[],prev:b};raw.push(b)}
+  if(m=rest.match(/^\[\s*(\w+)\s*"((?:[^"\\]|\\.)*)"\s*\]/)){const k=m[1],v=m[2].replace(/\\(.)/g,'$1');const at=i;i+=m[0].length;
+   if(!b||(k!=='Note'&&k in b.tags)){b={tags:{},items:[],prev:b,from:at};raw.push(b)}
    if(k==='Note'){const n=v.match(/^(\d+):(.*)$/);if(n)b.items.push({sec,ref:n[1],text:n[2].trim()});continue}
    b.tags[k]=v[0]==='#'&&b.prev?b.prev.tags[k]??'':v;sec=k;continue}
   m=rest.match(/^[^\s{;[]+/)||[src[i]];b?.items.push({sec,tok:m[0]});i+=m[0].length}
- return raw.filter(r=>r.tags.Deal!==undefined).map(readBoard)}
+ raw.forEach((r,k)=>r.to=raw[k+1]?.from??src.length);const out=raw.filter(r=>r.tags.Deal!==undefined).map((r,k)=>Object.assign(readBoard(r,k),{from:r.from,to:r.to}));out.src=src;return out}
 function readBoard({tags:t,items},at){
  const warn=[],b={n:parseInt(t.Board)||at+1,title:[t.Event,t.Site].filter(x=>x&&x!=='?').join(', '),warn,calls:[],rows:[],notes:{intro:'',c:{},p:{}}},seat=s=>SEAT.indexOf((s||'').trim()[0]?.toUpperCase());
  // cards
@@ -528,11 +550,13 @@ function startBoard(i){const b=LES.boards[i];if(!b||b.error)return;clearTimeout(
  seatKey='';const id=SEAT[LES.me];chair=id;sync('',true);if(mode!=='replay')go(id,1100)}
 
 // the lesson window
+const diagram=o=>[0,3,1,2].map(s=>`<div class="h${SEAT[s]}"><b>${NAME[s]}</b>${[3,2,1,0].map(u=>{const k=o.flatMap((x,c)=>x===s&&suit(c)===u?[c]:[]).reverse();return`<span><i style="color:${{0:'#6fdc98',1:'#ffb066',2:'#ff8f9b',3:'#a9c1ff'}[u]}">${txt(STR[u])}</i> ${k.map(rk).join(' ')||'–'}</span>`}).join('')}</div>`).join('');
 const D$=$('#lesd'),lay=()=>{const b=LES.boards[LES.i];$('#lpick').hidden=LES.boards.length<2;$('#lpick').innerHTML=LES.boards.map((x,i)=>`<option value="${i}" ${i===LES.i?'selected':''}>Board ${x.n}${x.bid?', '+x.bid+' by '+NAME[x.decl]:''}</option>`).join('');
- $('#lbox').hidden=!b;$('#lgo').disabled=!b||!!b.error;$('#llink').hidden=!b||!!b.error||!!window.claude?.use||!location.protocol.startsWith('http');if(!b){$('#lerr').textContent=LES.text.trim()?'No deal found. The text needs a line such as [Deal "N:…"].':'';return}
+ $('#lbox').hidden=!b;$('#lgo').disabled=!b||!!b.error;$('#ledit').hidden=!b||!!b.error;$('#llink').hidden=!b||!!b.error||!!window.claude?.use||!location.protocol.startsWith('http');if(!b){$('#lerr').textContent=LES.text.trim()?'No deal found. The text needs a line such as [Deal "N:…"].':'';return}
  $('#lerr').textContent=b.error?`Board ${b.n}: ${b.error}.`:b.warn.join(' ');$('#lbox').hidden=!!b.error;if(b.error)return;
  $('#lsum').textContent=`Board ${b.n}. Dealer ${NAME[b.d]}, vulnerable: ${['nobody','North-South','East-West','everybody'][b.v]}. ${b.bid?`${b.bid} by ${NAME[b.decl]}`:'No contract'}. ${b.made?'No auction in the file, so the contract is bid at once':b.calls.length?b.calls.length+' calls':'No auction in the file: the others pass'}. ${b.cards?b.cards+' cards of the play':'No play in the file: the others play simple cards'}.`;
- const hand=s=>`<div class="h${SEAT[s]}"><b>${NAME[s]}</b>${[3,2,1,0].map(u=>{const k=b.owner.flatMap((o,c)=>o===s&&suit(c)===u?[c]:[]).reverse();return`<span><i style="color:${{0:'#6fdc98',1:'#ffb066',2:'#ff8f9b',3:'#a9c1ff'}[u]}">${txt(STR[u])}</i> ${k.map(rk).join(' ')||'–'}</span>`}).join('')}</div>`;$('#ldiag').innerHTML=[0,3,1,2].map(hand).join('');
+ $('#ldiag').innerHTML=diagram(b.owner);
+
  $('#lseat').innerHTML=SEAT.map((s,i)=>`<button type="button" data-s="${i}" aria-pressed="${i===LES.me}">${NAME[i]}${b.decl<0?'':i===b.decl?' (declarer)':i===(b.decl+2)%4?' (dummy)':''}</button>`).join('');
  $('#lskip').disabled=!b.full;$('#lskip').setAttribute('aria-pressed',LES.skip&&b.full);$('#lpace').setAttribute('aria-pressed',pace==='wait')};
 const seatFor=b=>b&&!b.error&&b.decl>=0?b.decl:2;
@@ -567,6 +591,87 @@ $('#llink').onclick=async()=>{const z=await zip(LES.text,CompressionStream),s=bt
 async function openLink(){const m=location.hash.match(/^#pbn=([\w-]+)(?:&b=(\d+))?(?:&me=([NESW]))?(&skip)?(&wait)?/);if(!m)return;
  try{const t=new TextDecoder().decode(await zip(Uint8Array.from(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),DecompressionStream));$('#ltext').value=t;readText(t);if(LES.boards[+m[2]])LES.i=+m[2];if(m[3])LES.me=SEAT.indexOf(m[3]);LES.skip=!!m[4];pace=m[5]?'wait':'auto';startBoard(LES.i)}catch{say('The lesson in this link cannot be read.')}}
 addEventListener('hashchange',openLink);
+
+// ---------- making a lesson by clicking ----------
+const CLT=c=>c==='P'?'Pass':c==='X'?'X':c==='R'?'XX':(Math.floor(c/5)+1)+['C','D','H','S','NT'][c%5],CDT=c=>'CDHS'[suit(c)]+RANK[rank(c)],hcp=k=>k.reduce((a,c)=>a+Math.max(0,rank(c)-8),0);
+const handsOf=o=>[0,1,2,3].map(s=>o.flatMap((x,c)=>x===s?[c]:[])),VTAG=['None','NS','EW','All'];
+function contractCalls(d,decl,bid){const k=[];for(let i=(decl-d+4)%4;i>0;i--)k.push('P');return[...k,bid,'P','P','P']}
+function toPBN(b){const cl=x=>x?` {${x.replace(/[{}]/g,'')}}`:'',H=handsOf(b.owner),hand=k=>[3,2,1,0].map(u=>k.filter(c=>suit(c)===u).reverse().map(c=>RANK[rank(c)]).join('')).join('.'),q=t=>String(t).replace(/["\\]/g,"'");
+ const g={n:b.n,d:b.d,v:b.v,owner:b.owner,calls:b.calls,plays:[]},A=withG(g,auction);let t=`[Event "${q(b.title||'Lesson')}"]\n[Board "${b.n}"]\n[Dealer "${SEAT[b.d]}"]\n[Vulnerable "${VTAG[b.v]}"]\n[Deal "N:${H.map(hand).join(' ')}"]\n`;
+ if(A.done&&A.decl>=0)t+=`[Declarer "${SEAT[A.decl]}"]\n[Contract "${CLT(A.bid)}${['','X','XX'][A.dbl]}"]\n`;if(b.notes.intro)t+=cl(b.notes.intro).trim()+'\n';
+ if(b.calls.length)t+=`[Auction "${SEAT[b.d]}"]\n`+b.calls.map((c,i)=>CLT(c)+cl(b.notes.c[i])+((i+1)%4&&i<b.calls.length-1?' ':'\n')).join('');
+ if(b.rows.length&&A.decl>=0){const f=(A.decl+1)%4;t+=`[Play "${SEAT[f]}"]\n`+b.rows.map((r,i)=>[0,1,2,3].map(k=>{const s=(f+k)%4;return(r[s]>=0?CDT(r[s]):'-')+cl(b.notes.p[i+'-'+s])}).join(' ')).join('\n')+'\n*\n'}return t+'\n'}
+
+const E$=$('#mk');let E=null;
+const blank=()=>({at:-1,n:LES.boards.length+1,title:'',owner:Array(52).fill(-1),fix:Array(52).fill(false),d:Math.floor(Math.random()*4),v:0,calls:[],plays:[],intro:'',cn:{},pn:{},tab:'hands',seat:2,lv:0,sel:'intro',cond:[0,1,2,3].map(()=>({lo:0,hi:37,sh:''})),msg:''});
+const eg=f=>withG({n:E.n,d:E.d,v:E.v,owner:E.owner,calls:E.calls,plays:E.plays},f),dealt=()=>!E.owner.includes(-1);
+const SHAPES=[['','any shape'],['bal','balanced'],...[5,6,7].flatMap(n=>[3,2,1,0].map(u=>[u+'-'+n,`${n}+ ${txt(STR[u])}`]))];
+function fits(o){const H=handsOf(o);return E.cond.every((c,s)=>{const p=hcp(H[s]);if(p<c.lo||p>c.hi)return false;if(!c.sh)return true;const l=[0,1,2,3].map(u=>H[s].filter(x=>suit(x)===u).length);if(c.sh==='bal')return Math.min(...l)>1&&Math.max(...l)<6&&l.filter(x=>x===2).length<2;const[u,n]=c.sh.split('-');return l[u]>=+n})}
+// keep the cards you placed yourself, deal the others, and repeat until the conditions hold
+function randomDeal(){const base=E.owner.map((o,c)=>E.fix[c]?o:-1),free=base.flatMap((o,c)=>o<0?[c]:[]);if(!free.length){E.msg='You placed all 52 cards yourself, so there is nothing left to deal. Clear the cards first.';return false}
+ const slots=[0,1,2,3].flatMap(s=>Array(13-base.filter(o=>o===s).length).fill(s)),end=performance.now()+1500;
+ for(let t=0;;t++){for(let i=free.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[free[i],free[j]]=[free[j],free[i]]}const o=[...base];free.forEach((c,i)=>o[c]=slots[i]);if(fits(o)){E.owner=o;cutPlay();E.msg='';return true}if(t%500===499&&performance.now()>end){E.msg='No deal found that meets these conditions. Loosen them, or clear some of the cards you placed.';return false}}}
+function cutPlay(){E.plays=[];E.pn={};if(E.sel[0]==='p')E.sel='intro'}
+function suggest(){const H=handsOf(E.owner),p=H.map(hcp),side=p[0]+p[2]>=p[1]+p[3]?0:1,a=side,b=side+2,t=p[a]+p[b],len=(s,u)=>H[s].filter(c=>suit(c)===u).length;let u=[3,2,1,0].map(u=>[len(a,u)+len(b,u)+(u>1?.5:0),u]).sort((x,y)=>y[0]-x[0])[0];
+ const nt=t>=37?7:t>=33?6:t>=25?3:t>=23?2:1;let l,st;if(u[0]>=8&&u[1]>1){st=u[1];l=t>=37?7:t>=33?6:t>=25?4:t>=23?3:2}else if(u[0]>=8&&!(t>=25&&t<29)){st=u[1];l=t>=37?7:t>=33?6:t>=29?5:t>=23?3:2}else{st=4;l=nt}
+ const decl=st===4?(p[a]>=p[b]?a:b):len(a,st)>=len(b,st)?a:b;E.calls=contractCalls(E.d,decl,(l-1)*5+st);E.cn={};E.lv=0;cutPlay()}
+const noteOf=()=>E.sel==='intro'?E.intro:(E.sel[0]==='c'?E.cn:E.pn)[E.sel.slice(1)]||'',lastSel=()=>E.sel=E.plays.length?'p'+(E.plays.length-1):E.calls.length?'c'+(E.calls.length-1):'intro';
+function drawE(){try{localStorage.setItem('bridge-room-draft',JSON.stringify(E))}catch{}
+ const H=handsOf(E.owner),A=eg(auction),done=A.done,live=dealt()&&done&&A.decl>=0,P=live?eg(()=>play(A)):null;
+ for(const b of $('#mktabs').children)b.setAttribute('aria-pressed',b.dataset.t===E.tab);for(const t of ['hands','bid','play'])$('#mk-'+t).hidden=E.tab!==t;$('#mkmsg').textContent=E.msg;$('#mktitle').textContent=E.at<0?'Create a lesson':'Edit the lesson';
+ const kb=(c,cls,dis)=>`<button type="button" data-c="${c}" class="k ${cls}" ${red(STR[suit(c)])} ${dis?'disabled':''} aria-label="${rk(c)} of ${['clubs','diamonds','hearts','spades'][suit(c)]}${E.owner[c]>=0?', '+NAME[E.owner[c]]:''}"><b>${rk(c)}</b><i>${txt(STR[suit(c)])}</i></button>`;
+ if(E.tab==='hands'){$('#mkseat').innerHTML=SEAT.map((s,i)=>`<button type="button" data-s="${i}" class="s${s}" aria-pressed="${i===E.seat}"><b>${NAME[i]}</b><small>${H[i].length} cards, ${hcp(H[i])} points</small></button>`).join('');
+  $('#mkdeck').innerHTML=[3,2,1,0].map(u=>`<div>${[...Array(13).keys()].reverse().map(r=>{const c=u*13+r,o=E.owner[c];return kb(c,o<0?'':'s'+SEAT[o]+(E.fix[c]?' fix':''))}).join('')}</div>`).join('');
+  $('#mkdeal').value=E.d;$('#mkvul').value=E.v;$('#mkname').value!==E.title&&($('#mkname').value=E.title);
+  if(!$('#mkcond').children.length)$('#mkcond').innerHTML=NAME.map((n,i)=>`<div><b>${n}</b><label>points <input type="number" data-f="lo" data-s="${i}" min="0" max="37" aria-label="${n}: fewest points"></label><label>to <input type="number" data-f="hi" data-s="${i}" min="0" max="37" aria-label="${n}: most points"></label><select data-f="sh" data-s="${i}" aria-label="${n}: shape">${SHAPES.map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select></div>`).join('');
+  $('#mkcond').querySelectorAll('[data-f]').forEach(e=>{if(e!==document.activeElement)e.value=E.cond[e.dataset.s][e.dataset.f]})}
+ if(E.tab==='bid'){$('#mkturn').textContent=done?(A.decl>=0?`${callText(A.bid)}${['','X','XX'][A.dbl]} by ${NAME[A.decl]}`:'Passed out'):`${NAME[A.turn]} to call`;
+  const cells=[...Array(E.d).fill(null),...E.calls.keys()];$('#mkauc').innerHTML='<tr>'+SEAT.map((s,i)=>`<th class="${E.v>>(i%2)&1?'v':''}">${s}</th>`).join('')+'</tr>'+Array.from({length:Math.max(1,Math.ceil(cells.length/4))},(_,r)=>'<tr>'+[0,1,2,3].map(i=>{const k=cells[r*4+i];return`<td>${k==null?'':`<button type="button" data-n="c${k}" class="${E.cn[k]?'has':''}" aria-pressed="${E.sel==='c'+k}">${callText(E.calls[k])}</button>`}</td>`}).join('')+'</tr>').join('');
+  const lo=Math.floor((A.bid+1)/5)+1;$('#mklv').innerHTML=[1,2,3,4,5,6,7].map(l=>`<button type="button" data-l="${l}" ${done||l<lo?'disabled':''} aria-pressed="${l===E.lv}">${l}</button>`).join('');
+  $('#mkst').innerHTML=STR.map((s,i)=>`<button type="button" class="paper" data-st="${i}" ${red(s)} ${!done&&E.lv&&(E.lv-1)*5+i>A.bid?'':'disabled'}>${E.lv||''}${txt(s)}</button>`).join('')+[['P','Pass','#11824a'],['X','X','#cf1b2b'],['R','XX','#1f4db3']].map(([k,t,b])=>`<button type="button" data-k="${k}" style="background:${b}" ${eg(()=>whyNotCall(k,A))?'disabled':''}>${t}</button>`).join('');
+  $('#mkhand').innerHTML=done?'':H[A.turn].length?eg(()=>sorted(H[A.turn],A)).map(c=>kb(c,'',true)).join(''):'';$('#mkcun').disabled=$('#mkccl').disabled=!E.calls.length;$('#mksug').disabled=!dealt()}
+ if(E.tab==='play'){$('#mkpt').textContent=!dealt()?'Deal all the cards first.':!live?'Finish the bidding first.':P.done?`All 13 tricks played: North-South ${P.won[0]}, East-West ${P.won[1]}`:`${NAME[P.turn]} to play${P.turn===P.dummy?' (dummy)':''}. Tricks: North-South ${P.won[0]}, East-West ${P.won[1]}`;
+  $('#mkph').innerHTML=live&&!P.done?eg(()=>sorted(handOf(P.turn),A).map(c=>kb(c,'',!!whyNotCard(c,A,P)))).join(''):'';
+  const rows=live?[...P.tricks,...(P.cur.length?[{lead:P.lead,cards:P.cur}]:[])]:[];$('#mktr').innerHTML=rows.map((t,r)=>`<div><span>${r+1}.</span>${t.cards.map((c,k)=>{const i=r*4+k,s=(t.lead+k)%4;return`<button type="button" data-n="p${i}" class="${E.pn[i]?'has':''}" ${red(STR[suit(c)])} aria-pressed="${E.sel==='p'+i}"><small>${SEAT[s]}</small> ${rk(c)}${txt(STR[suit(c)])}${t.w===s?' ✓':''}</button>`}).join('')}</div>`).reverse().join('');
+  for(const i of ['mkpn','mkpa'])$('#'+i).disabled=!live||P.done;$('#mkpu').disabled=$('#mkpc').disabled=!E.plays.length}
+ $('#mkdiag').innerHTML=H.some(h=>h.length)?diagram(E.tab==='play'?E.owner.map((o,c)=>E.plays.includes(c)?-1:o):E.owner):'';
+ const s=E.sel;$('#mknl').textContent=s==='intro'?'Comment at the start':s[0]==='c'?`Comment after ${callText(E.calls[s.slice(1)])}`:`Comment after ${rk(E.plays[s.slice(1)])}${txt(STR[suit(E.plays[s.slice(1)])])}`;$('#mkintro').hidden=s==='intro';if(document.activeElement!==$('#mknote'))$('#mknote').value=noteOf()}
+function addCall(c){if(eg(()=>whyNotCall(c)))return;E.calls.push(c);E.lv=0;cutPlay();lastSel();E.msg='';drawE()}
+function addCard(c){if(eg(()=>whyNotCard(c)))return;E.plays.push(c);lastSel()}
+const autoCard=()=>eg(()=>{const A=auction(),P=play(A);return botCard(A,P)});
+// rows as the file keeps them: one card per seat for each trick
+function built(){const b={n:E.n,title:E.title,d:E.d,v:E.v,owner:E.owner,calls:[...E.calls],rows:[],notes:{intro:E.intro,c:{...E.cn},p:{}}};if(E.plays.length){const P=eg(()=>play());[...P.tricks,{lead:P.lead,cards:P.cur}].forEach((t,r)=>t.cards.forEach((c,k)=>{const s=(t.lead+k)%4;(b.rows[r]??=[-1,-1,-1,-1])[s]=c;const n=E.pn[r*4+k];if(n)b.notes.p[r+'-'+s]=n}))}return b}
+function editBoard(i){const b=LES.boards[i];E={...blank(),at:i,n:b.n,title:b.title,owner:[...b.owner],fix:Array(52).fill(true),d:b.d,v:b.v,calls:[...b.calls],intro:b.notes.intro,cn:{...b.notes.c}};
+ if(b.decl>=0)eg(()=>{for(const[r,row]of b.rows.entries())for(let k=0;k<4;k++){const P=play(),c=row[P.turn];if(!(c>=0)||whyNotCard(c))return;const n=b.notes.p[r+'-'+P.turn];if(n)E.pn[G.plays.length]=n;G.plays.push(c)}})}
+function openE(){drawE();if(!E$.open)E$.showModal()}
+const full=()=>{if(dealt())return true;const k=E.owner.map(o=>o>=0);E.fix=E.fix.map((f,c)=>f||k[c]);const ok=randomDeal();if(ok)E.msg='The missing cards were dealt at random.';drawE();return ok};
+$('#make').onclick=()=>{if(!E)try{E=JSON.parse(localStorage.getItem('bridge-room-draft'))}catch{}if(!E?.cond||E.at>=0)E=blank();openE()};
+$('#lnew').onclick=()=>{E=blank();D$.close();openE()};$('#ledit').onclick=()=>{editBoard(LES.i);D$.close();openE()};
+$('#mktabs').onclick=e=>{const t=e.target.closest('button')?.dataset.t;if(!t)return;if(t!=='hands'&&!dealt()&&!full())return;E.tab=t;if(t==='play')lastSel();drawE()};
+$('#mkseat').onclick=e=>{const s=e.target.closest('button')?.dataset.s;if(s){E.seat=+s;drawE()}};
+$('#mkdeck').onclick=e=>{const c=e.target.closest('button')?.dataset.c;if(c===undefined)return;const s=E.seat,o=E.owner[c];E.msg='';
+ if(o===s&&E.fix[c]){E.owner[c]=-1;E.fix[c]=false}
+ else if(o===s)E.fix[c]=true;
+ else{if(E.owner.filter(x=>x===s).length>12){const swap=E.owner.flatMap((x,k)=>x===s&&!E.fix[k]?[k]:[]);if(!swap.length){E.msg=`${NAME[s]} already has 13 cards. Click one of them to take it back.`;return drawE()}const k=swap[Math.floor(Math.random()*swap.length)];E.owner[k]=o}E.owner[c]=s;E.fix[c]=true;
+  if(o<0&&E.owner.filter(x=>x===s).length===13){const n=[1,2,3].map(k=>(s+k)%4).find(k=>E.owner.filter(x=>x===k).length<13);if(n!==undefined)E.seat=n}}
+ cutPlay();drawE()};
+$('#mkrand').onclick=()=>{randomDeal();drawE()};$('#mkclear').onclick=()=>{E.owner.fill(-1);E.fix.fill(false);E.seat=2;E.msg='';cutPlay();drawE()};
+$('#mkall').onclick=()=>{E.d=Math.floor(Math.random()*4);E.v=Math.floor(Math.random()*4);if(randomDeal()){suggest();E.sel='intro'}drawE()};
+$('#mkdv').onclick=()=>{E.d=Math.floor(Math.random()*4);E.v=Math.floor(Math.random()*4);newDealer();drawE()};
+const newDealer=()=>{E.calls=[];E.cn={};E.sel='intro';cutPlay()};
+$('#mkdeal').onchange=e=>{E.d=+e.target.value;newDealer();drawE()};$('#mkvul').onchange=e=>{E.v=+e.target.value;drawE()};$('#mkname').oninput=e=>{E.title=e.target.value;drawE()};
+$('#mkcond').oninput=e=>{const t=e.target,f=t.dataset.f;if(f)E.cond[t.dataset.s][f]=f==='sh'?t.value:Math.min(37,Math.max(0,parseInt(t.value)||(f==='hi'&&t.value===''?37:0)));try{localStorage.setItem('bridge-room-draft',JSON.stringify(E))}catch{}};
+$('#mk-bid').onclick=e=>{const v=e.target.closest('button')?.dataset;if(!v)return;if(v.l){E.lv=+v.l===E.lv?0:+v.l;drawE()}else if(v.st)addCall((E.lv-1)*5+ +v.st);else if(v.k)addCall(v.k)};
+$('#mkcun').onclick=()=>{E.calls.pop();delete E.cn[E.calls.length];cutPlay();lastSel();drawE()};$('#mkccl').onclick=()=>{newDealer();drawE()};$('#mksug').onclick=()=>{suggest();lastSel();drawE()};
+$('#mkph').onclick=e=>{const c=e.target.closest('button')?.dataset.c;if(c!==undefined){addCard(+c);drawE()}};
+$('#mkpn').onclick=()=>{addCard(autoCard());drawE()};$('#mkpa').onclick=()=>{let n=0;while(n++<52&&!eg(()=>play()).done)addCard(autoCard());drawE()};$('#mkpu').onclick=()=>{E.plays.pop();delete E.pn[E.plays.length];lastSel();drawE()};$('#mkpc').onclick=()=>{cutPlay();lastSel();drawE()};
+E$.addEventListener('click',e=>{const n=e.target.closest('[data-n]')?.dataset.n;if(n){E.sel=n;drawE()}});$('#mkintro').onclick=()=>{E.sel='intro';drawE()};
+$('#mknote').oninput=e=>{const t=e.target.value.replace(/[{}]/g,'');if(E.sel==='intro')E.intro=t;else{const o=E.sel[0]==='c'?E.cn:E.pn,k=E.sel.slice(1);t?o[k]=t:delete o[k]}drawE()};
+$('#mkuse').onclick=()=>{if(!full())return;const t=toPBN(built()),B=LES.boards,src=B.src||'';let text,at;
+ if(E.at>=0&&B[E.at]){text=src.slice(0,B[E.at].from)+t+src.slice(B[E.at].to);at=E.at}else{const keep=B.length&&src.trim()!==EXAMPLE.trim();text=keep?src.trimEnd()+'\n\n'+t:t;at=keep?B.length:0}
+ readText(text);LES.i=at;LES.me=seatFor(LES.boards[at]);E.at=at;$('#ltext').value=text;try{localStorage.setItem('bridge-room-pbn',text)}catch{}E$.close();lay();D$.showModal()};
+$('#mksave').onclick=async()=>{if(!full())return;E.msg=await saveFile(new Blob([toPBN(built())],{type:'text/plain'}),(E.title.replace(/[^\p{L}\p{N} _-]/gu,'').trim()||'Bridge lesson')+(window.claude?.use?'.txt':'.pbn'));drawE()};
+$('#mknew').onclick=()=>{E=blank();drawE()};$('#mkclose').onclick=()=>E$.close();
 
 function sync(msg='',auto=false){
  const A=auction(),P=play(A),live=A.done&&A.decl>=0,d=dealerOf(G.n);
@@ -863,6 +968,6 @@ size(); go('room',0); ctl.update(); draw(); $('#msg').remove();
 renderer.setAnimationLoop(loop);
 const start=d=>{G=d?.G??newDeal(1);if(G.me!==undefined){LES.me=G.me;const b={...G.L,...G,full:true};LES.boards=[b]}sync('',true);if(G.me!==undefined)go(SEAT[G.me],0);openLink()};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({G}));hot?.ready?hot.ready(start):start(hot?.data);
-window.bridgeRoom={parsePBN,LES,readText,startBoard,othersDo,mine,nextPress,lessonNote,EXAMPLE,NOTE,get hold(){return hold},PAD,INFO,MENU,ctrl,pose,held,rig,avatar,enterVR,stage,openLog,logBlob,botCard,sorted,get mode(){return mode},get inVR(){return inVR},get vlog(){return vlog},get pending(){return pending},get rp(){return rp},get base(){return base},seek,act,showFrame,tray,TOP,pieces,get G(){return G},set G(g){G=g},auction,playState:play,whyNotCall,whyNotCard,trayWait,askPass,get view(){return view},doCall,doCard,undo,sync,collect,tweens,loop,scene,camera,ctl,renderer,go,draw,flap,setTray,walls,ceiling,chairs};
+window.bridgeRoom={parsePBN,toPBN,built,editBoard,openE,get E(){return E},set E(e){E=e},drawE,LES,readText,startBoard,othersDo,mine,nextPress,lessonNote,EXAMPLE,NOTE,get hold(){return hold},PAD,INFO,MENU,ctrl,pose,held,rig,avatar,enterVR,stage,openLog,logBlob,botCard,sorted,get mode(){return mode},get inVR(){return inVR},get vlog(){return vlog},get pending(){return pending},get rp(){return rp},get base(){return base},seek,act,showFrame,tray,TOP,pieces,get G(){return G},set G(g){G=g},auction,playState:play,whyNotCall,whyNotCard,trayWait,askPass,get view(){return view},doCall,doCard,undo,sync,collect,tweens,loop,scene,camera,ctl,renderer,go,draw,flap,setTray,walls,ceiling,chairs};
 </script>
 </body></html>
