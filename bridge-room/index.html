@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Bridge room in 3D</title>
-<meta name="claude:search" content="Interactive 3D viewer of a room with a green floor and a tournament bridge table in the middle. The table has a diagonal screen with a sliding flap, a bidding tray with a board, and four bidding boxes. Deal a board, place bids from the bidding boxes onto the tray, pass the tray under the screen, then play the cards trick by trick for all four seats. A cabinet with a chess set, a jigsaw and board games stands in the corner. Drag to orbit, or sit at any seat. A recording mode saves a clean 1080p video, and a VR mode for headsets uses your own hands and can record the session.">
+<meta name="claude:search" content="Interactive 3D viewer of a room with a green floor and a tournament bridge table in the middle. The table has a diagonal screen with a sliding flap, a bidding tray with a board, and four bidding boxes. Deal a board, place bids from the bidding boxes onto the tray, pass the tray under the screen, then play the cards trick by trick for all four seats. A cabinet with a chess set, a jigsaw and board games stands in the corner. Drag to orbit, or sit at any seat. A recording mode saves a clean 1080p video, a lesson mode loads a PBN file so the other players bid and play from it while you stay in one chair, and a VR mode for headsets uses your own hands and can record the session.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{color-scheme:dark}
@@ -32,8 +32,11 @@ button:focus-visible{outline:3px solid #ffc94d;outline-offset:2px}
 #auc th,#auc td{width:42px;text-align:center;padding:2px 3px;font-weight:600}#auc th{background:#2f8f55;color:#fff}#auc th.v{background:#cf1b2b}#auc th:first-child{border-radius:6px 0 0}#auc th:last-child{border-radius:0 6px 0 0}#auc .r{color:#c4142a}
 #msg{position:fixed;inset:0;display:grid;place-items:center;padding:24px;text-align:center;pointer-events:none}
 body.rec{background:#000}body.rec #bar,body.rec #play,body.rec #auc{display:none}
-#strip{position:fixed;left:0;right:0;bottom:0;padding:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;background:#14211c;font-size:14px}#strip span{display:flex;gap:6px;align-items:center}#rgo,.main{background:#cf1b2b}#rnext{background:#ffc94d;color:#14211c}#pseek{width:min(320px,40vw)}
-dialog{max-width:min(520px,92vw);border:0;border-radius:10px;background:#1b2b25;color:#fff;padding:20px}dialog::backdrop{background:#000a}dialog h2{margin:0 0 8px;font-size:22px}dialog p{margin:8px 0}dialog video{width:100%}.btns{display:flex;gap:8px;flex-wrap:wrap}
+#strip{position:fixed;left:0;right:0;bottom:0;padding:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;background:#14211c;font-size:14px}#strip span{display:flex;gap:6px;align-items:center}#rgo,.main{background:#cf1b2b}#rgo{min-width:138px}#rgo,#ptime{font-variant-numeric:tabular-nums}#ptime{min-width:86px;justify-content:center}#rnext{background:#ffc94d;color:#14211c}#pseek{width:min(320px,40vw)}
+.lnote{margin:0;padding:8px 12px;background:#fff6dc;color:#222;border-radius:6px;width:100%;max-width:760px;font-size:16px}#strip .lnote{flex:1 0 100%;max-width:1100px;font-size:17px}.lnote.off{display:none}.lesc{justify-content:center}.lesc:empty{display:none}.go{background:#ffc94d;color:#14211c;font-weight:600}
+textarea,select{width:100%;font:14px/1.4 ui-monospace,Menlo,monospace;background:#0f1a16;color:#fff;border:1px solid #4a6256;border-radius:6px;padding:8px}textarea{font-size:16px}select{width:auto;font:16px inherit;min-height:44px;max-width:100%}#lerr{color:#ffd27a}
+#ldiag{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:15px;justify-items:center}#ldiag div{display:grid}#ldiag i{font-style:normal}#ldiag .hN,#ldiag .hS{grid-column:1/-1}
+dialog{max-height:92vh;overflow:auto;max-width:min(560px,94vw);border:0;border-radius:10px;background:#1b2b25;color:#fff;padding:20px}dialog::backdrop{background:#000a}dialog h2{margin:0 0 8px;font-size:22px}dialog p{margin:8px 0}dialog video{width:100%}.btns{display:flex;gap:8px;flex-wrap:wrap}
 .file{position:relative;display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border-radius:6px;background:#2c4238;font-size:15px}.file input{position:absolute;inset:0;opacity:0;cursor:pointer}.file:focus-within{outline:3px solid #ffc94d}
 @media(max-width:600px){#bar{justify-content:start}button{font-size:14px;padding:0 9px}#auc{font-size:13px}#auc th,#auc td{width:34px;padding:1px}#hand button{font-size:16px}}
 </style>
@@ -47,13 +50,20 @@ dialog{max-width:min(520px,92vw);border:0;border-radius:10px;background:#1b2b25;
  <div role="group" aria-label="Table">
   <button id="tray">Pass the tray</button><button id="flap">Open the flap</button><button id="chairs">Hide chairs</button>
  </div>
- <div role="group" aria-label="Modes"><button id="recmode">Record</button><button id="vrmode">VR</button></div>
+ <div role="group" aria-label="Modes"><button id="lesson">Lesson</button><button id="recmode">Record</button><button id="vrmode">VR</button></div>
 </div>
 <div id="strip" hidden>
+ <p class="lnote" id="rnote" hidden></p>
  <button id="rgo">● Record</button><button id="rmic">Voice</button><button id="rauc">Auction</button>
  <span id="pbox" hidden><button id="pplay">Play</button><input type="range" id="pseek" min="0" max="1000" value="0" aria-label="Position"><span id="ptime"></span><button id="pview">Eye view</button></span>
- <span id="rseat"></span><button id="rtop">Top</button><button id="rnext" hidden></button><button id="rbots">Others play</button><button id="rundo">Undo</button><button id="rdeal">New deal</button><button id="rhide">Hide controls (H)</button><button id="rexit">Exit</button><span id="rmsg" aria-live="polite"></span>
+ <span id="rseat"></span><button id="rtop">Top</button><button id="rnext" hidden></button><button id="rbots">Others play</button><button id="rundo">Undo</button><button id="rdeal">New deal</button><span id="rles" class="lesc" hidden></span><button id="rhide">Hide controls (H)</button><button id="rexit">Exit</button><span id="rmsg" aria-live="polite"></span>
 </div>
+<dialog id="lesd" aria-labelledby="lesh"><h2 id="lesh">Lesson from a PBN file</h2><p>You sit in one chair for the whole deal. The others bid and play from the file.</p>
+ <textarea id="ltext" rows="5" spellcheck="false" aria-label="PBN text" placeholder="Paste the PBN here"></textarea>
+ <p class="btns"><label class="file">Open a file<input type="file" id="lfile" accept=".pbn,.txt,text/plain"></label><button id="lex">Example</button><select id="lpick" aria-label="Board" hidden></select></p><p id="lerr" aria-live="polite"></p>
+ <div id="lbox" hidden><p id="lsum"></p><div id="ldiag"></div><p>Your chair</p><div class="btns" id="lseat"></div>
+ <p class="btns"><button id="lskip" aria-pressed="false">Skip the bidding</button><button id="lpace" aria-pressed="false">Others wait for me</button></p></div>
+ <p class="btns"><button id="lgo" class="main" disabled>Start the lesson</button><button id="llink" hidden>Copy link for the headset</button><button id="lclose">Close</button></p></dialog>
 <dialog id="vrd" aria-labelledby="vrh"><h2 id="vrh">VR</h2><p>Sit down, look straight ahead and enter. Pinch a card or a bid and drop it on the table; push the tray under the screen. Point and pinch to play from dummy.</p>
  <p>To make a video, choose Record in the Menu beside your cards. Turn on your voice first.</p>
  <p class="btns"><button id="vrgo" class="main" disabled>Enter VR</button><button id="vrvoice" aria-pressed="false">Voice</button></p>
@@ -65,6 +75,7 @@ dialog{max-width:min(520px,92vw);border:0;border-radius:10px;background:#1b2b25;
  <div id="hand" aria-label="Hand to act"></div>
  <div id="pad"><div class="row" id="lv"></div><div class="row" id="st"></div></div>
  <button id="ask" hidden></button>
+ <p class="lnote" hidden></p><div class="lesc btns"></div>
  <div class="foot"><p id="say" aria-live="polite"></p><button id="sit" hidden></button><span id="who" role="group" aria-label="Playing view"></span><span id="chairmode" role="group" aria-label="Changing chairs">Chairs <button id="sa">Auto</button><button id="sm">Manual</button></span></div>
 </div>
 <script src="hands.js"></script>
@@ -291,10 +302,11 @@ const tweens={}; let dirty=true;
 const tween=(id,f,ms=900,delay=0)=>{if(still){f(1);dirty=true}else tweens[id]={f,ms,t0:performance.now()+delay}};
 const $=s=>document.querySelector(s);
 // Playing views: lean in over the table so that your own hand, the trick and dummy fill the picture.
-let closeSeat=-1;
+let closeSeat=-1,closeLive=false;
 function closeView(id){
- if(!G||id.length>1)return null;const A=auction();if(!A.done||A.decl<0)return null;
- const s=SEAT.indexOf(id),d=(A.decl+2)%4;if(s===d)return null;
+ if(!G||id.length>1)return null;const A=auction();const s=SEAT.indexOf(id);if(!A.done||A.decl<0){if(s!==G.me)return null;const rec=mode==='rec',el=50*Math.PI/180,free=mode?1:1-($('#play').offsetHeight+$('#bar').offsetHeight)/innerHeight;
+  return{s,p:spin(s,0,1.6,.95),t:spin(s,0,1.6-Math.sin(el)*1.2,.95-Math.cos(el)*1.2),fov:Math.min(85,2*Math.atan(Math.max(Math.tan(20*Math.PI/180)/Math.max(.4,free),Math.tan((rec?33:19)*Math.PI/180)/(mode?16/9:innerWidth/innerHeight)))*180/Math.PI),ghost:false}}
+ const d=(A.decl+2)%4;if(s===d)return null;
  const defender=s!==A.decl,side=defender?((d-s+4)%4===1?1:-1):0;         // dummy on your left (+) or right (-)
  const eye=spin(s,0,1.6,.95),el=(defender?48:47.5)*Math.PI/180,az=side*9*Math.PI/180;
  const t=spin(s,-Math.sin(az)*Math.cos(el)*1.2,1.6-Math.sin(el)*1.2,.95-Math.cos(az)*Math.cos(el)*1.2);
@@ -308,7 +320,7 @@ let chair='';                                              // the last chair you
 const press=id=>{view=id;if(id.length===1)chair=id;typeof sitButton==='function'&&sitButton();document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===id))};
 function go(id,ms=900){
  if(inVR)return vrGo(id);if(mode==='replay')return;
- const near=closeView(id),[p,t]=near?[near.p,near.t]:VIEW[id].map(v3);closeSeat=near?near.s:-1;setGhost(!!near?.ghost);if(G){const A=auction();layCards(A,play(A))} const a=mode?16/9:innerWidth/innerHeight;
+ const near=closeView(id),[p,t]=near?[near.p,near.t]:VIEW[id].map(v3);closeSeat=near?near.s:-1;closeLive=!!G&&auction().done;setGhost(!!near?.ghost);if(G){const A=auction();layCards(A,play(A))} const a=mode?16/9:innerWidth/innerHeight;
  if(a<1&&(id.length>1)) p.sub(t).multiplyScalar(Math.min(1.75,1/a)).add(t);
  const fov=near?near.fov:id.length===1?62:45, p0=camera.position.clone(),t0=ctl.target.clone(),f0=camera.fov;
  press(id); const r0=Math.hypot(p0.x,p0.z),r1=Math.hypot(p.x,p.z),a0=Math.atan2(p0.x,p0.z);let da=Math.atan2(p.x,p.z)-a0;da=Math.atan2(Math.sin(da),Math.cos(da));
@@ -330,7 +342,7 @@ const SEAT=['N','E','S','W'],NAME=['North','East','South','West'],ANG=[2,1,0,3].
 const STR=['♣','♦','♥','♠','NT'],RANK='23456789TJQKA',txt=s=>s==='NT'?s:s+'\uFE0E';
 const suit=c=>Math.floor(c/13),rank=c=>c%13,rk=c=>RANK[rank(c)]==='T'?'10':RANK[rank(c)];
 let G=null,hold=false,holdT=0,level=0;
-const vul=(n,s)=>[0,1,2,3,1,2,3,0,2,3,0,1,3,0,1,2][(n-1)%16]>>(s%2)&1, dealerOf=n=>(n-1)%4;
+const vul=(n,s)=>(G?.v??[0,1,2,3,1,2,3,0,2,3,0,1,3,0,1,2][(n-1)%16])>>(s%2)&1, dealerOf=n=>G?.d??(n-1)%4;
 const newDeal=n=>{const d=[...Array(52).keys()];for(let i=51;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]]}return{n,owner:d.reduce((o,c,i)=>(o[c]=i%4,o),[]),calls:[],plays:[]}};
 const callText=c=>c==='P'?'Pass':c==='X'?'X':c==='R'?'XX':(Math.floor(c/5)+1)+txt(STR[c%5]);
 function auction(){
@@ -393,8 +405,8 @@ function layCards(A,P){
     k.forEach((c,i)=>fly('c'+c,pieces[c],spin(s,.117-col*.078,TOP+.0012+i*.0007,top-i*st),Q([Yv,ANG[s]+Math.PI],FLAT),550,0,BIG))});continue}
   const n=h.length,mine=live&&!P.done&&P.turn===s;
   h.forEach((c,i)=>{const t=i-(n-1)/2,up=(mine&&!whyNotCard(c,A,P)?.012:0)-t*t*.0007;
-   const near=(live||inVR||mode==='replay')&&s===closeSeat,tilt=near?-.95:-.72,l=new THREE.Vector3(t*(near?.021:.0175),up,i*.0007).applyAxisAngle(X,tilt);
-   fly('c'+c,pieces[c],spin(s,l.x,(near?1.06:.865)+l.y,(near?.62:.67)+l.z),Q([Yv,ANG[s]],[X,tilt],[Z,-t*.03]))})}
+   const near=(live||inVR||mode==='replay'||G.me!==undefined)&&s===closeSeat,low=near&&!live&&!inVR&&mode!=='replay',tilt=near?-.95:-.72,l=new THREE.Vector3(t*(near?.021:.0175),up,i*.0007).applyAxisAngle(X,tilt);
+   fly('c'+c,pieces[c],spin(s,l.x,(low?.98:near?1.06:.865)+l.y,(low?.68:near?.62:.67)+l.z),Q([Yv,ANG[s]],[X,tilt],[Z,-t*.03]))})}
  if(!live)return;
  const laid=(cards,lead)=>cards.forEach((c,i)=>{const s=(lead+i)%4;fly('c'+c,pieces[c],spin(s,...(s%2?[0,TOP+.0015,.112]:s===P.dummy?[-.098,TOP+.0015,.1]:[0,TOP+.0015,.172])),Q([Yv,ANG[s]],FLAT))});
  P.tricks.forEach((t,k)=>{if(hold&&k===P.tricks.length-1)return laid(t.cards,t.lead);
@@ -420,8 +432,8 @@ function layBids(A){
  for(let s=0;s<4;s++){const k=G.calls.map((_,i)=>i).filter(i=>(d+i)%4===s),st=Math.min(.024,.23/Math.max(1,k.length-1));
   k.forEach((i,j)=>fly('b'+i,bids[i],spin(s,-.115+j*st,.0098+j*.0008,.184),Q([Yv,ANG[s]],FLAT),500))}}
 
-let boardN=0;
-function drawBoard(){if(boardN===G.n)return;boardN=G.n;const g=bt.material.map.image.getContext('2d'),w=508,h=1008,d=dealerOf(G.n);
+let boardN='';
+function drawBoard(){const key=[G.n,G.d,G.v].join();if(boardN===key)return;boardN=key;const g=bt.material.map.image.getContext('2d'),w=508,h=1008,d=dealerOf(G.n);
  g.setTransform(1,0,0,1,0,0);g.fillStyle='#1d4fa3';g.fillRect(0,0,w,h);
  [0,1,2,3].forEach(s=>{g.fillStyle=vul(G.n,s)?'#cf1b2b':'#2f8f55';s===0?g.fillRect(0,0,w,64):s===2?g.fillRect(0,h-64,w,64):g.fillRect(s===1?w-64:0,64,64,h-128)});
  g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.font='700 150px Georgia,serif';g.fillText(G.n,w/2,h/2);
@@ -434,15 +446,128 @@ const askPass=()=>{if(!trayWait())return;passTray(sideOf(auction().turn));sync()
 let was='',view='room',seatT=0,seatKey='',autoSeat=true;try{autoSeat=localStorage.getItem('bridge-room-seats')!=='manual'}catch{}
 // whose chair the scene should be seen from: the player to call, then declarer for the whole play
 function seatNow(){const A=auction();if(!A.done)return A.turn;if(A.decl<0)return-1;const P=play(A);return P.done?-1:P.turn===P.dummy&&G.plays.length?A.decl:P.turn}
-function sitButton(){if(!G)return;const A=auction(),live=A.done&&A.decl>=0;$('#chairmode').hidden=live;
+function sitButton(){if(!G)return;const A=auction(),live=A.done&&A.decl>=0;$('#chairmode').hidden=live||inLesson();if(inLesson()){$('#who').innerHTML='';$('#sit').hidden=true;return}
  $('#who').innerHTML=live?[0,1,3].map(k=>{const s=(A.decl+k)%4;return`<button data-w="${SEAT[s]}" aria-pressed="${view===SEAT[s]}">${k?'Defender':'Declarer'} ${SEAT[s]}</button>`}).join(''):'';if(live){$('#sit').hidden=true;return}
  const s=seatNow(),b=$('#sit');b.hidden=s<0||trayWait()||view===SEAT[s];if(s>=0)b.textContent=`Sit at ${NAME[s]}`}
 function autoMove(A,live){
  const s=live?A.decl:A.done||trayWait(A)||!G.calls.length?-1:A.turn,key=s<0?'':live?'play':'bid'+G.calls.length;
- if(!live&&closeSeat>=0&&!inVR){if(view.length===1)go(view);else{closeSeat=-1;setGhost(false);layCards(A,play(A))}}
+ if(inLesson()){if(!inVR&&!live&&closeLive&&view===SEAT[G.me])go(view)}
+ else if(!live&&closeSeat>=0&&!inVR){if(view.length===1)go(view);else{closeSeat=-1;setGhost(false);layCards(A,play(A))}}
  if(key===seatKey)return;seatKey=key;clearTimeout(seatT);
- if(live&&!G.plays.length){const id=autoSeat?SEAT[s]:view;if(id.length===1)seatT=setTimeout(()=>go(id,1100),1500)}
- else if(autoSeat&&s>=0&&!live)seatT=setTimeout(()=>view===SEAT[s]||go(SEAT[s],1100),750)}
+ if(live&&!G.plays.length){const id=inLesson()?(view===SEAT[G.me]?view:''):autoSeat?SEAT[s]:view;if(id.length===1)seatT=setTimeout(()=>go(id,1100),1500)}
+ else if(autoSeat&&s>=0&&!live&&!inLesson())seatT=setTimeout(()=>view===SEAT[s]||go(SEAT[s],1100),750)}
+// ---------- lessons from a PBN file: you sit in one chair, the others bid and play what the file says ----------
+const PBNV={none:0,love:0,'-':0,ns:1,ew:2,all:3,both:3},sIdx=c=>'CDHS'.indexOf(c),rIdx=c=>RANK.indexOf(c==='10'?'T':c);
+const withG=(g,f)=>{const k=G;G=g;try{return f()}finally{G=k}};
+function parsePBN(text){
+ const src=text.replace(/\r\n?/g,'\n').replace(/^%.*$/gm,''),raw=[];let b=null,sec='',i=0;
+ while(i<src.length){const rest=src.slice(i,i+4000);let m;
+  if(m=rest.match(/^\s+/)){i+=m[0].length;continue}
+  if(src[i]==='{'){let e=src.indexOf('}',i);if(e<0)e=src.length;b?.items.push({sec,note:src.slice(i+1,e).replace(/\s+/g,' ').trim()});i=e+1;continue}
+  if(src[i]===';'){let e=src.indexOf('\n',i);if(e<0)e=src.length;b?.items.push({sec,note:src.slice(i+1,e).trim()});i=e;continue}
+  if(m=rest.match(/^\[\s*(\w+)\s*"((?:[^"\\]|\\.)*)"\s*\]/)){const k=m[1],v=m[2].replace(/\\(.)/g,'$1');i+=m[0].length;
+   if(!b||(k!=='Note'&&k in b.tags)){b={tags:{},items:[],prev:b};raw.push(b)}
+   if(k==='Note'){const n=v.match(/^(\d+):(.*)$/);if(n)b.items.push({sec,ref:n[1],text:n[2].trim()});continue}
+   b.tags[k]=v[0]==='#'&&b.prev?b.prev.tags[k]??'':v;sec=k;continue}
+  m=rest.match(/^[^\s{;[]+/)||[src[i]];b?.items.push({sec,tok:m[0]});i+=m[0].length}
+ return raw.filter(r=>r.tags.Deal!==undefined).map(readBoard)}
+function readBoard({tags:t,items},at){
+ const warn=[],b={n:parseInt(t.Board)||at+1,title:[t.Event,t.Site].filter(x=>x&&x!=='?').join(', '),warn,calls:[],rows:[],notes:{intro:'',c:{},p:{}}},seat=s=>SEAT.indexOf((s||'').trim()[0]?.toUpperCase());
+ // cards
+ const m=t.Deal.trim().match(/^([NESW])\s*:\s*(.*)$/i);if(!m)return{...b,error:'the Deal line cannot be read'};
+ const own=Array(52).fill(-1),cnt=[0,0,0,0],first=seat(m[1]);
+ for(const[k,h]of m[2].trim().split(/\s+/).slice(0,4).entries()){if(h==='-')continue;const s=(first+k)%4,su=h.toUpperCase().replace(/10/g,'T').split('.');if(su.length!==4)return{...b,error:`${NAME[s]}'s hand needs four suits`};
+  for(const[x,cs]of su.entries())for(const ch of cs==='-'?'':cs){const r=rIdx(ch),c=(3-x)*13+r;if(r<0)return{...b,error:`"${ch}" is not a card (${NAME[s]})`};if(own[c]>=0)return{...b,error:`${rk(c)}${STR[suit(c)]} is dealt twice`};own[c]=s;cnt[s]++}
+  if(cnt[s]!==13)return{...b,error:`${NAME[s]} has ${cnt[s]} cards, not 13`}}
+ const empty=[0,1,2,3].filter(s=>!cnt[s]);if(empty.length){const left=own.flatMap((o,c)=>o<0?[c]:[]);if(empty.length>1){warn.push(`${empty.map(s=>NAME[s]).join(', ')}: no cards in the file, so they are dealt at random.`);for(let i=left.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[left[i],left[j]]=[left[j],left[i]]}}left.forEach((c,i)=>own[c]=empty[Math.floor(i/13)])}
+ b.owner=own;b.d=seat(t.Auction)>=0?seat(t.Auction):seat(t.Dealer)>=0?seat(t.Dealer):(b.n-1)%4;b.v=PBNV[(t.Vulnerable||'').toLowerCase()]??[0,1,2,3,1,2,3,0,2,3,0,1,3,0,1,2][(b.n-1)%16];
+ const decl=seat((t.Declarer||'').replace('^','')),refs={},cells=[];items.forEach(x=>x.ref&&(refs[x.sec+x.ref]=x.text));
+ // calls and cards in order, with the comments that follow them
+ let last='intro',bad=0;const g={n:b.n,d:b.d,v:b.v,owner:own,calls:b.calls,plays:[]},addNote=x=>{if(!x)return;const o=last==='intro'?b.notes:last[0]==='c'?b.notes.c:b.notes.p,k=last==='intro'?'intro':last.slice(1);o[k]=(o[k]?o[k]+' ':'')+x};
+ for(const x of items){if(x.note){if(x.sec==='Play'&&!cells.length||!['Auction','Play'].includes(x.sec)&&(b.calls.length||cells.length)){if(x.sec==='Play')addNote(x.note);continue}addNote(x.note);continue}if(!x.tok)continue;let k=x.tok.toUpperCase();
+  const rf=k.match(/=(\d+)=/);if(rf){addNote(refs[x.sec+rf[1]]);k=k.replace(rf[0],'')}k=k.replace(/[!?]+$/,'');if(!k||/^[$^]/.test(k)||k==='*'||k==='+')continue;
+  if(x.sec==='Auction'&&!bad){if(k==='-'||k==='--')continue;let c=/^(P|PASS)$/.test(k)?'P':/^(X|D|DBL)$/.test(k)?'X':/^(XX|R|RDBL|REDBL)$/.test(k)?'R':null;const n=k.match(/^([1-7])(C|D|H|S|NT?)$/);if(n)c=(n[1]-1)*5+(n[2][0]==='N'?4:sIdx(n[2]));
+   if(k==='AP'){let q=0;while(q++<4&&!withG(g,()=>auction().done))b.calls.push('P');continue}
+   if(c===null){bad=1;warn.push(`Auction: "${x.tok}" is not a call, so the rest of the auction is left out.`);continue}
+   const e=withG(g,()=>whyNotCall(c));if(e){bad=1;warn.push(`Auction, call ${b.calls.length+1}: ${e} The rest is left out.`);continue}b.calls.push(c);last='c'+(b.calls.length-1)}
+  else if(x.sec==='Play'){const n=k.match(/^([CDHS])(10|[2-9TJQKA])$/);cells.push(n?sIdx(n[1])*13+rIdx(n[2]):-1);last='p'+(cells.length-1);if(!n&&!/^-+$/.test(k))warn.push(`Play: "${x.tok}" is not a card.`)}}
+ let A=withG(g,auction);
+ // no complete auction in the file: use the contract, reached in one bid
+ const con=(t.Contract||'').toUpperCase().match(/^([1-7])\s*(C|D|H|S|NT?)\s*(XX|X)?$/);
+ if(!b.calls.length&&con&&decl>=0){for(let i=(decl-b.d+4)%4;i>0;i--)b.calls.push('P');b.calls.push((con[1]-1)*5+(con[2][0]==='N'?4:sIdx(con[2])));if(con[3])b.calls.push('X');if(con[3]==='XX')b.calls.push('R');b.made=true}
+ let q=0;if(b.calls.length)while(q++<4&&!withG(g,()=>auction().done))b.calls.push('P');A=withG(g,auction);b.full=A.done;b.decl=A.done?A.decl:-1;b.bid=A.done&&A.decl>=0?callText(A.bid)+['','X','XX'][A.dbl]:'';
+ if(b.decl>=0&&decl>=0&&decl!==b.decl)warn.push(`The file names ${NAME[decl]} as declarer, but the auction makes it ${NAME[b.decl]}.`);
+ // the Play section lists each trick from the same seat, whoever led
+ if(cells.length&&b.decl>=0){const f=seat(t.Play)>=0?seat(t.Play):(b.decl+1)%4,pn={};cells.forEach((c,i)=>{const r=Math.floor(i/4),s=(f+i%4)%4;(b.rows[r]??=[-1,-1,-1,-1])[s]=c;if(b.notes.p[i])pn[r+'-'+s]=b.notes.p[i]});b.notes.p=pn;
+  withG(g,()=>{for(const[r,row]of b.rows.entries())for(let k=0;k<4;k++){const P=play(),c=row[P.turn];if(c<0)return;const e=G.owner[c]!==P.turn?`${NAME[P.turn]} does not hold ${rk(c)}${STR[suit(c)]}.`:whyNotCard(c);if(e){warn.push(`Play, trick ${r+1}: ${e} From there on the others play their own cards.`);b.rows.length=r+1;for(let z=k;z<4;z++)row[(P.lead+z)%4]=-1;return}G.plays.push(c)}})}
+ else b.notes.p={};
+ b.cards=g.plays.length;return b}
+
+const LES={boards:[],i:0,me:2,skip:false,text:''};let pace='auto',run=false;
+const inLesson=()=>G?.me!==undefined;
+const scriptCall=()=>{const c=G.L.calls[G.calls.length];return c!==undefined&&!whyNotCall(c)?c:null};
+const scriptCard=(A,P)=>{const c=G.L.rows[P.tricks.length]?.[P.turn];return c>=0&&!whyNotCard(c,A,P)?c:null};
+// what the others have to do next, if anything
+function othersDo(A=auction(),P=play(A)){if(!inLesson())return'';if(!A.done){if(trayWait(A))return traySide!==sideOf(G.me)?'tray':'';return A.turn!==G.me?'call':''}
+ if(A.decl<0||(P.done&&!hold))return'';return hold?'trick':controls(P.turn,A,P)?'':'card'}
+function doStep(k){const A=auction(),P=play(A);if(k==='tray')askPass();else if(k==='call')doCall(scriptCall()??'P',true);else if(k==='trick')collect();else if(k==='card')doCard(scriptCard(A,P)??botCard(A,P),true)}
+function mine(A=auction(),P=play(A)){if(!inLesson()||othersDo(A,P)||trayWait(A))return null;const c=!A.done?scriptCall():A.decl<0||P.done?null:scriptCard(A,P);return c===null?null:{c,text:A.done?rk(c)+STR[suit(c)]:callText(c),card:A.done}}
+function nextPress(){if(!G)return;const k=othersDo();if(k){run=true;return doStep(k)}if(trayWait())return askPass();const m=mine();if(m)m.card?doCard(m.c):doCall(m.c)}
+function lessonPlan(){const A=auction(),P=play(A),k=othersDo(A,P);if(!k||(k==='trick'&&run)){run=false;return}if(k==='trick'||(pace==='wait'&&!run))return;
+ const n=G.calls.length+G.plays.length;botT=setTimeout(()=>{if(inLesson()&&G.calls.length+G.plays.length===n&&othersDo()===k)doStep(k)},k==='tray'?900:k==='card'&&!G.plays.length?2600:1100)}
+function lessonNote(){if(!inLesson())return'';const N=G.L.notes,A=auction();if(G.plays.length){const P=play(A),i=G.plays.length-1,r=Math.floor(i/4),T=P.tricks[r],s=((T?T.lead:P.lead)+i%4)%4;return G.L.rows[r]?.[s]===G.plays[i]?N.p[r+'-'+s]||'':''}
+ const i=G.calls.length-1;return i<0?N.intro:G.L.calls[i]===G.calls[i]?N.c[i]||'':''}
+function lessonButtons(A,P){const on=inLesson(),m=on?mine(A,P):null,k=on?othersDo(A,P):'',nx=m?`Play ${m.text}`:!m&&on&&trayWait(A)&&!k?'Pass the tray':k&&(pace==='wait'||k==='trick')?'Next':'';
+ const h=on?(nx?`<button data-l="next" class="go">${nx}</button>`:'')+`<button data-l="pace" aria-pressed="${pace==='wait'}">Others wait for me</button><button data-l="undo" ${G.calls.length?'':'disabled'}>Undo</button><button data-l="restart">Restart</button>${LES.boards[LES.i+1]?'<button data-l="nextb">Next board</button>':''}<button data-l="end">End lesson</button>`:'';
+ for(const e of document.querySelectorAll('.lesc'))e.innerHTML=h;const t=lessonNote();for(const e of document.querySelectorAll('.lnote')){const keep=e.id==='rnote'&&on&&(G.L.notes.intro||Object.keys(G.L.notes.c).length||Object.keys(G.L.notes.p).length);e.textContent=t||'\u00a0';e.hidden=!t&&!keep}}
+function lessonAct(a){if(a==='next')nextPress();else if(a==='pace'){pace=pace==='wait'?'auto':'wait';run=false;clearTimeout(holdT);if(hold&&pace==='auto')holdT=setTimeout(collect,900);refresh();botPlan()}else if(a==='undo')undoMine();else if(a==='restart')startBoard(LES.i);else if(a==='nextb')startBoard(LES.i+1);else if(a==='end'){G=newDeal(1);closeSeat=-1;sync('',true);if(!inVR&&mode!=='rec')go('room')}}
+const refresh=()=>{const A=auction(),P=play(A);panel(A,P,A.done&&A.decl>=0,'');updatePanels()};
+document.addEventListener('click',e=>{const a=e.target.closest?.('.lesc button')?.dataset.l;if(a&&G)lessonAct(a)});
+function startBoard(i){const b=LES.boards[i];if(!b||b.error)return;clearTimeout(holdT);clearTimeout(botT);clearTimeout(seatT);hold=false;run=false;level=0;padOpen=false;LES.i=i;
+ G={n:b.n,d:b.d,v:b.v,owner:b.owner,calls:LES.skip&&b.full?[...b.calls]:[],plays:[],me:LES.me,L:{calls:b.calls,rows:b.rows,notes:b.notes}};
+ seatKey='';const id=SEAT[LES.me];chair=id;sync('',true);if(mode!=='replay')go(id,1100)}
+
+// the lesson window
+const D$=$('#lesd'),lay=()=>{const b=LES.boards[LES.i];$('#lpick').hidden=LES.boards.length<2;$('#lpick').innerHTML=LES.boards.map((x,i)=>`<option value="${i}" ${i===LES.i?'selected':''}>Board ${x.n}${x.bid?', '+x.bid+' by '+NAME[x.decl]:''}</option>`).join('');
+ $('#lbox').hidden=!b;$('#lgo').disabled=!b||!!b.error;$('#llink').hidden=!b||!!b.error||!!window.claude?.use||!location.protocol.startsWith('http');if(!b){$('#lerr').textContent=LES.text.trim()?'No deal found. The text needs a line such as [Deal "N:…"].':'';return}
+ $('#lerr').textContent=b.error?`Board ${b.n}: ${b.error}.`:b.warn.join(' ');$('#lbox').hidden=!!b.error;if(b.error)return;
+ $('#lsum').textContent=`Board ${b.n}. Dealer ${NAME[b.d]}, vulnerable: ${['nobody','North-South','East-West','everybody'][b.v]}. ${b.bid?`${b.bid} by ${NAME[b.decl]}`:'No contract'}. ${b.made?'No auction in the file, so the contract is bid at once':b.calls.length?b.calls.length+' calls':'No auction in the file: the others pass'}. ${b.cards?b.cards+' cards of the play':'No play in the file: the others play simple cards'}.`;
+ const hand=s=>`<div class="h${SEAT[s]}"><b>${NAME[s]}</b>${[3,2,1,0].map(u=>{const k=b.owner.flatMap((o,c)=>o===s&&suit(c)===u?[c]:[]).reverse();return`<span><i style="color:${{0:'#6fdc98',1:'#ffb066',2:'#ff8f9b',3:'#a9c1ff'}[u]}">${txt(STR[u])}</i> ${k.map(rk).join(' ')||'–'}</span>`}).join('')}</div>`;$('#ldiag').innerHTML=[0,3,1,2].map(hand).join('');
+ $('#lseat').innerHTML=SEAT.map((s,i)=>`<button type="button" data-s="${i}" aria-pressed="${i===LES.me}">${NAME[i]}${b.decl<0?'':i===b.decl?' (declarer)':i===(b.decl+2)%4?' (dummy)':''}</button>`).join('');
+ $('#lskip').disabled=!b.full;$('#lskip').setAttribute('aria-pressed',LES.skip&&b.full);$('#lpace').setAttribute('aria-pressed',pace==='wait')};
+const seatFor=b=>b&&!b.error&&b.decl>=0?b.decl:2;
+function readText(t,keep){LES.text=t;LES.boards=parsePBN(t);if(!keep){LES.i=Math.max(0,LES.boards.findIndex(b=>!b.error));LES.me=seatFor(LES.boards[LES.i])}lay()}
+const EXAMPLE=`[Event "Example lesson"]
+[Board "3"]
+[Dealer "S"]
+[Vulnerable "EW"]
+[Deal "N:KQ74.853.A62.K74 62.T62.Q973.QT83 AJT95.A74.K5.A62 83.KQJ9.JT84.J95"]
+{Say hello and show the hand: 16 points and five spades.}
+[Auction "S"]
+1S {Five spades and an opening hand.} Pass 3S {Partner has four spades and about 11 points.} Pass
+4S Pass Pass Pass
+[Play "W"]
+HK {West leads the top of a sequence. Before you play: count your losers.} H3 H2 HA {Two hearts and a club to lose. Ten tricks are there.}
+S3 S4 S2 SA
+S8 SK S6 S5 {Trumps are gone.}
+D4 D2 D3 DK
+D8 DA D7 D5
+DT D6 D9 S9
+*
+`;
+$('#lesson').onclick=()=>{if(!LES.text){let t='';try{t=localStorage.getItem('bridge-room-pbn')||''}catch{}$('#ltext').value=t;readText(t)}else lay();D$.showModal()};
+$('#ltext').oninput=e=>readText(e.target.value);$('#lfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f){const t=await f.text();$('#ltext').value=t;readText(t)}};
+$('#lex').onclick=()=>{$('#ltext').value=EXAMPLE;readText(EXAMPLE)};$('#lpick').onchange=e=>{LES.i=+e.target.value;LES.me=seatFor(LES.boards[LES.i]);lay()};
+$('#lseat').onclick=e=>{const s=e.target.closest('button')?.dataset.s;if(s){LES.me=+s;lay()}};$('#lskip').onclick=()=>{LES.skip=!LES.skip;lay()};$('#lpace').onclick=()=>{pace=pace==='wait'?'auto':'wait';lay()};
+$('#lgo').onclick=()=>{try{localStorage.setItem('bridge-room-pbn',LES.text)}catch{}D$.close();startBoard(LES.i)};$('#lclose').onclick=()=>D$.close();
+// a link that carries the lesson, to open it on the headset
+const zip=async(b,S)=>new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new S('deflate-raw'))).arrayBuffer());
+$('#llink').onclick=async()=>{const z=await zip(LES.text,CompressionStream),s=btoa(String.fromCharCode(...z)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');const u=`${location.origin}${location.pathname}#pbn=${s}&b=${LES.i}&me=${SEAT[LES.me]}${LES.skip?'&skip':''}${pace==='wait'?'&wait':''}`;
+ try{await navigator.clipboard.writeText(u);$('#lerr').textContent='Link copied. Send it to yourself and open it in the browser on the Quest.'}catch{$('#lerr').textContent='The browser did not allow copying.'}};
+async function openLink(){const m=location.hash.match(/^#pbn=([\w-]+)(?:&b=(\d+))?(?:&me=([NESW]))?(&skip)?(&wait)?/);if(!m)return;
+ try{const t=new TextDecoder().decode(await zip(Uint8Array.from(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),DecompressionStream));$('#ltext').value=t;readText(t);if(LES.boards[+m[2]])LES.i=+m[2];if(m[3])LES.me=SEAT.indexOf(m[3]);LES.skip=!!m[4];pace=m[5]?'wait':'auto';startBoard(LES.i)}catch{say('The lesson in this link cannot be read.')}}
+addEventListener('hashchange',openLink);
+
 function sync(msg='',auto=false){
  const A=auction(),P=play(A),live=A.done&&A.decl>=0,d=dealerOf(G.n);
  drawBoard();layBids(A);layCards(A,P);
@@ -453,10 +578,10 @@ function sync(msg='',auto=false){
  if(was!==stage+!!G.plays.length){was=stage+!!G.plays.length;setFlap(live&&G.plays.length>0)} was=was.startsWith('play')?was:stage+false;
  if(mode!=='replay')autoMove(A,live);
  panel(A,P,live,msg);updatePanels();logEvent();botPlan()}
-function doCall(c){if(trayWait())return say('Pass the tray first.');const e=whyNotCall(c);if(e)return say(e);G.calls.push(c);level=0;padOpen=false;sync()}
+function doCall(c,auto){if(inLesson()&&!auto&&auction().turn!==G.me)return say(`${NAME[auction().turn]} calls from the file.`);if(trayWait())return say('Pass the tray first.');const e=whyNotCall(c);if(e)return say(e);G.calls.push(c);level=0;padOpen=false;sync()}
 const collect=()=>{clearTimeout(holdT);if(hold){hold=false;sync()}};
-function doCard(c){if(hold)collect();const e=whyNotCard(c);if(e)return say(e);G.plays.push(c);
- if(G.plays.length%4===0){hold=true;holdT=setTimeout(collect,1500)}sync()}
+function doCard(c,auto){if(hold)collect();if(inLesson()&&!auto){const A=auction(),P=play(A);if(A.done&&A.decl>=0&&!P.done&&!controls(P.turn,A,P))return say(`${NAME[P.turn]} plays from the file.`)}const e=whyNotCard(c);if(e)return say(e);G.plays.push(c);
+ if(G.plays.length%4===0){hold=true;if(!(inLesson()&&pace==='wait'))holdT=setTimeout(collect,1500)}sync()}
 function undo(){clearTimeout(holdT);hold=false;(G.plays.length?G.plays:G.calls).pop();level=0;sync('',true)}
 
 // ---------- panel under the scene ----------
@@ -464,11 +589,11 @@ const say=t=>{$('#say').textContent=t;lastMsg=t;if(mode==='rec')$('#rmsg').textC
 const col=c=>typeof c==='number'?STR[c%5]:c;
 const red=s=>`style="color:${COL[s]||'#222'}"`;
 function panel(A,P,live,msg){
- const d=dealerOf(G.n),con=live?`${callText(A.bid)}${['','X','XX'][A.dbl]} by ${NAME[A.decl]}`:'',turn=!A.done?A.turn:P.turn;
+ const d=dealerOf(G.n),con=live?`${callText(A.bid)}${['','X','XX'][A.dbl]} by ${NAME[A.decl]}`:'',turn=!A.done?A.turn:P.turn,les=inLesson(),handOn=les&&!controls(turn,A,P)?G.me:turn;
  $('#now').textContent=!A.done?`${NAME[A.turn]} to call`:!live?'Passed out':P.done?(()=>{const m=P.won[A.decl%2],x=m-(Math.floor(A.bid/5)+7);return`${con}: ${m} tricks, ${x<0?x*-1+' down':x?x+' over':'just made'}`})():!G.plays.length?`${con}. ${NAME[P.turn]} leads`:`${NAME[P.turn]} to play${P.turn===P.dummy?' (dummy)':''}`;
  $('#info').textContent=`Board ${G.n}`+(live?` · ${P.done?'':con+' · '}NS ${P.won[0]}, EW ${P.won[1]}`:'');
- $('#hand').innerHTML=trayWait(A)||A.done&&(!live||P.done)?'':sorted(handOf(turn),A).map(c=>{const no=live?whyNotCard(c,A,P):'';return`<button data-c="${c}" class="${no?'no':''}" ${red(STR[suit(c)])} aria-label="${rk(c)} of ${['clubs','diamonds','hearts','spades'][suit(c)]}"><b>${rk(c)}</b><i>${txt(STR[suit(c)])}</i></button>`}).join('');
- const need=trayWait(A);$('#pad').hidden=A.done||need;$('#ask').hidden=!need;if(need)$('#ask').textContent=`Pass the tray to ${A.turn>1?'South and West':'North and East'}`;
+ $('#hand').innerHTML=(trayWait(A)&&!les)||A.done&&(!live||P.done)?'':sorted(handOf(handOn),A).map(c=>{const no=live?whyNotCard(c,A,P):'';return`<button data-c="${c}" class="${no?'no':''}" ${red(STR[suit(c)])} aria-label="${rk(c)} of ${['clubs','diamonds','hearts','spades'][suit(c)]}"><b>${rk(c)}</b><i>${txt(STR[suit(c)])}</i></button>`}).join('');
+ const need=trayWait(A);const ask=need&&!les;$('#undo').hidden=$('#deal').hidden=les;$('#pad').hidden=A.done||need||les&&A.turn!==G.me;$('#ask').hidden=!ask;if(need)$('#ask').textContent=`Pass the tray to ${A.turn>1?'South and West':'North and East'}`;
  sitButton();
  if(!A.done){const lo=Math.floor((A.bid+1)/5)+1;
   $('#lv').innerHTML=[1,2,3,4,5,6,7].map(l=>`<button data-l="${l}" ${l<lo?'disabled':''} aria-pressed="${l===level}">${l}</button>`).join('');
@@ -476,11 +601,11 @@ function panel(A,P,live,msg){
  const cells=[...Array(d).fill(''),...G.calls.map(callText),...(A.done?[]:['?'])];
  $('#auc').innerHTML='<tr>'+SEAT.map((s,i)=>`<th class="${vul(G.n,i)?'v':''}">${s}</th>`).join('')+'</tr>'+Array.from({length:Math.ceil(cells.length/4)},(_,r)=>'<tr>'+[0,1,2,3].map(i=>{const t=cells[r*4+i]??'';return`<td ${t.includes('♥')||t.includes('♦')?'class="r"':''}>${t}</td>`}).join('')+'</tr>').join('');
  $('#undo').disabled=!G.calls.length;$('#tray').disabled=live;$('#collect').hidden=!hold;
- say(msg||(need?`${NAME[A.turn]} calls next, on the other side of the screen.`:!A.done?'Pick a level, then a suit. You can also click a card in the bidding box.':live&&!P.done&&P.cur.length===0&&!G.plays.length?'Choose the opening lead: the flap opens and dummy goes down.':''))}
+ say(msg||(les?(!A.done&&!need&&A.turn===G.me?'Your call.':''):need?`${NAME[A.turn]} calls next, on the other side of the screen.`:!A.done?'Pick a level, then a suit. You can also click a card in the bidding box.':live&&!P.done&&P.cur.length===0&&!G.plays.length?'Choose the opening lead: the flap opens and dummy goes down.':''))}
 $('#play').onclick=e=>{const b=e.target.closest('button');if(!b||!G)return;const v=b.dataset;
  if(v.c)doCard(+v.c);else if(v.l){level=+v.l===level?0:+v.l;const A=auction();panel(A,play(A),false,'')}else if(v.s)doCall((level-1)*5+ +v.s);else if(v.k)doCall(v.k)};
-$('#undo').onclick=undo;$('#collect').onclick=collect;
-$('#deal').onclick=()=>{clearTimeout(holdT);hold=false;level=0;G=newDeal(G.n%16+1);sync()};
+$('#undo').onclick=()=>inLesson()?undoMine():undo();$('#collect').onclick=collect;
+$('#deal').onclick=()=>{clearTimeout(holdT);hold=false;level=0;const was=inLesson();G=newDeal(was?1:G.n%16+1);sync('',was)};
 const seatMode=m=>{autoSeat=m;$('#sa').setAttribute('aria-pressed',m);$('#sm').setAttribute('aria-pressed',!m);try{localStorage.setItem('bridge-room-seats',m?'auto':'manual')}catch{}};
 seatMode(autoSeat);
 $('#sa').onclick=()=>{seatMode(true);const s=seatNow();if(s>=0&&!trayWait())go(SEAT[auction().done?auction().decl:s],1100)};
@@ -508,7 +633,7 @@ function makePanel(w,h,px){const c=document.createElement('canvas');c.width=px;c
  const mesh=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tex,toneMapped:false,transparent:true}));mesh.visible=false;scene.add(mesh);
  const p={mesh,w,h,g:c.getContext('2d'),W:c.width,H:c.height,hits:[],tex};mesh.userData.panel=p;
  p.at=(u,v)=>p.hits.find(r=>u*p.W>=r.x&&u*p.W<=r.x+r.w&&(1-v)*p.H>=r.y&&(1-v)*p.H<=r.y+r.h);return p}
-const INFO=makePanel(.46,.30,920),PAD=makePanel(.25,.34,500),MENU=makePanel(.26,.34,520);
+const INFO=makePanel(.46,.30,920),PAD=makePanel(.25,.34,500),MENU=makePanel(.26,.34,520),NOTE=makePanel(.46,.17,920);
 const ORTHO=new THREE.OrthographicCamera(-16/9,16/9,1,-1,0,2),hud=new THREE.Scene(),hudCard=new THREE.Mesh(new THREE.PlaneGeometry(.74,.74*.30/.46),INFO.mesh.material);hudCard.position.set(16/9-.42,1-.29,-1);hud.add(hudCard);
 const bg=(p,c,H=p.H)=>{const g=p.g;g.clearRect(0,0,p.W,p.H);g.fillStyle=c;g.beginPath();g.roundRect(0,0,p.W,H,26);g.fill();g.textBaseline='middle';p.hits=[];p.tex.needsUpdate=true;return g};
 const button=(p,x,y,w,h,label,act,o={})=>{const g=p.g;g.fillStyle=o.off?'#59645e':o.bg||'#2c4238';g.beginPath();g.roundRect(x,y,w,h,12);g.fill();if(p.hot===label){g.lineWidth=7;g.strokeStyle='#ffc94d';g.stroke()}
@@ -519,29 +644,31 @@ function drawInfo(A,P){const live=A.done&&A.decl>=0,shown=Math.min(6,Math.ceil((
  SEAT.forEach((s,i)=>{g.fillStyle=vul(G.n,i)?'#cf1b2b':'#2f8f55';g.fillRect(28+i*cw,88,cw-4,54);g.fillStyle='#fff';g.textAlign='center';g.font='700 36px Arial,sans-serif';g.fillText(s,28+i*cw+cw/2,116)});
  cells.slice(from*4).forEach((t,i)=>{const s=t.match(/[♣♦♥♠]/)?.[0];g.fillStyle={'♣':'#6fdc98','♦':'#ffb066','♥':'#ff8f9b','♠':'#a9c1ff'}[s]||'#fff';g.font='600 42px Arial,sans-serif';g.fillText(t,28+(i%4)*cw+cw/2,176+Math.floor(i/4)*54,cw-8)});
  g.textAlign='left';g.font='600 36px Arial,sans-serif';g.fillStyle='#ffe3a1';if(live)g.fillText(`Tricks   NS ${P.won[0]}   EW ${P.won[1]}`,28,H-(inVR?92:42),W-56);
- if(inVR){g.fillStyle='#ffc94d';g.font='600 32px Arial,sans-serif';g.fillText(trayWait(A)?'Push the tray under the screen':lastMsg.startsWith('Pick a level')?'Pinch a bid and drop it on the tray':lastMsg,28,INFO.H-38,W-56)}}
+ if(inVR){g.fillStyle='#ffc94d';g.font='700 46px Arial,sans-serif';g.fillText(inLesson()&&mine(A,P)?'In the file: '+mine(A,P).text:trayWait(A)?(othersDo(A,P)?'The tray is coming back':'Push the tray under the screen'):lastMsg.startsWith('Pick a level')?'Pinch a bid and drop it on the tray':lastMsg,28,INFO.H-38,W-56)}}
+function drawNote(t){const g=bg(NOTE,'#fff6dcf2');g.textAlign='left';g.fillStyle='#222';g.font='600 46px Arial,sans-serif';let l='',y=46;for(const w of (t+' ').split(' ')){if(!w||g.measureText(l+' '+w).width>NOTE.W-60){g.fillText(l,30,y,NOTE.W-60);l=w;y+=56;if(y>NOTE.H-20)break}else l=l?l+' '+w:w}}
 function drawPad(A){const g=bg(PAD,'#14211cee');const cw=(PAD.W-24)/5,ch=(PAD.H-24)/8;
  for(let l=0;l<7;l++)STR.forEach((s,i)=>{const c=l*5+i;button(PAD,14+i*cw,14+l*ch,cw-6,ch-6,callText(c),{call:c},{off:!!whyNotCall(c,A),bg:'#fdfcf8',ink:COL[s],size:44})});
  [['P','#11824a'],['X','#cf1b2b'],['R','#1f4db3']].forEach(([c,b],i)=>button(PAD,14+i*(PAD.W-24)/3,14+7*ch,(PAD.W-24)/3-6,ch-6,callText(c),{call:c},{off:!!whyNotCall(c,A),bg:b,size:40}))}
 function drawMenu(A,P){const live=A.done&&A.decl>=0,W=MENU.W,g=MENU.g;g.clearRect(0,0,W,MENU.H);MENU.hits=[];MENU.tex.needsUpdate=true;
- if(!menuOpen){g.textBaseline='middle';button(MENU,W/2-110,MENU.H-90,220,76,'Menu',{act:'menu'});return}
+ if(!menuOpen){g.textBaseline='middle';if(othersDo(A,P)&&pace==='wait')button(MENU,W/2-150,MENU.H-240,300,110,'Next',{act:'next'},{bg:'#ffc94d',ink:'#14211c',size:52});button(MENU,W/2-110,MENU.H-90,220,76,'Menu',{act:'menu'});return}
  bg(MENU,'#14211cee');const seats=live?[0,1,3].map(k=>(A.decl+k)%4):[0,1,2,3],h=78,row=(r,list)=>{const w=(W-20)/list.length;list.forEach(([t,a,o],i)=>button(MENU,14+i*w,14+r*(h+6),w-8,h,t,a,o))},on={bg:'#f2ead8',ink:'#14211c'};
  row(0,seats.map(s=>[live?(s===A.decl?'Declarer':'Def. '+SEAT[s]):SEAT[s],{act:'sit',s},{size:30,...(SEAT[s]===view?on:{})}]));
- row(1,[[autoSeat?'Chairs: auto':'Chairs: manual',{act:'chairs'}]]);row(2,[[botsOn?'Others play: auto':'Others play: me',{act:'bots'}]]);
+ if(inLesson()){row(1,[['Restart',{act:'restart'}],...(LES.boards[LES.i+1]?[['Next board',{act:'nextb'}]]:[])]);row(2,[[pace==='wait'?'Others: wait for me':'Others: at once',{act:'pace'}]])}else{row(1,[[autoSeat?'Chairs: auto':'Chairs: manual',{act:'chairs'}]]);row(2,[[botsOn?'Others play: auto':'Others play: me',{act:'bots'}]])}
  row(3,[['Undo',{act:'undo'}],['New deal',{act:'deal'}]]);row(4,[['Lower',{act:'low'}],['Higher',{act:'high'}],['Recentre',{act:'centre'}]].map(b=>[b[0],b[1],{size:28}]));
  row(5,[[vlog?'■ Stop recording':'● Record',{act:'rec'},{bg:'#cf1b2b'}]]);row(6,[['Leave VR',{act:'leave'}],['Close',{act:'menu'}]])}
 function place(p,s,x,y,z,ey){p.mesh.position.copy(spin(s,x,y,z));p.mesh.lookAt(spin(s,0,ey,.88))}
 const mySeat=()=>SEAT.indexOf(inVR||mode==='replay'?view:chair);
 function updatePanels(){if(!G)return;const A=auction(),P=play(A),s=mySeat(),seated=s>=0,vr=inVR||mode==='replay';
  drawInfo(A,P);const out=s%2?1:-1;                          // N/S have the open side of the table on their left, E/W on their right
- const pad=seated&&!A.done&&!trayWait(A)&&A.turn===s&&(vr||padOpen);
+ const pad=seated&&(G.me===undefined||s===G.me)&&!A.done&&!trayWait(A)&&A.turn===s&&(vr||padOpen);
  PAD.mesh.visible=pad;INFO.mesh.visible=inVR&&seated;MENU.mesh.visible=inVR&&seated;
- if(pad)drawPad(A);if(seated){place(PAD,s,.33,1.1,.5,EY);place(INFO,s,out*.62,1.22,-.2,EY);place(MENU,s,-.37,1.02,.6,EY)}
+ if(pad)drawPad(A);const note=inVR&&seated?lessonNote():'';NOTE.mesh.visible=!!note;if(note){drawNote(note);place(NOTE,s,out*.6,.96,-.1,EY)}lessonButtons(A,P);
+ if(seated){if(inLesson()&&!vr)place(PAD,s,.2,1.12,.42,1.6);else place(PAD,s,.33,1.1,.5,EY);place(INFO,s,out*.62,1.22,-.2,EY);place(MENU,s,-.37,1.02,.6,EY)}
  if(inVR)drawMenu(A,P);strip(A,P);dirty=true}
 
 // ---------- the other players: simple card play, so that you can sit in one chair ----------
 let botsOn=true,botT=0;
-const controls=(s,A,P)=>{const v=mySeat();return s===v||(v===A.decl&&s===P.dummy)};
+const controls=(s,A,P)=>{const v=G.me??mySeat();return s===v||(v===A.decl&&s===P.dummy)};
 function botCard(A,P){const hand=handOf(P.turn),L=hand.filter(c=>!whyNotCard(c,A,P)).sort((a,b)=>rank(a)-rank(b)),low=L[0],top=L[L.length-1];
  if(L.length===1)return low;
  if(!P.cur.length){const by=[0,1,2,3].map(s=>L.filter(c=>suit(c)===s)),pickS=by.map((k,s)=>[k.length-(s===A.trump?9:0),s]).filter(x=>by[x[1]].length).sort((a,b)=>b[0]-a[0])[0][1],k=by[pickS].slice().reverse();
@@ -551,9 +678,9 @@ function botCard(A,P){const hand=handOf(P.turn),L=hand.filter(c=>!whyNotCard(c,A
  if(follow){if(cur.length===3)return mate||!win.length?low:win[0];if(cur.length===2)return!win.length||(mate&&rank(cur[b])>=9)?low:win.find((c,i)=>win.slice(i).every((d,j)=>rank(d)-rank(c)===j));return low}
  const ruff=win.filter(c=>suit(c)===A.trump);if(ruff.length&&!mate)return ruff[0];
  return L.filter(c=>suit(c)!==A.trump)[0]??low}
-function botPlan(){clearTimeout(botT);if(!G||!botsOn||!(inVR||mode==='rec'))return;const A=auction();if(!A.done||A.decl<0)return;const P=play(A);if(P.done||controls(P.turn,A,P)||mySeat()<0)return;
+function botPlan(){clearTimeout(botT);if(!G||mode==='replay')return;if(inLesson())return lessonPlan();if(!botsOn||!(inVR||mode==='rec'))return;const A=auction();if(!A.done||A.decl<0)return;const P=play(A);if(P.done||controls(P.turn,A,P)||mySeat()<0)return;
  const n=G.plays.length;botT=setTimeout(()=>{if(!G||G.plays.length!==n)return;const A=auction(),P=play(A);if(!P.done&&!controls(P.turn,A,P))doCard(botCard(A,P))},n===0?2600:hold?1900:1000)}
-function undoMine(){undo();if(botsOn&&(inVR||mode==='rec'))for(let i=0;i<3&&G.plays.length;i++){const A=auction(),P=play(A);if(controls(P.turn,A,P))break;undo()}}
+function undoMine(){run=false;if(inLesson()){const inPlay=G.plays.length>0;do undo();while((inPlay?G.plays:G.calls).length&&(othersDo()||trayWait()));clearTimeout(botT);return botPlan()}undo();if(botsOn&&(inVR||mode==='rec'))for(let i=0;i<3&&G.plays.length;i++){const A=auction(),P=play(A);if(controls(P.turn,A,P))break;undo()}}
 
 // ---------- hands ----------
 const JOINTS=['wrist','thumb-metacarpal','thumb-phalanx-proximal','thumb-phalanx-distal','thumb-tip',...['index','middle','ring','pinky'].flatMap(f=>['metacarpal','phalanx-proximal','phalanx-intermediate','phalanx-distal','tip'].map(k=>f+'-finger-'+k))];
@@ -612,7 +739,7 @@ function pointing(o){o.c.updateWorldMatrix(true,false);ray.ray.origin.setFromMat
  if(u.card!==undefined){const A=auction(),P=play(A),w=G.owner[u.card];if(!G.plays.includes(u.card)&&(w===P.dummy&&G.plays.length||!o.isHand&&w===SEAT.indexOf(view)))return{card:u.card,d:h.distance};return null}
  let x=h.object;while(x&&x!==tray)x=x.parent;return x&&trayWait()?{tray:1,d:h.distance}:null}
 function act(r){if(r.call!==undefined)return doCall(r.call);const a=r.act;if(a==='menu')menuOpen=!menuOpen;else if(a==='sit')return go(SEAT[r.s]);else if(a==='chairs')seatMode(!autoSeat);else if(a==='bots'){botsOn=!botsOn;botPlan()}
- else if(a==='undo')return undoMine();else if(a==='deal')return $('#deal').onclick();else if(a==='low'||a==='high'){EY=Math.min(1.7,Math.max(1.1,EY+(a==='high'?.04:-.04)));putRig()}else if(a==='centre'){calibrate();putRig()}
+ else if(a==='undo')return undoMine();else if(['next','pace','restart','nextb'].includes(a))return lessonAct(a);else if(a==='deal')return $('#deal').onclick();else if(a==='low'||a==='high'){EY=Math.min(1.7,Math.max(1.1,EY+(a==='high'?.04:-.04)));putRig()}else if(a==='centre'){calibrate();putRig()}
  else if(a==='rec'){vlog?stopLog():startLog()}else if(a==='leave')return renderer.xr.getSession()?.end();updatePanels()}
 function grab(o){if(!inVR||!G||o.slot<0||held[o.slot])return;const i=o.slot,p=tip(pose[i]),t=pose[i].kind?touching(p):null;
  if(t?.panel){if(t.r.call!==undefined){const e=whyNotCall(t.r.call);if(e)return say(e);hold3(i,100+CALLS.indexOf(t.r.call))}else act(t.r);return}
@@ -636,7 +763,7 @@ function vrFrame(frame){const ref=renderer.xr.getReferenceSpace(),vp=ref&&frame?
 // ---------- a VR session kept as movement + events + voice, to be turned into flat video later ----------
 const FR=364,LOGV=1;let vlog=null,pending=null,mic=null;
 const i16=v=>Math.max(-32767,Math.min(32767,Math.round(v)));
-function snap(){return{G:{n:G.n,owner:G.owner,calls:[...G.calls],plays:[...G.plays]},hold,tray:traySide,view,close:closeSeat,ghost,ey:EY}}
+function snap(){return{G:{...(G.me===undefined?{}:{me:G.me,d:G.d,v:G.v,L:G.L}),n:G.n,owner:G.owner,calls:[...G.calls],plays:[...G.plays]},hold,tray:traySide,view,close:closeSeat,ghost,ey:EY}}
 function logEvent(){if(vlog)vlog.events.push({t:Math.round(performance.now()-vlog.t0),...snap()})}
 function startLog(){vlog={t0:performance.now(),last:-1e9,frames:[],events:[],chunks:[]};if(mic?.active){vlog.rec=new MediaRecorder(mic);vlog.rec.ondataavailable=e=>e.data.size&&vlog?.chunks.push(e.data);const L=vlog;vlog.rec.ondataavailable=e=>e.data.size&&L.chunks.push(e.data);vlog.rec.start(1000)}logEvent();updatePanels()}
 function logFrame(){const t=performance.now()-vlog.t0;if(t-vlog.last<30)return;vlog.last=t;const a=new Int16Array(FR),h=camera.matrixWorld.clone();if(headNow)h.compose(headNow.p,headNow.q,ms.set(1,1,1)).premultiply(rig.matrixWorld);h.decompose(mv,mq,ms);
@@ -671,10 +798,10 @@ const clock=t=>Math.floor(t/60000)+':'+String(Math.floor(t/1000)%60).padStart(2,
 // ---------- recording mode: a clean 1920 x 1080 picture, with the controls outside it ----------
 let mode='',vrec=null,wantMic=false,bare=false;
 function stage(m){mode=m;$('#rmsg').textContent='';padOpen=false;bare=false;document.body.classList.toggle('rec',!!m);$('#strip').hidden=!m;ctl.enabled=m!=='replay';delete tweens.cam;if(!m&&rp){rp.au?.pause();held.forEach((_,i)=>hold3(i,0));bidFrom=null;pose.forEach(h=>h.kind=0);showHands();G=rp.keep;rp=null;hold=false;closeSeat=-1;setGhost(false);size();sync('',true);go('room',0);return}
- updatePanels();size();if(m==='rec'){const s=seatNow(),A=auction();go(SEAT.includes(view)?view:s>=0?SEAT[A.done?A.decl:s]:'room',0)}botPlan()}
+ updatePanels();size();if(!m&&inLesson())go(SEAT[G.me],0);if(m==='rec'){const s=seatNow(),A=auction();go(SEAT.includes(view)?view:s>=0?SEAT[A.done?A.decl:s]:'room',0)}botPlan()}
 function strip(A=auction(),P=play(A)){if(!mode)return;const rec=mode==='rec',live=A.done&&A.decl>=0,seats=live?[0,1,3].map(k=>(A.decl+k)%4):[0,1,2,3];
- $('#rseat').innerHTML=rec?seats.map(s=>`<button data-r="${SEAT[s]}" aria-pressed="${view===SEAT[s]}">${live?(s===A.decl?'Declarer ':'Defender ')+SEAT[s]:NAME[s]}</button>`).join(''):'';
- const nx=rec&&(trayWait(A)?'Pass the tray':hold?'Next trick':'');$('#rnext').hidden=!nx;$('#rnext').textContent=nx||'';$('#rbots').hidden=!rec;$('#rbots').setAttribute('aria-pressed',botsOn);$('#rundo').hidden=!rec;$('#rundo').disabled=!G.calls.length;$('#rdeal').hidden=!rec;$('#rmic').hidden=!rec;$('#rtop').hidden=!rec;
+ const les=inLesson();$('#rseat').innerHTML=rec&&!les?seats.map(s=>`<button data-r="${SEAT[s]}" aria-pressed="${view===SEAT[s]}">${live?(s===A.decl?'Declarer ':'Defender ')+SEAT[s]:NAME[s]}</button>`).join(''):'';
+ const nx=rec&&!les&&(trayWait(A)?'Pass the tray':hold?'Next trick':'');$('#rnext').hidden=!nx;$('#rnext').textContent=nx||'';$('#rbots').hidden=!rec||les;$('#rles').hidden=!rec||!les;$('#rbots').setAttribute('aria-pressed',botsOn);$('#rundo').hidden=!rec||les;$('#rundo').disabled=!G.calls.length;$('#rdeal').hidden=!rec||les;$('#rmic').hidden=!rec;$('#rtop').hidden=!rec||les;$('#rnote').classList.toggle('off',!rec);
  $('#rmic').setAttribute('aria-pressed',wantMic);$('#rauc').setAttribute('aria-pressed',showInfo);$('#pbox').hidden=rec;if(rp){$('#pplay').textContent=rp.on?'Pause':'Play';$('#pview').textContent=rp.eyeView?'Eye view':'Fixed view'}
  $('#rgo').textContent=vrec?`■ Stop ${clock(performance.now()-vrec.t0)}`:rec?'● Record':'● Save as video'}
 const note=t=>{$('#rmsg').textContent=t;$('#vrnote').textContent=t};
@@ -700,7 +827,7 @@ $('#rmic').onclick=()=>{wantMic=!wantMic;strip()};$('#rauc').onclick=()=>{showIn
 $('#rseat').onclick=e=>{const r=e.target.closest('button')?.dataset.r;if(r)go(r,1100)};$('#rtop').onclick=()=>mode==='rec'&&go('top',1100);$('#rnext').onclick=()=>trayWait()?askPass():collect();$('#rundo').onclick=undoMine;$('#rdeal').onclick=()=>$('#deal').onclick();
 const hide=h=>{bare=h;$('#strip').hidden=h||!mode;size()};$('#rhide').onclick=()=>hide(true);
 addEventListener('pointermove',e=>{if(bare&&mode&&e.clientY>innerHeight-24)hide(false)});addEventListener('pointerdown',e=>{if(bare&&mode&&e.clientY>innerHeight-40)hide(false)});
-addEventListener('keydown',e=>{if(!mode||$('#done').open||e.ctrlKey||e.metaKey)return;const k=e.key.toLowerCase();if(k==='h')hide(!bare);else if(k==='r'){vrec?stopVideo():startVideo()}else if(k===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();rp?playing(!rp.on):trayWait()?askPass():collect()}});
+addEventListener('keydown',e=>{if(!mode&&!inLesson()||document.querySelector('dialog[open]')||e.ctrlKey||e.metaKey)return;const k=e.key.toLowerCase();if(k===' '&&inLesson()&&mode!=='replay'){if(e.target.tagName!=='BUTTON'){e.preventDefault();nextPress()}return}if(!mode)return;if(k==='h')hide(!bare);else if(k==='r'){vrec?stopVideo():startVideo()}else if(k===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();rp?playing(!rp.on):trayWait()?askPass():collect()}});
 $('#pplay').onclick=()=>{if(!rp.on&&rp.t>=rp.dur-50)seek(0);playing(!rp.on)};$('#pseek').oninput=e=>seek(e.target.value/1000*rp.dur);$('#pview').onclick=()=>{rp.eyeView=!rp.eyeView;showFrame();strip()};
 $('#vrmode').onclick=async()=>{$('#vrd').showModal();loadHands();const ok=navigator.xr?await navigator.xr.isSessionSupported('immersive-vr').catch(()=>false):false;$('#vrgo').disabled=!ok;
  $('#vrnote').textContent=ok?'':'No headset found in this browser. To play in VR, open the web version of this room in the browser on your Quest. VR sessions you recorded there can be opened here.'};
@@ -734,8 +861,8 @@ function loop(now,frame){
 board.children.filter(o=>o.name==='hand').forEach(o=>o.visible=false);
 size(); go('room',0); ctl.update(); draw(); $('#msg').remove();
 renderer.setAnimationLoop(loop);
-const start=d=>{G=d?.G??newDeal(1);sync('',true)};
+const start=d=>{G=d?.G??newDeal(1);if(G.me!==undefined){LES.me=G.me;const b={...G.L,...G,full:true};LES.boards=[b]}sync('',true);if(G.me!==undefined)go(SEAT[G.me],0);openLink()};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({G}));hot?.ready?hot.ready(start):start(hot?.data);
-window.bridgeRoom={PAD,INFO,MENU,ctrl,pose,held,rig,avatar,enterVR,stage,openLog,logBlob,botCard,sorted,get mode(){return mode},get inVR(){return inVR},get vlog(){return vlog},get pending(){return pending},get rp(){return rp},get base(){return base},seek,act,showFrame,tray,TOP,pieces,get G(){return G},set G(g){G=g},auction,playState:play,whyNotCall,whyNotCard,trayWait,askPass,get view(){return view},doCall,doCard,undo,sync,collect,tweens,loop,scene,camera,ctl,renderer,go,draw,flap,setTray,walls,ceiling,chairs};
+window.bridgeRoom={parsePBN,LES,readText,startBoard,othersDo,mine,nextPress,lessonNote,EXAMPLE,NOTE,get hold(){return hold},PAD,INFO,MENU,ctrl,pose,held,rig,avatar,enterVR,stage,openLog,logBlob,botCard,sorted,get mode(){return mode},get inVR(){return inVR},get vlog(){return vlog},get pending(){return pending},get rp(){return rp},get base(){return base},seek,act,showFrame,tray,TOP,pieces,get G(){return G},set G(g){G=g},auction,playState:play,whyNotCall,whyNotCard,trayWait,askPass,get view(){return view},doCall,doCard,undo,sync,collect,tweens,loop,scene,camera,ctl,renderer,go,draw,flap,setTray,walls,ceiling,chairs};
 </script>
 </body></html>
