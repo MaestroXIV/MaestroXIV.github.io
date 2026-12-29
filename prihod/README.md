@@ -56,3 +56,5 @@ Vsak izvoz se zapiše v dnevnik sprememb. Zaposleni lahko svoj mesec prenese ali
 ## Testi
 
 `node --test prihod/test/*.test.js`
+
+Ob vsaki spremembi strani povečaj `?v=` v `index.html` in številko v `sw.js`, da telefoni takoj dobijo novo različico.
