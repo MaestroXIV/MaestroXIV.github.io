@@ -71,6 +71,7 @@ dialog{border:0;border-radius:20px;padding:22px;width:min(520px,calc(100vw - 24p
 }
 @media(max-width:899px){.two{display:grid;gap:26px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.money b{font-size:clamp(28px,7vw,44px)}.money{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}.slip td{padding:5px 0;font-size:15px}.slip .big1 td{font-weight:700;border-bottom:2px solid var(--ink)}
 .outs{display:grid;gap:14px}.outs>div{display:grid;gap:5px;justify-items:start}
 #print{display:none}
 @media print{

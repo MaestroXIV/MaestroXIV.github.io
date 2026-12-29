@@ -10,13 +10,15 @@ var Core = (function () {
     records: { tab: 'Ure', cols: { id: 'ID', date: 'Datum', name: 'Ime', email: 'E-pošta', in: 'Prihod', out: 'Odhod', breaks: 'Odmori', mode: 'Način dela', source: 'Vir', inReal: 'Prihod: čas klika', outReal: 'Odhod: čas klika', note: 'Opomba', status: 'Status', updated: 'Spremenjeno' } },
     leaves: { tab: 'Odsotnosti', cols: { id: 'ID', email: 'E-pošta', name: 'Ime', type: 'Vrsta', from: 'Od', to: 'Do', t1: 'Od ure', t2: 'Do ure', days: 'Delovnih dni', note: 'Opomba', status: 'Status', managerBy: 'Vodja odločil', managerAt: 'Vodja kdaj', hrBy: 'Kadrovska odločila', hrAt: 'Kadrovska kdaj', reason: 'Razlog', created: 'Oddano' } },
     log: { tab: 'Dnevnik sprememb', cols: { id: 'ID', at: 'Kdaj', by: 'Kdo', action: 'Dejanje', target: 'Zaposleni', before: 'Prej', after: 'Potem', reason: 'Razlog' } },
+    pay: { tab: 'Plače', cols: { id: 'ID', email: 'E-pošta', name: 'Ime', from: 'Velja od meseca', gross: 'Bruto plača', senior: 'Dodatek na delovno dobo (%)', km: 'Km do dela (ena smer)', ticket: 'Mesečna vozovnica', meal: 'Malica na dan', kids: 'Otroci (olajšava)', relief: 'Druge olajšave na mesec', main: 'Glavni delodajalec' } },
+    payMonth: { tab: 'Nagrade in povračila', cols: { id: 'ID', email: 'E-pošta', name: 'Ime', ym: 'Mesec', reward: 'Nagrada (bruto)', overtime: 'Odobrene nadure', refund: 'Druga povračila', deduct: 'Odtegljaji', note: 'Opomba' } },
     settings: { tab: 'Nastavitve', cols: { key: 'Nastavitev', value: 'Vrednost' } },
     prefs: { tab: 'Opomniki', cols: { email: 'E-pošta', lang: 'Jezik', arrive: 'Opomnik prihod', leave: 'Opomnik odhod', alerts: 'Opozorila po urah' } },
     push: { tab: 'Naprave', cols: { id: 'ID', email: 'E-pošta', endpoint: 'Naslov naprave', created: 'Dodano' } },
     notices: { tab: 'Obvestila', cols: { id: 'ID', email: 'E-pošta', at: 'Kdaj', key: 'Ključ', title: 'Naslov', body: 'Besedilo' } }
   };
 
-  var DEFAULTS = { company: 'Prihod', breakMin: '30', breakBuffer: '15', adjMax: '5', autoIn: '08:00', autoOut: '16:00', autoAfter: '17:00', carryExpiry: '06-30' };
+  var DEFAULTS = { company: 'Prihod', breakMin: '30', breakBuffer: '15', adjMax: '5', autoIn: '08:00', autoOut: '16:00', autoAfter: '17:00', carryExpiry: '06-30', overtimePct: '30', nightPct: '30', sundayPct: '50', holidayPct: '50', sickPct: '80', kmRate: '0.21', payNext: '1' };
 
   // approve: manager, then HR. credit: counts as paid hours although nothing is clocked.
   var TYPES = {
@@ -165,6 +167,60 @@ var Core = (function () {
     return { year: y, days: days, carry: carry, carryLeft: today > exp ? 0 : Math.max(0, carry - u[0]), expires: exp, used: u[0] + u[1], pending: p[0] + p[1] - u[0] - u[1], left: left(u).now, over: left(p).min < 0 };
   }
 
+  // ---------- pay ----------
+  // Yearly figures by the year of payment. Sources are listed in README. Unknown years use the latest known one.
+  var TAX = {
+    2026: { steps: [[0, 0, .16], [810.12, 129.62, .26], [2382.70, 538.49, .33], [4765.41, 1324.78, .39], [6862.19, 2142.50, .5]], relief: 462.66, extraTo: 1480.51, extra: 1736.03, kids: [249.65, 271.40, 452.67, 633.94, 815.21], kidStep: 181.27 },
+    2027: { steps: [[0, 0, .16], [860.55, 137.69, .26], [2531.03, 572.01, .33], [5062.05, 1407.25, .39], [7289.36, 2275.90, .5]], relief: 491.46, extraTo: 1572.68, extra: 1844.10, kids: [265.19, 288.29, 480.85, 673.40, 865.96], kidStep: 192.56 }
+  };
+  var EMP_RATE = .231, CO_RATE = .171, LOW_EMP = .0024, MEAL_FREE = 7.96, KM_FREE = .21, COMMUTE_FREE = 140;
+  function cents(x) { return Math.round((x + (x < 0 ? -1e-7 : 1e-7)) * 100) / 100; }
+  function healthFee(ym) { return ym < '2026-03' ? 37.17 : 39.36; } // fixed monthly health contribution, by month of work
+  function lowBase(ym) { return ym < '2026-02' ? 1436.95 : 1521.62; } // lowest base for contributions, by month of payment (one month later)
+  function shift(ym, n) { return new Date(Date.UTC(+ym.slice(0, 4), +ym.slice(5, 7) - 1 + n, 1)).toISOString().slice(0, 7); }
+  function nr(v) { return +String(v == null || v === '' ? 0 : v).replace(',', '.'); }
+  // rows of the month come from period(); p is the pay row valid that month; x holds the one-time items of that month.
+  function pay(emp, p, x, m, ym, set) {
+    x = x || {};
+    var paid = nr(set.payNext) ? shift(ym, 1) : ym, T = TAX[paid.slice(0, 4)] || TAX[Object.keys(TAX).pop()], s = m.sum, r = { ym: ym, paid: paid }, all = 0, employed = 0, office = 0, meals = 0, unpaid = 0;
+    m.days.forEach(function (d) {
+      var wd = weekday(d.date) % 6 > 0;
+      if (wd) { all++; if (!emp.from || d.date >= emp.from) employed++; }
+      if (d.workday && d.leave.some(function (l) { return l.type === 'unpaid'; })) unpaid++;
+      if (d.recs.some(function (q) { return q.mode === 'office'; })) office++;
+      if (d.work >= 240) meals++;
+    });
+    var gross = nr(p.gross) * (1 + nr(p.senior) / 100), hour = all ? gross / (all * nr(emp.hours)) : 0, part = all ? employed / all : 0;
+    function pct(k) { return nr(set[k]) / 100; }
+    r.base = cents(nr(p.gross) * part); r.senior = cents(gross * part) - r.base;
+    r.unpaid = -cents(hour * unpaid * nr(emp.hours));
+    r.sick = -cents(hour * s.leave.sick.min / 60 * (1 - pct('sickPct')));
+    r.overtime = cents(hour * nr(x.overtime) * (1 + pct('overtimePct')));
+    r.extras = cents(hour * (s.night * pct('nightPct') + s.sunday * pct('sundayPct') + s.holidayWork * pct('holidayPct')) / 60);
+    r.reward = cents(nr(x.reward));
+    // travel and meals: free of tax up to the limits, the rest counts as pay
+    var km = nr(p.km), way = 2 * km * office, travel = cents(way * nr(set.kmRate) + (office ? nr(p.ticket) : 0)), free = office && km >= 1 ? Math.max(COMMUTE_FREE, cents(way * KM_FREE)) : office && nr(p.ticket) ? COMMUTE_FREE : 0;
+    r.officeDays = office; r.mealDays = meals; r.travel = Math.min(travel, free);
+    var meal = cents(nr(p.meal) * meals); r.meal = Math.min(meal, cents(MEAL_FREE * meals));
+    r.excess = cents(travel - r.travel + meal - r.meal);
+    r.gross = cents(r.base + r.senior + r.unpaid + r.sick + r.overtime + r.extras + r.reward + r.excess);
+    var main = p.main !== 'no', low = main && r.gross > 0 ? Math.max(0, cents(lowBase(ym) * part * (all ? 1 - unpaid / all : 0) * Math.min(1, nr(emp.hours) / 8) - r.gross)) : 0;
+    r.contrib = cents(r.gross * EMP_RATE + low * LOW_EMP);
+    r.health = main && r.gross > 0 ? healthFee(ym) : 0;
+    var relief = main ? T.relief + (r.gross <= T.extraTo ? Math.max(0, T.extra - 1.17259 * r.gross) : 0) + nr(p.relief) : 0;
+    if (main) for (var i = 0; i < nr(p.kids); i++) relief += i < 5 ? T.kids[i] : T.kids[4] + (i - 4) * T.kidStep;
+    r.taxBase = Math.max(0, cents(r.gross - r.contrib - r.health - relief));
+    var step = T.steps.filter(function (q) { return r.taxBase >= q[0]; }).pop();
+    r.tax = main ? cents(step[1] + (r.taxBase - step[0]) * step[2]) : cents(r.taxBase * .25);
+    r.net = cents(r.gross - r.contrib - r.health - r.tax);
+    r.refund = cents(nr(x.refund)); r.deduct = cents(nr(x.deduct));
+    r.payout = cents(r.net + r.travel + r.meal + r.refund - r.deduct);
+    r.company = cents(r.gross * CO_RATE + low * (EMP_RATE + CO_RATE - LOW_EMP));
+    r.cost = cents(r.gross + r.company + r.travel + r.meal + r.refund);
+    r.senior = cents(r.senior);
+    return r;
+  }
+
   // ---------- reminders ----------
   // Returns the reminders due now for one person. Each is due for 30 minutes and sent once, by key.
   function due(emp, prefs, recs, leaves, set, now) {
@@ -241,6 +297,16 @@ var Core = (function () {
       var e = emp(l.email); if (!e) return false;
       if (l.email === me.email) return l.status === 'hr' && me.role === 'hr' && hrs().length === 1;
       return me.role === 'hr' || (l.status === 'manager' && e.manager === me.email);
+    }
+
+    function payRow(rows, email, ym) { return rows.filter(function (r) { return r.email === email && r.from <= ym; }).sort(function (a, b) { return a.from < b.from ? -1 : 1; }).pop() || null; }
+    // Pay of everybody for one whole month. Nothing is stored: it follows the records, so a corrected entry corrects the pay.
+    function payroll(ym, one) {
+      var recs = recsOf(ym), leaves = S.all('leaves'), set = settings(), now = env.now(), rows = S.all('pay'), extra = S.all('payMonth'), end = monthEnd(ym);
+      return emps().filter(function (e) { return one ? e.email === one : (active(e) && (!e.from || e.from <= end)) || recs.some(function (r) { return r.email === e.email && r.date.slice(0, 7) === ym && r.status !== 'void'; }); }).map(function (e) {
+        var p = payRow(rows, e.email, ym), x = extra.filter(function (r) { return r.id === e.email + '|' + ym; })[0] || null, m = month(e, ym, recs, leaves, set, now);
+        return { email: e.email, name: e.name, ym: ym, setup: p, extra: x, over: m.sum.over, issues: m.sum.flags, r: p ? pay(e, p, x, m, ym, set) : null };
+      });
     }
 
     var act = {
@@ -436,6 +502,31 @@ var Core = (function () {
 
       // Everything HR needs for payroll, the legal record or an inspection, for any period up to a year.
       // Not a read: who exported what is written to the change log.
+      payroll: function (me, p) { if (me.role !== 'hr') fail('FORBIDDEN'); if (!isMonth(p.ym)) fail('BAD_REQUEST'); return { ym: p.ym, rows: payroll(p.ym) }; },
+
+      // Regular pay is valid from the chosen month on, so a raise never changes older months.
+      paySave: function (me, p) {
+        if (me.role !== 'hr') fail('FORBIDDEN'); if (!isMonth(p.ym)) fail('BAD_REQUEST');
+        var e = emp(mail(p.email)); if (!e) fail('GONE');
+        function amount(v, max) { var n = nr(v); if (!(n >= 0 && n <= max)) fail('BAD_AMOUNT'); return String(Math.round(n * 100) / 100); }
+        var id = e.email + '|' + p.ym, rows = S.all('pay'), old = payRow(rows, e.email, p.ym);
+        var n = { gross: amount(p.gross, 1e5), senior: amount(p.senior, 100), km: amount(p.km, 500), ticket: amount(p.ticket, 2000), meal: amount(p.meal, 50), kids: String(Math.floor(+amount(p.kids, 15))), relief: amount(p.relief, 5000), main: p.main ? 'yes' : 'no' };
+        var x = { reward: amount(p.reward, 1e5), overtime: amount(p.overtime, 200), refund: amount(p.refund, 1e5), deduct: amount(p.deduct, 1e5), note: text(p.note) };
+        if (!(+n.gross > 0)) fail('BAD_AMOUNT');
+        var diff = Object.keys(n).filter(function (k) { return !old || old[k] !== n[k]; });
+        if (diff.length) {
+          if (rows.some(function (r) { return r.id === id; })) S.update('pay', id, n);
+          else { n.id = id; n.email = e.email; n.name = e.name; n.from = p.ym; S.insert('pay', n); }
+          log(me.email, 'pay', e.email, old ? diff.map(function (k) { return TABLES.pay.cols[k] + ': ' + old[k]; }).join(', ') : '', p.ym + ' ' + diff.map(function (k) { return TABLES.pay.cols[k] + ': ' + n[k]; }).join(', '), '');
+        }
+        var was = S.all('payMonth').filter(function (r) { return r.id === id; })[0], ch = Object.keys(x).filter(function (k) { return (was ? was[k] : k === 'note' ? '' : '0') !== x[k]; });
+        if (ch.length) {
+          if (was) S.update('payMonth', id, x); else S.insert('payMonth', Object.assign({ id: id, email: e.email, name: e.name, ym: p.ym }, x));
+          log(me.email, 'payMonth', e.email, was ? ch.map(function (k) { return TABLES.payMonth.cols[k] + ': ' + was[k]; }).join(', ') : '', p.ym + ' ' + ch.map(function (k) { return TABLES.payMonth.cols[k] + ': ' + x[k]; }).join(', '), '');
+        }
+        return act.payroll(me, { ym: p.ym });
+      },
+
       export: function (me, p) {
         if (me.role !== 'hr') fail('FORBIDDEN');
         if (!isDate(p.from) || !isDate(p.to) || p.to < p.from || dayDiff(p.from, p.to) > 366) fail('BAD_DATES');
@@ -452,8 +543,11 @@ var Core = (function () {
             return { name: e.name, email: e.email, hours: e.hours, sum: m.sum, vacLeft: vacation(e, leaves, set, p.to.slice(0, 4), now.date).left, days: m.days.filter(function (x) { return (x.workday && x.date <= now.date && (!e.from || x.date >= e.from)) || x.recs.length || x.leave.length || x.holiday; }) };
           }),
           leaves: leaves.filter(function (l) { return (!one || l.email === one) && l.from <= p.to && l.to >= p.from; }).map(function (l) { var c = {}; Object.keys(l).forEach(function (k) { c[k] = l[k]; }); c.managerBy = names[l.managerBy] || l.managerBy; c.hrBy = names[l.hrBy] || l.hrBy; return c; }),
-          log: S.all('log').filter(function (l) { var d = l.at.slice(0, 10); return d >= p.from && d <= p.to && (!one || l.target === one) && l.action !== 'export'; }).map(function (l) { return { at: l.at, by: names[l.by] || l.by, action: l.action, target: names[l.target] || l.target, before: l.before, after: l.after, reason: l.reason }; })
+          log: S.all('log').filter(function (l) { var d = l.at.slice(0, 10); return d >= p.from && d <= p.to && (!one || l.target === one) && ['export', 'pay', 'payMonth'].indexOf(l.action) < 0; }).map(function (l) { return { at: l.at, by: names[l.by] || l.by, action: l.action, target: names[l.target] || l.target, before: l.before, after: l.after, reason: l.reason }; }),
+          pay: []
         };
+        // money only for whole months
+        for (var q = p.from.slice(0, 7); q <= p.to.slice(0, 7); q = shift(q, 1)) if (q + '-01' >= p.from && monthEnd(q) <= p.to) out.pay = out.pay.concat(payroll(q, one).filter(function (z) { return z.r; }));
         log(me.email, 'export', one, '', slDate(p.from) + ' - ' + slDate(p.to), '');
         return out;
       },
@@ -479,7 +573,7 @@ var Core = (function () {
 
       settingsSave: function (me, p) {
         if (me.role !== 'hr') fail('FORBIDDEN');
-        var old = settings(), ok = { company: function (v) { return v.length > 0; }, breakMin: num(0, 120), breakBuffer: num(0, 120), adjMax: num(0, 30), autoIn: isTime, autoOut: isTime, autoAfter: isTime, carryExpiry: function (v) { return isDate('2025-' + v); } }, n = {};
+        var old = settings(), ok = { company: function (v) { return v.length > 0; }, breakMin: num(0, 120), breakBuffer: num(0, 120), adjMax: num(0, 30), autoIn: isTime, autoOut: isTime, autoAfter: isTime, carryExpiry: function (v) { return isDate('2025-' + v); }, overtimePct: num(0, 300), nightPct: num(0, 300), sundayPct: num(0, 300), holidayPct: num(0, 300), sickPct: num(0, 100), kmRate: function (v) { return /^\d([.,]\d{1,3})?$/.test(v); }, payNext: num(0, 1) }, n = {};
         function num(a, b) { return function (v) { return /^\d+$/.test(v) && +v >= a && +v <= b; }; }
         Object.keys(DEFAULTS).forEach(function (k) { n[k] = p[k] == null ? old[k] : text(p[k], 60); if (!ok[k](n[k])) fail('BAD_SETTING'); });
         if (n.autoOut <= n.autoIn || n.autoAfter < n.autoOut) fail('BAD_SETTING');
@@ -514,7 +608,7 @@ var Core = (function () {
       }
     };
 
-    var READ = { boot: 1, month: 1, team: 1, report: 1, employees: 1, log: 1, notices: 1 };
+    var READ = { boot: 1, month: 1, team: 1, report: 1, payroll: 1, employees: 1, log: 1, notices: 1 };
 
     return {
       isRead: function (a) { return !!READ[a]; },
@@ -552,6 +646,6 @@ var Core = (function () {
     };
   }
 
-  return { TABLES: TABLES, DEFAULTS: DEFAULTS, TYPES: TYPES, app: app, day: day, month: month, period: period, vacation: vacation, due: due, message: message, holiday: holiday, isWorkday: isWorkday, workdays: workdays, addDays: addDays, weekday: weekday, monthEnd: monthEnd, mins: mins, hhmm: hhmm, parseBreaks: parseBreaks, nowRel: nowRel, dayDiff: dayDiff };
+  return { TABLES: TABLES, DEFAULTS: DEFAULTS, TYPES: TYPES, app: app, day: day, month: month, period: period, pay: pay, vacation: vacation, due: due, message: message, holiday: holiday, isWorkday: isWorkday, workdays: workdays, addDays: addDays, weekday: weekday, monthEnd: monthEnd, mins: mins, hhmm: hhmm, parseBreaks: parseBreaks, nowRel: nowRel, dayDiff: dayDiff };
 })();
 if (typeof module !== 'undefined') module.exports = Core;

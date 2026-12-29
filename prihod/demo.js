@@ -1,6 +1,6 @@
 /* Demo: the real rules (core.js) on made-up people, kept in this browser only. */
 var Demo = (function () {
-  var KEY = 'prihod.demo.1', st;
+  var KEY = 'prihod.demo.2', st;
   function real() { return new Date(Date.now() + st.shift * 6e4); }
   function now() { var s = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Ljubljana', dateStyle: 'short', timeStyle: 'short' }).format(real()); return { date: s.slice(0, 10), time: s.slice(11, 16) }; }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
@@ -29,6 +29,10 @@ var Demo = (function () {
     var m = Core.mins(n.time);
     if (Core.isWorkday(t)) [['marko', 470], ['petra', 482], ['tilen', 491], ['nina', 505]].forEach(function (x, i) { if (m > x[1] + 5 && m < 960) rec(E.filter(function (q) { return q.email === x[0] + '@demo.si'; })[0], t, Core.hhmm(x[1]), '', i === 3 && m > 540 ? Core.hhmm(m - 9) + '-' : ''); });
     st.data.prefs = E.map(function (p) { return { email: p.email, lang: 'sl', arrive: '08:00', leave: '16:00', alerts: '8' }; });
+    // made-up but realistic pay: gross, seniority %, km one way, bus ticket, children
+    var P = { ana: [2350, 3, 14, 0, 1], marko: [3400, 6, 22, 0, 2], petra: [2700, 5, 6, 0, 0], igor: [4800, 9, 31, 0, 2], luka: [1950, 1, 0, 45, 0], nina: [1650, 2.5, 9, 0, 1], tilen: [2150, 2, 18, 0, 0], sara: [2500, 4, 47, 0, 3] }, last = Core.addDays(t.slice(0, 8) + '01', -1).slice(0, 7), cur = t.slice(0, 7);
+    st.data.pay = E.map(function (p) { var q = P[p.email.split('@')[0]]; return { id: p.email + '|' + last, email: p.email, name: p.name, from: last, gross: '' + q[0], senior: '' + q[1], km: '' + q[2], ticket: '' + q[3], meal: '7.96', kids: '' + q[4], relief: '0', main: 'yes' }; });
+    st.data.payMonth = [['ana', last, 150, 0, 0, 0, 'Uspešen projekt'], ['tilen', last, 0, 6, 0, 0, ''], ['marko', last, 300, 0, 86, 0, 'Vodenje ekipe, službena pot'], ['ana', cur, 100, 4, 0, 0, 'Uvajanje sodelavca'], ['sara', cur, 250, 0, 0, 0, 'Nov kupec'], ['luka', cur, 0, 0, 0, 40, 'Posojilo'], ['nina', cur, 120, 0, 0, 0, '']].map(function (q) { var p = E.filter(function (z) { return z.email === q[0] + '@demo.si'; })[0]; return { id: p.email + '|' + q[1], email: p.email, name: p.name, ym: q[1], reward: '' + q[2], overtime: '' + q[3], refund: '' + q[4], deduct: '' + q[5], note: q[6] }; });
     save();
   }
   function load() { try { st = JSON.parse(localStorage.getItem(KEY)); } catch (e) {} if (!st || !st.data || !st.data.employees) seed(); }

@@ -121,3 +121,26 @@ test('HR export: any period, one or all, across years, and logged', () => {
   for (const who of ['a', 'm']) code('FORBIDDEN', () => w.do(who, 'export', { from: '2028-01-01', to: '2028-01-31' })); code('BAD_DATES', () => w.do('h', 'export', { from: '2027-01-01', to: '2028-12-31' }));
   const rep = w.do('h', 'report', { ym: '2027-12' }).rows.find(r => r.email === 'a@x.si').sum, ex = w.do('h', 'export', { from: '2027-12-01', to: '2027-12-31' }).people.find(p => p.email === 'a@x.si').sum; A.deepEqual(ex, rep);
 });
+const blank = (ym) => { const w = setup(ym + '-01'); const e = { email: 'z', name: 'Z', hours: '8', from: '', active: 'yes', auto: 'no' }; return Core.month(e, ym, [], [], Core.DEFAULTS, { date: '2028-01-01', time: '00:00' }); };
+const calc = (gross, ym, o = {}, x, set) => Core.pay({ hours: '8' }, { gross, main: 'yes', ...o }, x, blank(ym), ym, { ...Core.DEFAULTS, ...set });
+test('pay matches published 2026 and 2027 examples', () => {
+  let r = calc(2000, '2026-06'); A.deepEqual([r.contrib, r.health, r.taxBase, r.tax, r.net, r.cost], [462, 39.36, 1035.98, 188.34, 1310.3, 2342]); // etocka.si
+  r = calc(2500, '2027-01'); A.deepEqual([r.net, r.cost], [1607.36, 2927.5]); // izracunplace.si, without travel and meals
+  r = calc(1481.88, '2026-06'); A.deepEqual([r.contrib, r.tax, r.net], [342.41, 101.99, 998.12]); A.ok(Math.abs(r.cost - 1751.17) < .015, r.cost); // minimum wage, lowest base
+  A.equal(calc(2500, '2026-12').net, 1607.36); // December is paid in January, so on the 2027 scale
+  A.ok(calc(2500, '2026-12', {}, null, { payNext: '0' }).net < 1607.36);
+});
+test('pay follows the records: travel, meals, reward, overtime, sick and unpaid leave', () => {
+  const w = setup('2027-03-01'); w.do('h', 'paySave', { email: 'a@x.si', ym: '2027-03', gross: '2300', senior: 0, km: '20', ticket: 0, meal: '7,96', kids: 1, relief: 0, main: true, reward: '100', overtime: 4, refund: 50, deduct: 20 });
+  for (const d of ['2027-03-01', '2027-03-02']) { w.at('08:00', d).do('a', 'clock', { op: 'in', mode: d.endsWith('2') ? 'wfh' : 'office' }); w.at('16:00').do('a', 'clock', { op: 'out' }); }
+  w.do('h', 'leaveCreate', { email: 'a@x.si', type: 'sick', from: '2027-03-03', to: '2027-03-03' }); w.do('h', 'leaveCreate', { email: 'a@x.si', type: 'unpaid', from: '2027-03-04', to: '2027-03-04' }); w.at('09:00', '2027-04-01');
+  const p = w.do('h', 'payroll', { ym: '2027-03' }).rows.find(r => r.email === 'a@x.si').r; // 23 weekdays, 184 hours, 12.50 an hour
+  A.equal(p.travel, 8.4); A.equal(p.meal, 15.92); A.equal(p.sick, -20); A.equal(p.unpaid, -100); A.equal(p.overtime, 65); A.equal(p.gross, 2345); A.equal(p.payout, +(p.net + 8.4 + 15.92 + 50 - 20).toFixed(2)); A.equal(p.cost, +(2345 * 1.171 + 74.32).toFixed(2));
+  for (const who of ['a', 'm']) for (const a of ['payroll', 'paySave']) code('FORBIDDEN', () => w.do(who, a, { ym: '2027-03', email: 'a@x.si' })); A.ok(!/2300/.test(JSON.stringify([w.do('a', 'boot'), w.do('m', 'team'), w.do('m', 'month', { email: 'a@x.si', ym: '2027-03' })])));
+  A.equal(w.do('h', 'export', { from: '2027-03-01', to: '2027-03-31' }).pay.length, 1); A.equal(w.do('h', 'export', { from: '2027-03-02', to: '2027-03-31' }).pay.length, 0); A.ok(!/2300/.test(JSON.stringify(w.do('h', 'export', { from: '2027-04-01', to: '2027-04-30' }).log)));
+});
+test('a raise does not change older months, and too high travel is taxed', () => {
+  const w = setup('2027-03-10'), b = { email: 'a@x.si', gross: 2000, senior: 0, km: 0, ticket: 0, meal: 0, kids: 0, relief: 0, main: true, reward: 0, overtime: 0, refund: 0, deduct: 0 }; w.do('h', 'paySave', { ...b, ym: '2027-01' }); w.do('h', 'paySave', { ...b, ym: '2027-03', gross: 2400 });
+  const g = ym => w.do('h', 'payroll', { ym }).rows.find(r => r.email === 'a@x.si').r?.gross; A.deepEqual([g('2027-01'), g('2027-02'), g('2027-03')], [2000, 2000, 2400]); code('BAD_AMOUNT', () => w.do('h', 'paySave', { ...b, ym: '2027-03', gross: 'abc' }));
+  w.do('a', 'clock', { op: 'in' }); w.at('16:00').do('a', 'clock', { op: 'out' }); w.do('h', 'paySave', { ...b, ym: '2027-03', gross: 2400, ticket: 200 }); const r = w.do('h', 'payroll', { ym: '2027-03' }).rows.find(r => r.email === 'a@x.si').r; A.deepEqual([r.travel, r.excess, r.gross], [140, 60, 2460]);
+});

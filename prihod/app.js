@@ -161,13 +161,19 @@
 
   // ---------- HR ----------
   async function hr() {
-    V.who = ''; var h = '<div class="page"><h1>' + L.hr + '</h1><div class="tabs" role="tablist">' + [['report', L.tReport], ['export', L.tExport], ['people', L.tPeople], ['log', L.tLog], ['rules', L.tRules]].map(function (x) { return '<button role="tab" data-tab="' + x[0] + '" aria-selected="' + (x[0] === tab) + '">' + x[1] + '</button>'; }).join('') + '</div>';
+    V.who = ''; var h = '<div class="page"><h1>' + L.hr + '</h1><div class="tabs" role="tablist">' + [['report', L.tReport], ['pay', L.tPay], ['export', L.tExport], ['people', L.tPeople], ['log', L.tLog], ['rules', L.tRules]].map(function (x) { return '<button role="tab" data-tab="' + x[0] + '" aria-selected="' + (x[0] === tab) + '">' + x[1] + '</button>'; }).join('') + '</div>';
     if (tab === 'report') {
       ym = ym || D.now.date.slice(0, 7); var r = V.report = await api('report', { ym: ym }), any = r.rows.filter(function (x) { return x.issues.length; });
       h += '<div class="mon"><button data-ym="-1" aria-label="' + L.prev + '">‹</button><h2>' + monthName(ym) + '</h2><button data-ym="1" aria-label="' + L.next + '">›</button></div>' + (ym >= D.now.date.slice(0, 7) ? '<p class="soft">' + L.partial + '</p>' : '');
       h += '<div class="row"><button class="btn s" data-toexport>' + L.tExport + '</button></div>';
       h += '<div class="scroll"><table><thead><tr><th>' + L.person + '</th>' + [L.worked, L.overH, L.types.vacation, L.types.sick, L.credit, L.target, L.balance].map(function (x) { return '<th class="num">' + x + '</th>'; }).join('') + '</tr></thead><tbody>' + r.rows.map(function (x) { var s = x.sum; return '<tr><td><button class="link" data-person="' + esc(x.email) + '">' + esc(x.name) + '</button></td>' + [hm(s.work), hm(s.over), s.leave.vacation.days, s.leave.sick.days, hm(s.credit), hm(s.expected), (s.balance > 0 ? '+' : '') + hm(s.balance)].map(function (v) { return '<td class="num">' + v + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>';
       h += '<section><h2>' + L.issues + '</h2>' + (any.length ? '<ul class="list">' + any.map(function (x) { return x.issues.map(function (i) { return '<li><button class="link t" style="text-align:left" data-person="' + esc(x.email) + '">' + esc(x.name) + '</button><span class="soft">' + fmt(i.date) + '</span>' + i.flags.filter(function (k) { return k !== 'auto'; }).map(function (k) { return '<span class="tag w">' + L.flags[k] + '</span>'; }).join('') + '</li>'; }).join(''); }).join('') + '</ul>' : '<p class="soft">' + L.noIssues + '</p>') + '</section>';
+    } else if (tab === 'pay') {
+      ym = ym || D.now.date.slice(0, 7); var y = V.pay = await api('payroll', { ym: ym }), ok = y.rows.filter(function (x) { return x.r; }), sum = function (k) { return ok.reduce(function (n, x) { return n + x.r[k]; }, 0); };
+      h += '<div class="mon"><button data-ym="-1" aria-label="' + L.prev + '">‹</button><h2>' + monthName(ym) + '</h2><button data-ym="1" aria-label="' + L.next + '">›</button></div>' + (ym >= D.now.date.slice(0, 7) ? '<p class="soft">' + L.partial + '</p>' : '');
+      h += '<div class="fig money"><div><b>' + eur(sum('payout')) + '</b><span>' + L.payGets + '</span></div><div><b>' + eur(sum('cost')) + '</b><span>' + L.payCosts + '</span></div></div><div class="row"><button class="btn s" data-toexport>' + L.tExport + '</button></div>';
+      h += '<div class="scroll"><table><thead><tr><th>' + L.person + '</th>' + ['gross', 'reward', 'net', 'travel', 'meal', 'payout', 'cost'].map(function (k) { return '<th class="num">' + L.l[k] + '</th>'; }).join('') + '</tr></thead><tbody>' + y.rows.map(function (x) { return '<tr><td class="nw"><button class="link" data-pay="' + esc(x.email) + '">' + esc(x.name) + '</button></td>' + (x.r ? ['gross', 'reward', 'net', 'travel', 'meal', 'payout', 'cost'].map(function (k) { return '<td class="num nw">' + (k === 'payout' || k === 'cost' ? '<b>' + eur(x.r[k]) + '</b>' : eur(x.r[k])) + '</td>'; }).join('') : '<td colspan="7" class="soft">' + L.payNone + ' <button class="link" data-pay="' + esc(x.email) + '">' + L.payEnter + '</button></td>') + '</tr>'; }).join('') + '</tbody></table></div>';
+      if (ok[0]) h += '<p class="soft small">' + f(L.payPaid, { m: monthName(ok[0].r.paid).toLowerCase() }) + '. ' + f(L.payNote, { y: ok[0].r.paid.slice(0, 4) }) + '</p>';
     } else if (tab === 'export') {
       if (!V.emps) V.emps = (await api('employees')).list;
       if (!X.from) preset('last');
@@ -221,6 +227,17 @@
     });
   }
 
+  function eur(n) { return new Intl.NumberFormat(loc(), { style: 'currency', currency: 'EUR' }).format(n); }
+  function payDialog(email) {
+    var x = V.pay.rows.filter(function (r) { return r.email === email; })[0], p = x.setup || { gross: '', senior: '0', km: '0', ticket: '0', meal: '7.96', kids: '0', relief: '0', main: 'yes' }, q = x.extra || { reward: '0', overtime: '0', refund: '0', deduct: '0', note: '' }, m = monthName(ym).toLowerCase(), dec = function (v) { return lang === 'sl' ? String(v).replace('.', ',') : v; };
+    function inputs(o, keys) { return '<div class="grid">' + keys.map(function (k) { return field(L.p[k], 'y-' + k, { value: dec(o[k]), attr: ' inputmode="decimal"' }); }).join('') + '</div>'; }
+    var lines = x.r ? '<table class="slip"><tbody>' + Object.keys(L.l).filter(function (k) { return x.r[k] || k === 'payout' || k === 'cost'; }).map(function (k) { var minus = ['contrib', 'health', 'tax', 'deduct'].indexOf(k) >= 0, big = ['gross', 'net', 'payout', 'cost'].indexOf(k) >= 0; return '<tr' + (big ? ' class="big1"' : '') + '><td>' + L.l[k] + (k === 'travel' ? ' (' + x.r.officeDays + ' ' + (lang === 'sl' ? 'dni' : 'days') + ')' : k === 'meal' ? ' (' + x.r.mealDays + ' ' + (lang === 'sl' ? 'dni' : 'days') + ')' : '') + '</td><td class="num">' + (minus ? '−' : '') + eur(x.r[k]) + '</td></tr>'; }).join('') + '</tbody></table>' : '';
+    ask(esc(x.name) + ', ' + m, lines + '<h3>' + f(L.payReg, { m: m }) + '</h3>' + inputs(p, ['gross', 'senior', 'km', 'ticket', 'meal', 'kids', 'relief']) + '<label class="c"><input type="checkbox" id="y-main"' + (p.main === 'yes' ? ' checked' : '') + '>' + L.p.main + '</label><h3>' + f(L.payOnce, { m: m }) + '</h3>' + inputs(q, ['reward', 'overtime', 'refund', 'deduct']) + (x.over ? '<p class="soft small">' + f(L.payOver, { h: hm(x.over) }) + '</p>' : '') + field(L.p.note, 'y-note', { value: q.note, req: false }), L.save, async function () {
+      var o = { email: email, ym: ym, main: $('#y-main').checked, note: val('y-note') }; ['gross', 'senior', 'km', 'ticket', 'meal', 'kids', 'relief', 'reward', 'overtime', 'refund', 'deduct'].forEach(function (k) { o[k] = val('y-' + k); });
+      await api('paySave', o); await hr();
+    });
+  }
+
   // ---------- export ----------
   var X = { p: '', from: '', to: '', who: '' };
   function preset(p) { var m = D.now.date.slice(0, 7); X.p = p; if (p === 'year') { X.from = m.slice(0, 4) + '-01-01'; X.to = D.now.date; } else { if (p === 'last') m = nextMonth(m, -1); X.from = m + '-01'; X.to = Core.monthEnd(m); } }
@@ -232,6 +249,8 @@
     return [
       { name: L.xSheets.sum, cols: who.concat([[L.hoursDay, N], [L.workDays, I], [L.target, N], [L.worked, N], [L.regular, N], [L.overH, N], [L.night, N], [L.sunday, N], [L.holidayWork, N], [L.holidays, I], [L.holH, N], [L.credit, N], [L.balance, N]].map(function (c) { return { t: c[0], f: c[1], w: 11 }; }), [].concat.apply([], T.map(function (t) { return [{ t: L.types[t] + ' (' + (lang === 'sl' ? 'dni' : 'days') + ')', f: I, w: 13 }, { t: L.types[t] + ' (h)', f: N, w: 13 }]; })), [{ t: L.vacLeft, f: I, w: 11 }, { t: L.issues, f: I, w: 11 }]),
         rows: d.people.map(function (p) { var s = p.sum; return [p.name, p.email, +p.hours, s.workdays, s.expected / 60, s.work / 60, s.regular / 60, s.over / 60, s.night / 60, s.sunday / 60, s.holidayWork / 60, s.paidHolidays, s.paidHolidays * p.hours, s.credit / 60, s.balance / 60].concat([].concat.apply([], T.map(function (t) { return [s.leave[t].days, s.leave[t].min / 60]; })), [p.vacLeft, s.flags]); }) },
+      { name: L.xSheets.pay, cols: who.concat([{ t: L.month1, w: 11 }], Object.keys(L.l).map(function (k) { return { t: L.l[k], f: 'eur', w: 13 }; }), [{ t: L.p.note, w: 30 }]),
+        rows: (d.pay || []).map(function (p) { return [p.name, p.email, p.ym].concat(Object.keys(L.l).map(function (k) { return ['contrib', 'health', 'tax', 'deduct'].indexOf(k) >= 0 ? -p.r[k] : p.r[k]; }), [p.extra ? p.extra.note : '']); }).concat((d.pay || []).length ? [[L.total, '', ''].concat(Object.keys(L.l).map(function (k) { var t = d.pay.reduce(function (n, p) { return n + p.r[k]; }, 0); return { sum: (['contrib', 'health', 'tax', 'deduct'].indexOf(k) >= 0 ? -t : t) || 1e-9 }; }), [''])] : []) },
       { name: L.xSheets.days, cols: who.concat([{ t: L.date, f: 'date', w: 13 }, { t: L.day, w: 7 }, { t: L.in, w: 13 }, { t: L.out, w: 13 }, { t: L.breakAt, w: 15 }, { t: L.brkMin, f: I, w: 9 }], [L.worked, L.regular, L.overH, L.night, L.sunday, L.holidayWork, L.credit].map(function (t) { return { t: t, f: N, w: 10 }; }), [{ t: L.absence, w: 22 }, { t: L.running, f: N, w: 10 }, { t: L.modeW, w: 13 }, { t: L.marks, w: 24 }, { t: L.reason, w: 28 }]),
         rows: [].concat.apply([], d.people.map(function (p) { return p.days.map(function (x) { return [p.name, p.email, x.date, fmt(x.date, { weekday: 'short' }), x.recs.map(function (r) { return r.in; }).join(', '), x.recs.map(function (r) { return r.out || '?'; }).join(', '), x.recs.map(function (r) { return r.breaks.replace(/;/g, ', '); }).filter(Boolean).join(', '), x.recs.length ? x.brk : '', x.work / 60, (x.work - x.over) / 60, x.over / 60, x.night / 60, x.sunday / 60, x.holidayWork / 60, x.credit / 60, dayAbsence(x), x.running / 60, uniq(x.recs.map(function (r) { return L[r.mode]; })).join(', '), marks(x), x.recs.map(function (r) { return r.note; }).filter(Boolean).join(', ')]; }); })) },
       { name: L.xSheets.leaves, cols: who.concat([{ t: L.type, w: 20 }, { t: L.fromD, f: 'date', w: 13 }, { t: L.to, f: 'date', w: 13 }, { t: L.hours, w: 13 }, { t: L.workDays, f: I, w: 10 }, { t: L.status, w: 16 }, { t: L.mgrBy, w: 20 }, { t: L.when, w: 17 }, { t: L.hrBy, w: 20 }, { t: L.when, w: 17 }, { t: L.reason, w: 26 }]), rows: d.leaves.map(function (l) { return [l.name, l.email, L.types[l.type], l.from, l.to, l.t1 ? l.t1 + '-' + l.t2 : '', +l.days, L.st[l.status], l.managerBy, l.managerAt, l.hrBy, l.hrAt, l.reason]; }) },
@@ -293,13 +312,14 @@
     if (d.type) { F.type = d.type; return leave(); }
     if (d.fm) { F.ym = nextMonth(F.ym, +d.fm); return leave(); }
     if (d.day) { if (!F.from || F.to) { F.from = d.day; F.to = ''; } else if (d.day < F.from) F.from = d.day; else F.to = d.day; leave(); var again = $('[data-day="' + d.day + '"]'); return again && again.focus({ preventScroll: true }); }
-    if (d.own) { if (d.own === 'print') return printRecords(ownData()); return save(Xlsx.blob([sheets(ownData())[1]]), 'prihod-' + V.month.ym + '-' + slug(V.month.emp.name) + '.xlsx'); }
+    if (d.own) { if (d.own === 'print') return printRecords(ownData()); return save(Xlsx.blob([sheets(ownData())[2]]), 'prihod-' + V.month.ym + '-' + slug(V.month.emp.name) + '.xlsx'); }
     if (d.preset) { X.who = val('x-who'); preset(d.preset); return go(hr); }
     if ('toexport' in d) { tab = 'export'; X.p = ''; X.from = ym + '-01'; X.to = Core.monthEnd(ym); return go(hr); }
     if ('relogin' in d) return login();
     if (d.lang) { lang = d.lang; L = I18N[lang]; put('prihod.lang', lang); if (!D) return login(); return go(async function () { D.prefs = (await api('prefsSave', { lang: lang })).prefs; show(); }); }
     if ('rec' in d) return recDialog(d.rec, d.d);
     if ('emp' in d) return empDialog(d.emp);
+    if (d.pay) return payDialog(d.pay);
     if (d.no) return ask(L.reject, field(L.reasonNeed, 'd-why', { attr: ' maxlength="300"' }), L.reject, async function () { V.team = await api('leaveDecide', { id: d.no, ok: false, reason: val('d-why') }); await boot(); team(); });
     if (d.hrcancel) return ask(L.cancelLeave, field(L.reason, 'd-why', { req: false }), L.remove, async function () { await api('leaveCancel', { id: d.hrcancel, reason: val('d-why') }); await person(V.who); });
     if (d.endleave) return ask(L.endLeave, field(L.to, 'd-to', { type: 'date', value: d.d }) + field(L.reasonNeed, 'd-why'), L.save, async function () { await api('leaveEdit', { id: d.endleave, to: val('d-to'), reason: val('d-why') }); await person(V.who); });
