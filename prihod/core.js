@@ -120,10 +120,14 @@ var Core = (function () {
     return r;
   }
 
-  function month(emp, ym, recs, leaves, set, now) {
+  function month(emp, ym, recs, leaves, set, now) { return period(emp, ym + '-01', monthEnd(ym), recs, leaves, set, now); }
+  function dayBalance(x) { return x.open ? 0 : x.work + (x.expected ? x.credit : 0) - x.expected; }
+  function period(emp, from, to, recs, leaves, set, now) {
+    recs = recs.filter(function (r) { return r.email === emp.email && r.date >= from && r.date <= to; });
+    leaves = leaves.filter(function (l) { return l.email === emp.email && l.from <= to && l.to >= from; });
     var out = { days: [], sum: { workdays: 0, worked: 0, work: 0, regular: 0, over: 0, night: 0, sunday: 0, holidayWork: 0, brk: 0, credit: 0, expected: 0, paidHolidays: 0, balance: 0, flags: 0, leave: {} } }, s = out.sum;
     Object.keys(TYPES).forEach(function (t) { s.leave[t] = { days: 0, min: 0 }; });
-    for (var d = ym + '-01'; d <= monthEnd(ym); d = addDays(d, 1)) {
+    for (var d = from; d <= to; d = addDays(d, 1)) {
       var x = day(emp, d, recs, leaves, set, now);
       out.days.push(x);
       if (x.workday) s.workdays++;
@@ -131,11 +135,11 @@ var Core = (function () {
       if (x.holiday && weekday(d) % 6 && (!emp.from || d >= emp.from)) s.paidHolidays++;
       ['work', 'over', 'night', 'sunday', 'holidayWork', 'brk', 'credit', 'expected'].forEach(function (k) { s[k] += k === 'credit' && !x.expected ? 0 : x[k]; });
       s.flags += x.flags.filter(function (f) { return f !== 'auto'; }).length;
-      x.leave.forEach(function (l) { if (x.workday && d <= now.date || x.workday && d.slice(0, 7) === ym) { s.leave[l.type].days += l.partial ? 0 : 1; s.leave[l.type].min += l.min; } });
+      x.leave.forEach(function (l) { if (x.workday) { s.leave[l.type].days += l.partial ? 0 : 1; s.leave[l.type].min += l.min; } });
     }
     s.regular = s.work - s.over;
     // An open day has hours but no target yet, so it stays out of the balance.
-    s.balance = out.days.reduce(function (n, x) { return n + (x.open ? 0 : x.work + (x.expected ? x.credit : 0) - x.expected); }, 0);
+    s.balance = out.days.reduce(function (n, x) { return n + dayBalance(x); }, 0);
     return out;
   }
 
@@ -430,6 +434,30 @@ var Core = (function () {
         }) };
       },
 
+      // Everything HR needs for payroll, the legal record or an inspection, for any period up to a year.
+      // Not a read: who exported what is written to the change log.
+      export: function (me, p) {
+        if (me.role !== 'hr') fail('FORBIDDEN');
+        if (!isDate(p.from) || !isDate(p.to) || p.to < p.from || dayDiff(p.from, p.to) > 366) fail('BAD_DATES');
+        var one = mail(p.email), recs = [], leaves = S.all('leaves'), set = settings(), now = env.now(), names = {};
+        if (one && !emp(one)) fail('GONE');
+        for (var y = +p.from.slice(0, 4); y <= +p.to.slice(0, 4); y++) recs = recs.concat(recsOf(String(y)));
+        recs = recs.filter(function (r) { return r.date >= p.from && r.date <= p.to; });
+        emps().forEach(function (e) { names[e.email] = e.name; });
+        var out = {
+          from: p.from, to: p.to, company: set.company, made: stamp(), by: me.name,
+          people: emps().filter(function (e) { return one ? e.email === one : active(e) || recs.some(function (r) { return r.email === e.email; }); }).map(function (e) {
+            var m = period(e, p.from, p.to, recs, leaves, set, now), run = 0;
+            m.days.forEach(function (x) { run += dayBalance(x); x.running = run; });
+            return { name: e.name, email: e.email, hours: e.hours, sum: m.sum, vacLeft: vacation(e, leaves, set, p.to.slice(0, 4), now.date).left, days: m.days.filter(function (x) { return (x.workday && x.date <= now.date && (!e.from || x.date >= e.from)) || x.recs.length || x.leave.length || x.holiday; }) };
+          }),
+          leaves: leaves.filter(function (l) { return (!one || l.email === one) && l.from <= p.to && l.to >= p.from; }).map(function (l) { var c = {}; Object.keys(l).forEach(function (k) { c[k] = l[k]; }); c.managerBy = names[l.managerBy] || l.managerBy; c.hrBy = names[l.hrBy] || l.hrBy; return c; }),
+          log: S.all('log').filter(function (l) { var d = l.at.slice(0, 10); return d >= p.from && d <= p.to && (!one || l.target === one) && l.action !== 'export'; }).map(function (l) { return { at: l.at, by: names[l.by] || l.by, action: l.action, target: names[l.target] || l.target, before: l.before, after: l.after, reason: l.reason }; })
+        };
+        log(me.email, 'export', one, '', slDate(p.from) + ' - ' + slDate(p.to), '');
+        return out;
+      },
+
       employees: function (me) { if (me.role !== 'hr') fail('FORBIDDEN'); var l = S.all('leaves'), s = settings(), n = env.now(); return { list: emps().map(function (e) { var c = {}; Object.keys(e).forEach(function (k) { c[k] = e[k]; }); c.vac = vacation(e, l, s, n.date.slice(0, 4), n.date); return c; }) }; },
 
       employeeSave: function (me, p) {
@@ -524,6 +552,6 @@ var Core = (function () {
     };
   }
 
-  return { TABLES: TABLES, DEFAULTS: DEFAULTS, TYPES: TYPES, app: app, day: day, month: month, vacation: vacation, due: due, message: message, holiday: holiday, isWorkday: isWorkday, workdays: workdays, addDays: addDays, weekday: weekday, monthEnd: monthEnd, mins: mins, hhmm: hhmm, parseBreaks: parseBreaks, nowRel: nowRel, dayDiff: dayDiff };
+  return { TABLES: TABLES, DEFAULTS: DEFAULTS, TYPES: TYPES, app: app, day: day, month: month, period: period, vacation: vacation, due: due, message: message, holiday: holiday, isWorkday: isWorkday, workdays: workdays, addDays: addDays, weekday: weekday, monthEnd: monthEnd, mins: mins, hhmm: hhmm, parseBreaks: parseBreaks, nowRel: nowRel, dayDiff: dayDiff };
 })();
 if (typeof module !== 'undefined') module.exports = Core;

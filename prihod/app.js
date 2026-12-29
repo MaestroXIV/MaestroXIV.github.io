@@ -138,7 +138,7 @@
     var s = m.sum, td = D.now.date, days = m.days.filter(function (x) { return x.date <= td || x.leave.length; });
     var h = '<div class="mon"><button data-ym="-1" aria-label="' + L.prev + '">‹</button><h2>' + monthName(m.ym) + '</h2><button data-ym="1" aria-label="' + L.next + '">›</button></div>';
     h += '<div class="fig">' + [[hm(s.work), L.worked], [hm(s.credit), L.credit], [hm(s.expected), L.target], [(s.balance > 0 ? '+' : '') + hm(s.balance), L.balance], [hm(s.over), L.overH]].map(function (x) { return '<div><b>' + x[0] + '</b><span>' + x[1] + '</span></div>'; }).join('') + '</div>';
-    h += '<div class="row end">' + (m.canFix ? '<button class="btn s" data-rec="">' + L.addRec + '</button>' : '') + (m.canFix && D.me.role === 'hr' ? '<button class="btn s line" data-addleave>' + L.addLeave + '</button>' : '') + '<button class="btn s line" data-csv="own">' + L.csv + '</button></div>';
+    h += '<div class="row end">' + (m.canFix ? '<button class="btn s" data-rec="">' + L.addRec + '</button>' : '') + (m.canFix && D.me.role === 'hr' ? '<button class="btn s line" data-addleave>' + L.addLeave + '</button>' : '') + '<button class="btn s line" data-own="xlsx">Excel</button><button class="btn s line" data-own="print">' + L.print + '</button></div>';
     h += '<table class="mt"><thead><tr><th>' + L.day + '</th><th>' + L.records + '</th><th class="num">' + L.hours + '</th><th></th></tr></thead><tbody>' + days.map(function (x) {
       return '<tr class="' + (x.flags.indexOf('missing') >= 0 || x.flags.indexOf('noOut') >= 0 ? 'mis' : x.workday ? '' : 'we') + '"><td class="nw">' + fmt(x.date, { weekday: 'short' }) + ' ' + fmt(x.date, { day: 'numeric', month: 'numeric' }) + '</td><td class="nw">' + x.recs.map(function (r) { var s = r.in + '–' + (r.out || '…'); return m.canFix && (r.out || x.date < td) ? '<button class="link" data-rec="' + esc(r.id) + '" data-d="' + x.date + '">' + s + '</button>' : s; }).join('<br>') + (!x.recs.length && m.canFix && x.date <= td && x.flags.length ? '<button class="link" data-rec="" data-d="' + x.date + '">' + L.add + '</button>' : '') + (x.brk ? '<br><span class="soft small">' + L.brk + ' ' + x.brk + ' min</span>' : '') + '</td><td class="num">' + (x.work ? hm(x.work) : '') + '</td><td>' + tags(x) + '</td></tr>';
     }).join('') + '</tbody></table>';
@@ -161,13 +161,18 @@
 
   // ---------- HR ----------
   async function hr() {
-    V.who = ''; var h = '<div class="page"><h1>' + L.hr + '</h1><div class="tabs" role="tablist">' + [['report', L.tReport], ['people', L.tPeople], ['log', L.tLog], ['rules', L.tRules]].map(function (x) { return '<button role="tab" data-tab="' + x[0] + '" aria-selected="' + (x[0] === tab) + '">' + x[1] + '</button>'; }).join('') + '</div>';
+    V.who = ''; var h = '<div class="page"><h1>' + L.hr + '</h1><div class="tabs" role="tablist">' + [['report', L.tReport], ['export', L.tExport], ['people', L.tPeople], ['log', L.tLog], ['rules', L.tRules]].map(function (x) { return '<button role="tab" data-tab="' + x[0] + '" aria-selected="' + (x[0] === tab) + '">' + x[1] + '</button>'; }).join('') + '</div>';
     if (tab === 'report') {
-      ym = ym || D.now.date.slice(0, 7); var r = V.report = await api('report', { ym: ym, detail: true }), any = r.rows.filter(function (x) { return x.issues.length; });
+      ym = ym || D.now.date.slice(0, 7); var r = V.report = await api('report', { ym: ym }), any = r.rows.filter(function (x) { return x.issues.length; });
       h += '<div class="mon"><button data-ym="-1" aria-label="' + L.prev + '">‹</button><h2>' + monthName(ym) + '</h2><button data-ym="1" aria-label="' + L.next + '">›</button></div>' + (ym >= D.now.date.slice(0, 7) ? '<p class="soft">' + L.partial + '</p>' : '');
-      h += '<div class="row"><button class="btn s" data-csv="sum">' + L.csvSum + '</button><button class="btn s line" data-csv="days">' + L.csvDays + '</button></div>';
+      h += '<div class="row"><button class="btn s" data-toexport>' + L.tExport + '</button></div>';
       h += '<div class="scroll"><table><thead><tr><th>' + L.person + '</th>' + [L.worked, L.overH, L.types.vacation, L.types.sick, L.credit, L.target, L.balance].map(function (x) { return '<th class="num">' + x + '</th>'; }).join('') + '</tr></thead><tbody>' + r.rows.map(function (x) { var s = x.sum; return '<tr><td><button class="link" data-person="' + esc(x.email) + '">' + esc(x.name) + '</button></td>' + [hm(s.work), hm(s.over), s.leave.vacation.days, s.leave.sick.days, hm(s.credit), hm(s.expected), (s.balance > 0 ? '+' : '') + hm(s.balance)].map(function (v) { return '<td class="num">' + v + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>';
       h += '<section><h2>' + L.issues + '</h2>' + (any.length ? '<ul class="list">' + any.map(function (x) { return x.issues.map(function (i) { return '<li><button class="link t" style="text-align:left" data-person="' + esc(x.email) + '">' + esc(x.name) + '</button><span class="soft">' + fmt(i.date) + '</span>' + i.flags.filter(function (k) { return k !== 'auto'; }).map(function (k) { return '<span class="tag w">' + L.flags[k] + '</span>'; }).join('') + '</li>'; }).join(''); }).join('') + '</ul>' : '<p class="soft">' + L.noIssues + '</p>') + '</section>';
+    } else if (tab === 'export') {
+      if (!V.emps) V.emps = (await api('employees')).list;
+      if (!X.from) preset('last');
+      h += '<div class="two"><section><h2>' + L.xTitle + '</h2><div class="chips">' + [['last', L.xLast], ['this', L.xThis], ['year', L.xYear]].map(function (q) { return '<button data-preset="' + q[0] + '" aria-pressed="' + (X.p === q[0]) + '">' + q[1] + '</button>'; }).join('') + '</div><div class="grid">' + field(L.fromD, 'x-from', { type: 'date', value: X.from }) + field(L.to, 'x-to', { type: 'date', value: X.to }) + '</div><label>' + L.person + '<select id="x-who"><option value="">' + L.xAll + '</option>' + V.emps.map(function (e) { return '<option value="' + esc(e.email) + '"' + (e.email === X.who ? ' selected' : '') + '>' + esc(e.name) + '</option>'; }).join('') + '</select></label>'
+        + '<div class="outs"><div><button class="btn" data-out="xlsx">' + L.xExcel + '</button></div><div><button class="btn line" data-out="print">' + L.xPrint + '</button><p class="soft small">' + L.xPrintHelp + '</p></div><div><button class="btn line" data-out="csv">' + L.xCsv + '</button><p class="soft small">' + L.xCsvHelp + '</p></div></div>' + (X.to >= D.now.date ? '<p class="soft small">' + L.partial + '</p>' : '') + '</section><section><h2>' + L.xWhat + '</h2><ul class="list">' + Object.keys(L.xSheets).map(function (k) { return '<li><span class="t"><b>' + L.xSheets[k] + '</b><br><span class="soft">' + L.xHelp[k] + '</span></span></li>'; }).join('') + '</ul></section></div>';
     } else if (tab === 'people') {
       V.emps = (await api('employees')).list; var nm = {}; V.emps.forEach(function (e) { nm[e.email] = e.name; });
       h += '<div class="row"><button class="btn s" data-emp="">' + L.addPerson + '</button></div><ul class="list">' + V.emps.map(function (e) { return '<li' + (e.active === 'yes' ? '' : ' style="opacity:.6"') + '><span class="t"><b>' + esc(e.name) + '</b><br><span class="soft small">' + esc(e.email) + (e.manager ? ', ' + L.manager.toLowerCase() + ': ' + esc(nm[e.manager] || e.manager) : '') + '</span></span>' + (e.role === 'hr' ? '<span class="tag ok">' + L.hr + '</span>' : '') + (e.auto === 'yes' ? '<span class="tag">' + D.set.autoIn + '–' + D.set.autoOut + '</span>' : '') + (e.active === 'yes' ? '' : '<span class="tag">' + L.inactive + '</span>') + '<span class="soft">' + L.types.vacation + ' ' + e.vac.left + '</span><button class="link" data-emp="' + esc(e.email) + '">' + L.edit + '</button></li>'; }).join('') + '</ul>';
@@ -216,19 +221,50 @@
     });
   }
 
-  // ---------- CSV: semicolons and decimal commas, so Slovenian Excel opens it directly ----------
-  function csv(name, rows) {
-    var s = '\ufeff' + rows.map(function (r) { return r.map(function (c) { c = typeof c === 'number' ? String(Math.round(c * 100) / 100).replace('.', ',') : String(c == null ? '' : c); if (/^[=+@\t]|^-(?!\d)/.test(c)) c = "'" + c; return /[";\n]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c; }).join(';'); }).join('\r\n');
-    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([s], { type: 'text/csv;charset=utf-8' })); a.download = name + '.csv'; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
+  // ---------- export ----------
+  var X = { p: '', from: '', to: '', who: '' };
+  function preset(p) { var m = D.now.date.slice(0, 7); X.p = p; if (p === 'year') { X.from = m.slice(0, 4) + '-01-01'; X.to = D.now.date; } else { if (p === 'last') m = nextMonth(m, -1); X.from = m + '-01'; X.to = Core.monthEnd(m); } }
+  function marks(x) { return x.flags.filter(function (k, i, a) { return a.indexOf(k) === i; }).map(function (k) { return L.flags[k]; }).concat(x.recs.some(function (r) { return r.source === 'hr'; }) ? [L.src.hr] : []).join(', '); }
+  function uniq(a) { return a.filter(function (v, i) { return a.indexOf(v) === i; }); }
+  function dayAbsence(x) { return x.leave.map(function (l) { return L.types[l.type]; }).concat(x.holiday ? [lang === 'sl' ? x.holiday : L.holiday] : []).join(', '); }
+  function sheets(d) {
+    var N = 'num', I = 'int', T = Object.keys(Core.TYPES), who = [{ t: L.name, w: 22 }, { t: L.email, w: 26 }];
+    return [
+      { name: L.xSheets.sum, cols: who.concat([[L.hoursDay, N], [L.workDays, I], [L.target, N], [L.worked, N], [L.regular, N], [L.overH, N], [L.night, N], [L.sunday, N], [L.holidayWork, N], [L.holidays, I], [L.holH, N], [L.credit, N], [L.balance, N]].map(function (c) { return { t: c[0], f: c[1], w: 11 }; }), [].concat.apply([], T.map(function (t) { return [{ t: L.types[t] + ' (' + (lang === 'sl' ? 'dni' : 'days') + ')', f: I, w: 13 }, { t: L.types[t] + ' (h)', f: N, w: 13 }]; })), [{ t: L.vacLeft, f: I, w: 11 }, { t: L.issues, f: I, w: 11 }]),
+        rows: d.people.map(function (p) { var s = p.sum; return [p.name, p.email, +p.hours, s.workdays, s.expected / 60, s.work / 60, s.regular / 60, s.over / 60, s.night / 60, s.sunday / 60, s.holidayWork / 60, s.paidHolidays, s.paidHolidays * p.hours, s.credit / 60, s.balance / 60].concat([].concat.apply([], T.map(function (t) { return [s.leave[t].days, s.leave[t].min / 60]; })), [p.vacLeft, s.flags]); }) },
+      { name: L.xSheets.days, cols: who.concat([{ t: L.date, f: 'date', w: 13 }, { t: L.day, w: 7 }, { t: L.in, w: 13 }, { t: L.out, w: 13 }, { t: L.breakAt, w: 15 }, { t: L.brkMin, f: I, w: 9 }], [L.worked, L.regular, L.overH, L.night, L.sunday, L.holidayWork, L.credit].map(function (t) { return { t: t, f: N, w: 10 }; }), [{ t: L.absence, w: 22 }, { t: L.running, f: N, w: 10 }, { t: L.modeW, w: 13 }, { t: L.marks, w: 24 }, { t: L.reason, w: 28 }]),
+        rows: [].concat.apply([], d.people.map(function (p) { return p.days.map(function (x) { return [p.name, p.email, x.date, fmt(x.date, { weekday: 'short' }), x.recs.map(function (r) { return r.in; }).join(', '), x.recs.map(function (r) { return r.out || '?'; }).join(', '), x.recs.map(function (r) { return r.breaks.replace(/;/g, ', '); }).filter(Boolean).join(', '), x.recs.length ? x.brk : '', x.work / 60, (x.work - x.over) / 60, x.over / 60, x.night / 60, x.sunday / 60, x.holidayWork / 60, x.credit / 60, dayAbsence(x), x.running / 60, uniq(x.recs.map(function (r) { return L[r.mode]; })).join(', '), marks(x), x.recs.map(function (r) { return r.note; }).filter(Boolean).join(', ')]; }); })) },
+      { name: L.xSheets.leaves, cols: who.concat([{ t: L.type, w: 20 }, { t: L.fromD, f: 'date', w: 13 }, { t: L.to, f: 'date', w: 13 }, { t: L.hours, w: 13 }, { t: L.workDays, f: I, w: 10 }, { t: L.status, w: 16 }, { t: L.mgrBy, w: 20 }, { t: L.when, w: 17 }, { t: L.hrBy, w: 20 }, { t: L.when, w: 17 }, { t: L.reason, w: 26 }]), rows: d.leaves.map(function (l) { return [l.name, l.email, L.types[l.type], l.from, l.to, l.t1 ? l.t1 + '-' + l.t2 : '', +l.days, L.st[l.status], l.managerBy, l.managerAt, l.hrBy, l.hrAt, l.reason]; }) },
+      { name: L.xSheets.log, cols: [{ t: L.when, w: 17 }, { t: L.who, w: 22 }, { t: L.what, w: 24 }, { t: L.person, w: 22 }, { t: L.before, w: 40 }, { t: L.after, w: 40 }, { t: L.reason, w: 30 }], rows: d.log.map(function (l) { return [l.at, l.by, L.acts[l.action] || l.action, l.target, l.before, l.after, l.reason]; }) }
+    ];
   }
-  function dayRows(p) { return p.days.filter(function (x) { return x.date <= D.now.date || x.leave.length; }).map(function (x) { return [p.name, p.email, x.date, x.recs.map(function (r) { return r.in; }).join(', '), x.recs.map(function (r) { return r.out; }).join(', '), x.brk, x.work / 60, x.over / 60, x.night / 60, x.sunday / 60, x.holidayWork / 60, x.credit / 60, x.leave.map(function (l) { return L.types[l.type]; }).join(', ') || x.holiday, x.flags.concat(x.recs.some(function (r) { return r.source === 'hr'; }) ? ['hr'] : []).map(function (k) { return L.flags[k] || L.src[k]; }).join(', ')]; }); }
-  function exportCsv(kind) {
-    var head = [L.name, L.email, L.date, L.in, L.out, L.brkMin, L.worked, L.overH, L.night, L.sunday, L.holidayWork, L.credit, L.absence, L.issues];
-    if (kind === 'own') { var m = V.month; return csv('prihod-' + m.emp.name.toLowerCase().replace(/[^a-zčšžćđ]+/g, '-') + '-' + m.ym, [head].concat(dayRows({ name: m.emp.name, email: m.emp.email, days: m.days }))); }
-    var r = V.report; if (kind === 'days') return csv('prihod-dnevi-' + r.ym, [head].concat([].concat.apply([], r.rows.map(dayRows))));
-    var T = Object.keys(Core.TYPES);
-    csv('prihod-obracun-' + r.ym, [[L.name, L.email, L.hoursDay, L.workDays, L.target, L.worked, L.regular, L.overH, L.night, L.sunday, L.holidayWork, L.holidays, L.credit, L.balance].concat([].concat.apply([], T.map(function (t) { return [L.types[t] + ' (' + L.day.toLowerCase() + ')', L.types[t] + ' (h)']; })), [L.vacLeft, L.issues])].concat(r.rows.map(function (x) { var s = x.sum; return [x.name, x.email, +x.hours, s.workdays, s.expected / 60, s.work / 60, s.regular / 60, s.over / 60, s.night / 60, s.sunday / 60, s.holidayWork / 60, s.paidHolidays, s.credit / 60, s.balance / 60].concat([].concat.apply([], T.map(function (t) { return [s.leave[t].days, s.leave[t].min / 60]; })), [x.vacLeft, x.issues.length]); })));
+  function save(blob, name) { var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 20000); }
+  function slug(s) { return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
+  // Semicolons and decimal commas, so Slovenian Excel and payroll programs read it directly.
+  function csv(s, name) {
+    var rows = [s.cols.map(function (c) { return c.t; })].concat(s.rows);
+    save(new Blob(['\ufeff' + rows.map(function (r) { return r.map(function (c) { c = typeof c === 'number' ? String(Math.round(c * 100) / 100).replace('.', ',') : String(c == null ? '' : c); if (/^[=+@\t\r]|^-(?!\d)/.test(c)) c = "'" + c; return /[";\r\n]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c; }).join(';'); }).join('\r\n')], { type: 'text/csv;charset=utf-8' }), name + '.csv');
   }
+  // One A4 page per person and month.
+  function printRecords(d) {
+    var box = $('#print') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'print' })), h = '';
+    d.people.forEach(function (p) {
+      uniq(p.days.map(function (x) { return x.date.slice(0, 7); })).forEach(function (m) {
+        var days = p.days.filter(function (x) { return x.date.slice(0, 7) === m; }), t = { work: 0, over: 0, night: 0, credit: 0, brk: 0 };
+        days.forEach(function (x) { Object.keys(t).forEach(function (k) { t[k] += x[k]; }); });
+        h += '<article><header><div><h1>' + L.recTitle + '</h1><p>' + monthName(m) + '</p></div><div><b>' + esc(p.name) + '</b><p>' + esc(d.company) + '</p></div></header><table><thead><tr>' + [L.date, L.in, L.out, L.brkMin, L.worked, L.overH, L.night, L.credit, L.absence, L.marks].map(function (c, i) { return '<th' + (i > 2 && i < 8 ? ' class="num"' : '') + '>' + c + '</th>'; }).join('') + '</tr></thead><tbody>' + days.map(function (x) { return '<tr><td>' + fmt(x.date, { weekday: 'short' }) + ' ' + fmt(x.date, { day: 'numeric', month: 'numeric' }) + '</td><td>' + x.recs.map(function (r) { return r.in; }).join(', ') + '</td><td>' + x.recs.map(function (r) { return r.out || '?'; }).join(', ') + '</td>' + [x.brk || '', x.work ? hm(x.work) : '', x.over ? hm(x.over) : '', x.night ? hm(x.night) : '', x.credit ? hm(x.credit) : ''].map(function (v) { return '<td class="num">' + v + '</td>'; }).join('') + '<td>' + esc(dayAbsence(x)) + '</td><td>' + marks(x) + '</td></tr>'; }).join('') + '</tbody><tfoot><tr><td colspan="3">' + L.total + '</td>' + [t.brk, hm(t.work), hm(t.over), hm(t.night), hm(t.credit)].map(function (v) { return '<td class="num">' + v + '</td>'; }).join('') + '<td colspan="2"></td></tr></tfoot></table><footer><span>' + L.signE + '</span><span>' + L.signC + '</span></footer><p class="made">' + f(L.made, { t: fmt(d.made.slice(0, 10)) + d.made.slice(10) }) + '</p></article>';
+      });
+    });
+    box.innerHTML = h; window.print();
+  }
+  async function output(kind) {
+    X.from = val('x-from'); X.to = val('x-to'); X.who = val('x-who');
+    var d = await api('export', { from: X.from, to: X.to, email: X.who }), name = 'prihod-' + (d.from.slice(0, 7) === d.to.slice(0, 7) && d.from.slice(8) === '01' && d.to === Core.monthEnd(d.to.slice(0, 7)) ? d.from.slice(0, 7) : d.from + '-' + d.to) + (X.who && d.people[0] ? '-' + slug(d.people[0].name) : '');
+    if (kind === 'print') return printRecords(d);
+    var s = sheets(d); if (kind === 'xlsx') save(Xlsx.blob(s), name + '.xlsx'); else csv(s[0], name);
+  }
+  // A person's own month: same daily table, without the HR sheets.
+  function ownData() { var m = V.month, run = 0, n = now(); return { company: D.set.company, made: n.date + ' ' + n.time, leaves: [], log: [], people: [{ name: m.emp.name, email: m.emp.email, days: m.days.filter(function (x) { run += x.open ? 0 : x.work + (x.expected ? x.credit : 0) - x.expected; x.running = run; return (x.workday && x.date <= n.date) || x.recs.length || x.leave.length || x.holiday; }), sum: m.sum, hours: 0 }] }; }
 
   // ---------- sign-in ----------
   function login(email) {
@@ -257,7 +293,9 @@
     if (d.type) { F.type = d.type; return leave(); }
     if (d.fm) { F.ym = nextMonth(F.ym, +d.fm); return leave(); }
     if (d.day) { if (!F.from || F.to) { F.from = d.day; F.to = ''; } else if (d.day < F.from) F.from = d.day; else F.to = d.day; leave(); var again = $('[data-day="' + d.day + '"]'); return again && again.focus({ preventScroll: true }); }
-    if (d.csv) return exportCsv(d.csv);
+    if (d.own) { if (d.own === 'print') return printRecords(ownData()); return save(Xlsx.blob([sheets(ownData())[1]]), 'prihod-' + V.month.ym + '-' + slug(V.month.emp.name) + '.xlsx'); }
+    if (d.preset) { X.who = val('x-who'); preset(d.preset); return go(hr); }
+    if ('toexport' in d) { tab = 'export'; X.p = ''; X.from = ym + '-01'; X.to = Core.monthEnd(ym); return go(hr); }
     if ('relogin' in d) return login();
     if (d.lang) { lang = d.lang; L = I18N[lang]; put('prihod.lang', lang); if (!D) return login(); return go(async function () { D.prefs = (await api('prefsSave', { lang: lang })).prefs; show(); }); }
     if ('rec' in d) return recDialog(d.rec, d.d);
@@ -279,6 +317,7 @@
       else if (d.person) { await person(d.person); scrollTo(0, 0); }
       else if (d.ok) { V.team = await api('leaveDecide', { id: d.ok, ok: true }); await boot(); team(); toast(L.saved); }
       else if (d.cancel) { took(await api('leaveCancel', { id: d.cancel })); leave(); toast(L.st.cancelled); }
+      else if (d.out) await output(d.out);
       else if (d.push) await push(d.push === 'on');
       else if ('logout' in d) { if ('serviceWorker' in navigator) { var r = await navigator.serviceWorker.getRegistration(), s = r && r.pushManager && await r.pushManager.getSubscription(); if (s) { await api('pushRemove', { endpoint: s.endpoint }).catch(function () {}); await s.unsubscribe(); } } setToken(''); D = null; login(); }
       else if (d.skip) { Demo.skip(+d.skip); await boot(); remind(); await show(); }
@@ -287,7 +326,7 @@
   });
   document.addEventListener('change', function (e) {
     var t = e.target;
-    if (t.id === 'who') { Demo.who(t.value); mode = ''; adj = 0; ym = ''; F.from = F.to = ''; go(async function () { await boot(); await show(view === 'leave' || view === 'month' ? null : 'today'); }); }
+    if (t.id === 'who') { Demo.who(t.value); mode = ''; adj = 0; ym = ''; F.from = F.to = ''; V.emps = null; go(async function () { await boot(); await show(view === 'leave' || view === 'month' ? null : 'today'); }); }
     if (t.id === 'part') { F.part = t.checked; leave(); }
   });
   document.addEventListener('input', function (e) { if (e.target.id === 'lnote') F.note = e.target.value; if (e.target.id === 't1' || e.target.id === 't2') F[e.target.id] = e.target.value; });

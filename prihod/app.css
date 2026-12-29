@@ -71,4 +71,11 @@ dialog{border:0;border-radius:20px;padding:22px;width:min(520px,calc(100vw - 24p
 }
 @media(max-width:899px){.two{display:grid;gap:26px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-@media print{nav,#demo,.btn,.mon button,.link{display:none!important}.app{padding:0}}
+.outs{display:grid;gap:14px}.outs>div{display:grid;gap:5px;justify-items:start}
+#print{display:none}
+@media print{
+  @page{size:A4;margin:12mm}:root{color-scheme:light}body{background:#fff;color:#000;font-size:11px}body>:not(#print){display:none!important}
+  #print{display:block}#print article{break-after:page}#print article:last-child{break-after:auto}#print header{display:flex;justify-content:space-between;border-bottom:2px solid #000;padding-bottom:6px;margin-bottom:6px}#print header div:last-child{text-align:right}#print h1{font-size:20px}#print header b{font-size:15px}
+  #print table{font-size:10.5px}#print th{font-size:10px;color:#000;border-color:#000;padding:3px 6px 3px 0}#print td{padding:2.5px 6px 2.5px 0;border-color:#bbb}#print tfoot td{font-weight:700;border-top:1.5px solid #000;border-bottom:0}#print footer{display:flex;gap:40px;margin-top:34px}#print footer span{flex:1;border-top:1px solid #000;padding-top:4px}#print .made{margin-top:10px;font-size:9.5px}
+}
+@media(max-width:400px){nav button{font-size:11.5px;letter-spacing:-.02em}}

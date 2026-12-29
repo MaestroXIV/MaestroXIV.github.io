@@ -35,6 +35,16 @@ Po spremembi kode: `sh backend/build.sh`, prilepi `Prihod.gs`, nato **Deploy** >
 
 Preglednico naj vidi samo kadrovska. Kdor jo lahko ureja, lahko podatke spremeni mimo dnevnika.
 
+## Izvoz za kadrovsko
+
+**Kadrovska > Izvoz**: izberi obdobje (do enega leta) in enega ali vse zaposlene.
+
+- **Excel** s štirimi listi: Obračun, Dnevna evidenca, Odsotnosti, Popravki. Ure so decimalna števila (7,5), datumi pravi datumi.
+- **Tisk ali PDF**: ena stran na zaposlenega in mesec, s prostorom za podpis.
+- **CSV** obračuna za uvoz v plačilni program (podpičja, decimalna vejica).
+
+Vsak izvoz se zapiše v dnevnik sprememb. Zaposleni lahko svoj mesec prenese ali natisne sam.
+
 ## Testi
 
 `node --test prihod/test/*.test.js`

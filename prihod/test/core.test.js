@@ -112,3 +112,12 @@ test('payroll report', () => {
   A.equal(s.work, 540); A.equal(s.over, 60); A.equal(s.leave.vacation.days, 1); A.equal(s.paidHolidays, 1); A.equal(s.expected, 22 * 480); A.equal(s.balance, 540 + 480 - 22 * 480); A.equal(s.flags, 20);
 });
 test('push only to real push services', () => { const w = setup(); code('BAD_REQUEST', () => w.do('a', 'pushAdd', { endpoint: 'https://evil.example/x' })); code('BAD_REQUEST', () => w.do('a', 'pushAdd', { endpoint: 'https://evil.example/fcm.googleapis.com/' })); w.do('a', 'pushAdd', { endpoint: 'https://web.push.apple.com/abc' }); });
+test('HR export: any period, one or all, across years, and logged', () => {
+  const w = setup('2027-12-30'); for (const d of ['2027-12-30', '2027-12-31', '2028-01-03']) { w.at('08:00', d).do('a', 'clock', { op: 'in' }); w.at('17:00').do('a', 'clock', { op: 'out' }); }
+  w.at('09:00', '2028-01-04').do('h', 'leaveCreate', { email: 'a@x.si', type: 'sick', from: '2028-01-04', to: '2028-01-04' });
+  const x = w.do('h', 'export', { from: '2027-12-30', to: '2028-01-04' }), a = x.people.find(p => p.email === 'a@x.si');
+  A.equal(a.sum.work, 27 * 60); A.equal(a.sum.over, 180); A.equal(a.sum.credit, 480); A.equal(a.days.at(-1).running, 180); A.equal(a.sum.balance, 180); A.equal(a.sum.paidHolidays, 0); // 1 and 2 January 2028 fall on a weekend
+  A.equal(x.leaves.length, 1); A.equal(x.leaves[0].hrBy, 'Hana'); A.equal(w.store.all('log').at(-1).action, 'export'); A.equal(w.do('h', 'export', { from: '2027-12-30', to: '2028-01-04', email: 'm@x.si' }).people.length, 1);
+  for (const who of ['a', 'm']) code('FORBIDDEN', () => w.do(who, 'export', { from: '2028-01-01', to: '2028-01-31' })); code('BAD_DATES', () => w.do('h', 'export', { from: '2027-01-01', to: '2028-12-31' }));
+  const rep = w.do('h', 'report', { ym: '2027-12' }).rows.find(r => r.email === 'a@x.si').sum, ex = w.do('h', 'export', { from: '2027-12-01', to: '2027-12-31' }).people.find(p => p.email === 'a@x.si').sum; A.deepEqual(ex, rep);
+});
