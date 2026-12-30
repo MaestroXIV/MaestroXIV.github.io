@@ -42,6 +42,8 @@ function sheetStore(ss) {
       sh.setFrozenRows(1);
     }
     var v = sh.getDataRange().getDisplayValues(), at = {}; // columns are found by header, so HR may reorder them
+    // columns added in a newer version of the app are appended to a Sheet that already exists
+    (def.added || []).forEach(function (k) { if (v[0].indexOf(def.cols[k]) >= 0) return; var n = v[0].length + 1; if (n > sh.getMaxColumns()) sh.insertColumnsAfter(sh.getMaxColumns(), 1); sh.getRange(1, n).setNumberFormat('@').setValue(def.cols[k]).setFontWeight('bold').setBackground('#e6f5c8'); v.forEach(function (row, i) { row.push(i ? '' : def.cols[k]); }); });
     keys.forEach(function (k) { at[k] = v[0].indexOf(def.cols[k]); if (at[k] < 0) throw new Error('Manjka stolpec "' + def.cols[k] + '" v zavihku ' + name); });
     var rows = [];
     for (var i = 1; i < v.length; i++) { if (!v[i][at[keys[0]]]) continue; var o = {}; keys.forEach(function (k) { o[k] = v[i][at[k]]; }); rows.push({ n: i + 1, o: o }); }

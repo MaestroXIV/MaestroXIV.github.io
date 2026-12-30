@@ -6,7 +6,7 @@ function gas() {
   const sheet = name => { const s = { name, max: 1000, v: [], fmt: 0 }; const R = (r, c, h = 1, wd = 1) => ({ setNumberFormat() { return this; }, setFontWeight() { return this; }, setBackground() { return this; },
     setValues(v) { A.ok(r + h - 1 <= s.max, 'outside the sheet'); v.forEach((row, i) => row.forEach((x, j) => put(r + i, c + j, x))); return this; }, setValue(x) { put(r, c, x); return this; } });
     const put = (r, c, x) => { while (s.v.length < r) s.v.push([]); x = String(x); A.ok(!/^[=+@-]/.test(x), 'formula: ' + x); s.v[r - 1][c - 1] = x.replace(/^'/, ''); };
-    return Object.assign(s, { getName: () => name, getMaxRows: () => s.max, insertRowsAfter: (_, n) => s.max += n, setFrozenRows() {}, getRange: R, deleteRow: n => { s.v.splice(n - 1, 1); s.max--; }, getDataRange: () => ({ getDisplayValues: () => { const W = Math.max(...s.v.map(r => r.length)); return s.v.map(r => Array.from({ length: W }, (_, i) => r[i] ?? '')); } }) }); };
+    return Object.assign(s, { getName: () => name, getMaxRows: () => s.max, getMaxColumns: () => 20, insertColumnsAfter() {}, insertRowsAfter: (_, n) => s.max += n, setFrozenRows() {}, getRange: R, deleteRow: n => { s.v.splice(n - 1, 1); s.max--; }, getDataRange: () => ({ getDisplayValues: () => { const W = Math.max(...s.v.map(r => r.length)); return s.v.map(r => Array.from({ length: W }, (_, i) => r[i] ?? '')); } }) }); };
   const ss = { getId: () => 'SID', getUrl: () => 'url', setSpreadsheetTimeZone() {}, getSheets: () => [...w.sheets], getNumSheets: () => w.sheets.length, deleteSheet: s => w.sheets.splice(w.sheets.indexOf(s), 1), getSheetByName: n => w.sheets.find(s => s.name === n) || null, insertSheet: n => { const s = sheet(n); w.sheets.push(s); return s; } };
   w.sheets.push(sheet('Sheet1'));
   const g = { console: { log() {}, error: (...a) => (w.errors = w.errors || []).push(a.join(' ')) },
@@ -52,4 +52,9 @@ test('push is signed correctly and dead devices are dropped', () => {
   const key = C.createPublicKey({ format: 'jwk', key: { kty: 'EC', crv: 'P-256', x: raw.subarray(1, 33).toString('base64url'), y: raw.subarray(33).toString('base64url') } });
   A.ok(C.verify('sha256', Buffer.from(h + '.' + c), { key, dsaEncoding: 'ieee-p1363' }, Buffer.from(s, 'base64url'))); A.equal(JSON.parse(Buffer.from(c, 'base64url')).aud, 'https://fcm.googleapis.com'); A.equal(w.tab('Naprave').length, 1);
   A.equal(w.call('notices', {}, t).ok.list.length, 1); w.g.tick();
+});
+test('a Sheet made by an older version gets the new columns and keeps its data', () => {
+  const w = gas(), t = w.login('hr@x.si'), b = { email: 'hr@x.si', ym: '2027-01', gross: 2000, senior: 0, km: 0, ticket: 0, meal: 0, kids: 0, relief: 0, main: true, reward: 0, overtime: 0, refund: 0, deduct: 0 }; A.ok(w.call('paySave', b, t).ok);
+  const old = w.tab('Plače'); old.forEach(r => r.splice(12)); A.ok(!old[0].includes('Fiksni dogovor na mesec'));
+  const r = w.call('paySave', { ...b, fixed: 3000 }, t); A.ok(r.ok, JSON.stringify([r, w.errors])); A.equal(old[0].filter(h => h === 'Fiksni dogovor na mesec').length, 1); A.equal(old[1][old[0].indexOf('Fiksni dogovor na mesec')], '3000'); A.equal(old[1][old[0].indexOf('Bruto plača')], '2000');
 });

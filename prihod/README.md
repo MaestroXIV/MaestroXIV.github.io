@@ -39,6 +39,8 @@ Preglednico naj vidi samo kadrovska. Kdor jo lahko ureja, lahko podatke spremeni
 
 **Kadrovska > Plače**: za vsakega zaposlenega bruto plača, delovna doba, razdalja ali vozovnica, malica, otroci; za posamezen mesec nagrada, odobrene nadure, druga povračila in odtegljaj. Aplikacija iz zapisov ur izračuna, koliko prejme zaposleni in koliko plača podjetje.
 
+**Fiksni dogovor**: dogovorjeni mesečni znesek minus strošek plače za podjetje in minus drugi stroški podjetja zanj je znesek za doplačilo. Izplačila se vpišejo ločeno z datumom in opombo, na primer številko računa. *Še dolgujemo* je seštevek vseh doplačil in začetnega dolga minus vsa izplačila. Dogovor ne vpliva na izračun plače, davkov ali prispevkov.
+
 Informativni izračun za prototip. Uporablja prispevke 23,1 % in 17,1 %, OZP 39,36 €, dohodninsko lestvico za leto izplačila (2026 in 2027), malico do 7,96 € in prevoz do 0,21 €/km oziroma 140 € na mesec brez davka. Viri: [racunovodja.com](https://www.racunovodja.com/clanki.asp?clanek=14073%2FLestvica_za_odmero_dohodnine_in_olajsave_za_leto_2026_-_dohodninska_lestvica), [moj-racun.si, lestvica](https://moj-racun.si/dohodninska-lestvica), [moj-racun.si, prispevki](https://moj-racun.si/blog/obracun-plac-2026), [ZZZS, OZP](https://www.vasco.si/wp-content/uploads/datoteke/OZP-informacije-za-delodajalce_ZZZS.pdf), [nalog.si, prevoz](https://nalog.si/vodic/prevoz-na-delo-2026).
 
 Ni zajeto: regres, poslovna uspešnost brez dohodnine, bonitete, bolniška v breme ZZZS, olajšava za mlade. Odstotki dodatkov so v **Pravila** in jih je treba uskladiti s kolektivno pogodbo.
@@ -47,7 +49,7 @@ Ni zajeto: regres, poslovna uspešnost brez dohodnine, bonitete, bolniška v bre
 
 **Kadrovska > Izvoz**: izberi obdobje (do enega leta) in enega ali vse zaposlene.
 
-- **Excel** s petimi listi: Obračun, Plače, Dnevna evidenca, Odsotnosti, Popravki. Ure so decimalna števila (7,5), datumi pravi datumi.
+- **Excel** z listi Obračun, Plače, Fiksni dogovor, Izplačila po dogovoru, Dnevna evidenca, Odsotnosti, Popravki. Ure so decimalna števila (7,5), datumi pravi datumi.
 - **Tisk ali PDF**: ena stran na zaposlenega in mesec, s prostorom za podpis.
 - **CSV** obračuna za uvoz v plačilni program (podpičja, decimalna vejica).
 

@@ -144,3 +144,18 @@ test('a raise does not change older months, and too high travel is taxed', () =>
   const g = ym => w.do('h', 'payroll', { ym }).rows.find(r => r.email === 'a@x.si').r?.gross; A.deepEqual([g('2027-01'), g('2027-02'), g('2027-03')], [2000, 2000, 2400]); code('BAD_AMOUNT', () => w.do('h', 'paySave', { ...b, ym: '2027-03', gross: 'abc' }));
   w.do('a', 'clock', { op: 'in' }); w.at('16:00').do('a', 'clock', { op: 'out' }); w.do('h', 'paySave', { ...b, ym: '2027-03', gross: 2400, ticket: 200 }); const r = w.do('h', 'payroll', { ym: '2027-03' }).rows.find(r => r.email === 'a@x.si').r; A.deepEqual([r.travel, r.excess, r.gross], [140, 60, 2460]);
 });
+test('fixed arrangement: amount due, payments and running balance', () => {
+  const w = setup('2027-01-20'), b = { email: 'a@x.si', gross: 2000, senior: 0, km: 0, ticket: 0, meal: 0, kids: 0, relief: 0, main: true, reward: 0, overtime: 0, refund: 0, deduct: 0 }, arr = ym => w.do('h', 'payroll', { ym }).rows.find(r => r.email === 'a@x.si').arr;
+  w.do('h', 'paySave', { ...b, ym: '2027-01' }); A.equal(arr('2027-01'), null);
+  w.do('h', 'paySave', { ...b, ym: '2027-02', fixed: 3000, costs: '100', expense: 50 }); w.at('09:00', '2027-04-05'); // payroll cost is 2342
+  A.equal(arr('2027-01'), null); A.deepEqual(arr('2027-02'), { fixed: 3000, cost: 2342, costs: 150, due: 508, opening: 0, paid: 0, balance: 508 });
+  A.equal(arr('2027-03').due, 558); A.equal(arr('2027-03').balance, 1066);
+  w.do('h', 'payoutSave', { email: 'a@x.si', kind: 'opening', date: '2027-02-01', amount: 200, note: 'prej' }); w.do('h', 'payoutSave', { email: 'a@x.si', date: '2027-03-15', amount: '700,50', note: 'Račun 1' });
+  A.equal(arr('2027-02').balance, 708); A.equal(arr('2027-03').paid, 700.5); A.equal(arr('2027-03').balance, 565.5); A.equal(arr('2027-04').balance, 1123.5); A.equal(arr('2027-06').balance, 1123.5); // future months add nothing
+  const x = w.do('h', 'export', { from: '2027-02-01', to: '2027-03-31' }); A.equal(x.payouts.length, 2); A.equal(x.pay.filter(p => p.arr).at(-1).arr.balance, 565.5); A.ok(!x.log.some(l => l.action === 'payout'));
+  const id = w.store.all('payouts')[1].id; code('REASON', () => w.do('h', 'payoutVoid', { id })); w.do('h', 'payoutVoid', { id, reason: 'napaka' }); A.equal(arr('2027-03').balance, 1266); A.equal(w.store.all('payouts').length, 2);
+  code('BAD_AMOUNT', () => w.do('h', 'payoutSave', { email: 'a@x.si', date: '2027-03-15', amount: -5 })); code('BAD_DATES', () => w.do('h', 'payoutSave', { email: 'a@x.si', date: '2027-05-15', amount: 5 }));
+  for (const who of ['a', 'm']) for (const a of ['payoutSave', 'payoutVoid']) code('FORBIDDEN', () => w.do(who, a, { email: 'a@x.si', date: '2027-03-01', amount: 5, id }));
+  w.do('h', 'paySave', { ...b, ym: '2027-04', fixed: 0 }); A.equal(arr('2027-04').due, 0); A.equal(arr('2027-04').balance, 1266); // the debt stays after the arrangement ends
+  w.do('h', 'paySave', { ...b, ym: '2027-03', fixed: 2000 }); A.equal(arr('2027-03').due, -342); // company spent more than agreed: lowers the balance
+});
